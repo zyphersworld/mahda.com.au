@@ -1,6 +1,7 @@
 name: Build cyber watch feed
 
-# Australian Cyber Watch (mahda.com.au/cyber/). Lives at the repo root because
+# Australian Cyber Watch (mahda.com.au/cyber/). Backup copy on the site itself;
+# the near-real-time copy comes from cyber-live.yml. Lives at the repo root because
 # GitHub only runs workflows from there; the project itself is in cyber/.
 
 on:
@@ -30,6 +31,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Start from the live loop's latest copy
+        run: curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/cyber-live/feed.json?t=$(date +%s)" -o cyber/data/feed.json || echo "No live copy yet; using main's."
       - name: Fetch and build cyber/data/feed.json
         run: node cyber/scripts/build-feed.mjs
       - name: Commit if changed

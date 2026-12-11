@@ -7,6 +7,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const DIR = new URL('../data/', import.meta.url);
+// FEED_PATH lets the live loop read and write its own copy (pushed to the cyber-live branch).
+const FEED = process.env.FEED_PATH ? new URL('file://' + process.env.FEED_PATH) : new URL('feed.json', DIR);
 const KEEP_DAYS = 30;
 const MAX_ITEMS = 500;
 
@@ -109,7 +111,7 @@ async function main() {
   const [lgas, services, prev] = await Promise.all([
     readFile(new URL('lgas.json', DIR), 'utf8').then(JSON.parse),
     readFile(new URL('services.json', DIR), 'utf8').then(JSON.parse),
-    readFile(new URL('feed.json', DIR), 'utf8').then(JSON.parse).catch(() => ({ items: [] })),
+    readFile(FEED, 'utf8').then(JSON.parse).catch(() => ({ items: [] })),
   ]);
   // council matchers: require "<stem> council|city|shire" OR exact distinctive name to avoid false hits
   const councilRx = [];
@@ -169,7 +171,7 @@ async function main() {
     console.log('All sources failed; keeping previous feed.');
   }
   const out = { updated: new Date().toISOString(), sources: status, items };
-  await writeFile(new URL('feed.json', DIR), JSON.stringify(out));
+  await writeFile(FEED, JSON.stringify(out));
   console.log(`feed.json: ${items.length} items; ${status.filter(s => s.ok).length}/${status.length} sources ok`);
 }
 main().catch(e => { console.error(e); process.exit(1); });
