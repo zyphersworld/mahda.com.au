@@ -1,6 +1,7 @@
 name: Build cyber watch council contacts
 
-# Refreshes cyber/data/councils.json (council websites and phone numbers from Wikidata).
+# Refreshes cyber/data/councils.json (council websites and phone numbers from Wikidata)
+# and cyber/data/lga/*.json (council outlines from the ABS, CC BY 4.0).
 
 on:
   schedule:
@@ -10,6 +11,7 @@ on:
     branches: [ main ]
     paths:
       - 'cyber/scripts/build-councils.mjs'
+      - 'cyber/scripts/build-lga-shapes.mjs'
       - '.github/workflows/cyber-councils.yml'
 
 permissions:
@@ -23,13 +25,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node cyber/scripts/build-councils.mjs
+      - name: Council websites
+        run: node cyber/scripts/build-councils.mjs
+        continue-on-error: true
+      - name: Council outlines
+        run: node cyber/scripts/build-lga-shapes.mjs
+        continue-on-error: true
       - name: Commit if changed
         run: |
           git config user.name  "feed-bot"
           git config user.email "feed-bot@users.noreply.github.com"
-          git add cyber/data/councils.json
+          git add cyber/data/councils.json; if [ -d cyber/data/lga ]; then git add cyber/data/lga; fi
           if git diff --staged --quiet; then echo "No changes."; else
-            git commit -m "chore: refresh council contacts"
+            git commit -m "chore: refresh council contacts and outlines"
             for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
           fi
