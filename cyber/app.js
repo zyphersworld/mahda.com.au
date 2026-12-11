@@ -362,7 +362,7 @@
       `<h4>Community help</h4><ul class="links">${communityRows(st).map(rowHTML).join('')}</ul>`;
   }
   // local groups and contacts from OpenStreetMap: each with its source
-  const KIND_ORDER = ['Neighbourhood house', 'Community centre', 'Library', "Men's shed", 'Service club', 'Food relief', 'Support service', 'Community hall', 'Police station', 'Council office'];
+  const KIND_ORDER = ['Neighbourhood house', 'Community centre', 'Library', "Men's shed", 'Service club', 'Community club', 'Food relief', 'Support service', 'Community hall', 'Police station', 'Council office'];
   const osmUrl = id => `https://www.openstreetmap.org/${{ n: 'node', w: 'way', r: 'relation' }[id[0]]}/${id.slice(1)}`;
   function placeHTML(p) {
     const name = p.web && /^https:/.test(p.web) ? `<a href="${esc(p.web)}" target="_blank" rel="noopener nofollow">${esc(p.n)}</a>` : esc(p.n);

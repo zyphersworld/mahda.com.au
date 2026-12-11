@@ -25,7 +25,9 @@ function kindOf(t) {
   const n = (t.name || '').toLowerCase();
   if (/neighbou?rhood (house|centre)|community house|learning centre/.test(n)) return 'Neighbourhood house';
   if (/men.?s shed/.test(n)) return "Men's shed";
-  if (/\b(rotary|lions club|apex club|cwa|country women)/.test(n)) return 'Service club';
+  if (/\b(rotary|lions club|apex club|cwa|country women|probus|view club|zonta|soroptimist|quota)/.test(n)) return 'Service club';
+  if (t.club && !/^(social|community|charity|senior|youth|scout|guide)/.test(t.club)) return null;
+  if (t.club) return 'Community club';
   if (t.amenity === 'library') return 'Library';
   if (t.amenity === 'police') return 'Police station';
   if (t.amenity === 'community_centre' || t.amenity === 'social_centre') return 'Community centre';
@@ -40,26 +42,27 @@ function kindOf(t) {
 }
 
 function query(st) {
-  return `[out:json][timeout:600];
+  return `[out:json][timeout:300];
 area["ISO3166-2"="AU-${st}"]->.a;
 (
   node["place"~"^(city|town|village)$"]["name"](area.a);
   nwr["amenity"~"^(library|community_centre|social_centre|police|townhall|social_facility)$"]["name"](area.a);
-  nwr["club"]["name"~"Men.?s Shed|Rotary|Lions|Apex|CWA|Country Women",i](area.a);
-  nwr["name"~"Neighbou?rhood House|Community House|Men.?s Shed",i](area.a);
+  nwr["club"]["name"](area.a);
 );
 out center tags;`;
 }
 
 async function overpass(st) {
   const body = 'data=' + encodeURIComponent(query(st));
-  for (let round = 0; round < 3; round++) for (const ep of ENDPOINTS) {
+  for (let round = 0; round < 2; round++) for (const ep of ENDPOINTS) {
     try {
-      const r = await fetch(ep, { method: 'POST', headers: { ...UA, 'content-type': 'application/x-www-form-urlencoded' }, body });
-      if (r.ok) { const j = await r.json(); if (j.elements) return j.elements; }
+      const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 330000);
+      console.log(st, 'asking', ep);
+      const r = await fetch(ep, { method: 'POST', headers: { ...UA, 'content-type': 'application/x-www-form-urlencoded' }, body, signal: ac.signal }).finally(() => clearTimeout(timer));
+      if (r.ok) { const j = await r.json(); if (j.elements) { console.log(st, j.elements.length, 'map items'); return j.elements; } }
       console.warn(st, ep, 'HTTP', r.status);
     } catch (e) { console.warn(st, ep, e.message); }
-    await sleep(10000 * (round + 1));
+    await sleep(8000);
   }
   throw new Error('Overpass failed for ' + st);
 }
