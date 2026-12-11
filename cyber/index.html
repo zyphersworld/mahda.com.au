@@ -10,6 +10,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-NL6F28VS');</script>
 <!-- End Google Tag Manager -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZGWXJJ83MP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZGWXJJ83MP');
+</script>
 <title>Australian Cyber Watch — is it safe online today?</title>
 <meta name="description" content="Live cyber and AI threats across Australia, explained simply, with state and council detail, news video, social posts and official sign-in links.">
 <meta name="theme-color" content="#070b10">
@@ -18,7 +26,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-depth="1">
+<body data-depth="1" class="shell">
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NL6F28VS" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <div class="ticker" aria-label="Latest headlines"><div class="ticker-track" id="ticker"></div></div>
@@ -26,6 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <header class="bar">
   <a href="/" class="home">mahda.com.au</a>
   <div class="bar-title"><span class="live-dot" aria-hidden="true"></span>Australian Cyber Watch</div>
+  <button class="place-pill" id="place-pill" data-go="" title="Back to all of Australia" hidden></button>
   <div class="depth" role="radiogroup" aria-label="How much detail">
     <button role="radio" data-depth="1" aria-checked="true">Simple</button>
     <button role="radio" data-depth="2" aria-checked="false">Detailed</button>
@@ -34,154 +43,140 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </div>
 </header>
 
-<main>
-  <!-- LEVEL 1: the simple answer -->
-  <section class="hero" id="top">
-    <div class="radar" aria-hidden="true"></div>
-    <p class="eyebrow mono"><span id="clock">--:--</span> · <span id="updated">checking…</span></p>
-    <h1 class="hero-q">Is it safe online in <span id="where">Australia</span> today?</h1>
-    <div class="answer">
-      <div class="gauge" aria-hidden="true">
-        <svg viewBox="0 0 120 70"><path class="g-bg" d="M10 62 A50 50 0 0 1 110 62"/><path class="g-fg" id="g-fg" d="M10 62 A50 50 0 0 1 110 62"/></svg>
-        <b id="level-word">…</b>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="overview" aria-selected="true"><span class="ti" aria-hidden="true">◎</span>Overview</button>
+  <button role="tab" data-tab="incidents" aria-selected="false"><span class="ti" aria-hidden="true">⚠</span>Incidents<b class="badge" id="b-incidents"></b></button>
+  <button role="tab" data-tab="accounts" aria-selected="false"><span class="ti" aria-hidden="true">🔑</span>Your accounts</button>
+  <button role="tab" data-tab="watch" aria-selected="false" class="lvl2"><span class="ti" aria-hidden="true">▶</span>Video &amp; social</button>
+  <button role="tab" data-tab="feed" aria-selected="false" class="lvl2"><span class="ti" aria-hidden="true">≡</span>Live feed<b class="badge" id="b-feed"></b></button>
+  <button role="tab" data-tab="ai" aria-selected="false" class="lvl2"><span class="ti" aria-hidden="true">✦</span>AI threats</button>
+  <button role="tab" data-tab="tech" aria-selected="false" class="lvl3"><span class="ti" aria-hidden="true">⌘</span>Telemetry</button>
+  <button role="tab" data-tab="help" aria-selected="false"><span class="ti" aria-hidden="true">✚</span>Get help</button>
+  <i class="tab-ink" aria-hidden="true"></i>
+</nav>
+
+<main class="panels" id="panels">
+
+  <!-- OVERVIEW: answer + map + place detail, all on one screen -->
+  <section class="tp on" data-panel="overview" role="tabpanel" aria-label="Overview">
+    <div class="ov">
+      <div class="ov-answer">
+        <div class="radar" aria-hidden="true"></div>
+        <p class="eyebrow mono"><span id="clock">--:--</span> · <span id="updated">checking…</span></p>
+        <h1 class="hero-q">Is it safe online in <span id="where">Australia</span> today?</h1>
+        <div class="answer">
+          <div class="gauge" aria-hidden="true">
+            <svg viewBox="0 0 120 70"><path class="g-bg" d="M10 62 A50 50 0 0 1 110 62"/><path class="g-fg" id="g-fg" d="M10 62 A50 50 0 0 1 110 62"/></svg>
+            <b id="level-word">…</b>
+          </div>
+          <p class="answer-text" id="plain">Loading the latest news…</p>
+        </div>
+        <ul class="todo">
+          <li><span class="ic" aria-hidden="true">✋</span><b>Don't tap links</b> in texts or emails, even ones that look like your bank, Woolies or Australia Post.</li>
+          <li><span class="ic" aria-hidden="true">☎</span><b>Hang up and call back</b> on the number from your card or bill. AI can copy voices.</li>
+          <li><span class="ic" aria-hidden="true">🔑</span><b>Use a different password</b> for each account, and turn on the extra sign-in code.</li>
+        </ul>
+        <button class="more-btn" id="more-btn"><span>Show me more detail</span><i aria-hidden="true">→</i></button>
       </div>
-      <p class="answer-text" id="plain">Loading the latest news…</p>
-    </div>
 
-    <div class="todo">
-      <article class="todo-card reveal"><span class="ic" aria-hidden="true">✋</span><h3>Don't tap links in texts or emails</h3><p>Even if they look like they're from your bank, Woolies or the post office.</p></article>
-      <article class="todo-card reveal"><span class="ic" aria-hidden="true">☎</span><h3>Hang up and call back</h3><p>Use the number on your card or bill, not the one in the message. AI can copy voices.</p></article>
-      <article class="todo-card reveal"><span class="ic" aria-hidden="true">🔑</span><h3>One password per account</h3><p>If one gets stolen, the others stay safe. Turn on the extra sign-in code too.</p></article>
-    </div>
-
-    <button class="more-btn" id="more-btn"><span>Show me more detail</span><i aria-hidden="true">↓</i></button>
-  </section>
-
-  <!-- MAP -->
-  <section class="block reveal" id="map-block">
-    <header class="h">
-      <p class="eyebrow mono">01 · Where</p>
-      <h2>Pick your state</h2>
-      <p class="lede">Brighter means more reports this week. Tap a state, then your council.</p>
-    </header>
-    <nav class="crumbs" id="crumbs" aria-label="Location"></nav>
-    <div class="map-wrap">
-      <div class="map-stage">
-        <svg id="map" viewBox="0 0 760 700" role="group" aria-label="Map of Australia">
-          <defs>
-            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" class="gridline"/></pattern>
-          </defs>
-          <rect x="-400" y="-400" width="1560" height="1500" fill="url(#grid)"/>
-          <g id="states"></g>
-          <g id="pings"></g>
-          <g id="labels"></g>
-        </svg>
-        <div class="tip" id="tip" hidden></div>
-        <button class="map-back" id="map-back" hidden>← All of Australia</button>
+      <div class="ov-map">
+        <div class="map-head"><nav class="crumbs" id="crumbs" aria-label="Location"></nav><span class="map-hint">Tap a state, then your council</span></div>
+        <div class="map-stage">
+          <svg id="map" viewBox="0 0 760 700" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Map of Australia">
+            <defs>
+              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" class="gridline"/></pattern>
+            </defs>
+            <rect x="-400" y="-400" width="1560" height="1500" fill="url(#grid)"/>
+            <g id="states"></g>
+            <g id="pings"></g>
+            <g id="labels"></g>
+          </svg>
+          <div class="tip" id="tip" hidden></div>
+          <button class="map-back" id="map-back" hidden>← All of Australia</button>
+          <div class="legend" aria-hidden="true"><span>fewer</span><i></i><span>more reports this week</span></div>
+        </div>
       </div>
+
       <aside class="scope" id="scope" aria-live="polite"></aside>
     </div>
   </section>
 
-  <!-- LEVEL 2 -->
-  <section class="block reveal lvl2" id="incidents-block">
-    <header class="h">
-      <p class="eyebrow mono">02 · What happened</p>
-      <h2>Major incidents</h2>
-      <p class="lede">Checked by hand against each company's own statement or a news report.</p>
-    </header>
+  <section class="tp" data-panel="incidents" role="tabpanel" aria-label="Incidents">
+    <header class="ph"><h2>Major incidents</h2><p>Checked by hand against each organisation's own statement or a news report. Newest first.</p></header>
     <div class="cards" id="incidents"></div>
   </section>
 
-  <section class="block reveal" id="svc-block">
-    <header class="h">
-      <p class="eyebrow mono">Check your accounts</p>
-      <h2>Where to sign in safely</h2>
-      <p class="lede">Every link goes to the organisation's own site. Typing the address yourself is safest.</p>
-    </header>
-    <input id="svc-q" class="search" type="search" placeholder="Search: myGov, Woolworths, Telstra…" aria-label="Search services">
+  <section class="tp" data-panel="accounts" role="tabpanel" aria-label="Your accounts">
+    <header class="ph"><h2>Where to sign in safely</h2><p>Every link goes to the organisation's own site. Red means it's in the news.</p>
+      <input id="svc-q" class="search" type="search" placeholder="Search: myGov, Woolworths, Telstra…" aria-label="Search services"></header>
     <div class="svc-groups" id="services"></div>
   </section>
 
-  <section class="block reveal lvl2" id="watch-block">
-    <header class="h">
-      <p class="eyebrow mono">03 · Watch and read</p>
-      <h2>News clips and what people are saying</h2>
-      <p class="lede">Australian TV news video, plus posts from Reddit and Mastodon. Posts are people's opinions, not checked facts.</p>
-    </header>
+  <section class="tp" data-panel="watch" role="tabpanel" aria-label="Video and social">
+    <header class="ph"><h2>News clips and what people are saying</h2><p>Australian TV news video and public Mastodon posts. Posts are opinions, not checked facts.</p></header>
     <div class="split">
-      <div><h3 class="sub-h">▶ Video</h3><div class="videos" id="videos"></div></div>
-      <div><h3 class="sub-h"># Social</h3><ol class="social" id="social"></ol></div>
+      <div class="col-scroll"><h3 class="sub-h">▶ Video</h3><div class="videos" id="videos"></div></div>
+      <div class="col-scroll"><h3 class="sub-h"># Social</h3><ol class="social" id="social"></ol></div>
     </div>
   </section>
 
-  <section class="block reveal lvl2" id="feed-block">
-    <header class="h">
-      <p class="eyebrow mono">04 · Live feed</p>
-      <h2>Every report, newest first</h2>
-    </header>
-    <div class="feed-tools">
-      <div class="chips" id="chips" role="toolbar" aria-label="Filter by type"></div>
-      <input id="q" class="search" type="search" placeholder="Search headlines" aria-label="Search headlines">
-    </div>
-    <ol class="feed" id="feed"></ol>
-    <button class="ghost" id="more" hidden>Show more</button>
+  <section class="tp" data-panel="feed" role="tabpanel" aria-label="Live feed">
+    <header class="ph ph-row"><h2>Every report, newest first</h2>
+      <div class="feed-tools"><div class="chips" id="chips" role="toolbar" aria-label="Filter by type"></div>
+      <input id="q" class="search" type="search" placeholder="Search headlines" aria-label="Search headlines"></div></header>
+    <div class="col-scroll"><ol class="feed" id="feed"></ol><button class="ghost" id="more" hidden>Show more</button></div>
   </section>
 
-  <section class="block reveal lvl2" id="ai-block">
-    <header class="h">
-      <p class="eyebrow mono">05 · AI threats</p>
-      <h2>How criminals are using AI</h2>
-    </header>
-    <div class="ai-grid">
-      <article class="ai-card"><h3>Fake voices and faces</h3><p>A call or video that sounds like family or your boss. Hang up and call them back.</p></article>
-      <article class="ai-card"><h3>Perfect scam messages</h3><p>No spelling mistakes, and they quote your real details from breaches.</p></article>
-      <article class="ai-card"><h3>Fake celebrity ads</h3><p>AI videos of famous Australians selling crypto or trading apps.</p></article>
-      <article class="ai-card"><h3>Tricking AI tools</h3><p>Hidden instructions in pages or files that make AI assistants leak data.</p></article>
+  <section class="tp" data-panel="ai" role="tabpanel" aria-label="AI threats">
+    <header class="ph"><h2>How criminals are using AI</h2></header>
+    <div class="split">
+      <div class="ai-grid">
+        <article class="ai-card"><h3>Fake voices and faces</h3><p>A call or video that sounds like family or your boss. Hang up and call them back.</p></article>
+        <article class="ai-card"><h3>Perfect scam messages</h3><p>No spelling mistakes, and they quote your real details from breaches.</p></article>
+        <article class="ai-card"><h3>Fake celebrity ads</h3><p>AI videos of famous Australians selling crypto or trading apps.</p></article>
+        <article class="ai-card"><h3>Faster hacking</h3><p>AI helps criminals find and use software holes within minutes of them being announced.</p></article>
+        <article class="ai-card"><h3>Tricking AI tools</h3><p>Hidden instructions in pages or files that make AI assistants leak data.</p></article>
+      </div>
+      <div class="col-scroll"><h3 class="sub-h">Latest AI reports</h3><ol class="feed compact" id="ai-feed"></ol></div>
     </div>
-    <ol class="feed compact" id="ai-feed"></ol>
   </section>
 
-  <!-- LEVEL 3 -->
-  <section class="block reveal lvl3" id="tech-block">
-    <header class="h">
-      <p class="eyebrow mono">06 · Under the hood</p>
-      <h2>Telemetry</h2>
-      <p class="lede">Raw activity, source health and the full tagged stream.</p>
-    </header>
+  <section class="tp" data-panel="tech" role="tabpanel" aria-label="Telemetry">
     <div class="tech-grid">
       <div class="panel"><h3 class="sub-h">Reports per day · 14 days</h3><div id="chart-days" class="chart"></div></div>
       <div class="panel"><h3 class="sub-h">By type · 7 days</h3><div id="chart-cats" class="bars"></div></div>
       <div class="panel"><h3 class="sub-h">By state · 7 days</h3><div id="chart-states" class="bars"></div></div>
       <div class="panel"><h3 class="sub-h">Pipeline</h3><dl class="kv" id="pipeline"></dl></div>
     </div>
-    <div class="panel"><h3 class="sub-h">Source health (last run)</h3><div class="table-wrap"><table class="tbl" id="sources"></table></div></div>
-    <div class="panel">
-      <div class="feed-tools"><h3 class="sub-h">Raw stream</h3><input id="raw-q" class="search" type="search" placeholder="Filter: text, tag, state, source" aria-label="Filter raw stream"></div>
-      <div class="table-wrap"><table class="tbl raw" id="raw"></table></div>
+    <div class="tech-split">
+      <div class="panel"><h3 class="sub-h">Source health (last run)</h3><div class="table-wrap"><table class="tbl" id="sources"></table></div></div>
+      <div class="panel">
+        <div class="feed-tools"><h3 class="sub-h">Raw stream</h3><input id="raw-q" class="search" type="search" placeholder="Filter: text, tag, state, source" aria-label="Filter raw stream"></div>
+        <div class="table-wrap"><table class="tbl raw" id="raw"></table></div>
+      </div>
     </div>
   </section>
 
-  <section class="block reveal" id="help-block">
-    <header class="h">
-      <p class="eyebrow mono">If it happened to you</p>
-      <h2>Your details were stolen. Now what?</h2>
-    </header>
-    <ol class="steps">
-      <li><b>Change that password</b>, and anywhere you used the same one.</li>
-      <li><b>Turn on the extra sign-in code</b> (an app or passkey beats SMS).</li>
-      <li><b>Expect fake messages</b> that use your real name and address.</li>
-      <li><b>ID documents exposed?</b> Ask Equifax, Experian and illion for a free credit ban.</li>
-      <li><b>Get free help:</b> IDCARE 1800 595 160, or report at <a href="https://www.cyber.gov.au/report-and-recover/report" target="_blank" rel="noopener">ReportCyber</a>.</li>
-    </ol>
+  <section class="tp" data-panel="help" role="tabpanel" aria-label="Get help">
+    <header class="ph"><h2>Your details were stolen. Now what?</h2></header>
+    <div class="split">
+      <ol class="steps">
+        <li><b>Change that password</b>, and anywhere you used the same one.</li>
+        <li><b>Turn on the extra sign-in code</b> (an app or passkey beats SMS).</li>
+        <li><b>Expect fake messages</b> that use your real name and address.</li>
+        <li><b>ID documents exposed?</b> Ask Equifax, Experian and illion for a free credit ban.</li>
+        <li><b>Get free help:</b> IDCARE 1800 595 160, or report at <a href="https://www.cyber.gov.au/report-and-recover/report" target="_blank" rel="noopener">ReportCyber</a>.</li>
+      </ol>
+      <div class="help-side">
+        <div class="panel"><h3 class="sub-h">Lost money?</h3><p>Call your bank straight away on the number on your card. Then report it at ReportCyber.</p></div>
+        <div class="panel"><h3 class="sub-h">In danger?</h3><p>Call <b>000</b>. For police help that isn't urgent, call <b>131 444</b>.</p></div>
+      </div>
+    </div>
   </section>
 </main>
 
-<footer class="foot">
-  <p>A community dashboard by <a href="/">Mahda Greene</a>, not a government service. Headlines are each publisher's claims, and tags are added automatically, so some will be wrong.</p>
-  <p class="mono small">Map boundaries: Australian Bureau of Statistics (CC BY 4.0) · Emergency: 000</p>
-</footer>
+<footer class="foot mono">A community dashboard by <a href="/">Mahda Greene</a>, not a government service · headlines are each publisher's claims and tags are automatic · map: ABS, CC BY 4.0 · emergency 000</footer>
 
 <script src="app.js" defer></script>
 </body>

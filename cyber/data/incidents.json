@@ -1,9 +1,156 @@
 {
- "note":"Curated list of confirmed incidents. Each entry links to the organisation's statement or a news report. Added by hand; the live feed below updates automatically.",
- "items":[
-  {"org":"Woolworths Group","date":"2026-12-04","sev":"critical","states":["ALL"],"what":"About 14 million Everyday Rewards customer records accessed: names, dates of birth, addresses, emails, phone numbers and rewards card numbers. Woolworths says no card details or passwords. Online shopping paused for Woolworths, BIG W and Milkrun while a further attack is investigated.","src":"https://www.woolworthsgroup.com.au/au/en/cyber-incident.html","k":["woolworths","everyday rewards","big w","milkrun"]},
-  {"org":"Australia Post","date":"2026-12-04","sev":"critical","states":["ALL"],"what":"About 5 million customers (name, address, email) and 335,000 current and former staff (contact details, date of birth, some salary and super fund names). Australia Post says no bank, card, TFN or ID document data.","src":"https://newsroom.auspost.com.au/australia-post-statement-regarding-cyber-security-incident","k":["australia post","auspost","mypost"]},
-  {"org":"Monash IVF","date":"2026-12-01","sev":"high","states":["VIC","NSW","QLD","SA","WA","NT"],"what":"Patient health and treatment records and some Medicare and bank details copied; reports of a ransom demand.","src":"https://monashivf.com/statement-from-monash-ivf/","k":["monash ivf"]},
-  {"org":"Dan Murphy's (Endeavour Group)","date":"2026-12-03","sev":"medium","states":["ALL"],"what":"My Dan's loyalty member data (names, emails, phone numbers, dates of birth) accessed. No payment details or passwords reported.","src":"https://www.thenewdaily.com.au/themoneyedition/companies-that-matter/2026/12/04/dan-murphys-loyalty-members-targeted-in-data-breach","k":["dan murphy","my dan's","endeavour"]}
- ]
+ "note": "Curated list of confirmed incidents. Each entry links to the organisation's statement or a news report. Added by hand; the live feed below updates automatically.",
+ "items": [
+  {
+   "org": "Attorney-General's Department",
+   "date": "2026-12-11",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "The public register of family dispute resolution practitioners was accessed. Names, gender, emails, phone numbers, home addresses and dates of birth of about 2,500 practitioners may be affected. The department says no client information or financial records are held on the register, and the weakness has been fixed.",
+   "src": "https://www.itnews.com.au/news/a-gs-dept-reveals-breach-of-practitioner-register-631056",
+   "k": [
+    "attorney-general",
+    "attorney general",
+    "family dispute resolution"
+   ]
+  },
+  {
+   "org": "Queensland Department of Justice",
+   "date": "2026-12-10",
+   "sev": "high",
+   "states": [
+    "QLD"
+   ],
+   "what": "Information was accessed after a phishing email and human error, the Queensland Government says. It is still working out what data was taken. The department runs courts and tribunals, Births Deaths and Marriages, Fair Trading, Blue Card Services and Victim Assist. Some Queensland government websites may go offline briefly while security updates are applied.",
+   "src": "https://www.abc.net.au/news/2026-12-11/qld-department-of-justice-cyber-attack/107487414",
+   "k": [
+    "department of justice",
+    "justice department",
+    "qld justice",
+    "queensland justice"
+   ]
+  },
+  {
+   "org": "Bunnings",
+   "date": "2026-12-09",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "About 70,000 customers and suppliers had names, email addresses and phone numbers accessed. Bunnings says passwords, dates of birth, card details and purchase history were not. Shopping in stores and online is working as normal.",
+   "src": "https://www.bunnings.com.au/media-centre/media-releases/2026/notice-regarding-bunnings-data-breach",
+   "k": [
+    "bunnings",
+    "wesfarmers"
+   ]
+  },
+  {
+   "org": "NAB",
+   "date": "2026-12-09",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "A flood-of-traffic (DDoS) attack knocked NAB's website and app offline for hours. NAB says there is no evidence any customer data was taken, and services have been restored.",
+   "src": "https://www.forbes.com.au/news/innovation/nab-outages-no-data-breach-ddos-attack/",
+   "k": [
+    "nab",
+    "national australia bank"
+   ]
+  },
+  {
+   "org": "Regional Australia Bank",
+   "date": "2026-12-09",
+   "sev": "medium",
+   "states": [
+    "NSW"
+   ],
+   "what": "A breach may have exposed contact, account and past transaction details, according to ABC reporting. The bank says its core, internet and mobile banking systems were not compromised, and it has tightened online security checks.",
+   "src": "https://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496",
+   "k": [
+    "regional australia bank"
+   ]
+  },
+  {
+   "org": "Adina Hotels (TFE Hotels)",
+   "date": "2026-12-07",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Guest booking details were accessed: names, contact details, stay dates and booking references, according to ABC reporting. Bank details are reported as not involved. Affected guests are being contacted.",
+   "src": "https://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496",
+   "k": [
+    "adina",
+    "tfe hotels"
+   ]
+  },
+  {
+   "org": "Woolworths Group",
+   "date": "2026-12-04",
+   "sev": "critical",
+   "states": [
+    "ALL"
+   ],
+   "what": "About 14 million Everyday Rewards customer records accessed: names, dates of birth, addresses, emails, phone numbers and rewards card numbers. Woolworths says no card details or passwords. Online shopping paused for Woolworths, BIG W and Milkrun while a further attack is investigated.",
+   "src": "https://www.woolworthsgroup.com.au/au/en/cyber-incident.html",
+   "k": [
+    "woolworths",
+    "everyday rewards",
+    "big w",
+    "milkrun"
+   ]
+  },
+  {
+   "org": "Australia Post",
+   "date": "2026-12-04",
+   "sev": "critical",
+   "states": [
+    "ALL"
+   ],
+   "what": "About 5 million customers (name, address, email) and 335,000 current and former staff (contact details, date of birth, some salary and super fund names). Australia Post says no bank, card, TFN or ID document data.",
+   "src": "https://newsroom.auspost.com.au/australia-post-statement-regarding-cyber-security-incident",
+   "k": [
+    "australia post",
+    "auspost",
+    "mypost"
+   ]
+  },
+  {
+   "org": "Dan Murphy's (Endeavour Group)",
+   "date": "2026-12-03",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "My Dan's loyalty member data (names, emails, phone numbers, dates of birth) accessed. No payment details or passwords reported.",
+   "src": "https://www.thenewdaily.com.au/themoneyedition/companies-that-matter/2026/12/04/dan-murphys-loyalty-members-targeted-in-data-breach",
+   "k": [
+    "dan murphy",
+    "my dan's",
+    "endeavour"
+   ]
+  },
+  {
+   "org": "Monash IVF",
+   "date": "2026-12-01",
+   "sev": "high",
+   "states": [
+    "VIC",
+    "NSW",
+    "QLD",
+    "SA",
+    "WA",
+    "NT"
+   ],
+   "what": "Patient health and treatment records and some Medicare and bank details copied; reports of a ransom demand.",
+   "src": "https://monashivf.com/statement-from-monash-ivf/",
+   "k": [
+    "monash ivf"
+   ]
+  }
+ ],
+ "updated": "2026-12-11"
 }
