@@ -48,7 +48,7 @@
     const [, st, lg] = location.hash.split('/');
     const S = (st || '').toUpperCase();
     view.state = STATES[S] ? S : null;
-    view.lga = view.state && lg ? (LGAS[view.state] || []).find(n => slug(n) === lg) || null : null;
+    view.lga = view.state && lg ? [...(LGAS[view.state] || []), ...Object.keys(SHAPES[view.state] || {})].find(n => slug(n) === lg) || null : null;
   }
   const go = (st, lga) => { location.hash = st ? '/' + st.toLowerCase() + (lga ? '/' + slug(lga) : '') : '/'; };
 
@@ -167,7 +167,7 @@
     const st = view.state;
     if (st && !SHAPES[st] && !shapeLoad[st]) {
       shapeLoad[st] = fetch(`data/lga/${st}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
-        .then(j => { SHAPES[st] = j.lgas || {}; if (view.state === st) { drawLgas(); zoomTo(false); } })
+        .then(j => { SHAPES[st] = j.lgas || {}; if (view.state === st) { if (!view.lga && location.hash.split('/')[2]) { readHash(); render(); } else drawLgas(); zoomTo(false); } })
         .catch(() => { SHAPES[st] = {}; });
     }
     drawLgas();
