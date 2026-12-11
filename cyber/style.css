@@ -386,3 +386,29 @@ body{overflow-wrap:break-word}
 .pdf-btn.busy{opacity:.7;cursor:progress}
 .pdf-btn.done{border-color:var(--ok,#22c55e)}
 .help-side .pdf-btn{margin-top:10px}
+
+/* towns inside a council, and local contacts */
+.town{cursor:pointer}
+.town circle{fill:var(--panel);stroke:var(--accent);transition:fill .2s}
+.town.k-city circle{fill:var(--accent)}
+.town:hover circle,.town:focus circle{fill:var(--accent2)}
+.town.on circle{fill:var(--accent2);stroke:var(--text)}
+.town text{font-family:var(--sans,Inter,system-ui,sans-serif);font-weight:600;fill:var(--text);text-anchor:middle;paint-order:stroke;stroke:var(--bg);pointer-events:none}
+.town.k-village text{font-weight:500;fill:var(--muted)}
+.town.on text{font-weight:800;fill:var(--text)}
+.town:focus{outline:none}
+.lp{fill:var(--warn,#f59e0b);stroke:var(--bg)}
+#map.zoom-lga .lga-shape:not(.on){opacity:.55}
+.lga-list.towns{max-height:150px}
+.lga-list.towns .k-city,.lga-list.towns .k-town{font-weight:600}
+.lga-list.towns .k-village{color:var(--muted)}
+ul.local{list-style:none;padding:0;margin:0;display:grid;gap:6px;align-content:start}
+ul.local li{padding:8px 11px;border-radius:10px;background:var(--panel2);display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;overflow-wrap:anywhere}
+ul.local .lp-name{font-weight:600;min-width:0}
+ul.local .tag{font-size:11px}
+ul.local small{flex-basis:100%;color:var(--muted);font-size:12px}
+ul.local .lp-bits{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+ul.local .src{font:11px var(--mono);color:var(--dim)}
+.more-local summary{cursor:pointer;margin:8px 0;font-size:13px;color:var(--accent)}
+.src-note{margin-top:6px}
+.search-links small{font-size:11.5px}
