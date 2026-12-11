@@ -1,0 +1,35 @@
+name: Build cyber watch council contacts
+
+# Refreshes cyber/data/councils.json (council websites and phone numbers from Wikidata).
+
+on:
+  schedule:
+    - cron: '23 2 * * 1'   # weekly, Monday
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'cyber/scripts/build-councils.mjs'
+      - '.github/workflows/cyber-councils.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node cyber/scripts/build-councils.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name  "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          git add cyber/data/councils.json
+          if git diff --staged --quiet; then echo "No changes."; else
+            git commit -m "chore: refresh council contacts"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          fi
