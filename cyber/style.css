@@ -101,7 +101,8 @@ main{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,32px)}
 .map-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:920px){.map-wrap{grid-template-columns:1fr}}
 .map-stage{position:relative;border-radius:22px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 40%,var(--panel),var(--bg2));overflow:hidden}
-#map{width:100%;height:auto;display:block;touch-action:manipulation}
+#map{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
+#map.panning{cursor:grabbing}
 .gridline{stroke:color-mix(in srgb,var(--accent) 7%,transparent);stroke-width:1}
 .st{stroke:var(--bg);stroke-width:1.4;cursor:pointer;transition:fill .5s,opacity .5s,filter .3s;vector-effect:non-scaling-stroke}
 .st:hover,.st:focus{filter:url(#glow) brightness(1.25);outline:none}
@@ -415,3 +416,13 @@ ul.local .src{font:11px var(--mono);color:var(--dim)}
 .placeholder{border:1px dashed var(--line);border-radius:10px;padding:8px 11px}
 /* groups from councils' own directories */
 ul.local.listed li .tag{background:color-mix(in srgb,var(--accent,#5ad) 16%,transparent)}
+/* free zoom and pan */
+.map-zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.map-zoom button{width:36px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--text,inherit);font:600 18px/1 var(--sans,system-ui);display:grid;place-items:center;cursor:pointer}
+.map-zoom button:hover{border-color:var(--accent,#5ad)}
+.map-zoom button:focus-visible{outline:2px solid var(--accent,#5ad);outline-offset:2px}
+.map-stage.free .map-zoom [data-z=reset]{border-color:var(--accent,#5ad);color:var(--accent,#5ad)}
+.map-zoom-hint{position:absolute;right:56px;top:18px;font-size:11.5px;color:var(--muted);pointer-events:none;opacity:.8;white-space:nowrap}
+.map-stage.free .map-zoom-hint{opacity:0;transition:opacity .4s}
+@media (max-width:560px){.map-zoom-hint{display:none}.map-zoom button{width:40px;height:40px}}
+#map .lp{cursor:help}
