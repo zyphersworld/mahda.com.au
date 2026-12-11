@@ -39,9 +39,9 @@
   const debounced = {}; const trackLater = (key, name, params) => { clearTimeout(debounced[key]); debounced[key] = setTimeout(() => track(name, params), 1500); };
 
   let COUNCILS = {}, FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
-  const view = { tab: sessionStorage.getItem('cw-tab') || 'overview', depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
+  const view = { town: null, tab: sessionStorage.getItem('cw-tab') || 'overview', depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
   let vbNow = VB.slice(), vbAnim = 0;
-  const SHAPES = {}, shapeLoad = {};   // council outlines per state, loaded when a state is opened
+  const SHAPES = {}, shapeLoad = {}, TOWNS = {}; let DIRS = {};   // council outlines per state, loaded when a state is opened
 
   /* ---------- routing: #/vic/warrnambool ---------- */
   function readHash() {
@@ -49,8 +49,12 @@
     const S = (st || '').toUpperCase();
     view.state = STATES[S] ? S : null;
     view.lga = view.state && lg ? [...(LGAS[view.state] || []), ...Object.keys(SHAPES[view.state] || {})].find(n => slug(n) === lg) || null : null;
+    const tw = location.hash.split('/')[3];
+    view.town = view.lga && tw ? (townsOf(view.state, view.lga).find(t => slug(t.n) === tw) || null) : null;
   }
-  const go = (st, lga) => { location.hash = st ? '/' + st.toLowerCase() + (lga ? '/' + slug(lga) : '') : '/'; };
+  const go = (st, lga, town) => { location.hash = st ? '/' + st.toLowerCase() + (lga ? '/' + slug(lga) + (town ? '/' + slug(town) : '') : '') : '/'; };
+  const local = (st, lga) => ((TOWNS[st] || {}).councils || {})[lga] || { towns: [], places: [] };
+  const townsOf = (st, lga) => local(st, lga).towns;
 
   /* ---------- data ---------- */
   // Newest of the live branch copy (rebuilt about every 2 minutes) and the site copy.
@@ -71,6 +75,7 @@
       if (first) {
         [FEED, LGAS, SVC, INC, MAP] = await Promise.all([getFeed(), ...['data/lgas.json', 'data/services.json', 'data/incidents.json', 'data/map.json'].map(getJSON)]);
         getJSON('data/councils.json').then(j => { COUNCILS = j.councils || {}; if (view.lga) renderScope(); }).catch(() => {});
+        getJSON('data/directories.json').then(j => { DIRS = j.directories || {}; if (view.lga) renderScope(); }).catch(() => {});
         drawMap(); readHash(); setDepth(view.depth, true); setTab(view.tab, true); render(); zoomTo(true);
       } else {
         const f = await getFeed();
@@ -106,7 +111,7 @@
     const inc = (INC.items || []).filter(i => !view.state || i.states.includes('ALL') || i.states.includes(view.state));
     $('#b-incidents').textContent = inc.length || '';
     $('#b-feed').textContent = scoped(FEED.items || []).filter(x => within(x, 1)).length || '';
-    const pill = $('#place-pill'); pill.hidden = !view.state; pill.textContent = view.lga || (view.state ? STATES[view.state].n : '');
+    const pill = $('#place-pill'); pill.hidden = !view.state; pill.textContent = view.town ? view.town.n : view.lga || (view.state ? STATES[view.state].n : '');
     renderTicker(); renderHero(); paintMap(); ensureShapes(); renderCrumbs(); renderScope(); renderIncidents();
     renderServices(); renderWatch(); renderChips(); renderFeed(); renderAI();
     if (view.depth === 3) renderTech();
@@ -123,7 +128,7 @@
     const items = scoped(all);
     const lv = levelOf(view.state ? items : all);
     const L = LEVELS[view.state && lv < levelOf(all) ? Math.max(lv, 1) : lv];
-    $('#where').textContent = view.lga || (view.state ? STATES[view.state].n : 'Australia');
+    $('#where').textContent = view.town ? view.town.n : view.lga || (view.state ? STATES[view.state].n : 'Australia');
     $('#level-word').textContent = L.w; $('#level-word').style.color = L.c;
     const fg = $('#g-fg'); fg.style.stroke = L.c; requestAnimationFrame(() => { fg.style.strokeDashoffset = String(157 - 157 * (lv / 4)); });
     const orgs = topOrgs(all, 3);
@@ -152,7 +157,7 @@
     g.addEventListener('pointerleave', () => { tip.hidden = true; });
     g.addEventListener('click', e => { const p = e.target.closest('.st'); if (p) go(p.dataset.st); });
     g.addEventListener('keydown', e => { const p = e.target.closest('.st'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(p.dataset.st); } });
-    $('#map-back').addEventListener('click', () => go(view.lga ? view.state : ''));
+    $('#map-back').addEventListener('click', () => view.town ? go(view.state, view.lga) : go(view.lga ? view.state : ''));
     const lg = $('#lgas');
     lg.addEventListener('pointermove', e => {
       const p = e.target.closest('.lga-shape'); if (!p) { tip.hidden = true; return; }
@@ -162,15 +167,32 @@
     });
     lg.addEventListener('pointerleave', () => { tip.hidden = true; });
     lg.addEventListener('click', e => { const p = e.target.closest('.lga-shape'); if (p) { tip.hidden = true; go(view.state, p.dataset.lga); } });
+    const tg = $('#towns');
+    tg.addEventListener('pointermove', e => {
+      const p = e.target.closest('.town'); if (!p) { tip.hidden = true; return; }
+      const t = townsOf(view.state, view.lga).find(x => x.n === p.dataset.town); if (!t) return;
+      const k = local(view.state, view.lga).places.filter(x => x.town === t.n).length, r = stage.getBoundingClientRect();
+      tip.innerHTML = `<b>${esc(t.n)}</b>${t.pop ? `About ${t.pop.toLocaleString('en-AU')} people · ` : ''}${k ? `${k} local contact${k === 1 ? '' : 's'}` : 'Tap for more'}`;
+      tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false;
+    });
+    tg.addEventListener('pointerleave', () => { tip.hidden = true; });
+    tg.addEventListener('click', e => { const p = e.target.closest('.town'); if (p) { e.stopPropagation(); tip.hidden = true; go(view.state, view.lga, p.dataset.town); } });
+    tg.addEventListener('keydown', e => { const p = e.target.closest('.town'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(view.state, view.lga, p.dataset.town); } });
   }
   function ensureShapes() {
     const st = view.state;
+    if (st && !TOWNS[st]) {
+      TOWNS[st] = { councils: {}, loading: true };
+      fetch(`data/towns/${st}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(j => { TOWNS[st] = j; if (view.state === st) { if (!view.town && location.hash.split('/')[3]) readHash(); render(); zoomTo(false); } })
+        .catch(() => { TOWNS[st] = { councils: {}, failed: true }; if (view.state === st && view.lga) renderScope(); });
+    }
     if (st && !SHAPES[st] && !shapeLoad[st]) {
       shapeLoad[st] = fetch(`data/lga/${st}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
         .then(j => { SHAPES[st] = j.lgas || {}; if (view.state === st) { if (!view.lga && location.hash.split('/')[2]) { readHash(); render(); } else drawLgas(); zoomTo(false); } })
         .catch(() => { SHAPES[st] = {}; });
     }
-    drawLgas();
+    drawLgas(); drawTowns();
   }
   function drawLgas() {
     const g = $('#lgas'), lab = $('#lga-label'), svg = $('#map');
@@ -186,9 +208,39 @@
     const x = view.lga && S[view.lga];
     svg.classList.toggle('zoom-lga', !!x);
     svg.classList.toggle('zoom-state', !!st);
-    if (!x) { lab.innerHTML = ''; return; }
+    if (!x || view.town) { lab.innerHTML = ''; return; }
     const [x0, y0, x1, y1] = x.b, fs = Math.max(x1 - x0, y1 - y0) / 11;
     lab.innerHTML = `<text class="lga-name" x="${((x0 + x1) / 2).toFixed(3)}" y="${(y0 - fs * 0.5).toFixed(3)}" style="font-size:${fs.toFixed(3)}px;stroke-width:${(fs / 4).toFixed(3)}px">${esc(view.lga)}</text>`;
+  }
+  // the area a town view shows: the town and the local contacts placed in it
+  function townBox(t) {
+    const pts = [[t.x, t.y], ...local(view.state, view.lga).places.filter(p => p.town === t.n).map(p => [p.x, p.y])];
+    let x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
+    const m = Math.max(0.9, x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    return [cx - m / 2, cy - m / 2, cx + m / 2, cy + m / 2];
+  }
+  function drawTowns() {
+    const g = $('#towns');
+    const cs = view.lga && SHAPES[view.state] && SHAPES[view.state][view.lga];
+    const L = view.lga ? local(view.state, view.lga) : null;
+    if (!cs || !L || !L.towns.length) { g.innerHTML = ''; return; }
+    const t = view.town;
+    const box = t ? townBox(t) : cs.b, base = Math.max(box[2] - box[0], box[3] - box[1]);
+    const R = { city: base / 70, town: base / 95, village: base / 140 };
+    const fs = base / (t ? 34 : 42);
+    const many = L.towns.length > 30;
+    let h = L.towns.map(x => {
+      const on = t && x.n === t.n, r = (on ? 1.6 : 1) * R[x.k] * (t ? 0.7 : 1);
+      const showLabel = on || (!t && (x.k !== 'village' || !many)) || (t && Math.hypot(x.x - t.x, x.y - t.y) < base * 0.7);
+      return `<g class="town k-${x.k}${on ? ' on' : ''}" data-town="${esc(x.n)}" tabindex="0" role="button" aria-label="${esc(x.n)}">` +
+        `<circle cx="${x.x}" cy="${x.y}" r="${r.toFixed(4)}" style="stroke-width:${(r / 3).toFixed(4)}"></circle>` +
+        (showLabel ? `<text x="${x.x}" y="${(x.y - r * 1.6).toFixed(4)}" style="font-size:${(on ? fs * 1.35 : fs * (x.k === 'village' ? 0.8 : 1)).toFixed(4)}px;stroke-width:${(fs / 4).toFixed(4)}px">${esc(x.n)}</text>` : '') + '</g>';
+    }).join('');
+    if (t) {
+      const ps = L.places.filter(p => p.town === t.n), s = base / 80;
+      h += ps.map((p, i) => `<rect class="lp" data-pi="${i}" x="${(p.x - s / 2).toFixed(4)}" y="${(p.y - s / 2).toFixed(4)}" width="${s.toFixed(4)}" height="${s.toFixed(4)}" rx="${(s / 4).toFixed(4)}" style="stroke-width:${(s / 5).toFixed(4)}"><title>${esc(p.n)} (${esc(p.t)})</title></rect>`).join('');
+    }
+    g.innerHTML = h;
   }
   function paintMap() {
     const wk = (FEED.items || []).filter(x => within(x, 7));
@@ -204,13 +256,13 @@
     const hot = Object.entries(counts).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
     $('#pings').innerHTML = view.state ? '' : hot.map(([s], i) => { const [x, y] = MAP[s].c; return `<circle class="ping" cx="${x}" cy="${y - 26}" r="4"/><circle class="ping-ring" cx="${x}" cy="${y - 26}" r="6" style="animation-delay:${i * .6}s"/>`; }).join('');
     $('#map-back').hidden = !view.state;
-    $('#map-back').textContent = view.lga ? `← All of ${STATES[view.state].n}` : '← All of Australia';
+    $('#map-back').textContent = view.town ? `← All of ${view.lga}` : view.lga ? `← All of ${STATES[view.state].n}` : '← All of Australia';
   }
   function zoomTo(instant) {
     let target = VB;
     const cs = view.lga && SHAPES[view.state] && SHAPES[view.state][view.lga];
     if (cs) {
-      let [x0, y0, x1, y1] = cs.b, w = Math.max(x1 - x0, 0.4), h = Math.max(y1 - y0, 0.4);
+      let [x0, y0, x1, y1] = view.town ? townBox(view.town) : cs.b, w = Math.max(x1 - x0, 0.4), h = Math.max(y1 - y0, 0.4);
       const pad = Math.max(w, h) * 0.32;
       let x = (x0 + x1) / 2 - w / 2 - pad, y = (y0 + y1) / 2 - h / 2 - pad * 1.25; w += pad * 2; h += pad * 2.25;
       const ar = VB[2] / VB[3];
@@ -224,6 +276,7 @@
       if (w / h > ar) { const nh = w / ar; y -= (nh - h) / 2; h = nh; } else { const nw = h * ar; x -= (nw - w) / 2; w = nw; }
       target = [x, y, w, h];
     }
+    drawTowns();
     const svg = $('#map'), from = vbNow.slice(), t0 = performance.now(), dur = instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
     cancelAnimationFrame(vbAnim);
     const step = t => {
@@ -238,7 +291,7 @@
   function renderCrumbs() {
     const c = [`<button class="crumb" data-go="">Australia</button>`];
     if (view.state) c.push(`<span class="sep">›</span><button class="crumb" data-go="${view.state}">${esc(STATES[view.state].n)}</button>`);
-    if (view.lga) c.push(`<span class="sep">›</span><span class="crumb">${esc(view.lga)}</span>`);
+    if (view.lga) c.push(view.town ? `<span class="sep">›</span><button class="crumb" data-go="${view.state}" data-lga="${esc(view.lga)}">${esc(view.lga)}</button><span class="sep">›</span><span class="crumb">${esc(view.town.n)}</span>` : `<span class="sep">›</span><span class="crumb">${esc(view.lga)}</span>`);
     $('#crumbs').innerHTML = c.join('');
   }
 
@@ -284,6 +337,8 @@
     if (st === 'ACT') rows.push({ n: 'Access Canberra', u: 'https://www.accesscanberra.act.gov.au/', d: 'The ACT Government runs local services in every district.' }, { n: 'Access Canberra', tel: '13 22 81', d: 'Rates, bins, roads and local services.' });
     else if (c) { rows.push({ n: `${lga} council website`, u: c.u, d: `${host(c.u)} · phone numbers, opening hours and how to report a problem`, primary: true }); if (c.ph) rows.push({ n: 'Call the council', tel: c.ph, d: 'Main switchboard.' }); }
     else if (lga) rows.push({ n: `Find ${lga}'s website`, u: `https://duckduckgo.com/?q=${encodeURIComponent(lga + ' council site:gov.au')}`, d: 'A web search. Check the address ends in .gov.au.', search: true });
+    const dir = ((DIRS || {})[st] || {})[lga];
+    if (dir) rows.push({ n: `${lga} community directory`, u: dir.u, d: `The council's own list of local groups, clubs and services (${host(dir.u)}).` });
     if (st !== 'ACT' && STATE_COUNCILS[st]) rows.push({ n: STATE_COUNCILS[st][0], u: STATE_COUNCILS[st][1], d: 'The state list of every council and its contacts.' });
     return rows;
   }
@@ -306,6 +361,42 @@
     return `<h4>${st === 'ACT' ? 'Local services' : 'Your council'}</h4><ul class="links council">${councilRows(st, lga).map(rowHTML).join('')}</ul>` +
       `<h4>Community help</h4><ul class="links">${communityRows(st).map(rowHTML).join('')}</ul>`;
   }
+  // local groups and contacts from OpenStreetMap: each with its source
+  const KIND_ORDER = ['Neighbourhood house', 'Community centre', 'Library', "Men's shed", 'Service club', 'Food relief', 'Support service', 'Community hall', 'Police station', 'Council office'];
+  const osmUrl = id => `https://www.openstreetmap.org/${{ n: 'node', w: 'way', r: 'relation' }[id[0]]}/${id.slice(1)}`;
+  function placeHTML(p) {
+    const name = p.web && /^https:/.test(p.web) ? `<a href="${esc(p.web)}" target="_blank" rel="noopener nofollow">${esc(p.n)}</a>` : esc(p.n);
+    const bits = [];
+    if (p.ph) bits.push(`<a href="tel:${esc(p.ph.replace(/[^\d+]/g, ''))}">${esc(p.ph)}</a>`);
+    if (p.em) bits.push(`<a href="mailto:${esc(p.em)}">${esc(p.em)}</a>`);
+    if (p.fb && /^https:/.test(p.fb)) bits.push(`<a href="${esc(p.fb)}" target="_blank" rel="noopener nofollow">Facebook</a>`);
+    if (p.ig && /^https:/.test(p.ig)) bits.push(`<a href="${esc(p.ig)}" target="_blank" rel="noopener nofollow">Instagram</a>`);
+    if (p.web && !/^https:/.test(p.web)) bits.push(esc(host(p.web)));
+    bits.push(`<a class="src" href="${osmUrl(p.osm)}" target="_blank" rel="noopener nofollow" title="Where this came from">source</a>`);
+    return `<li><span class="lp-name">${name}</span><span class="tag">${esc(p.t)}</span>${p.addr ? `<small>${esc(p.addr)}${p.town && !view.town ? '' : ''}</small>` : p.town && !view.town ? `<small>${esc(p.town)}</small>` : ''}<span class="lp-bits">${bits.join(' · ')}</span></li>`;
+  }
+  function localBlock(places, where, st) {
+    const L = TOWNS[st] || {};
+    if (L.loading) return `<h4>Local groups and contacts</h4><p class="small muted">Loading…</p>`;
+    const sorted = places.slice().sort((a, b) => (KIND_ORDER.indexOf(a.t) - KIND_ORDER.indexOf(b.t)) || ((b.ph || b.web || b.fb ? 1 : 0) - (a.ph || a.web || a.fb ? 1 : 0)) || a.n.localeCompare(b.n));
+    const q = encodeURIComponent(`${where} ${STATES[st] ? STATES[st].n : ''} community groups`);
+    let h = `<h4>Local groups and contacts in ${esc(where)}</h4>`;
+    if (!sorted.length) h += `<p class="small muted">${L.failed ? 'Local contacts could not be loaded just now.' : `No local groups or contacts for ${esc(where)} are recorded in OpenStreetMap yet.`}</p>`;
+    else {
+      const first = sorted.slice(0, 12), rest = sorted.slice(12);
+      h += `<ul class="local">${first.map(placeHTML).join('')}</ul>`;
+      if (rest.length) h += `<details class="more-local"><summary>Show ${rest.length} more</summary><ul class="local">${rest.map(placeHTML).join('')}</ul></details>`;
+    }
+    h += `<p class="small muted src-note">From OpenStreetMap, the open map anyone can edit${L.updated ? `, checked ${esc(new Date(L.updated).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))}` : ''}. Details can be out of date, so check before you go.</p>`;
+    h += `<h4>Find more</h4><ul class="links search-links">` +
+      `<li><a href="https://duckduckgo.com/?q=${q}" target="_blank" rel="noopener">Search the web for groups in ${esc(where)}<small>A web search, not a checked list.</small></a></li>` +
+      `<li><a href="https://www.facebook.com/search/groups/?q=${encodeURIComponent(where + ' ' + (st || ''))}" target="_blank" rel="noopener">Search Facebook groups for ${esc(where)}<small>Local community pages often live here. Check a page is genuine before sharing details.</small></a></li></ul>`;
+    return h;
+  }
+  const townsBlock = (st, lga) => {
+    const ts = townsOf(st, lga); if (!ts.length) return '';
+    return `<h4>Towns and places in ${esc(lga)} · ${ts.length}</h4><div class="lga-list towns">${ts.map(t => `<button class="lga k-${t.k}" data-go="${st}" data-lga="${esc(lga)}" data-town="${esc(t.n)}">${esc(t.n)}</button>`).join('')}</div>`;
+  };
   const pdfBtn = where => `<button class="pdf-btn" data-pdf="1" type="button"><span aria-hidden="true">⤓</span> Download a help sheet for ${esc(where)} <small>PDF, made fresh with the latest news</small></button>`;
   function bars(pairs) {
     const max = Math.max(1, ...pairs.map(p => p[1]));
@@ -316,7 +407,7 @@
   /* ---------- scope panel (gets deeper with place and depth) ---------- */
   function renderScope() {
     const p = $('#scope'), all = FEED.items || [], D = view.depth;
-    const key = `${view.state}|${view.lga}|${D}`;
+    const key = `${view.state}|${view.lga}|${view.town ? view.town.n : ''}|${D}|${(TOWNS[view.state] || {}).updated || ''}`;
     let h = '';
     if (!view.state) {
       const wk = all.filter(x => within(x, 7));
@@ -342,12 +433,23 @@
         h += `<h4>${view.state} by type · 7 days</h4><div class="bars">${bars(Object.entries(cats).sort((a, b) => b[1] - a[1]))}</div>
           <p class="small muted mono">Tagged when a headline matches the state name, its abbreviation or a major city, or names a council.</p>`;
       }
+    } else if (view.town) {
+      const S = STATES[view.state], t = view.town, L = local(view.state, view.lga);
+      const re = new RegExp(`\\b${t.n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+      const news = all.filter(x => re.test(x.t) && (inState(x, view.state) || (x.states || []).length === 0)).slice(0, 6);
+      const kinds = { city: 'City', town: 'Town', village: 'Village' };
+      h = `<span class="kick">${esc(view.lga)} · ${esc(S.n)}</span><h3 class="title">${esc(t.n)}</h3>
+        <p>${kinds[t.k]} in ${esc(view.lga)}${t.pop ? `, home to about <b>${t.pop.toLocaleString('en-AU')}</b> people <span class="muted small">(${esc(t.popSrc)})</span>` : ''}.</p>
+        <ul class="links">${t.wp ? `<li><a href="${esc(safe(t.wp))}" target="_blank" rel="noopener">About ${esc(t.n)} on Wikipedia<small>en.wikipedia.org</small></a></li>` : ''}${t.web && /^https:/.test(t.web) ? `<li><a href="${esc(t.web)}" target="_blank" rel="noopener nofollow">${esc(t.n)} community website<small>${esc(host(t.web))} · recorded in OpenStreetMap</small></a></li>` : ''}</ul>
+        ${pdfBtn(t.n)}` + localBlock(L.places.filter(p => p.town === t.n), t.n, view.state) +
+        `<h4>News mentioning ${esc(t.n)}</h4><ol class="feed compact">${list(news, `No current news mentions ${t.n}. That's good.`)}</ol>` +
+        councilContacts(view.state, view.lga) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
     } else {
       const S = STATES[view.state], mine = all.filter(x => inLga(x, view.state, view.lga)), isACT = view.state === 'ACT';
       const q = encodeURIComponent(`${view.lga} ${isACT ? 'ACT' : 'council'} site:gov.au`);
       h = `<span class="kick">${esc(S.n)}</span><h3 class="title">${esc(view.lga)}</h3>
         <p>${mine.length ? `${mine.length} report${mine.length === 1 ? ' names' : 's name'} this ${isACT ? 'district' : 'council'} in the last 30 days.` : `No news names this ${isACT ? 'district' : 'council'} right now. That's good.`} Local risks usually come from national companies and fake messages.</p>
-        ${pdfBtn(view.lga)}` + councilContacts(view.state, view.lga) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
+        ${pdfBtn(view.lga)}` + townsBlock(view.state, view.lga) + councilContacts(view.state, view.lga) + localBlock(local(view.state, view.lga).places, view.lga, view.state) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
       if (D >= 2) h += `<h4>Reports naming ${esc(view.lga)}</h4><ol class="feed compact">${list(mine.slice(0, 8), 'None in the last 30 days.')}</ol><h4>Latest in ${esc(S.n)}</h4><ol class="feed compact">${list(all.filter(x => inState(x, view.state)).slice(0, 4), 'No state reports yet.')}</ol><h4>${esc(S.n)} services</h4>${stateLinks(view.state)}`;
       if (D >= 3) h += `<h4>Matching</h4><p class="small mono muted">A report is tied to ${esc(view.lga)} when its headline says "${esc(view.lga.replace(/^Greater /, ''))} council", "city council" or "shire". Scanned across ${(FEED.items || []).length} items from ${(FEED.sources || []).length} sources.</p>`;
     }
@@ -480,8 +582,8 @@
       if (f.status === 'fulfilled') FEED = f.value;
       if (inc.status === 'fulfilled') INC = inc.value;
       if (cn.status === 'fulfilled') COUNCILS = cn.value.councils || COUNCILS;
-      const st = view.state, lga = view.lga, S = st && STATES[st];
-      const place = lga ? `${lga}, ${S.n}` : st ? S.n : 'Australia';
+      const st = view.state, lga = view.lga, S = st && STATES[st], town = view.town;
+      const place = town ? `${town.n}, ${lga}, ${S.n}` : lga ? `${lga}, ${S.n}` : st ? S.n : 'Australia';
       const all = FEED.items || [], now = new Date();
       const lv = levelOf(st ? scoped(all) : all), L = LEVELS[st && lv < levelOf(all) ? Math.max(lv, 1) : lv];
       const B = [];
@@ -495,6 +597,19 @@
         if (!lga && st !== 'ACT') B.push({ p: 'Pick your council on the map at mahda.com.au/cyber to add its own website and phone number to this sheet.' });
         cr.forEach(r => B.push(r.tel ? { link: `${r.n}: ${r.tel}`, url: 'tel:' + r.tel.replace(/\s/g, ''), d: r.d, showUrl: false } : { link: r.n, url: r.u, d: r.search ? r.d : r.d }));
         B.push({ small: 'Councils never text you a payment link. Pay rates and fines only through the council\'s own website.' });
+        if (lga) {
+          const where = town ? town.n : lga, L = local(st, lga);
+          const ps = (town ? L.places.filter(p => p.town === town.n) : L.places).slice().sort((a, b) => (KIND_ORDER.indexOf(a.t) - KIND_ORDER.indexOf(b.t)) || a.n.localeCompare(b.n)).slice(0, 30);
+          B.push({ h2: `Local groups and contacts in ${where}` });
+          if (town && town.pop) B.push({ p: `${town.n} is home to about ${town.pop.toLocaleString('en-AU')} people (${town.popSrc}).` });
+          if (ps.length) ps.forEach(p => {
+            const d = [p.t, p.addr, p.ph && 'Phone ' + p.ph, p.em, p.fb && 'Facebook page listed'].filter(Boolean).join(' · ');
+            const u = p.web && /^https:/.test(p.web) ? p.web : p.fb && /^https:/.test(p.fb) ? p.fb : osmUrl(p.osm);
+            B.push({ link: p.n, url: u, d, showUrl: false });
+          });
+          else B.push({ p: `No local groups or contacts for ${where} are recorded in OpenStreetMap yet. The council's website and the help lines below can point you to local groups.` });
+          B.push({ small: 'Local groups and contacts come from OpenStreetMap, the open map anyone can edit. Details can be out of date, so check before you go.' });
+        }
       }
       B.push({ h2: 'Free help and where to report' });
       communityRows(st).forEach(r => B.push(r.tel ? { link: `${r.n}: ${r.tel}`, url: 'tel:' + r.tel.replace(/\s/g, ''), d: r.d, showUrl: false } : { link: r.n, url: r.u, d: r.d }));
@@ -508,9 +623,9 @@
         B.push({ h2: `Recent hacks and breaches${st ? ` affecting ${S.n}` : ''}` });
         incs.forEach(i => B.push({ link: `${i.org} (${new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}, ${i.sev})`, url: i.src, d: i.what, showUrl: false }));
       }
-      const local = (lga ? all.filter(x => inLga(x, st, lga)) : st ? all.filter(x => inState(x, st)) : all.slice().sort((a, b) => (b.sev - a.sev) || (b.ts - a.ts))).filter(x => kindOf(x) !== 'social').slice(0, 8);
+      const local2 = (lga ? all.filter(x => inLga(x, st, lga)) : st ? all.filter(x => inState(x, st)) : all.slice().sort((a, b) => (b.sev - a.sev) || (b.ts - a.ts))).filter(x => kindOf(x) !== 'social').slice(0, 8);
       B.push({ h2: lga ? `News naming ${lga}` : st ? `Latest news in ${S.n}` : 'Most serious news this week' });
-      if (local.length) local.forEach(x => B.push({ link: x.t, url: x.url, d: `${x.pub} · ${ago(x.ts)}`, showUrl: false }));
+      if (local2.length) local2.forEach(x => B.push({ link: x.t, url: x.url, d: `${x.pub} · ${ago(x.ts)}`, showUrl: false }));
       else B.push({ p: lga ? `No news names ${lga} right now. Local risks usually come from national companies and fake messages.` : 'No reports right now.' });
       B.push({ gap: 8 }, { rule: true }, { small: 'Made by Cyber Watch, a community dashboard by Mahda Greene. It is not a government service. Headlines are each publisher\'s claims and tags are automatic. Check before you act, and always contact organisations using details from their own website or your card or bill. The live version is at https://mahda.com.au/cyber/' });
       const pad = n => String(n).padStart(2, '0');
@@ -521,7 +636,7 @@
       a.download = `cyber-help-${slug(place) || 'australia'}-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.pdf`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      track('download_pdf', { place: place.slice(0, 80), state: st || 'AU', council: lga || '(none)' });
+      track('download_pdf', { place: place.slice(0, 80), state: st || 'AU', council: lga || '(none)', town: town ? town.n : '(none)' });
       btn.innerHTML = label; btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 2500);
     } catch (e) {
       console.warn(e); btn.textContent = 'Could not make the sheet. Try again.';
@@ -538,7 +653,7 @@
     if (a) { const tp = a.closest('.tp'); track('open_link', { link_domain: host(a.href), link_area: tp ? tp.dataset.panel : (a.closest('.ticker') ? 'ticker' : 'other'), link_text: (a.textContent || '').trim().slice(0, 80) }); return; }
     const b = e.target.closest('[data-go],[data-cat]'); if (!b) return;
     if (b.dataset.cat) { view.cat = b.dataset.cat; view.limit = 20; renderChips(); renderFeed(); track('filter_feed', { category: view.cat }); return; }
-    go(b.dataset.go, b.dataset.lga);
+    go(b.dataset.go, b.dataset.lga, b.dataset.town);
     if (b.dataset.lga && matchMedia('(max-width:760px)').matches) $('.ov-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('#more-btn').addEventListener('click', () => { setDepth(2); setTab('incidents'); });
@@ -555,8 +670,8 @@
   $('#raw-q').addEventListener('input', e => { view.rawq = e.target.value; renderTech(); });
   $('#more').addEventListener('click', () => { view.limit += 20; renderFeed(); });
   window.addEventListener('hashchange', () => {
-    const prev = [view.state, view.lga]; readHash(); render(); zoomTo(false);
-    if (view.state && (view.state !== prev[0] || view.lga !== prev[1])) track('select_place', { state: view.state, council: view.lga || '(none)' });
+    const prev = [view.state, view.lga, view.town && view.town.n]; readHash(); render(); zoomTo(false);
+    if (view.state && (view.state !== prev[0] || view.lga !== prev[1] || (view.town && view.town.n) !== prev[2])) track('select_place', { state: view.state, council: view.lga || '(none)', town: view.town ? view.town.n : '(none)' });
   });
 
   /* ---------- reveal on scroll ---------- */
