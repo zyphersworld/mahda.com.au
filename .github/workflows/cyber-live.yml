@@ -1,0 +1,86 @@
+name: Cyber watch live feed (loop)
+
+# Keeps mahda.com.au/cyber/ close to real time. One job runs for about 5h40m,
+# rebuilding the feed about every 2 minutes and force-pushing it as a single
+# commit to the `cyber-live` branch (so main's history and GitHub Pages builds
+# aren't touched). The page reads it from raw.githubusercontent.com.
+# When the job ends it starts the next one; the hourly schedule restarts the
+# loop if anything ever breaks the chain.
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/cyber-live.yml'
+      - 'cyber/scripts/**'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: cyber-live
+  cancel-in-progress: false
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      FEED_PATH: ${{ github.workspace }}/live/feed.json
+      INTERVAL: '120'
+      RUN_MINUTES: '340'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: cyber
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Rebuild and publish every 2 minutes
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          mkdir -p live
+          REMOTE="https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          # start from the newest copy: the live branch if it exists, else main's
+          if curl -fsS "https://raw.githubusercontent.com/${REPO}/cyber-live/feed.json?t=$(date +%s)" -o live/feed.json; then
+            echo "Seeded from cyber-live branch"
+          else
+            cp cyber/data/feed.json live/feed.json
+            echo "Seeded from main"
+          fi
+          end=$(( $(date +%s) + RUN_MINUTES * 60 ))
+          n=0
+          while [ "$(date +%s)" -lt "$end" ]; do
+            n=$((n+1)); t0=$(date +%s)
+            if node cyber/scripts/build-feed.mjs; then
+              pub=$(mktemp -d)
+              cp live/feed.json "$pub/feed.json"
+              printf '# cyber-live\nMachine-written feed for mahda.com.au/cyber/. Rebuilt about every 2 minutes; only the latest commit is kept.\n' > "$pub/README.md"
+              (
+                cd "$pub"
+                git init -q -b cyber-live
+                git -c user.name="feed-bot" -c user.email="feed-bot@users.noreply.github.com" add -A
+                git -c user.name="feed-bot" -c user.email="feed-bot@users.noreply.github.com" commit -qm "live feed $(date -u +%FT%TZ)"
+                git push -q --force "$REMOTE" cyber-live:cyber-live
+              ) && echo "[$n] published $(date -u +%T)" || echo "[$n] push failed"
+              rm -rf "$pub"
+            else
+              echo "[$n] build failed; keeping the last published feed"
+            fi
+            took=$(( $(date +%s) - t0 ))
+            [ "$took" -lt "$INTERVAL" ] && sleep $(( INTERVAL - took ))
+          done
+          echo "Loop finished after $n rounds"
+
+      - name: Start the next loop
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run cyber-live.yml --ref main -R "${{ github.repository }}" || echo "Could not chain; the hourly schedule will restart it."

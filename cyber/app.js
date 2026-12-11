@@ -5,7 +5,7 @@
    (Australia > state > council) decide how much is shown. */
 (() => {
   'use strict';
-  const POLL_MS = 2 * 60 * 1000, DAY = 864e5, VB = [0, 0, 760, 700];
+  const POLL_MS = 60 * 1000, LIVE = 'https://raw.githubusercontent.com/zyphersworld/mahda.com.au/cyber-live/feed.json', DAY = 864e5, VB = [0, 0, 760, 700];
   const STATES = {
     NSW: { n: 'New South Wales', police: 'https://www.police.nsw.gov.au/', privacy: ['Information and Privacy Commission NSW', 'https://www.ipc.nsw.gov.au/data-breach-support'] },
     VIC: { n: 'Victoria', police: 'https://www.police.vic.gov.au/', privacy: ['Office of the Victorian Information Commissioner', 'https://ovic.vic.gov.au/'] },
@@ -52,14 +52,26 @@
   const go = (st, lga) => { location.hash = st ? '/' + st.toLowerCase() + (lga ? '/' + slug(lga) : '') : '/'; };
 
   /* ---------- data ---------- */
+  // Newest of the live branch copy (rebuilt about every 2 minutes) and the site copy.
+  async function getFeed() {
+    const opts = { cache: 'no-store' };
+    const [a, b] = await Promise.allSettled([
+      fetch(LIVE + '?t=' + Date.now(), opts).then(r => r.ok ? r.json() : Promise.reject(r.status)),
+      fetch('data/feed.json?t=' + Date.now(), opts).then(r => r.ok ? r.json() : Promise.reject(r.status))]);
+    const ok = [a, b].filter(x => x.status === 'fulfilled' && x.value && x.value.items).map(x => x.value);
+    if (!ok.length) throw new Error('feed unavailable');
+    ok.sort((x, y) => Date.parse(y.updated || 0) - Date.parse(x.updated || 0));
+    ok[0]._via = ok[0] === (a.value || null) ? 'live' : 'site';
+    return ok[0];
+  }
   const getJSON = async p => { const r = await fetch(p + (p.includes('feed') ? '?t=' + Date.now() : ''), { cache: 'no-store' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
   async function load(first) {
     try {
       if (first) {
-        [FEED, LGAS, SVC, INC, MAP] = await Promise.all(['data/feed.json', 'data/lgas.json', 'data/services.json', 'data/incidents.json', 'data/map.json'].map(getJSON));
+        [FEED, LGAS, SVC, INC, MAP] = await Promise.all([getFeed(), ...['data/lgas.json', 'data/services.json', 'data/incidents.json', 'data/map.json'].map(getJSON)]);
         drawMap(); readHash(); setDepth(view.depth, true); setTab(view.tab, true); render(); zoomTo(true);
       } else {
-        const f = await getJSON('data/feed.json');
+        const f = await getFeed();
         if (f.updated !== FEED.updated) { FEED = f; render(); }
       }
     } catch (e) { $('#updated').textContent = 'could not load data'; console.error(e); }
@@ -335,7 +347,7 @@
     $('#pipeline').innerHTML = [
       ['last build', FEED.updated ? new Date(FEED.updated).toISOString().replace('.000', '') : '—'],
       ['age', FEED.updated ? ago(Date.parse(FEED.updated)) : '—'],
-      ['schedule', 'GitHub Actions, :15 and :45 UTC'], ['client poll', '120 s while visible'],
+      ['schedule', 'GitHub Actions loop, rebuilt about every 2 min'], ['served from', FEED._via === 'live' ? 'cyber-live branch (raw.githubusercontent.com)' : 'site copy (data/feed.json)'], ['client poll', '60 s while visible'],
       ['sources ok', `${ok}/${(FEED.sources || []).length}`], ['items held', `${all.length} (30-day window)`],
       ['data', '<a href="data/feed.json" target="_blank">feed.json</a> · <a href="data/services.json" target="_blank">services.json</a> · <a href="data/lgas.json" target="_blank">lgas.json</a>'],
     ].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'data' ? v : esc(v)}</dd>`).join('');
