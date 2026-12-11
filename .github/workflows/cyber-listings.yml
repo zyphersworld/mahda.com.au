@@ -32,15 +32,7 @@ jobs:
       - name: Council community listings
         run: node cyber/scripts/build-listings.mjs
         env:
-          LISTINGS_DEBUG_DIR: /tmp/listings-debug
-      - name: Keep sample pages for checking the parser
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: listings-debug
-          path: /tmp/listings-debug
-          retention-days: 2
-          if-no-files-found: ignore
+          LISTINGS_DEBUG_DIR: log
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
