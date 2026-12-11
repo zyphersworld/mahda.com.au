@@ -52,6 +52,8 @@ for (const r of rows) {
 }
 console.log('Class labels:', JSON.stringify(types));
 
+// Checked by hand where Wikidata has no website. Add more here if the log lists them.
+const EXTRA = { VIC: { Loddon: { u: 'https://www.loddon.vic.gov.au/' } } };
 const lgas = JSON.parse(await readFile(new URL('lgas.json', DIR), 'utf8'));
 const out = { source: 'Wikidata (CC0), official website (P856) and phone (P1329)', updated: new Date().toISOString(), councils: {} };
 let hit = 0, total = 0; const missing = [];
@@ -60,7 +62,7 @@ for (const [st, names] of Object.entries(lgas)) {
   out.councils[st] = {};
   for (const n of names) {
     total++;
-    const c = cand[st]?.[key(n)];
+    const c = cand[st]?.[key(n)] || EXTRA[st]?.[n];
     if (c) { hit++; out.councils[st][n] = { u: c.u, ...(c.ph ? { ph: c.ph } : {}) }; }
     else missing.push(`${st}: ${n}`);
   }
