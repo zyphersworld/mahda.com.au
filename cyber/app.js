@@ -381,7 +381,7 @@
     const sorted = places.slice().sort((a, b) => (KIND_ORDER.indexOf(a.t) - KIND_ORDER.indexOf(b.t)) || ((b.ph || b.web || b.fb ? 1 : 0) - (a.ph || a.web || a.fb ? 1 : 0)) || a.n.localeCompare(b.n));
     const q = encodeURIComponent(`${where} ${STATES[st] ? STATES[st].n : ''} community groups`);
     let h = `<h4>Local groups and contacts in ${esc(where)}</h4>`;
-    if (!sorted.length) h += `<p class="small muted">${L.failed ? 'Local contacts could not be loaded just now.' : `No local groups or contacts for ${esc(where)} are recorded in OpenStreetMap yet.`}</p>`;
+    if (!sorted.length) h += `<p class="small muted">${L.failed ? 'Local contacts could not be loaded just now.' : `No local groups or contacts for ${esc(where)} are recorded in OpenStreetMap yet. New ones are added every day.`}</p>`;
     else {
       const first = sorted.slice(0, 12), rest = sorted.slice(12);
       h += `<ul class="local">${first.map(placeHTML).join('')}</ul>`;
@@ -394,7 +394,8 @@
     return h;
   }
   const townsBlock = (st, lga) => {
-    const ts = townsOf(st, lga); if (!ts.length) return '';
+    const ts = townsOf(st, lga), T = TOWNS[st] || {};
+    if (!ts.length) return T.loading ? '' : `<h4>Towns and suburbs in ${esc(lga)}</h4><p class="small muted placeholder">Still being added. They'll appear here by themselves as the map data comes in.</p>`;
     return `<h4>Towns and places in ${esc(lga)} · ${ts.length}</h4><div class="lga-list towns">${ts.map(t => `<button class="lga k-${t.k}" data-go="${st}" data-lga="${esc(lga)}" data-town="${esc(t.n)}">${esc(t.n)}</button>`).join('')}</div>`;
   };
   const pdfBtn = where => `<button class="pdf-btn" data-pdf="1" type="button"><span aria-hidden="true">⤓</span> Download a help sheet for ${esc(where)} <small>PDF, made fresh with the latest news</small></button>`;
