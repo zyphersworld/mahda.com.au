@@ -1,10 +1,11 @@
 /* Australian Cyber Watch — mahda.com.au/cyber/
-   Static, dependency-free. Data comes from data/*.json; feed.json is rebuilt
-   by a GitHub Action every ~30 min and this page re-checks it every 5 min. */
+   Static and dependency-free. data/feed.json is rebuilt by a GitHub Action about
+   every 30 minutes; this page re-checks it every 2 minutes while open.
+   Three depths (Simple / Detailed / Technical) and three places
+   (Australia > state > council) decide how much is shown. */
 (() => {
   'use strict';
-  const POLL_MS = 5 * 60 * 1000;
-  const DAY = 864e5;
+  const POLL_MS = 2 * 60 * 1000, DAY = 864e5, VB = [0, 0, 760, 700];
   const STATES = {
     NSW: { n: 'New South Wales', police: 'https://www.police.nsw.gov.au/', privacy: ['Information and Privacy Commission NSW', 'https://www.ipc.nsw.gov.au/data-breach-support'] },
     VIC: { n: 'Victoria', police: 'https://www.police.vic.gov.au/', privacy: ['Office of the Victorian Information Commissioner', 'https://ovic.vic.gov.au/'] },
@@ -15,237 +16,365 @@
     NT:  { n: 'Northern Territory', police: 'https://pfes.nt.gov.au/' },
     ACT: { n: 'Australian Capital Territory', police: 'https://www.police.act.gov.au/' },
   };
-  const CAT_LABEL = { all: 'All', attack: 'Attacks', breach: 'Breaches', ransomware: 'Ransomware', ai: 'AI threats', scam: 'Scams', vuln: 'Vulnerabilities', outage: 'Outages', advisory: 'Official alerts' };
+  const CAT = { all: 'All', attack: 'Attacks', breach: 'Breaches', ransomware: 'Ransomware', ai: 'AI', scam: 'Scams', vuln: 'Vulnerabilities', outage: 'Outages', advisory: 'Official alerts' };
+  const LEVELS = [null,
+    { w: 'Normal', c: 'var(--ok)', s: 'Things are fairly quiet. Normal care is enough.' },
+    { w: 'Be careful', c: 'var(--warn)', s: 'There is more scam and hacking news than usual.' },
+    { w: 'Extra care', c: 'var(--high)', s: 'Several big hacks are in the news.' },
+    { w: 'High alert', c: 'var(--crit)', s: 'Australia is in a serious wave of cyber attacks.' }];
 
   const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const safeUrl = u => /^https:\/\//.test(u || '') ? u : '#';
+  const safe = u => /^https:\/\//.test(u || '') ? u : '#';
   const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const host = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return ''; } };
-  const ago = ts => {
-    const m = Math.round((Date.now() - ts) / 6e4);
-    if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
-    const h = Math.round(m / 60); if (h < 48) return h + ' h ago';
-    return Math.round(h / 24) + ' days ago';
-  };
+  const short = n => n.split(' – ')[0].replace(/\s*\(.*\)$/, '');
+  const ago = ts => { const m = Math.round((Date.now() - ts) / 6e4); if (m < 1) return 'just now'; if (m < 60) return m + 'm ago'; const h = Math.round(m / 60); if (h < 48) return h + 'h ago'; return Math.round(h / 24) + 'd ago'; };
+  const within = (x, d) => Date.now() - x.ts < d * DAY;
+  const listJoin = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const kindOf = x => x.kind || (x.official ? 'official' : 'news');
 
-  let FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] };
-  const view = { state: null, lga: null, cat: 'all', q: '', limit: 25, svcq: '' };
+  let FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
+  const view = { depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
+  let vbNow = VB.slice(), vbAnim = 0;
 
-  // ---------- routing: #/vic/warrnambool ----------
+  /* ---------- routing: #/vic/warrnambool ---------- */
   function readHash() {
     const [, st, lg] = location.hash.split('/');
     const S = (st || '').toUpperCase();
     view.state = STATES[S] ? S : null;
-    view.lga = null;
-    if (view.state && lg) view.lga = (LGAS[view.state] || []).find(n => slug(n) === lg) || null;
+    view.lga = view.state && lg ? (LGAS[view.state] || []).find(n => slug(n) === lg) || null : null;
   }
-  function go(st, lga) { location.hash = st ? '/' + st.toLowerCase() + (lga ? '/' + slug(lga) : '') : '/'; }
+  const go = (st, lga) => { location.hash = st ? '/' + st.toLowerCase() + (lga ? '/' + slug(lga) : '') : '/'; };
 
-  // ---------- data ----------
-  async function getJSON(p) {
-    const r = await fetch(p + (p.includes('feed') ? '?t=' + Date.now() : ''), { cache: 'no-store' });
-    if (!r.ok) throw new Error(p + ' ' + r.status); return r.json();
-  }
+  /* ---------- data ---------- */
+  const getJSON = async p => { const r = await fetch(p + (p.includes('feed') ? '?t=' + Date.now() : ''), { cache: 'no-store' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
   async function load(first) {
     try {
-      const jobs = [getJSON('data/feed.json')];
-      if (first) jobs.push(getJSON('data/lgas.json'), getJSON('data/services.json'), getJSON('data/incidents.json'));
-      const [f, l, s, i] = await Promise.all(jobs);
-      FEED = f; if (first) { LGAS = l; SVC = s; INC = i; readHash(); }
-      render();
-    } catch (e) {
-      $('#updated').textContent = 'could not load data';
-      console.error(e);
-    }
+      if (first) {
+        [FEED, LGAS, SVC, INC, MAP] = await Promise.all(['data/feed.json', 'data/lgas.json', 'data/services.json', 'data/incidents.json', 'data/map.json'].map(getJSON));
+        drawMap(); readHash(); setDepth(view.depth, true); render(); zoomTo(true);
+      } else {
+        const f = await getJSON('data/feed.json');
+        if (f.updated !== FEED.updated) { FEED = f; render(); }
+      }
+    } catch (e) { $('#updated').textContent = 'could not load data'; console.error(e); }
   }
 
-  // ---------- filters ----------
-  const within = (x, days) => Date.now() - x.ts < days * DAY;
+  /* ---------- scope helpers ---------- */
+  const inState = (x, s) => (x.states || []).includes(s);
+  const inLga = (x, s, l) => (x.councils || []).some(c => c.n === l && c.s === s);
   function scoped(items) {
     if (!view.state) return items;
-    return items.filter(x => {
-      if (view.lga) return (x.councils || []).some(c => c.n === view.lga && c.s === view.state);
-      return (x.states || []).includes(view.state);
-    });
+    return items.filter(x => view.lga ? inLga(x, view.state, view.lga) : inState(x, view.state));
+  }
+  function levelOf(items) {
+    const score = items.filter(x => within(x, 3)).reduce((a, x) => a + (x.sev || 1), 0);
+    return score >= 120 ? 4 : score >= 50 ? 3 : score >= 15 ? 2 : 1;
+  }
+  function topOrgs(items, n) {
+    const c = new Map();
+    for (const i of INC.items || []) if (within({ ts: Date.parse(i.date) }, 10)) c.set(i.org.replace(/\s*\(.*\)$/, ''), 5);
+    for (const x of items.filter(x => within(x, 7))) for (const o of x.orgs || []) {
+      const k = short(o); if (/ReportCyber|Scamwatch|IDCARE|OAIC|Pwned|Equifax|Experian|illion|myGov|IDMatch/.test(k)) continue;
+      c.set(k, (c.get(k) || 0) + 1);
+    }
+    return [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(e => e[0]);
   }
 
-  // ---------- render ----------
+  /* ---------- render all ---------- */
   function render() {
-    $('#updated').textContent = FEED.updated ? 'data ' + ago(Date.parse(FEED.updated)) : '—';
-    renderCrumbs(); renderKpis(); renderTiles(); renderScope(); renderIncidents();
-    renderChips(); renderFeed(); renderAI(); renderServices(); renderSources();
+    $('#updated').textContent = FEED.updated ? 'updated ' + ago(Date.parse(FEED.updated)) : '—';
+    renderTicker(); renderHero(); paintMap(); renderCrumbs(); renderScope(); renderIncidents();
+    renderServices(); renderWatch(); renderChips(); renderFeed(); renderAI();
+    if (view.depth === 3) renderTech();
+  }
+
+  function renderTicker() {
+    const items = (FEED.items || []).filter(x => kindOf(x) !== 'social').slice(0, 18);
+    const html = items.map(x => `<a href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a>`).join('');
+    const tr = $('#ticker'); if (tr.dataset.h !== html) { tr.innerHTML = html; tr.dataset.h = html; }
+  }
+
+  function renderHero() {
+    const all = FEED.items || [];
+    const items = scoped(all);
+    const lv = levelOf(view.state ? items : all);
+    const L = LEVELS[view.state && lv < levelOf(all) ? Math.max(lv, 1) : lv];
+    $('#where').textContent = view.lga || (view.state ? STATES[view.state].n : 'Australia');
+    $('#level-word').textContent = L.w; $('#level-word').style.color = L.c;
+    const fg = $('#g-fg'); fg.style.stroke = L.c; requestAnimationFrame(() => { fg.style.strokeDashoffset = String(157 - 157 * (lv / 4)); });
+    const orgs = topOrgs(all, 3);
+    let txt = esc(L.s);
+    if (orgs.length) txt += ` This week, criminals broke into <strong>${esc(listJoin(orgs))}</strong>.`;
+    txt += ' Scammers may now use stolen names, emails and phone numbers to send messages that look real.';
+    if (view.lga) txt = `Nothing in the news names <strong>${esc(view.lga)}</strong> right now. ` + 'The biggest risk is still the national wave of hacks, so watch for fake messages.';
+    else if (view.state) { const n = items.filter(x => within(x, 7)).length; txt = `<strong>${n}</strong> report${n === 1 ? '' : 's'} mention ${esc(STATES[view.state].n)} this week. ` + txt; }
+    $('#plain').innerHTML = txt;
+  }
+
+  /* ---------- map ---------- */
+  function drawMap() {
+    const g = $('#states'), lab = $('#labels');
+    const order = ['WA', 'NT', 'SA', 'QLD', 'NSW', 'VIC', 'TAS', 'ACT'];
+    g.innerHTML = order.map(s => `<path class="st" data-st="${s}" d="${MAP[s].d}" tabindex="0" role="button" aria-label="${esc(STATES[s].n)}"></path>`).join('');
+    lab.innerHTML = order.filter(s => s !== 'ACT').map(s => { const [x, y] = MAP[s].c; return `<text class="st-label" data-st="${s}" x="${x}" y="${y}">${s}<tspan class="n" x="${x}" dy="16"></tspan></text>`; }).join('');
+    const tip = $('#tip'), stage = $('.map-stage');
+    g.addEventListener('pointermove', e => {
+      const p = e.target.closest('.st'); if (!p) { tip.hidden = true; return; }
+      const s = p.dataset.st, n = (FEED.items || []).filter(x => within(x, 7) && inState(x, s)).length;
+      const r = stage.getBoundingClientRect();
+      tip.innerHTML = `<b>${esc(STATES[s].n)}</b>${n} report${n === 1 ? '' : 's'} this week`;
+      tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false;
+    });
+    g.addEventListener('pointerleave', () => { tip.hidden = true; });
+    g.addEventListener('click', e => { const p = e.target.closest('.st'); if (p) go(p.dataset.st); });
+    g.addEventListener('keydown', e => { const p = e.target.closest('.st'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(p.dataset.st); } });
+    $('#map-back').addEventListener('click', () => go(''));
+  }
+  function paintMap() {
+    const wk = (FEED.items || []).filter(x => within(x, 7));
+    const counts = Object.fromEntries(Object.keys(STATES).map(s => [s, wk.filter(x => inState(x, s)).length]));
+    const max = Math.max(1, ...Object.values(counts));
+    for (const p of $$('.st')) {
+      const s = p.dataset.st, a = counts[s] / max;
+      p.style.fill = `color-mix(in srgb, var(--crit) ${Math.round(8 + a * 62)}%, var(--panel2))`;
+      p.classList.toggle('sel', view.state === s);
+      p.classList.toggle('dim', !!view.state && view.state !== s);
+    }
+    for (const t of $$('.st-label')) { t.querySelector('.n').textContent = counts[t.dataset.st] || ''; t.classList.toggle('dim', !!view.state && view.state !== t.dataset.st); }
+    const hot = Object.entries(counts).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    $('#pings').innerHTML = view.state ? '' : hot.map(([s], i) => { const [x, y] = MAP[s].c; return `<circle class="ping" cx="${x}" cy="${y - 26}" r="4"/><circle class="ping-ring" cx="${x}" cy="${y - 26}" r="6" style="animation-delay:${i * .6}s"/>`; }).join('');
+    $('#map-back').hidden = !view.state;
+  }
+  function zoomTo(instant) {
+    let target = VB;
+    if (view.state) {
+      let [x, y, w, h] = MAP[view.state].bbox;
+      const pad = Math.max(w, h) * (view.state === 'ACT' ? 1.6 : 0.22);
+      x -= pad; y -= pad; w += pad * 2; h += pad * 2;
+      const ar = VB[2] / VB[3];
+      if (w / h > ar) { const nh = w / ar; y -= (nh - h) / 2; h = nh; } else { const nw = h * ar; x -= (nw - w) / 2; w = nw; }
+      target = [x, y, w, h];
+    }
+    const svg = $('#map'), from = vbNow.slice(), t0 = performance.now(), dur = instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
+    cancelAnimationFrame(vbAnim);
+    const step = t => {
+      const k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 4);
+      vbNow = from.map((v, i) => v + (target[i] - v) * e);
+      svg.setAttribute('viewBox', vbNow.map(v => v.toFixed(1)).join(' '));
+      if (k < 1) vbAnim = requestAnimationFrame(step);
+    };
+    vbAnim = requestAnimationFrame(step);
   }
 
   function renderCrumbs() {
-    $('#crumb-state').innerHTML = view.state ? `<span class="sep">›</span> <button class="crumb" data-go="${view.state}">${esc(STATES[view.state].n)}</button>` : '';
-    $('#crumb-lga').innerHTML = view.lga ? `<span class="sep">›</span> <span class="crumb">${esc(view.lga)}</span>` : '';
+    const c = [`<button class="crumb" data-go="">Australia</button>`];
+    if (view.state) c.push(`<span class="sep">›</span><button class="crumb" data-go="${view.state}">${esc(STATES[view.state].n)}</button>`);
+    if (view.lga) c.push(`<span class="sep">›</span><span class="crumb">${esc(view.lga)}</span>`);
+    $('#crumbs').innerHTML = c.join('');
   }
 
-  function levelOf(items) {
-    const recent = items.filter(x => within(x, 3));
-    const score = recent.reduce((a, x) => a + (x.sev || 1), 0);
-    const lv = score >= 60 ? 4 : score >= 30 ? 3 : score >= 10 ? 2 : 1;
-    return { lv, score, name: ['', 'Guarded', 'Elevated', 'High', 'Severe'][lv] };
-  }
-
-  function renderKpis() {
-    const all = FEED.items || [];
-    const items = scoped(all);
-    const L = levelOf(view.state ? items : all);
-    const el = $('#level'); el.textContent = L.name; el.className = 'big lv-' + L.lv;
-    $('#level-bar').style.width = Math.min(100, L.lv * 25) + '%';
-    $('#k-24').textContent = items.filter(x => within(x, 1)).length;
-    $('#k-breach').textContent = items.filter(x => within(x, 7) && (x.cats || []).some(c => c === 'breach' || c === 'ransomware')).length;
-    $('#k-ai').textContent = items.filter(x => within(x, 14) && x.ai).length;
-    $('#k-adv').textContent = items.filter(x => within(x, 7) && x.official).length;
-  }
-
-  function renderTiles() {
-    const wk = (FEED.items || []).filter(x => within(x, 7));
-    const counts = Object.fromEntries(Object.keys(STATES).map(s => [s, wk.filter(x => (x.states || []).includes(s)).length]));
-    const max = Math.max(1, ...Object.values(counts));
-    $('#tilemap').innerHTML = Object.keys(STATES).map(s => {
-      const a = counts[s] / max;
-      const bg = `color-mix(in srgb, var(--crit) ${Math.round(a * 45)}%, var(--panel2))`;
-      return `<button role="listitem" class="tile t-${s}${view.state === s ? ' sel' : ''}" data-go="${s}" style="background:${bg}" aria-label="${esc(STATES[s].n)}, ${counts[s]} items this week"><b>${s}</b><span>${counts[s]} this week</span></button>`;
-    }).join('');
-  }
-
-  function feedItem(x) {
-    const tags = (x.cats || []).filter(c => c !== 'general').slice(0, 3).map(c => `<span class="tag ${c === 'attack' ? 'breach' : c}">${esc(CAT_LABEL[c] || c)}</span>`).join('');
+  /* ---------- feed item templates ---------- */
+  function item(x) {
+    const tags = (x.cats || []).filter(c => c !== 'general' && CAT[c]).slice(0, 3).map(c => `<span class="tag ${c}">${esc(CAT[c])}</span>`).join('');
     const st = (x.states || []).map(s => `<span class="tag">${s}</span>`).join('');
     const cn = (x.councils || []).map(c => `<span class="tag">${esc(c.n)}</span>`).join('');
-    return `<li class="sev${x.sev || 1}"><a class="t" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a>
-      <div class="meta">${x.official ? '<span class="tag official">Official</span>' : ''}<span>${esc(x.pub)}</span><span>· ${ago(x.ts)}</span>${tags}${st}${cn}</div></li>`;
+    const k = kindOf(x);
+    return `<li class="s${x.sev || 1}"><div><a class="t" href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${k === 'video' ? '▶ ' : ''}${esc(x.t)}</a>
+      <div class="meta">${k === 'official' ? '<span class="tag official">Official</span>' : ''}<span>${esc(x.pub)}</span><span>· ${ago(x.ts)}</span>${tags}${st}${cn}</div></div></li>`;
   }
-  const list = (items, empty) => items.length ? items.map(feedItem).join('') : `<li class="empty">${esc(empty)}</li>`;
-
-  function linksFor(state) {
-    const svc = SVC.groups.flatMap(g => g.items).filter(i => (i.s || []).includes(state));
-    const S = STATES[state];
-    const rows = svc.map(i => `<li><a href="${esc(safeUrl(i.u))}" target="_blank" rel="noopener">${esc(i.n)}</a> <span class="muted small">${esc(i.d)}</span></li>`);
-    rows.push(`<li><a href="${esc(S.police)}" target="_blank" rel="noopener">${esc(S.n)} Police</a> <span class="muted small">Non-urgent help; cybercrime goes to ReportCyber.</span></li>`);
-    if (S.privacy) rows.push(`<li><a href="${esc(S.privacy[1])}" target="_blank" rel="noopener">${esc(S.privacy[0])}</a> <span class="muted small">State government privacy complaints.</span></li>`);
-    return `<ul class="links">${rows.join('')}</ul>`;
+  const list = (items, empty) => items.length ? items.map(item).join('') : `<li class="empty">${esc(empty)}</li>`;
+  const stat = (n, label) => `<div class="stat"><b data-count="${n}">0</b><span>${esc(label)}</span></div>`;
+  function countUp(root) {
+    for (const el of root.querySelectorAll('[data-count]')) {
+      const end = +el.dataset.count, t0 = performance.now();
+      const f = t => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    }
   }
+  function stateLinks(s) {
+    const S = STATES[s];
+    const rows = SVC.groups.flatMap(g => g.items).filter(i => (i.s || []).includes(s)).map(i => [i.n, i.u, i.d]);
+    rows.push([S.n + ' Police', S.police, 'Non-urgent help. Report cybercrime at ReportCyber.']);
+    if (S.privacy) rows.push([S.privacy[0], S.privacy[1], 'Privacy complaints about state agencies.']);
+    return `<ul class="links">${rows.map(([n, u, d]) => `<li><a href="${esc(safe(u))}" target="_blank" rel="noopener">${esc(n)}<small>${esc(d)}</small></a></li>`).join('')}</ul>`;
+  }
+  function bars(pairs) {
+    const max = Math.max(1, ...pairs.map(p => p[1]));
+    return pairs.map(([k, v]) => `<div class="bar-row"><span>${esc(k)}</span><span class="tr"><span class="fl" data-w="${Math.round(v / max * 100)}"></span></span><span>${v}</span></div>`).join('');
+  }
+  const growBars = root => requestAnimationFrame(() => root.querySelectorAll('.fl').forEach(f => { f.style.width = f.dataset.w + '%'; }));
 
+  /* ---------- scope panel (gets deeper with place and depth) ---------- */
   function renderScope() {
-    const p = $('#scope-panel'); p.className = 'panel scope';
-    const all = FEED.items || [];
+    const p = $('#scope'), all = FEED.items || [], D = view.depth;
+    const key = `${view.state}|${view.lga}|${D}`;
+    let h = '';
     if (!view.state) {
-      const top = all.filter(x => within(x, 7)).sort((a, b) => (b.sev - a.sev) || (b.ts - a.ts)).slice(0, 6);
-      p.innerHTML = `<h2>Australia: what matters this week</h2>
-        <p class="muted small">Highest-severity items from the last 7 days. Choose a state for local detail and council views.</p>
-        <ol class="feed compact">${list(top, 'No items in the last 7 days yet.')}</ol>`;
-      return;
-    }
-    const S = STATES[view.state];
-    const stItems = all.filter(x => (x.states || []).includes(view.state));
-    const lgas = LGAS[view.state] || [];
-    const hot = new Set(all.flatMap(x => (x.councils || []).filter(c => c.s === view.state).map(c => c.n)));
-    const isACT = view.state === 'ACT';
-
-    if (view.lga) {
-      const mine = all.filter(x => (x.councils || []).some(c => c.n === view.lga && c.s === view.state));
-      const q = encodeURIComponent(`${view.lga} ${isACT ? 'Canberra' : 'council'} site:gov.au`);
-      p.innerHTML = `<h2>${esc(view.lga)} <span class="tag">${view.state}</span></h2>
-        <p class="muted small">${isACT ? 'The ACT has no local councils; the ACT Government runs local services for every district.' : 'Local council area.'} Most cyber threats hit people through national companies and government services, so council-specific reports are rare. Anything that names this council appears first.</p>
-        <div class="stats"><div><b>${mine.length}</b>items naming this ${isACT ? 'district' : 'council'}</div><div><b>${stItems.filter(x => within(x, 7)).length}</b>${view.state} items this week</div></div>
-        <h3>Reports naming ${esc(view.lga)}</h3>
-        <ol class="feed compact">${list(mine.slice(0, 10), 'Nothing in the last 30 days names this area. That is good news.')}</ol>
-        <h3>Latest across ${esc(S.n)}</h3>
-        <ol class="feed compact">${list(stItems.slice(0, 5), 'No state-tagged items yet.')}</ol>
-        <h3>Local accounts to keep safe</h3>
+      const wk = all.filter(x => within(x, 7));
+      h = `<span class="kick">Australia</span><h3 class="title">The national picture</h3>
+        <p>Most attacks hit big companies and government services that people use everywhere. Pick a state on the map to see local news.</p>
+        <div class="stats">${stat(all.filter(x => within(x, 1)).length, 'reports today')}${stat(wk.filter(x => (x.cats || []).some(c => /breach|attack|ransomware/.test(c))).length, 'hacks and breaches, 7 days')}${stat(all.filter(x => within(x, 14) && x.ai).length, 'AI threats, 14 days')}</div>`;
+      if (D >= 2) h += `<h4>Most serious this week</h4><ol class="feed compact">${list(wk.slice().sort((a, b) => (b.sev - a.sev) || (b.ts - a.ts)).slice(0, 5), 'Nothing yet this week.')}</ol>`;
+      if (D >= 3) h += `<h4>Reports by state · 7 days</h4><div class="bars">${bars(Object.keys(STATES).map(s => [s, wk.filter(x => inState(x, s)).length]).sort((a, b) => b[1] - a[1]))}</div>`;
+    } else if (!view.lga) {
+      const S = STATES[view.state], st = all.filter(x => inState(x, view.state)), lgas = LGAS[view.state] || [];
+      const hot = new Set(all.flatMap(x => (x.councils || []).filter(c => c.s === view.state).map(c => c.n)));
+      const isACT = view.state === 'ACT';
+      h = `<span class="kick">${view.state}</span><h3 class="title">${esc(S.n)}</h3>
+        <div class="stats">${stat(st.filter(x => within(x, 1)).length, 'reports today')}${stat(st.filter(x => within(x, 7)).length, 'this week')}${stat(hot.size, isACT ? 'districts named' : 'councils named')}</div>
+        <h4>${isACT ? 'Find your district' : 'Find your council'}</h4>
+        <input class="search lga-search" id="lga-q" type="search" placeholder="Type your ${isACT ? 'suburb district' : 'council'}…" aria-label="Find your council">
+        <div class="lga-list" id="lga-list">${lgas.map(n => `<button class="lga${hot.has(n) ? ' has' : ''}" data-go="${view.state}" data-lga="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+      if (D >= 2) h += `<h4>Latest in ${esc(S.n)}</h4><ol class="feed compact">${list(st.slice(0, 5), 'No reports name this state in the last 30 days.')}</ol><h4>State services and help</h4>${stateLinks(view.state)}`;
+      if (D >= 3) {
+        const wk = st.filter(x => within(x, 7)), cats = {};
+        for (const x of wk) for (const c of x.cats || []) if (CAT[c]) cats[CAT[c]] = (cats[CAT[c]] || 0) + 1;
+        h += `<h4>${view.state} by type · 7 days</h4><div class="bars">${bars(Object.entries(cats).sort((a, b) => b[1] - a[1]))}</div>
+          <p class="small muted mono">Tagged when a headline matches the state name, its abbreviation or a major city, or names a council.</p>`;
+      }
+    } else {
+      const S = STATES[view.state], mine = all.filter(x => inLga(x, view.state, view.lga)), isACT = view.state === 'ACT';
+      const q = encodeURIComponent(`${view.lga} ${isACT ? 'ACT' : 'council'} site:gov.au`);
+      h = `<span class="kick">${esc(S.n)}</span><h3 class="title">${esc(view.lga)}</h3>
+        <p>${mine.length ? `${mine.length} report${mine.length === 1 ? ' names' : 's name'} this ${isACT ? 'district' : 'council'} in the last 30 days.` : `No news names this ${isACT ? 'district' : 'council'} right now. That's good.`} Local risks usually come from national companies and fake messages.</p>
+        <h4>Stay safe locally</h4>
         <ul class="links">
-          <li>Council rates, pet registration, parking and permit portals. <a href="https://duckduckgo.com/?q=${q}" target="_blank" rel="noopener">Find ${esc(view.lga)}'s official website</a> <span class="muted small">(a web search; check the address ends in .gov.au)</span></li>
-          <li>Councils never ask for passwords or card numbers by text. Treat rate-notice texts with links as suspect and pay through the council's own site.</li>
-        </ul>
-        <h3>${esc(S.n)} services</h3>${linksFor(view.state)}`;
-      return;
+          <li><a href="https://duckduckgo.com/?q=${q}" target="_blank" rel="noopener">Find ${esc(view.lga)}'s real website<small>A web search. Check the address ends in .gov.au.</small></a></li>
+          <li><a href="https://www.scamwatch.gov.au/" target="_blank" rel="noopener">Councils won't text you a payment link<small>Pay rates and fines through the council's own site. Report fakes to Scamwatch.</small></a></li>
+        </ul>`;
+      if (D >= 2) h += `<h4>Reports naming ${esc(view.lga)}</h4><ol class="feed compact">${list(mine.slice(0, 8), 'None in the last 30 days.')}</ol><h4>Latest in ${esc(S.n)}</h4><ol class="feed compact">${list(all.filter(x => inState(x, view.state)).slice(0, 4), 'No state reports yet.')}</ol><h4>${esc(S.n)} services</h4>${stateLinks(view.state)}`;
+      if (D >= 3) h += `<h4>Matching</h4><p class="small mono muted">A report is tied to ${esc(view.lga)} when its headline says "${esc(view.lga.replace(/^Greater /, ''))} council", "city council" or "shire". Scanned across ${(FEED.items || []).length} items from ${(FEED.sources || []).length} sources.</p>`;
     }
-
-    p.innerHTML = `<h2>${esc(S.n)}</h2>
-      <div class="stats">
-        <div><b>${stItems.filter(x => within(x, 1)).length}</b>items, 24h</div>
-        <div><b>${stItems.filter(x => within(x, 7)).length}</b>items, 7d</div>
-        <div><b>${stItems.filter(x => within(x, 14) && x.ai).length}</b>AI threats, 14d</div>
-        <div><b>${hot.size}</b>councils named, 30d</div>
-      </div>
-      <h3>Latest in ${esc(S.n)}</h3>
-      <ol class="feed compact">${list(stItems.slice(0, 6), 'No items tagged to this state in the last 30 days.')}</ol>
-      <h3>${isACT ? 'Districts' : 'Local council areas'} (${lgas.length})</h3>
-      <input type="search" id="lga-q" placeholder="Find a ${isACT ? 'district' : 'council'}" aria-label="Find a council">
-      <div class="lga-list" id="lga-list" style="margin-top:8px">${lgas.map(n => `<button class="lga${hot.has(n) ? ' has' : ''}" data-go="${view.state}" data-lga="${esc(n)}">${esc(n)}</button>`).join('')}</div>
-      <p class="muted small">Red outline: named in the feed in the last 30 days.</p>
-      <h3>${esc(S.n)} services and reporting</h3>${linksFor(view.state)}`;
+    p.innerHTML = h;
+    if (p.dataset.key !== key) { p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap'); p.dataset.key = key; countUp(p); }
+    else p.querySelectorAll('[data-count]').forEach(el => { el.textContent = el.dataset.count; });
+    growBars(p);
     const box = $('#lga-q');
-    box.addEventListener('input', () => {
-      const v = box.value.toLowerCase();
-      document.querySelectorAll('#lga-list .lga').forEach(b => { b.hidden = !b.textContent.toLowerCase().includes(v); });
-    });
+    if (box) box.addEventListener('input', () => { const v = box.value.toLowerCase(); $$('#lga-list .lga').forEach(b => { b.hidden = !b.textContent.toLowerCase().includes(v); }); });
   }
 
   function renderIncidents() {
+    const D = view.depth;
     const items = (INC.items || []).filter(i => !view.state || i.states.includes('ALL') || i.states.includes(view.state));
-    $('#incidents').innerHTML = items.map(i => `<article class="card"><span class="sevlab ${esc(i.sev)}">${esc(i.sev)}</span>
-      <h3>${esc(i.org)}</h3><div class="muted small">${esc(new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }))} · ${i.states.includes('ALL') ? 'National' : esc(i.states.join(', '))}</div>
-      <p>${esc(i.what)}</p><a class="small" href="${esc(safeUrl(i.src))}" target="_blank" rel="noopener">Source: ${esc(host(i.src))}</a></article>`).join('') || '<p class="empty">No confirmed incidents for this area.</p>';
-  }
-
-  function renderChips() {
-    $('#chips').innerHTML = Object.entries(CAT_LABEL).map(([k, v]) => `<button class="chip" data-cat="${k}" aria-pressed="${view.cat === k}">${esc(v)}</button>`).join('');
-  }
-  function renderFeed() {
-    let items = scoped(FEED.items || []);
-    if (view.cat !== 'all') items = items.filter(x => (x.cats || []).includes(view.cat));
-    if (view.q) { const q = view.q.toLowerCase(); items = items.filter(x => (x.t + ' ' + x.pub).toLowerCase().includes(q)); }
-    $('#feed').innerHTML = list(items.slice(0, view.limit), view.state ? 'Nothing matches here. Try All, or go back to Australia.' : 'Nothing matches.');
-    $('#more').hidden = items.length <= view.limit;
-  }
-  function renderAI() {
-    const items = scoped(FEED.items || []).filter(x => x.ai).slice(0, 8);
-    $('#ai-feed').innerHTML = list(items, 'No AI-related reports in the feed for this area yet.');
+    $('#incidents').innerHTML = items.map(i => {
+      const first = i.what.split(/(?<=\.)\s/)[0];
+      const news = (FEED.items || []).filter(x => (x.orgs || []).some(o => (i.k || []).some(k => o.toLowerCase().includes(k)))).length;
+      return `<article class="card ${esc(i.sev)}"><span class="sev">${esc(i.sev)}</span>
+        <h3>${esc(i.org)}</h3><div class="meta">${esc(new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))} · ${i.states.includes('ALL') ? 'National' : esc(i.states.join(', '))}${news ? ` · ${news} reports` : ''}</div>
+        <p>${esc(D >= 2 ? i.what : first)}</p><a class="small" href="${esc(safe(i.src))}" target="_blank" rel="noopener">Source: ${esc(host(i.src))} ↗</a></article>`;
+    }).join('') || '<p class="empty">No confirmed incidents for this area.</p>';
   }
 
   function renderServices() {
-    const recent = (FEED.items || []).filter(x => within(x, 14));
-    const hotOrg = new Map();
-    for (const x of recent) for (const o of x.orgs || []) if (!hotOrg.has(o)) hotOrg.set(o, x);
-    const q = view.svcq.toLowerCase();
+    const hot = new Map();
+    for (const x of (FEED.items || []).filter(x => within(x, 14))) for (const o of x.orgs || []) if (!hot.has(o)) hot.set(o, x);
+    const q = view.svcq.toLowerCase(), D = view.depth;
     $('#services').innerHTML = SVC.groups.map(g => {
       let items = g.items.filter(i => !i.s || !view.state || i.s.includes(view.state));
       if (q) items = items.filter(i => (i.n + ' ' + i.d + ' ' + (i.k || []).join(' ')).toLowerCase().includes(q));
-      items.sort((a, b) => (hotOrg.has(b.n) - hotOrg.has(a.n)));
+      else if (D === 1) items = items.filter(i => hot.has(i.n) || g.id === 'report' || g.id === 'federal').slice(0, 5);
+      items.sort((a, b) => hot.has(b.n) - hot.has(a.n));
       if (!items.length) return '';
       return `<div class="svc-group"><h3>${esc(g.title)}</h3>${items.map(i => {
-        const h = hotOrg.get(i.n);
-        return `<a class="svc${h ? ' hot' : ''}" href="${esc(safeUrl(i.u))}" target="_blank" rel="noopener"><b>${esc(i.n)}</b> ${h ? '<span class="tag hot">In the news</span>' : ''}
-          <span class="d">${esc(i.d)}</span>${h ? `<span class="d">Latest: ${esc(h.t)} (${ago(h.ts)})</span>` : ''}<span class="host">${esc(host(i.u))}</span></a>`;
+        const h = hot.get(i.n);
+        return `<a class="svc${h ? ' hot' : ''}" href="${esc(safe(i.u))}" target="_blank" rel="noopener"><span class="mk">${esc(short(i.n).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase())}</span>
+          <span><b>${esc(short(i.n))}</b> ${h ? '<span class="tag hot">In the news</span>' : ''}<small>${esc(i.d)}</small>${h && D >= 2 ? `<small>Latest: ${esc(h.t)} · ${ago(h.ts)}</small>` : ''}<span class="host">${esc(host(i.u))}</span></span></a>`;
       }).join('')}</div>`;
     }).join('') || '<p class="empty">No match.</p>';
   }
 
-  function renderSources() {
-    $('#src-list').innerHTML = (FEED.sources || []).map(s => `<li class="${s.ok ? '' : 'bad'}">${esc(s.name)}: ${s.ok ? s.count + ' items' : 'unavailable this run'}</li>`).join('');
+  function renderWatch() {
+    const items = scoped(FEED.items || []);
+    const vids = items.filter(x => kindOf(x) === 'video').slice(0, view.depth >= 3 ? 12 : 6);
+    $('#videos').innerHTML = vids.map(x => `<a class="vid" href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow"><span class="th">${x.thumb ? `<img src="${esc(safe(x.thumb))}" alt="" loading="lazy">` : ''}</span><span class="cap">${esc(x.t)}<span>${esc(x.pub)} · ${ago(x.ts)}</span></span></a>`).join('') || '<p class="empty">No video clips in the feed for this area yet. They appear after the next automatic update.</p>';
+    const posts = items.filter(x => kindOf(x) === 'social').slice(0, view.depth >= 3 ? 14 : 7);
+    $('#social').innerHTML = posts.map(x => { const r = /reddit/i.test(x.src); return `<li><a class="post" href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow"><span class="who"><span class="av ${r ? 'r' : 'm'}">${r ? 'r/' : 'M'}</span>${esc(x.pub)} · ${ago(x.ts)}</span><p>${esc(x.t)}</p></a></li>`; }).join('') || '<li class="empty">No posts for this area yet.</li>';
   }
 
-  // ---------- events ----------
+  function renderChips() { $('#chips').innerHTML = Object.entries(CAT).map(([k, v]) => `<button class="chip" data-cat="${k}" aria-pressed="${view.cat === k}">${esc(v)}</button>`).join(''); }
+  function renderFeed() {
+    let items = scoped(FEED.items || []).filter(x => kindOf(x) !== 'social');
+    if (view.cat !== 'all') items = items.filter(x => (x.cats || []).includes(view.cat));
+    if (view.q) { const q = view.q.toLowerCase(); items = items.filter(x => (x.t + ' ' + x.pub).toLowerCase().includes(q)); }
+    $('#feed').innerHTML = list(items.slice(0, view.limit), 'Nothing matches. Try All, or go back to Australia.');
+    $('#more').hidden = items.length <= view.limit;
+  }
+  function renderAI() { $('#ai-feed').innerHTML = list(scoped(FEED.items || []).filter(x => x.ai).slice(0, 6), 'No AI reports for this area yet.'); }
+
+  /* ---------- technical ---------- */
+  function renderTech() {
+    const all = FEED.items || [];
+    // per-day stacked by kind
+    const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d.getTime(); });
+    const kinds = ['official', 'news', 'video', 'social'], col = { official: 'var(--accent)', news: 'var(--accent2)', video: 'var(--warn)', social: 'var(--ai)' };
+    const counts = days.map(d => kinds.map(k => all.filter(x => x.ts >= d && x.ts < d + DAY && kindOf(x) === k).length));
+    const max = Math.max(1, ...counts.map(c => c.reduce((a, b) => a + b, 0)));
+    const W = 560, H = 140, bw = W / 14;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Reports per day">`;
+    counts.forEach((c, i) => {
+      let y = H - 16;
+      c.forEach((v, j) => { const hh = v / max * (H - 30); y -= hh; svg += `<rect x="${i * bw + 3}" y="${y.toFixed(1)}" width="${bw - 6}" height="${hh.toFixed(1)}" rx="2" fill="${col[kinds[j]]}"><title>${v} ${kinds[j]}</title></rect>`; });
+      if (i % 2 === 0) svg += `<text x="${i * bw + bw / 2}" y="${H - 3}" text-anchor="middle">${new Date(days[i]).getDate()}</text>`;
+    });
+    $('#chart-days').innerHTML = svg + '</svg>' + `<div class="meta">${kinds.map(k => `<span class="tag" style="color:${col[k]};border-color:${col[k]}">${k}</span>`).join('')}</div>`;
+    const wk = all.filter(x => within(x, 7)), cats = {};
+    for (const x of wk) for (const c of x.cats || []) cats[c] = (cats[c] || 0) + 1;
+    $('#chart-cats').innerHTML = bars(Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 9));
+    $('#chart-states').innerHTML = bars(Object.keys(STATES).map(s => [s, wk.filter(x => inState(x, s)).length]).sort((a, b) => b[1] - a[1]));
+    const ok = (FEED.sources || []).filter(s => s.ok).length;
+    $('#pipeline').innerHTML = [
+      ['last build', FEED.updated ? new Date(FEED.updated).toISOString().replace('.000', '') : '—'],
+      ['age', FEED.updated ? ago(Date.parse(FEED.updated)) : '—'],
+      ['schedule', 'GitHub Actions, :15 and :45 UTC'], ['client poll', '120 s while visible'],
+      ['sources ok', `${ok}/${(FEED.sources || []).length}`], ['items held', `${all.length} (30-day window)`],
+      ['data', '<a href="data/feed.json" target="_blank">feed.json</a> · <a href="data/services.json" target="_blank">services.json</a> · <a href="data/lgas.json" target="_blank">lgas.json</a>'],
+    ].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'data' ? v : esc(v)}</dd>`).join('');
+    $('#sources').innerHTML = '<tr><th>Source</th><th>Kind</th><th>Status</th><th>Items</th></tr>' + (FEED.sources || []).map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.kind || (s.official ? 'official' : 'news'))}</td><td class="${s.ok ? 'ok' : 'bad'}">${s.ok ? 'ok' : esc(s.error || 'failed')}</td><td>${s.ok ? s.count : '—'}</td></tr>`).join('');
+    let raw = scoped(all);
+    if (view.rawq) { const q = view.rawq.toLowerCase(); raw = raw.filter(x => [x.t, x.pub, x.src, kindOf(x), ...(x.cats || []), ...(x.states || []), ...(x.orgs || []), ...(x.councils || []).map(c => c.n)].join(' ').toLowerCase().includes(q)); }
+    $('#raw').innerHTML = '<tr><th>Time (UTC)</th><th>Sev</th><th>Kind</th><th>Tags</th><th>Headline</th><th>Source</th></tr>' + raw.slice(0, 300).map(x => `<tr><td>${esc(new Date(x.ts).toISOString().slice(5, 16).replace('T', ' '))}</td><td>${x.sev}</td><td>${esc(kindOf(x))}</td><td>${esc([...(x.cats || []), ...(x.states || [])].join(' '))}</td><td><a href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a></td><td>${esc(x.pub)}</td></tr>`).join('');
+    growBars($('#tech-block'));
+  }
+
+  /* ---------- depth ---------- */
+  function setDepth(d, quiet) {
+    view.depth = d; document.body.dataset.depth = d; localStorage.setItem('cw-depth', d);
+    $$('.depth button').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.depth === d)));
+    if (!quiet) { render(); observe(); }
+  }
+
+  /* ---------- events ---------- */
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-go],[data-cat]');
-    if (!b) return;
-    if (b.dataset.cat) { view.cat = b.dataset.cat; view.limit = 25; renderChips(); renderFeed(); return; }
+    const dep = e.target.closest('.depth button'); if (dep) { setDepth(+dep.dataset.depth); return; }
+    const b = e.target.closest('[data-go],[data-cat]'); if (!b) return;
+    if (b.dataset.cat) { view.cat = b.dataset.cat; view.limit = 20; renderChips(); renderFeed(); return; }
     go(b.dataset.go, b.dataset.lga);
   });
-  $('#q').addEventListener('input', e => { view.q = e.target.value; view.limit = 25; renderFeed(); });
+  $('#more-btn').addEventListener('click', () => { setDepth(2); setTimeout(() => $('#map-block').scrollIntoView({ behavior: 'smooth' }), 60); });
+  $('#q').addEventListener('input', e => { view.q = e.target.value; view.limit = 20; renderFeed(); });
   $('#svc-q').addEventListener('input', e => { view.svcq = e.target.value; renderServices(); });
-  $('#more').addEventListener('click', () => { view.limit += 25; renderFeed(); });
-  window.addEventListener('hashchange', () => { readHash(); render(); if (view.state) $('#scope-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#raw-q').addEventListener('input', e => { view.rawq = e.target.value; renderTech(); });
+  $('#more').addEventListener('click', () => { view.limit += 20; renderFeed(); });
+  window.addEventListener('hashchange', () => {
+    const prev = view.state; readHash(); render(); zoomTo(false);
+    if (view.state !== prev || view.lga) { const t = $('#map-block').getBoundingClientRect().top; if (t < -100 || t > innerHeight * .6) $('#map-block').scrollIntoView({ behavior: 'smooth' }); }
+  });
 
-  const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('en-AU', { timeZone: 'Australia/Melbourne', hour12: false }); };
-  tick(); setInterval(tick, 1000);
-  load(true);
+  /* ---------- reveal on scroll ---------- */
+  let io;
+  function observe() {
+    if (!('IntersectionObserver' in window)) { $$('.reveal').forEach(el => el.classList.add('in')); return; }
+    io = io || new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.08 });
+    $$('.reveal:not(.in)').forEach(el => io.observe(el));
+  }
+
+  const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('en-AU', { timeZone: 'Australia/Melbourne', hour: '2-digit', minute: '2-digit', hour12: false }) + ' Melbourne'; };
+  tick(); setInterval(tick, 15000);
+  observe(); load(true);
   setInterval(() => { if (!document.hidden) load(false); }, POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });
-  setInterval(() => { if (FEED.updated) $('#updated').textContent = 'data ' + ago(Date.parse(FEED.updated)); }, 30000);
+  setInterval(() => { if (FEED.updated) $('#updated').textContent = 'updated ' + ago(Date.parse(FEED.updated)); }, 30000);
 })();
