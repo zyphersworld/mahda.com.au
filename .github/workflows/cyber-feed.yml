@@ -1,0 +1,45 @@
+name: Build cyber watch feed
+
+# Australian Cyber Watch (mahda.com.au/cyber/). Lives at the repo root because
+# GitHub only runs workflows from there; the project itself is in cyber/.
+
+on:
+  schedule:
+    - cron: '15,45 * * * *'   # every 30 minutes, offset from the Reckoning Desk feed
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'cyber/scripts/**'
+      - 'cyber/data/services.json'
+      - 'cyber/data/lgas.json'
+      - '.github/workflows/cyber-feed.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-cyber-feed
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch and build cyber/data/feed.json
+        run: node cyber/scripts/build-feed.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name  "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          git add cyber/data/feed.json
+          if git diff --staged --quiet; then
+            echo "No feed changes."
+          else
+            git commit -m "chore: refresh cyber watch feed $(date -u +'%Y-%m-%dT%H:%MZ')"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          fi

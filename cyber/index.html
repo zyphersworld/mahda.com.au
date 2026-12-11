@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NL6F28VS');</script>
+<!-- End Google Tag Manager -->
+<title>Australian Cyber Watch — live cyber and AI threat dashboard</title>
+<meta name="description" content="A live dashboard of cyber and AI threats affecting Australia, with state and local council views and a directory of official sign-in pages for affected services.">
+<meta name="theme-color" content="#0b1117">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NL6F28VS" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<header class="top">
+  <div class="brand">
+    <a href="/" class="home" aria-label="mahda.com.au home">mahda.com.au</a>
+    <h1><span class="pulse" aria-hidden="true"></span>Australian Cyber Watch</h1>
+    <p class="sub">Live cyber and AI threats across Australia, by state and council</p>
+  </div>
+  <div class="clock">
+    <div id="clock" class="mono">--:--:--</div>
+    <div class="muted small">Melbourne time · <span id="updated">loading…</span></div>
+  </div>
+</header>
+
+<nav class="crumbs" aria-label="Location">
+  <button data-go="" class="crumb" id="crumb-au">Australia</button>
+  <span id="crumb-state"></span>
+  <span id="crumb-lga"></span>
+</nav>
+
+<main>
+  <section class="kpis" aria-label="Summary">
+    <div class="kpi level" id="level-card">
+      <div class="label">Threat level <span class="muted">(last 72h)</span></div>
+      <div class="big" id="level">—</div>
+      <div class="meter"><span id="level-bar"></span></div>
+    </div>
+    <div class="kpi"><div class="label">Items, 24h</div><div class="big mono" id="k-24">—</div></div>
+    <div class="kpi"><div class="label">Breaches, 7d</div><div class="big mono" id="k-breach">—</div></div>
+    <div class="kpi"><div class="label">AI threats, 14d</div><div class="big mono" id="k-ai">—</div></div>
+    <div class="kpi"><div class="label">Official alerts, 7d</div><div class="big mono" id="k-adv">—</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel map-panel" aria-labelledby="h-map">
+      <h2 id="h-map">States and territories</h2>
+      <p class="muted small">Tap a state for local detail. Shading shows news mentions in the last 7 days.</p>
+      <div class="tilemap" id="tilemap" role="list"></div>
+    </section>
+
+    <section class="panel" id="scope-panel" aria-live="polite">
+      <!-- filled by app.js: national, state or council detail -->
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h-inc">
+    <h2 id="h-inc">Confirmed major incidents</h2>
+    <p class="muted small">Checked by hand against each organisation's statement or a news report.</p>
+    <div id="incidents" class="cards"></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel feed-panel" aria-labelledby="h-feed">
+      <div class="panel-head">
+        <h2 id="h-feed">Live feed</h2>
+        <input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines">
+      </div>
+      <div class="chips" id="chips" role="toolbar" aria-label="Filter by type"></div>
+      <ol id="feed" class="feed"></ol>
+      <button id="more" class="ghost" hidden>Show more</button>
+    </section>
+
+    <section class="panel ai-panel" aria-labelledby="h-ai">
+      <h2 id="h-ai">AI threat watch</h2>
+      <ol id="ai-feed" class="feed compact"></ol>
+      <details class="explain" open>
+        <summary>What AI threats look like right now</summary>
+        <ul>
+          <li><b>Voice and video deepfakes:</b> a call or video that sounds like family, your boss or a bank. Hang up and call back on a number you already have.</li>
+          <li><b>AI-written phishing:</b> texts and emails with perfect spelling that use your real details from breaches. Real details don't prove a message is genuine.</li>
+          <li><b>Fake investment and celebrity ads:</b> AI-made videos of well-known Australians promoting crypto or trading apps.</li>
+          <li><b>Attacks on AI tools:</b> hidden instructions in web pages or files that trick AI assistants into leaking data (prompt injection).</li>
+          <li><b>Faster hacking:</b> attackers use AI to find and exploit unpatched software sooner, so update promptly.</li>
+        </ul>
+        <p class="small"><a href="https://www.cyber.gov.au/" rel="noopener" target="_blank">ASD's ACSC guidance</a> · <a href="https://www.scamwatch.gov.au/" rel="noopener" target="_blank">Scamwatch alerts</a></p>
+      </details>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h-svc">
+    <div class="panel-head">
+      <h2 id="h-svc">Affected services: where to sign in and manage your account</h2>
+      <input id="svc-q" type="search" placeholder="Find a company or department" aria-label="Find a company or department">
+    </div>
+    <p class="notice"><b>Type the address yourself or use a bookmark.</b> Scammers send fake "breach" messages with look-alike links. Every link here goes to the organisation's own website. Items marked <span class="tag hot">In the news</span> were named in the live feed in the last 14 days.</p>
+    <div id="services" class="svc-groups"></div>
+  </section>
+
+  <section class="panel steps" aria-labelledby="h-steps">
+    <h2 id="h-steps">If your details were in a breach</h2>
+    <ol>
+      <li>Change the password for that account, and anywhere you reused it. A password manager helps.</li>
+      <li>Turn on multi-factor sign-in (an authenticator app or passkey is stronger than SMS).</li>
+      <li>Expect scam calls, texts and emails that quote your real details. Don't click links; go to the website yourself.</li>
+      <li>If ID documents were exposed, contact the issuer and consider a free credit ban with Equifax, Experian and illion.</li>
+      <li>Report cybercrime at ReportCyber and get free support from IDCARE on 1800 595 160.</li>
+    </ol>
+  </section>
+
+  <section class="panel sources" aria-labelledby="h-src">
+    <h2 id="h-src">Sources and how this works</h2>
+    <p class="small">The feed refreshes automatically about every 30 minutes from ASD's ACSC feeds and targeted news searches, then this page checks for new data every 5 minutes. Items are tagged by type, state, council and organisation by keyword matching, so tags can be wrong. News reports are the publisher's claims. This is a community dashboard, not an official government service.</p>
+    <ul id="src-list" class="small src-list"></ul>
+  </section>
+</main>
+
+<footer class="foot small muted">
+  Built by Mahda Greene · <a href="/">mahda.com.au</a> · In an emergency call 000. Cybercrime: <a href="https://www.cyber.gov.au/report-and-recover/report" rel="noopener" target="_blank">ReportCyber</a> or 1300 292 371.
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
