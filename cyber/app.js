@@ -41,7 +41,7 @@
   let COUNCILS = {}, FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
   const view = { town: null, tab: sessionStorage.getItem('cw-tab') || 'overview', depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
   let vbNow = VB.slice(), vbAnim = 0;
-  const SHAPES = {}, shapeLoad = {}, TOWNS = {}; let DIRS = {};   // council outlines per state, loaded when a state is opened
+  const SHAPES = {}, shapeLoad = {}, TOWNS = {}, LIST = {}; let DIRS = {};   // council outlines per state, loaded when a state is opened
 
   /* ---------- routing: #/vic/warrnambool ---------- */
   function readHash() {
@@ -53,6 +53,7 @@
     view.town = view.lga && tw ? (townsOf(view.state, view.lga).find(t => slug(t.n) === tw) || null) : null;
   }
   const go = (st, lga, town) => { location.hash = st ? '/' + st.toLowerCase() + (lga ? '/' + slug(lga) + (town ? '/' + slug(town) : '') : '') : '/'; };
+  const listed = (st, lga) => ((LIST[st] || {}).councils || {})[lga] || null;
   const local = (st, lga) => ((TOWNS[st] || {}).councils || {})[lga] || { towns: [], places: [] };
   const townsOf = (st, lga) => local(st, lga).towns;
 
@@ -186,6 +187,12 @@
       fetch(`data/towns/${st}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
         .then(j => { TOWNS[st] = j; if (view.state === st) { if (!view.town && location.hash.split('/')[3]) readHash(); render(); zoomTo(false); } })
         .catch(() => { TOWNS[st] = { councils: {}, failed: true }; if (view.state === st && view.lga) renderScope(); });
+    }
+    if (st && !LIST[st]) {
+      LIST[st] = { councils: {}, loading: true };
+      fetch(`data/listings/${st}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(j => { LIST[st] = j; if (view.state === st && view.lga) renderScope(); })
+        .catch(() => { LIST[st] = { councils: {} }; });
     }
     if (st && !SHAPES[st] && !shapeLoad[st]) {
       shapeLoad[st] = fetch(`data/lga/${st}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
@@ -393,6 +400,37 @@
       `<li><a href="https://www.facebook.com/search/groups/?q=${encodeURIComponent(where + ' ' + (st || ''))}" target="_blank" rel="noopener">Search Facebook groups for ${esc(where)}<small>Local community pages often live here. Check a page is genuine before sharing details.</small></a></li></ul>`;
     return h;
   }
+  // groups listed on the council's own website, each linked to the council page it came from
+  function listHTML(e) {
+    const name = e.web && /^https:/.test(e.web) ? `<a href="${esc(e.web)}" target="_blank" rel="noopener nofollow">${esc(e.n)}</a>` : esc(e.n);
+    const bits = [];
+    if (e.ph) bits.push(`<a href="tel:${esc(e.ph.replace(/[^\d+]/g, ''))}">${esc(e.ph)}</a>`);
+    if (e.em) bits.push(`<a href="mailto:${esc(e.em)}">${esc(e.em)}</a>`);
+    if (e.fb && /^https:/.test(e.fb)) bits.push(`<a href="${esc(e.fb)}" target="_blank" rel="noopener nofollow">Facebook</a>`);
+    if (e.ig && /^https:/.test(e.ig)) bits.push(`<a href="${esc(e.ig)}" target="_blank" rel="noopener nofollow">Instagram</a>`);
+    if (e.held && /^https:/.test(e.u)) bits.push(`<a href="${esc(e.u)}" target="_blank" rel="noopener">${bits.length ? 'more contacts' : 'contact details'} on the council's page</a>`);
+    else if (/^https:/.test(e.u)) bits.push(`<a class="src" href="${esc(e.u)}" target="_blank" rel="noopener" title="Where this came from">source</a>`);
+    const tag = e.type || e.grp;
+    return `<li><span class="lp-name">${name}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ''}${e.town && !view.town ? `<small>${esc(e.town)}</small>` : ''}<span class="lp-bits">${bits.join(' · ')}</span></li>`;
+  }
+  function listedBlock(st, lga, town) {
+    const C = listed(st, lga), Lst = LIST[st] || {};
+    if (!C) return '';
+    const es = (town ? C.entries.filter(e => e.town === town) : C.entries).slice().sort((a, b) => (a.town ? 0 : 1) - (b.town ? 0 : 1) || (a.type || a.grp || '~').localeCompare(b.type || b.grp || '~') || a.n.localeCompare(b.n));
+    const srcs = (C.sources || []).filter(x => /^https:/.test(x.u));
+    const from = srcs.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join(', ');
+    if (town && !es.length) return '';
+    let h = `<h4>Groups on ${esc(lga)} council's list${town ? ` in ${esc(town)}` : ''}${es.length ? ` · ${es.length}` : ''}</h4>`;
+    if (!es.length) h += srcs.some(x => x.blocked)
+      ? `<p class="small muted">${esc(lga)} council's website doesn't let automated tools read its ${from || 'directory'}, so it isn't copied here. Open it on the council's site instead.</p>`
+      : `<p class="small muted placeholder">The council's list couldn't be read just now. It's checked again every day.</p>`;
+    else {
+      h += `<ul class="local listed">${es.slice(0, 12).map(listHTML).join('')}</ul>`;
+      if (es.length > 12) h += `<details class="more-local"><summary>Show ${es.length - 12} more</summary><ul class="local listed">${es.slice(12).map(listHTML).join('')}</ul></details>`;
+    }
+    h += `<p class="small muted src-note">From the council's own website${from ? ` (${from})` : ''}${Lst.updated ? `, checked ${esc(new Date(Lst.updated).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))}` : ''}. Contact people's names, home addresses and mobile numbers stay on the council's page.</p>`;
+    return h;
+  }
   const townsBlock = (st, lga) => {
     const ts = townsOf(st, lga), T = TOWNS[st] || {};
     if (!ts.length) return T.loading ? '' : `<h4>Towns and suburbs in ${esc(lga)}</h4><p class="small muted placeholder">Still being added. They'll appear here by themselves as the map data comes in.</p>`;
@@ -408,7 +446,7 @@
   /* ---------- scope panel (gets deeper with place and depth) ---------- */
   function renderScope() {
     const p = $('#scope'), all = FEED.items || [], D = view.depth;
-    const key = `${view.state}|${view.lga}|${view.town ? view.town.n : ''}|${D}|${(TOWNS[view.state] || {}).updated || ''}`;
+    const key = `${view.state}|${view.lga}|${view.town ? view.town.n : ''}|${D}|${(TOWNS[view.state] || {}).updated || ''}|${(LIST[view.state] || {}).updated || ''}`;
     let h = '';
     if (!view.state) {
       const wk = all.filter(x => within(x, 7));
@@ -442,7 +480,7 @@
       h = `<span class="kick">${esc(view.lga)} · ${esc(S.n)}</span><h3 class="title">${esc(t.n)}</h3>
         <p>${kinds[t.k]} in ${esc(view.lga)}${t.pop ? `, home to about <b>${t.pop.toLocaleString('en-AU')}</b> people <span class="muted small">(${esc(t.popSrc)})</span>` : ''}.</p>
         <ul class="links">${t.wp ? `<li><a href="${esc(safe(t.wp))}" target="_blank" rel="noopener">About ${esc(t.n)} on Wikipedia<small>en.wikipedia.org</small></a></li>` : ''}${t.web && /^https:/.test(t.web) ? `<li><a href="${esc(t.web)}" target="_blank" rel="noopener nofollow">${esc(t.n)} community website<small>${esc(host(t.web))} · recorded in OpenStreetMap</small></a></li>` : ''}</ul>
-        ${pdfBtn(t.n)}` + localBlock(L.places.filter(p => p.town === t.n), t.n, view.state) +
+        ${pdfBtn(t.n)}` + listedBlock(view.state, view.lga, t.n) + localBlock(L.places.filter(p => p.town === t.n), t.n, view.state) +
         `<h4>News mentioning ${esc(t.n)}</h4><ol class="feed compact">${list(news, `No current news mentions ${t.n}. That's good.`)}</ol>` +
         councilContacts(view.state, view.lga) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
     } else {
@@ -450,7 +488,7 @@
       const q = encodeURIComponent(`${view.lga} ${isACT ? 'ACT' : 'council'} site:gov.au`);
       h = `<span class="kick">${esc(S.n)}</span><h3 class="title">${esc(view.lga)}</h3>
         <p>${mine.length ? `${mine.length} report${mine.length === 1 ? ' names' : 's name'} this ${isACT ? 'district' : 'council'} in the last 30 days.` : `No news names this ${isACT ? 'district' : 'council'} right now. That's good.`} Local risks usually come from national companies and fake messages.</p>
-        ${pdfBtn(view.lga)}` + townsBlock(view.state, view.lga) + councilContacts(view.state, view.lga) + localBlock(local(view.state, view.lga).places, view.lga, view.state) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
+        ${pdfBtn(view.lga)}` + townsBlock(view.state, view.lga) + listedBlock(view.state, view.lga) + councilContacts(view.state, view.lga) + localBlock(local(view.state, view.lga).places, view.lga, view.state) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
       if (D >= 2) h += `<h4>Reports naming ${esc(view.lga)}</h4><ol class="feed compact">${list(mine.slice(0, 8), 'None in the last 30 days.')}</ol><h4>Latest in ${esc(S.n)}</h4><ol class="feed compact">${list(all.filter(x => inState(x, view.state)).slice(0, 4), 'No state reports yet.')}</ol><h4>${esc(S.n)} services</h4>${stateLinks(view.state)}`;
       if (D >= 3) h += `<h4>Matching</h4><p class="small mono muted">A report is tied to ${esc(view.lga)} when its headline says "${esc(view.lga.replace(/^Greater /, ''))} council", "city council" or "shire". Scanned across ${(FEED.items || []).length} items from ${(FEED.sources || []).length} sources.</p>`;
     }
@@ -579,7 +617,8 @@
     const label = btn.innerHTML; btn.disabled = true; btn.classList.add('busy'); btn.textContent = 'Getting the latest news…';
     try {
       const bust = p => fetch(p + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
-      const [f, inc, cn] = await Promise.allSettled([getFeed(), bust('data/incidents.json'), bust('data/councils.json')]);
+      const [f, inc, cn, ls] = await Promise.allSettled([getFeed(), bust('data/incidents.json'), bust('data/councils.json'), view.state ? bust(`data/listings/${view.state}.json`) : Promise.reject(0)]);
+      if (ls.status === 'fulfilled') LIST[view.state] = ls.value;
       if (f.status === 'fulfilled') FEED = f.value;
       if (inc.status === 'fulfilled') INC = inc.value;
       if (cn.status === 'fulfilled') COUNCILS = cn.value.councils || COUNCILS;
@@ -601,6 +640,19 @@
         if (lga) {
           const where = town ? town.n : lga, L = local(st, lga);
           const ps = (town ? L.places.filter(p => p.town === town.n) : L.places).slice().sort((a, b) => (KIND_ORDER.indexOf(a.t) - KIND_ORDER.indexOf(b.t)) || a.n.localeCompare(b.n)).slice(0, 30);
+          const C = listed(st, lga);
+          if (C && C.entries.length) {
+            const es = (town ? C.entries.filter(e => e.town === town.n) : C.entries).slice().sort((a, b) => (a.type || a.grp || '~').localeCompare(b.type || b.grp || '~') || a.n.localeCompare(b.n)).slice(0, 40);
+            if (es.length) {
+              B.push({ h2: `Groups on ${lga} council's list${town ? ` in ${town.n}` : ''}` });
+              es.forEach(e => {
+                const d = [e.type || e.grp, !town && e.town, e.ph && 'Phone ' + e.ph, e.em, e.fb && 'Facebook page listed', e.held && 'More contact details on the council\'s page'].filter(Boolean).join(' · ');
+                const u = e.web && /^https:/.test(e.web) ? e.web : e.fb && /^https:/.test(e.fb) ? e.fb : e.u;
+                if (/^https:/.test(u)) B.push({ link: e.n, url: u, d, showUrl: false }); else B.push({ p: `${e.n}${d ? ' · ' + d : ''}` });
+              });
+              B.push({ small: `From ${lga} council's own website. Contact people's names, home addresses and mobile numbers stay on the council's page.` });
+            }
+          }
           B.push({ h2: `Local groups and contacts in ${where}` });
           if (town && town.pop) B.push({ p: `${town.n} is home to about ${town.pop.toLocaleString('en-AU')} people (${town.popSrc}).` });
           if (ps.length) ps.forEach(p => {
