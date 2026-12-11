@@ -34,9 +34,12 @@
   const within = (x, d) => Date.now() - x.ts < d * DAY;
   const listJoin = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const kindOf = x => x.kind || (x.official ? 'official' : 'news');
+  // Google Analytics (G-ZGWXJJ83MP is loaded in index.html). Search text is cut to 60 characters.
+  const track = (name, params = {}) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch {} };
+  const debounced = {}; const trackLater = (key, name, params) => { clearTimeout(debounced[key]); debounced[key] = setTimeout(() => track(name, params), 1500); };
 
   let FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
-  const view = { depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
+  const view = { tab: sessionStorage.getItem('cw-tab') || 'overview', depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
   let vbNow = VB.slice(), vbAnim = 0;
 
   /* ---------- routing: #/vic/warrnambool ---------- */
@@ -54,7 +57,7 @@
     try {
       if (first) {
         [FEED, LGAS, SVC, INC, MAP] = await Promise.all(['data/feed.json', 'data/lgas.json', 'data/services.json', 'data/incidents.json', 'data/map.json'].map(getJSON));
-        drawMap(); readHash(); setDepth(view.depth, true); render(); zoomTo(true);
+        drawMap(); readHash(); setDepth(view.depth, true); setTab(view.tab, true); render(); zoomTo(true);
       } else {
         const f = await getJSON('data/feed.json');
         if (f.updated !== FEED.updated) { FEED = f; render(); }
@@ -86,6 +89,10 @@
   /* ---------- render all ---------- */
   function render() {
     $('#updated').textContent = FEED.updated ? 'updated ' + ago(Date.parse(FEED.updated)) : '—';
+    const inc = (INC.items || []).filter(i => !view.state || i.states.includes('ALL') || i.states.includes(view.state));
+    $('#b-incidents').textContent = inc.length || '';
+    $('#b-feed').textContent = scoped(FEED.items || []).filter(x => within(x, 1)).length || '';
+    const pill = $('#place-pill'); pill.hidden = !view.state; pill.textContent = view.lga || (view.state ? STATES[view.state].n : '');
     renderTicker(); renderHero(); paintMap(); renderCrumbs(); renderScope(); renderIncidents();
     renderServices(); renderWatch(); renderChips(); renderFeed(); renderAI();
     if (view.depth === 3) renderTech();
@@ -258,7 +265,7 @@
 
   function renderIncidents() {
     const D = view.depth;
-    const items = (INC.items || []).filter(i => !view.state || i.states.includes('ALL') || i.states.includes(view.state));
+    const items = (INC.items || []).filter(i => !view.state || i.states.includes('ALL') || i.states.includes(view.state)).sort((a, b) => b.date.localeCompare(a.date));
     $('#incidents').innerHTML = items.map(i => {
       const first = i.what.split(/(?<=\.)\s/)[0];
       const news = (FEED.items || []).filter(x => (x.orgs || []).some(o => (i.k || []).some(k => o.toLowerCase().includes(k)))).length;
@@ -336,31 +343,62 @@
     let raw = scoped(all);
     if (view.rawq) { const q = view.rawq.toLowerCase(); raw = raw.filter(x => [x.t, x.pub, x.src, kindOf(x), ...(x.cats || []), ...(x.states || []), ...(x.orgs || []), ...(x.councils || []).map(c => c.n)].join(' ').toLowerCase().includes(q)); }
     $('#raw').innerHTML = '<tr><th>Time (UTC)</th><th>Sev</th><th>Kind</th><th>Tags</th><th>Headline</th><th>Source</th></tr>' + raw.slice(0, 300).map(x => `<tr><td>${esc(new Date(x.ts).toISOString().slice(5, 16).replace('T', ' '))}</td><td>${x.sev}</td><td>${esc(kindOf(x))}</td><td>${esc([...(x.cats || []), ...(x.states || [])].join(' '))}</td><td><a href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a></td><td>${esc(x.pub)}</td></tr>`).join('');
-    growBars($('#tech-block'));
+    growBars($('[data-panel="tech"]'));
   }
 
   /* ---------- depth ---------- */
   function setDepth(d, quiet) {
     view.depth = d; document.body.dataset.depth = d; localStorage.setItem('cw-depth', d);
     $$('.depth button').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.depth === d)));
-    if (!quiet) { render(); observe(); }
+    const cur = document.querySelector(`.tabs [data-tab="${view.tab}"]`);
+    if (!tabOK(cur)) setTab('overview', true);
+    if (!quiet) { render(); track('change_detail', { level: ['', 'simple', 'detailed', 'technical'][d] }); }
+    requestAnimationFrame(inkTo);
+  }
+
+  /* ---------- tabs ---------- */
+  const tabOK = b => !!b && !(b.classList.contains("lvl2") && view.depth < 2) && !(b.classList.contains("lvl3") && view.depth < 3);
+  function inkTo() {
+    const b = document.querySelector(`.tabs [data-tab="${view.tab}"]`), ink = $('.tab-ink'); if (!b || !ink) return;
+    ink.style.setProperty('--x', b.offsetLeft + 'px'); ink.style.setProperty('--w', b.offsetWidth + 'px');
+  }
+  function setTab(t, quiet) {
+    const b = document.querySelector(`.tabs [data-tab="${t}"]`);
+    if (!tabOK(b)) t = 'overview';
+    view.tab = t; sessionStorage.setItem('cw-tab', t);
+    $$('.tabs [role=tab]').forEach(x => { const on = x.dataset.tab === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+    $$('.tp').forEach(p => p.classList.toggle('on', p.dataset.panel === t));
+    if (t === 'tech' && FEED.items && FEED.items.length) renderTech();
+    requestAnimationFrame(() => { inkTo(); const sel = document.querySelector(`.tabs [data-tab="${t}"]`); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    if (!quiet) track('tab_view', { tab: t, depth: view.depth });
   }
 
   /* ---------- events ---------- */
   document.addEventListener('click', e => {
     const dep = e.target.closest('.depth button'); if (dep) { setDepth(+dep.dataset.depth); return; }
+    const tb = e.target.closest('.tabs [role=tab]'); if (tb) { setTab(tb.dataset.tab); return; }
+    const a = e.target.closest('a[href^="http"]');
+    if (a) { const tp = a.closest('.tp'); track('open_link', { link_domain: host(a.href), link_area: tp ? tp.dataset.panel : (a.closest('.ticker') ? 'ticker' : 'other'), link_text: (a.textContent || '').trim().slice(0, 80) }); return; }
     const b = e.target.closest('[data-go],[data-cat]'); if (!b) return;
-    if (b.dataset.cat) { view.cat = b.dataset.cat; view.limit = 20; renderChips(); renderFeed(); return; }
+    if (b.dataset.cat) { view.cat = b.dataset.cat; view.limit = 20; renderChips(); renderFeed(); track('filter_feed', { category: view.cat }); return; }
     go(b.dataset.go, b.dataset.lga);
   });
-  $('#more-btn').addEventListener('click', () => { setDepth(2); setTimeout(() => $('#map-block').scrollIntoView({ behavior: 'smooth' }), 60); });
-  $('#q').addEventListener('input', e => { view.q = e.target.value; view.limit = 20; renderFeed(); });
-  $('#svc-q').addEventListener('input', e => { view.svcq = e.target.value; renderServices(); });
+  $('#more-btn').addEventListener('click', () => { setDepth(2); setTab('incidents'); });
+  $('.tabs').addEventListener('keydown', e => {
+    if (!/^Arrow(Left|Right)$|^Home$|^End$/.test(e.key)) return;
+    const vis = $$('.tabs [role=tab]').filter(tabOK);
+    let i = vis.findIndex(b => b.dataset.tab === view.tab);
+    i = e.key === 'Home' ? 0 : e.key === 'End' ? vis.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + vis.length) % vis.length;
+    e.preventDefault(); setTab(vis[i].dataset.tab); vis[i].focus();
+  });
+  window.addEventListener('resize', () => requestAnimationFrame(inkTo));
+  $('#q').addEventListener('input', e => { view.q = e.target.value; view.limit = 20; renderFeed(); if (view.q.length > 2) trackLater('q', 'search', { search_term: view.q.slice(0, 60), area: 'feed' }); });
+  $('#svc-q').addEventListener('input', e => { view.svcq = e.target.value; renderServices(); if (view.svcq.length > 2) trackLater('s', 'search', { search_term: view.svcq.slice(0, 60), area: 'accounts' }); });
   $('#raw-q').addEventListener('input', e => { view.rawq = e.target.value; renderTech(); });
   $('#more').addEventListener('click', () => { view.limit += 20; renderFeed(); });
   window.addEventListener('hashchange', () => {
-    const prev = view.state; readHash(); render(); zoomTo(false);
-    if (view.state !== prev || view.lga) { const t = $('#map-block').getBoundingClientRect().top; if (t < -100 || t > innerHeight * .6) $('#map-block').scrollIntoView({ behavior: 'smooth' }); }
+    const prev = [view.state, view.lga]; readHash(); render(); zoomTo(false);
+    if (view.state && (view.state !== prev[0] || view.lga !== prev[1])) track('select_place', { state: view.state, council: view.lga || '(none)' });
   });
 
   /* ---------- reveal on scroll ---------- */
@@ -373,7 +411,7 @@
 
   const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('en-AU', { timeZone: 'Australia/Melbourne', hour: '2-digit', minute: '2-digit', hour12: false }) + ' Melbourne'; };
   tick(); setInterval(tick, 15000);
-  observe(); load(true);
+  setDepth(view.depth, true); load(true);
   setInterval(() => { if (!document.hidden) load(false); }, POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });
   setInterval(() => { if (FEED.updated) $('#updated').textContent = 'updated ' + ago(Date.parse(FEED.updated)); }, 30000);
