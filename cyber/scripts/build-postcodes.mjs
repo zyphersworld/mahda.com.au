@@ -133,8 +133,11 @@ for (const r of rows) {
   }
   let k = key(r.name); k = RENAMED[k] || k;
   const n = st === 'ACT' ? null : site[`${st}|${k}`];
-  if (st !== 'ACT' && !n) { miss.add(`${st} ${r.name}`); continue; }
-  (out[r.poa] ||= []).push([st, n || '', Math.round(r.ratio * 1000) / 1000]);
+  if (st !== 'ACT' && !n) miss.add(`${st} ${r.name}`);
+  // a council the map doesn't draw is kept as its state, so the postcode still leads somewhere
+  const a = (out[r.poa] ||= []), same = a.find(x => x[0] === st && x[1] === (n || ''));
+  if (same) same[2] = Math.round((same[2] + r.ratio) * 1000) / 1000;
+  else a.push([st, n || '', Math.round(r.ratio * 1000) / 1000]);
 }
 for (const p of Object.keys(out)) {
   const a = out[p].sort((x, y) => y[2] - x[2]);
@@ -145,7 +148,7 @@ for (const p of Object.keys(out)) {
 const sorted = Object.fromEntries(Object.keys(out).sort().map(p => [p, out[p]]));
 writeFileSync('cyber/data/postcodes.json', JSON.stringify({
   source: 'ABS ASGS Edition 3 (2021) correspondence, Postal Areas to Local Government Areas, CC BY 4.0',
-  note: 'Each postcode lists [state, council, share of the postcode]. ACT entries have no council.',
+  note: 'Each postcode lists [state, council, share of the postcode]. An empty council means the ACT or a council not drawn on the map.',
   updated: new Date().toISOString(),
   postcodes: sorted
 }));
