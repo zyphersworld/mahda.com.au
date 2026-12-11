@@ -40,7 +40,7 @@
 
   let COUNCILS = {}, FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
   const view = { town: null, tab: sessionStorage.getItem('cw-tab') || 'overview', depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
-  let vbNow = VB.slice(), vbAnim = 0;
+  let vbNow = VB.slice(), vbAnim = 0, vbTarget = VB.slice(), freeK = 1, lpList = [];
   const SHAPES = {}, shapeLoad = {}, TOWNS = {}, LIST = {}; let DIRS = {};   // council outlines per state, loaded when a state is opened
 
   /* ---------- routing: #/vic/warrnambool ---------- */
@@ -77,7 +77,7 @@
         [FEED, LGAS, SVC, INC, MAP] = await Promise.all([getFeed(), ...['data/lgas.json', 'data/services.json', 'data/incidents.json', 'data/map.json'].map(getJSON)]);
         getJSON('data/councils.json').then(j => { COUNCILS = j.councils || {}; if (view.lga) renderScope(); }).catch(() => {});
         getJSON('data/directories.json').then(j => { DIRS = j.directories || {}; if (view.lga) renderScope(); }).catch(() => {});
-        drawMap(); readHash(); setDepth(view.depth, true); setTab(view.tab, true); render(); zoomTo(true);
+        drawMap(); setupPanZoom(); readHash(); setDepth(view.depth, true); setTab(view.tab, true); render(); zoomTo(true);
       } else {
         const f = await getFeed();
         if (f.updated !== FEED.updated) { FEED = f; render(); }
@@ -170,6 +170,8 @@
     lg.addEventListener('click', e => { const p = e.target.closest('.lga-shape'); if (p) { tip.hidden = true; go(view.state, p.dataset.lga); } });
     const tg = $('#towns');
     tg.addEventListener('pointermove', e => {
+      const lp = e.target.closest('.lp');
+      if (lp) { const q = lpList[+lp.dataset.pi]; if (!q) return; const r = stage.getBoundingClientRect(); tip.innerHTML = `<b>${esc(q.n)}</b>${esc(q.t)}${q.town && !view.town ? ` · ${esc(q.town)}` : ''}`; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false; return; }
       const p = e.target.closest('.town'); if (!p) { tip.hidden = true; return; }
       const t = townsOf(view.state, view.lga).find(x => x.n === p.dataset.town); if (!t) return;
       const k = local(view.state, view.lga).places.filter(x => x.town === t.n).length, r = stage.getBoundingClientRect();
@@ -179,6 +181,57 @@
     tg.addEventListener('pointerleave', () => { tip.hidden = true; });
     tg.addEventListener('click', e => { const p = e.target.closest('.town'); if (p) { e.stopPropagation(); tip.hidden = true; go(view.state, view.lga, p.dataset.town); } });
     tg.addEventListener('keydown', e => { const p = e.target.closest('.town'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(view.state, view.lga, p.dataset.town); } });
+  }
+  /* ---------- free zoom and pan: wheel, drag, pinch, buttons ---------- */
+  function setupPanZoom() {
+    const svg = $('#map'), stage = $('.map-stage'), tip = $('#tip');
+    stage.insertAdjacentHTML('beforeend', `<div class="map-zoom" role="group" aria-label="Zoom the map"><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset the map view" title="Reset view">⟲</button></div><span class="map-zoom-hint" aria-hidden="true">Scroll or pinch to zoom · drag to move</span>`);
+    let redraw = 0;
+    const apply = () => {
+      svg.setAttribute('viewBox', vbNow.map(v => v.toFixed(4)).join(' '));
+      freeK = vbTarget[2] / vbNow[2];
+      stage.classList.toggle('free', Math.abs(freeK - 1) > 0.02 || Math.abs(vbNow[0] - vbTarget[0]) > vbNow[2] * 0.02 || Math.abs(vbNow[1] - vbTarget[1]) > vbNow[3] * 0.02);
+      if (!redraw) redraw = requestAnimationFrame(() => { redraw = 0; drawTowns(); });
+    };
+    const toUser = (cx, cy) => { const m = svg.getScreenCTM && svg.getScreenCTM(); if (!m || typeof DOMPoint === 'undefined') return { x: vbNow[0], y: vbNow[1] }; const p = new DOMPoint(cx, cy).matrixTransform(m.inverse()); return { x: p.x, y: p.y }; };
+    const zoomAt = (k, cx, cy) => {
+      cancelAnimationFrame(vbAnim);
+      const minW = 0.04, maxW = VB[2] * 1.6, w = Math.min(maxW, Math.max(minW, vbNow[2] * k)); k = w / vbNow[2];
+      const p = cx == null ? { x: vbNow[0] + vbNow[2] / 2, y: vbNow[1] + vbNow[3] / 2 } : toUser(cx, cy);
+      vbNow = [p.x - (p.x - vbNow[0]) * k, p.y - (p.y - vbNow[1]) * k, vbNow[2] * k, vbNow[3] * k];
+      apply();
+    };
+    svg.addEventListener('wheel', e => { e.preventDefault(); tip.hidden = true; zoomAt(Math.exp(Math.max(-1, Math.min(1, e.deltaY * (e.deltaMode ? 0.05 : 0.0018)))), e.clientX, e.clientY); }, { passive: false });
+    const pts = new Map(); let start = null, dragged = false, pinch = null;
+    svg.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) { start = { ...toUser(e.clientX, e.clientY), cx: e.clientX, cy: e.clientY }; dragged = false; }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; }
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size >= 2 && pinch) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        zoomAt(pinch.d / d, (a.x + b.x) / 2, (a.y + b.y) / 2); pinch.d = d; dragged = true; return;
+      }
+      if (!start) return;
+      if (!dragged && Math.hypot(e.clientX - start.cx, e.clientY - start.cy) < 6) return;
+      if (!dragged) { dragged = true; cancelAnimationFrame(vbAnim); try { svg.setPointerCapture(e.pointerId); } catch {} svg.classList.add('panning'); tip.hidden = true; }
+      const p = toUser(e.clientX, e.clientY);
+      vbNow = [vbNow[0] + start.x - p.x, vbNow[1] + start.y - p.y, vbNow[2], vbNow[3]];
+      apply();
+    });
+    const end = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { start = null; svg.classList.remove('panning'); } };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    // a drag shouldn't also count as a tap on a state, council or town
+    svg.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+    stage.querySelector('.map-zoom').addEventListener('click', e => {
+      const b = e.target.closest('[data-z]'); if (!b) return;
+      if (b.dataset.z === 'reset') { zoomTo(false); track('map_zoom', { action: 'reset' }); return; }
+      zoomAt(b.dataset.z === 'in' ? 0.6 : 1 / 0.6); track('map_zoom', { action: b.dataset.z });
+    });
   }
   function ensureShapes() {
     const st = view.state;
@@ -232,19 +285,20 @@
     const L = view.lga ? local(view.state, view.lga) : null;
     if (!cs || !L || !L.towns.length) { g.innerHTML = ''; return; }
     const t = view.town;
-    const box = t ? townBox(t) : cs.b, base = Math.max(box[2] - box[0], box[3] - box[1]);
+    const box = t ? townBox(t) : cs.b, base = Math.max(box[2] - box[0], box[3] - box[1]) / Math.max(0.05, freeK);
     const R = { city: base / 70, town: base / 95, village: base / 140, suburb: base / 130 };
     const fs = base / (t ? 34 : 42);
     const many = L.towns.length > 30;
     let h = L.towns.map(x => {
       const on = t && x.n === t.n, r = (on ? 1.6 : 1) * R[x.k] * (t ? 0.7 : 1);
-      const showLabel = on || (!t && ((x.k !== 'village' && x.k !== 'suburb') || !many)) || (t && Math.hypot(x.x - t.x, x.y - t.y) < base * 0.7);
+      const showLabel = on || (!t && ((x.k !== 'village' && x.k !== 'suburb') || !many || freeK > 2.2)) || (t && Math.hypot(x.x - t.x, x.y - t.y) < base * 0.7);
       return `<g class="town k-${x.k}${on ? ' on' : ''}" data-town="${esc(x.n)}" tabindex="0" role="button" aria-label="${esc(x.n)}">` +
         `<circle cx="${x.x}" cy="${x.y}" r="${r.toFixed(4)}" style="stroke-width:${(r / 3).toFixed(4)}"></circle>` +
         (showLabel ? `<text x="${x.x}" y="${(x.y - r * 1.6).toFixed(4)}" style="font-size:${(on ? fs * 1.35 : fs * (x.k === 'village' || x.k === 'suburb' ? 0.8 : 1)).toFixed(4)}px;stroke-width:${(fs / 4).toFixed(4)}px">${esc(x.n)}</text>` : '') + '</g>';
     }).join('');
-    if (t) {
-      const ps = L.places.filter(p => p.town === t.n), s = base / 80;
+    lpList = [];
+    if (t || freeK > 2.2) {
+      const ps = lpList = t ? L.places.filter(p => p.town === t.n) : L.places, s = base / 80;
       h += ps.map((p, i) => `<rect class="lp" data-pi="${i}" x="${(p.x - s / 2).toFixed(4)}" y="${(p.y - s / 2).toFixed(4)}" width="${s.toFixed(4)}" height="${s.toFixed(4)}" rx="${(s / 4).toFixed(4)}" style="stroke-width:${(s / 5).toFixed(4)}"><title>${esc(p.n)} (${esc(p.t)})</title></rect>`).join('');
     }
     g.innerHTML = h;
@@ -283,6 +337,7 @@
       if (w / h > ar) { const nh = w / ar; y -= (nh - h) / 2; h = nh; } else { const nw = h * ar; x -= (nw - w) / 2; w = nw; }
       target = [x, y, w, h];
     }
+    vbTarget = target.slice(); freeK = 1; $('.map-stage').classList.remove('free');
     drawTowns();
     const svg = $('#map'), from = vbNow.slice(), t0 = performance.now(), dur = instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
     cancelAnimationFrame(vbAnim);
