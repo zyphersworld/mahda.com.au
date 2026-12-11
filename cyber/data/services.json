@@ -1,0 +1,473 @@
+{
+ "note": "Official sign-in and account pages only. Always type the address yourself or use a bookmark; never follow a link in a text or email about a breach.",
+ "groups": [
+  {
+   "id": "report",
+   "title": "Report, recover and check",
+   "items": [
+    {
+     "n": "ReportCyber (ASD's ACSC)",
+     "u": "https://www.cyber.gov.au/report-and-recover/report",
+     "d": "Report cybercrime and get recovery steps. Hotline 1300 292 371.",
+     "k": [
+      "acsc",
+      "asd",
+      "reportcyber"
+     ]
+    },
+    {
+     "n": "Scamwatch (National Anti-Scam Centre)",
+     "u": "https://www.scamwatch.gov.au/",
+     "d": "Report scams and see current scam alerts.",
+     "k": [
+      "scamwatch"
+     ]
+    },
+    {
+     "n": "IDCARE",
+     "u": "https://www.idcare.org/",
+     "d": "Free identity and cyber support. 1800 595 160.",
+     "k": [
+      "idcare"
+     ]
+    },
+    {
+     "n": "OAIC – data breaches",
+     "u": "https://www.oaic.gov.au/privacy/your-privacy-rights/data-breaches/respond-to-a-data-breach-notification",
+     "d": "Your rights after a breach; lodge a privacy complaint. 1300 363 992.",
+     "k": [
+      "oaic",
+      "information commissioner"
+     ]
+    },
+    {
+     "n": "Have I Been Pwned",
+     "u": "https://haveibeenpwned.com/",
+     "d": "Check whether your email appears in known breaches.",
+     "k": [
+      "pwned"
+     ]
+    },
+    {
+     "n": "Equifax – credit report and ban",
+     "u": "https://www.equifax.com.au/personal/",
+     "d": "Free credit report; request a credit ban if your ID is exposed.",
+     "k": [
+      "equifax"
+     ]
+    },
+    {
+     "n": "Experian – credit report",
+     "u": "https://www.experian.com.au/",
+     "d": "Free credit report and ban requests.",
+     "k": [
+      "experian"
+     ]
+    },
+    {
+     "n": "illion – credit report",
+     "u": "https://www.illion.com.au/",
+     "d": "Free credit report and ban requests.",
+     "k": [
+      "illion"
+     ]
+    },
+    {
+     "n": "IDMatch – check your ID documents",
+     "u": "https://www.idmatch.gov.au/",
+     "d": "Government identity verification and ID document guidance.",
+     "k": [
+      "idmatch"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "federal",
+   "title": "Australian Government accounts",
+   "items": [
+    {
+     "n": "myGov",
+     "u": "https://my.gov.au/",
+     "d": "Sign in to Centrelink, Medicare, ATO, My Health Record, NDIS and more.",
+     "k": [
+      "mygov",
+      "centrelink",
+      "medicare",
+      "ato",
+      "tax office",
+      "services australia",
+      "ndis"
+     ]
+    },
+    {
+     "n": "Services Australia – scams and identity theft",
+     "u": "https://www.servicesaustralia.gov.au/scams-and-identity-theft",
+     "d": "Report a compromised Centrelink or Medicare account. Scams and Identity Theft Helpdesk 1800 941 126.",
+     "k": [
+      "services australia",
+      "centrelink",
+      "medicare"
+     ]
+    },
+    {
+     "n": "Australian Taxation Office",
+     "u": "https://www.ato.gov.au/online-services/scams-cyber-safety-and-identity-protection/help-with-data-breaches/data-breach-guidance-for-individuals",
+     "d": "ATO identity protection and scam alerts. Sign in through myGov.",
+     "k": [
+      "ato",
+      "tax office",
+      "taxation"
+     ]
+    },
+    {
+     "n": "myID (Australian Government Digital ID)",
+     "u": "https://www.myid.gov.au/",
+     "d": "Manage your Digital ID used for government sign-in.",
+     "k": [
+      "myid",
+      "digital id",
+      "mygovid"
+     ]
+    },
+    {
+     "n": "My Health Record",
+     "u": "https://www.digitalhealth.gov.au/initiatives-and-programs/my-health-record",
+     "d": "Access controls and privacy settings; sign in through myGov.",
+     "k": [
+      "my health record",
+      "digital health"
+     ]
+    },
+    {
+     "n": "Australian Passport Office",
+     "u": "https://www.passports.gov.au/",
+     "d": "Report a lost or compromised passport.",
+     "k": []
+    }
+   ]
+  },
+  {
+   "id": "state",
+   "title": "State and territory services",
+   "items": [
+    {
+     "n": "Service NSW",
+     "u": "https://www.service.nsw.gov.au/",
+     "d": "MyServiceNSW account, licence and identity support.",
+     "k": [
+      "service nsw"
+     ],
+     "s": [
+      "NSW"
+     ]
+    },
+    {
+     "n": "ID Support NSW",
+     "u": "https://www.nsw.gov.au/departments-and-agencies/id-support-nsw/get-support",
+     "d": "Help replacing NSW credentials after a breach.",
+     "k": [
+      "id support nsw"
+     ],
+     "s": [
+      "NSW"
+     ]
+    },
+    {
+     "n": "NSW – if you're affected by a data breach",
+     "u": "https://www.nsw.gov.au/what-to-do-if-youve-been-impacted-by-a-data-breach",
+     "d": "NSW Government steps after a breach.",
+     "k": [
+      "cyber security nsw"
+     ],
+     "s": [
+      "NSW"
+     ]
+    },
+    {
+     "n": "Service Victoria",
+     "u": "https://service.vic.gov.au/",
+     "d": "Service Victoria account and digital licences.",
+     "k": [
+      "service victoria"
+     ],
+     "s": [
+      "VIC"
+     ]
+    },
+    {
+     "n": "VicRoads",
+     "u": "https://www.vicroads.vic.gov.au/",
+     "d": "myVicRoads account, licence and registration.",
+     "k": [
+      "vicroads"
+     ],
+     "s": [
+      "VIC"
+     ]
+    },
+    {
+     "n": "Victorian Government cyber security",
+     "u": "https://www.vic.gov.au/cyber-security",
+     "d": "Victorian cyber advice for people and business.",
+     "k": [
+      "victorian government cyber"
+     ],
+     "s": [
+      "VIC"
+     ]
+    },
+    {
+     "n": "Queensland Government",
+     "u": "https://www.qld.gov.au/",
+     "d": "Queensland Digital Licence, transport and identity services.",
+     "k": [
+      "queensland government",
+      "tmr",
+      "qld digital licence"
+     ],
+     "s": [
+      "QLD"
+     ]
+    },
+    {
+     "n": "Service SA",
+     "u": "https://www.sa.gov.au/",
+     "d": "mySA GOV account, licences and registration.",
+     "k": [
+      "service sa",
+      "mysa gov"
+     ],
+     "s": [
+      "SA"
+     ]
+    },
+    {
+     "n": "WA Government (ServiceWA)",
+     "u": "https://www.wa.gov.au/",
+     "d": "ServiceWA app, DoT licensing and identity services.",
+     "k": [
+      "servicewa",
+      "wa government",
+      "department of transport wa"
+     ],
+     "s": [
+      "WA"
+     ]
+    },
+    {
+     "n": "Service Tasmania",
+     "u": "https://www.service.tas.gov.au/",
+     "d": "Licences, registration and Tasmanian Government services.",
+     "k": [
+      "service tasmania"
+     ],
+     "s": [
+      "TAS"
+     ]
+    },
+    {
+     "n": "NT Government",
+     "u": "https://nt.gov.au/",
+     "d": "MVR licensing and NT Government services.",
+     "k": [
+      "nt government",
+      "mvr"
+     ],
+     "s": [
+      "NT"
+     ]
+    },
+    {
+     "n": "Access Canberra",
+     "u": "https://www.accesscanberra.act.gov.au/",
+     "d": "ACT licences, registration and government accounts.",
+     "k": [
+      "access canberra"
+     ],
+     "s": [
+      "ACT"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "banks",
+   "title": "Banks and finance",
+   "items": [
+    {
+     "n": "NAB – cyber attack support",
+     "u": "https://www.nab.com.au/about-us/security/latest-fraud-scam-alerts/cyber-attack-support",
+     "d": "Breach guidance. Internet Banking: ib.nab.com.au. Fraud line 13 22 65.",
+     "k": [
+      "nab",
+      "national australia bank"
+     ]
+    },
+    {
+     "n": "Commonwealth Bank",
+     "u": "https://www.commbank.com.au/",
+     "d": "NetBank sign-in and security centre.",
+     "k": [
+      "commonwealth bank",
+      "commbank",
+      "cba"
+     ]
+    },
+    {
+     "n": "Westpac",
+     "u": "https://www.westpac.com.au/",
+     "d": "Online banking sign-in and security.",
+     "k": [
+      "westpac"
+     ]
+    },
+    {
+     "n": "ANZ",
+     "u": "https://www.anz.com.au/",
+     "d": "Internet banking sign-in and security.",
+     "k": [
+      "anz"
+     ]
+    },
+    {
+     "n": "Australian Banking Association – scams",
+     "u": "https://www.ausbanking.org.au/",
+     "d": "Industry scam-safe guidance.",
+     "k": [
+      "banking association"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telco",
+   "title": "Telcos and internet",
+   "items": [
+    {
+     "n": "Telstra",
+     "u": "https://www.telstra.com.au/",
+     "d": "My Telstra account and cyber security.",
+     "k": [
+      "telstra"
+     ]
+    },
+    {
+     "n": "Optus",
+     "u": "https://www.optus.com.au/",
+     "d": "My Optus account and security.",
+     "k": [
+      "optus"
+     ]
+    },
+    {
+     "n": "TPG / Vodafone",
+     "u": "https://www.tpg.com.au/",
+     "d": "Account sign-in for TPG Telecom brands.",
+     "k": [
+      "tpg",
+      "vodafone",
+      "iinet"
+     ]
+    },
+    {
+     "n": "Aussie Broadband",
+     "u": "https://www.aussiebroadband.com.au/",
+     "d": "MyAussie account.",
+     "k": [
+      "aussie broadband"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "retail",
+   "title": "Companies with recent incidents and big customer bases",
+   "items": [
+    {
+     "n": "Woolworths Group – cyber incident updates",
+     "u": "https://www.woolworthsgroup.com.au/au/en/cyber-incident.html",
+     "d": "Woolworths, BIG W, Milkrun and Everyday Rewards updates. Help 1300 906 598.",
+     "k": [
+      "woolworths",
+      "everyday rewards",
+      "big w",
+      "milkrun"
+     ]
+    },
+    {
+     "n": "Australia Post – cyber security incident",
+     "u": "https://auspost.com.au/disruptions-and-updates/domestic-service-updates/cyber-security-incident",
+     "d": "MyPost account holders: what was exposed and what to do.",
+     "k": [
+      "australia post",
+      "auspost",
+      "mypost"
+     ]
+    },
+    {
+     "n": "Dan Murphy's",
+     "u": "https://www.danmurphys.com.au/",
+     "d": "My Dan's account. Change your password and review orders.",
+     "k": [
+      "dan murphy",
+      "my dan's",
+      "endeavour group",
+      "bws"
+     ]
+    },
+    {
+     "n": "Monash IVF",
+     "u": "https://monashivf.com/statement-from-monash-ivf/",
+     "d": "Patient updates on the December 2026 incident.",
+     "k": [
+      "monash ivf"
+     ]
+    },
+    {
+     "n": "PetSure",
+     "u": "https://petsure.com.au/petsure-cyber-incident/",
+     "d": "Pet insurance claim portal incident update.",
+     "k": [
+      "petsure"
+     ]
+    },
+    {
+     "n": "Medibank",
+     "u": "https://www.medibank.com.au/",
+     "d": "Member account and cyber response updates.",
+     "k": [
+      "medibank",
+      "ahm"
+     ]
+    },
+    {
+     "n": "Qantas",
+     "u": "https://www.qantas.com/au/en.html",
+     "d": "Frequent Flyer account and security.",
+     "k": [
+      "qantas",
+      "frequent flyer"
+     ]
+    },
+    {
+     "n": "Coles",
+     "u": "https://www.coles.com.au/",
+     "d": "Coles account and Flybuys.",
+     "k": [
+      "coles",
+      "flybuys"
+     ]
+    },
+    {
+     "n": "Origin Energy",
+     "u": "https://www.originenergy.com.au/",
+     "d": "My Account sign-in.",
+     "k": [
+      "origin energy"
+     ]
+    }
+   ]
+  }
+ ]
+}
