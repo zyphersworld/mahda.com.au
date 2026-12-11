@@ -209,7 +209,7 @@ async function scrapePage(src, findTown, dbg) {
 }
 
 const KIND = { dir: scrapeDir, table: scrapeTable, page: scrapePage };
-if (DEBUG) await mkdir(DEBUG, { recursive: true });
+
 for (const [st, councils] of Object.entries(SOURCES)) {
   const towns = JSON.parse(await readFile(new URL(`towns/${st}.json`, DATA), 'utf8')).councils;
   const result = { source: "Each council's own website", note: 'Organisations only. Contact names and postal addresses are not copied; mobile numbers and personal email addresses are left on the council page.', updated: new Date().toISOString(), councils: {} };
@@ -218,7 +218,14 @@ for (const [st, councils] of Object.entries(SOURCES)) {
     const findTown = townFinder(towns[lga]?.towns || []);
     const all = []; const used = [];
     for (const src of srcs) {
-      const dbg = (tag, html) => DEBUG && writeFile(`${DEBUG}/${lga.replace(/\W+/g, '_')}-${src.kind}-${tag}.html`, html).catch(() => {});
+      const dbg = (tag, html) => {
+        if (!DEBUG || !/^(list|page|entry1)$/.test(tag)) return;
+        console.log(`::group::debug ${lga} ${tag}`);
+        const hs = new Set(); for (const a of anchors(html, src.u)) { const k = a.href.slice(0, 160); if (!hs.has(k) && !/\.(css|js|png|jpg|svg)(\?|$)/.test(k)) { hs.add(k); console.log('A', k, '|', a.text.slice(0, 60)); } }
+        for (const m of html.matchAll(/<(form|input|select|button)\b[^>]{0,200}/gi)) console.log('F', m[0].replace(/\s+/g, ' ').slice(0, 200));
+        lines(html.slice(Math.max(0, html.search(/<h1\b/i)))).slice(0, 160).forEach(l => console.log('L', l.slice(0, 160)));
+        console.log('::endgroup::');
+      };
       let r; try { r = await KIND[src.kind](src, findTown, dbg); } catch (e) { console.log(lga, src.u, 'failed', e.message); r = { entries: [], found: 0 }; }
       console.log(`${st} ${lga}: ${r.entries.length} entries from ${src.u}${r.pages ? ` (${r.pages} list pages, ${r.found} links)` : ''}`);
       all.push(...r.entries); used.push({ u: src.u, t: src.t, n: r.entries.length });
