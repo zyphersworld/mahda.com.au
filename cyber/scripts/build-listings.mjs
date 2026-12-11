@@ -19,7 +19,7 @@ const SOURCES = {
     'Moyne': [{ kind: 'dir', u: 'https://www.moyne.vic.gov.au/Our-community/Community-Directory', t: 'Community Directory' }],
     'Glenelg': [{ kind: 'pointer', u: 'https://www.glenelg.vic.gov.au/Our-Community/Community-Support/Community-Directory', t: 'Community Directory' }],
     'Corangamite': [{ kind: 'dir', u: 'https://www.corangamite.vic.gov.au/Community/Community-Directory', t: 'Community Directory' }],
-    'Colac Otway': [{ kind: 'dir', u: 'https://www.colacotway.vic.gov.au/Community-services/Local-Directory/Find-a-community-group', t: 'Find a community group' }],
+    'Colac Otway': [{ kind: 'dir', u: 'https://www.colacotway.vic.gov.au/Community-services/Local-Directory/Find-a-community-group', t: 'Find a community group', also: ['/Community-services/Local-Community-Business-Directory/Local-Community-Directory-2/'] }],
     'Southern Grampians': [
       { kind: 'table', u: 'https://www.sthgrampians.vic.gov.au/Our-Services/Sport-and-Recreation/Sports-Clubs', t: 'Sports Clubs', type: 'Sports club' },
       { kind: 'table', u: 'https://www.sthgrampians.vic.gov.au/Our-Services/Sport-and-Recreation/Recreation-Clubs', t: 'Recreation Clubs', type: 'Recreation club' },
@@ -141,11 +141,11 @@ async function scrapeDir(src, findTown, dbg) {
     for (const a of anchors(p.html, p.url)) {
       if (!a.url || a.url.hostname.replace(/^www\./, '') !== siteHost || a.url.search) continue;
       const path = decodeURIComponent(a.url.pathname);
-      if (!path.toLowerCase().startsWith(prefix.toLowerCase())) continue;
-      const rest = path.slice(prefix.length).replace(/\/$/, '');
+      const pre = [prefix, ...(src.also || [])].find(x => path.toLowerCase().startsWith(x.toLowerCase())); if (!pre) continue;
+      const rest = path.slice(pre.length).replace(/\/$/, '');
       if (rest && !rest.includes('/') && !SKIPPATH.test(rest) && `${a.url.origin}${a.url.pathname}` !== src.u) entryUrls.add(`${a.url.origin}${a.url.pathname}`);
     }
-    if (DEBUG) { const hs = [...new Set(anchors(p.html, p.url).filter(a => a.url && a.url.hostname.replace(/^www\./, '') === siteHost && /directory/i.test(a.url.pathname)).map(a => a.url.pathname + a.url.search))]; console.log(`  page ${pages}: ${hs.length} directory links; ${hs.slice(0, 40).join(' ')}`); }
+    if (DEBUG === 'pages') { const hs = [...new Set(anchors(p.html, p.url).filter(a => a.url && a.url.hostname.replace(/^www\./, '') === siteHost && /directory/i.test(a.url.pathname)).map(a => a.url.pathname + a.url.search))]; console.log(`  page ${pages}: ${hs.length} directory links; ${hs.slice(0, 40).join(' ')}`); }
     const nx = nextPost(p); if (!nx) break;
     await sleep(600);
     const before = entryUrls.size;
