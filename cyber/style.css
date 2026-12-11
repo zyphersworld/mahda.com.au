@@ -394,7 +394,7 @@ body{overflow-wrap:break-word}
 .town.k-city circle{fill:var(--accent)}
 .town:hover circle,.town:focus circle{fill:var(--accent2)}
 .town.on circle{fill:var(--accent2);stroke:var(--text)}
-.town text{font-family:var(--sans,Inter,system-ui,sans-serif);font-weight:600;fill:var(--text);text-anchor:middle;paint-order:stroke;stroke:var(--bg);pointer-events:none}
+.town text{font-family:var(--sans,Inter,system-ui,sans-serif);font-weight:600;fill:var(--text);text-anchor:middle;paint-order:stroke;stroke:var(--bg);cursor:pointer}
 .town.k-village text,.town.k-suburb text{font-weight:500;fill:var(--muted)}
 .town.on text{font-weight:800;fill:var(--text)}
 .town:focus{outline:none}
@@ -426,10 +426,19 @@ ul.local.listed li .tag{background:color-mix(in srgb,var(--accent,#5ad) 16%,tran
 .map-stage.free .map-zoom-hint{opacity:0;transition:opacity .4s}
 @media (max-width:560px){.map-zoom-hint{display:none}.map-zoom button{width:40px;height:40px}}
 #map .lp{cursor:help}
-#towns .lp-label{font-family:var(--sans,Inter,system-ui,sans-serif);font-weight:500;fill:var(--muted);text-anchor:middle;paint-order:stroke;stroke:var(--bg);pointer-events:none}
+#towns .lp-label{font-family:var(--sans,Inter,system-ui,sans-serif);font-weight:500;fill:var(--muted);text-anchor:middle;paint-order:stroke;stroke:var(--bg);cursor:pointer}
 /* after a tap on the map: point to the local contacts */
 .see-contacts{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;padding:9px 16px;border-radius:999px;background:var(--accent,#5ad);color:var(--bg,#0b1020);border:0;font:600 14px/1.2 var(--sans,system-ui);box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:pop .4s var(--ease)}
 .see-contacts[hidden]{display:none}
 #scope h4.flash{animation:h4flash 1.6s ease-out}
 @keyframes h4flash{0%,30%{background:color-mix(in srgb,var(--accent,#5ad) 28%,transparent)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){#scope h4.flash{animation:none}}
+
+/* names on the map can be clicked */
+.town:hover text,.town:focus text,#towns .lp-label:hover{fill:var(--accent,#5ad)}
+#towns .lp-label{cursor:pointer}
+.place-card{position:absolute;left:12px;right:12px;bottom:12px;max-width:380px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop .3s var(--ease)}
+.place-card[hidden]{display:none}
+.place-card ul.local li{background:transparent;padding:4px 28px 4px 0}
+.place-card .pc-x{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:8px;background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer}
+.place-card .pc-town{margin-top:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--accent,#5ad);background:transparent;color:var(--accent,#5ad);font:600 13px var(--sans,system-ui);cursor:pointer}

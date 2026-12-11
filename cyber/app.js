@@ -170,7 +170,7 @@
     lg.addEventListener('click', e => { const p = e.target.closest('.lga-shape'); if (p) { tip.hidden = true; revealNext = true; if (p.dataset.lga === view.lga && !view.town) revealContacts(); else go(view.state, p.dataset.lga); } });
     const tg = $('#towns');
     tg.addEventListener('pointermove', e => {
-      const lp = e.target.closest('.lp');
+      const lp = e.target.closest('.lp,.lp-label');
       if (lp) { const q = lpList[+lp.dataset.pi]; if (!q) return; const r = stage.getBoundingClientRect(); tip.innerHTML = `<b>${esc(q.n)}</b>${esc(q.t)}${q.town && !view.town ? ` · ${esc(q.town)}` : ''}`; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false; return; }
       const p = e.target.closest('.town'); if (!p) { tip.hidden = true; return; }
       const t = townsOf(view.state, view.lga).find(x => x.n === p.dataset.town); if (!t) return;
@@ -179,8 +179,23 @@
       tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false;
     });
     tg.addEventListener('pointerleave', () => { tip.hidden = true; });
-    tg.addEventListener('click', e => { const p = e.target.closest('.town'); if (p) { e.stopPropagation(); tip.hidden = true; revealNext = true; if (view.town && view.town.n === p.dataset.town) revealContacts(); else go(view.state, view.lga, p.dataset.town); } });
-    tg.addEventListener('keydown', e => { const p = e.target.closest('.town'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(view.state, view.lga, p.dataset.town); } });
+    tg.addEventListener('click', e => { const lp = e.target.closest('.lp,.lp-label'); if (lp) { e.stopPropagation(); tip.hidden = true; showPlace(+lp.dataset.pi); return; } const p = e.target.closest('.town'); if (p) { e.stopPropagation(); tip.hidden = true; revealNext = true; if (view.town && view.town.n === p.dataset.town) revealContacts(); else go(view.state, view.lga, p.dataset.town); } });
+    tg.addEventListener('keydown', e => { const lp = e.target.closest('.lp,.lp-label'); if (lp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showPlace(+lp.dataset.pi); return; } const p = e.target.closest('.town'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(view.state, view.lga, p.dataset.town); } });
+  }
+  /* ---------- a local group or contact picked on the map: its details in a card on the map ---------- */
+  function showPlace(i) {
+    const q = lpList[i], stage = $('.map-stage'); if (!q) return;
+    let card = $('#place-card');
+    if (!card) {
+      stage.insertAdjacentHTML('beforeend', '<div class="place-card" id="place-card" role="dialog" aria-label="Place details" hidden></div>'); card = $('#place-card');
+      card.addEventListener('click', e => { if (e.target.closest('[data-close]')) { card.hidden = true; return; } const b = e.target.closest('[data-open-town]'); if (b) { card.hidden = true; revealNext = true; go(view.state, view.lga, b.dataset.openTown); } });
+    }
+    const goTown = q.town && !(view.town && view.town.n === q.town);
+    card.innerHTML = `<button type="button" class="pc-x" data-close aria-label="Close">×</button><ul class="local">${placeHTML(q)}</ul>` +
+      (goTown ? `<button type="button" class="pc-town" data-open-town="${esc(q.town)}">See everything in ${esc(q.town)} →</button>` : '');
+    card.hidden = false;
+    $('#see-contacts') && ($('#see-contacts').hidden = true);
+    track('select_place', { state: view.state, council: view.lga || '(none)', town: q.town || '(none)', place: q.n.slice(0, 80) });
   }
   /* ---------- after a tap on the map, bring the local contacts into view ---------- */
   function revealContacts() {
@@ -328,8 +343,8 @@
       h += ps.map((p, i) => {
         const lab = showNames && fits(p.x, p.y + sz / 2 + fpx * 1.05 * u, (Math.min(p.n.length, 34) * 0.55 * fpx + 6) * u, fpx * 1.05 * u);
         const nm = p.n.length > 34 ? p.n.slice(0, 32) + '…' : p.n;
-        return `<rect class="lp" data-pi="${i}" x="${(p.x - sz / 2).toFixed(5)}" y="${(p.y - sz / 2).toFixed(5)}" width="${sz.toFixed(5)}" height="${sz.toFixed(5)}" rx="${(sz / 4).toFixed(5)}" style="stroke-width:${(sz / 5).toFixed(5)}"><title>${esc(p.n)} (${esc(p.t)})</title></rect>` +
-          (lab ? `<text class="lp-label" x="${p.x}" y="${(p.y + sz / 2 + fpx * 0.95 * u).toFixed(5)}" style="font-size:${fs.toFixed(5)}px;stroke-width:${(fpx * 0.28 * u).toFixed(5)}px">${esc(nm)}</text>` : '');
+        return `<rect class="lp" data-pi="${i}" role="button" tabindex="0" aria-label="${esc(p.n)}" x="${(p.x - sz / 2).toFixed(5)}" y="${(p.y - sz / 2).toFixed(5)}" width="${sz.toFixed(5)}" height="${sz.toFixed(5)}" rx="${(sz / 4).toFixed(5)}" style="stroke-width:${(sz / 5).toFixed(5)}"><title>${esc(p.n)} (${esc(p.t)})</title></rect>` +
+          (lab ? `<text class="lp-label" data-pi="${i}" role="button" tabindex="0" x="${p.x}" y="${(p.y + sz / 2 + fpx * 0.95 * u).toFixed(5)}" style="font-size:${fs.toFixed(5)}px;stroke-width:${(fpx * 0.28 * u).toFixed(5)}px">${esc(nm)}</text>` : '');
       }).join('');
     }
     g.innerHTML = h;
@@ -810,7 +825,7 @@
   $('#more').addEventListener('click', () => { view.limit += 20; renderFeed(); });
   window.addEventListener('hashchange', () => {
     const prev = [view.state, view.lga, view.town && view.town.n]; readHash(); render(); zoomTo(false);
-    const pill = $('#see-contacts'); if (pill) pill.hidden = true;
+    const pill = $('#see-contacts'); if (pill) pill.hidden = true; const pc = $('#place-card'); if (pc) pc.hidden = true;
     if (revealNext && view.lga) requestAnimationFrame(revealContacts); else { revealNext = false; const sc = $('#scope'); if (sc && sc.scrollTop) sc.scrollTop = 0; }
     if (view.state && (view.state !== prev[0] || view.lga !== prev[1] || (view.town && view.town.n) !== prev[2])) track('select_place', { state: view.state, council: view.lga || '(none)', town: view.town ? view.town.n : '(none)' });
   });
