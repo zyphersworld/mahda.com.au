@@ -38,7 +38,7 @@
   const track = (name, params = {}) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch {} };
   const debounced = {}; const trackLater = (key, name, params) => { clearTimeout(debounced[key]); debounced[key] = setTimeout(() => track(name, params), 1500); };
 
-  let FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
+  let COUNCILS = {}, FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
   const view = { tab: sessionStorage.getItem('cw-tab') || 'overview', depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
   let vbNow = VB.slice(), vbAnim = 0;
 
@@ -69,6 +69,7 @@
     try {
       if (first) {
         [FEED, LGAS, SVC, INC, MAP] = await Promise.all([getFeed(), ...['data/lgas.json', 'data/services.json', 'data/incidents.json', 'data/map.json'].map(getJSON)]);
+        getJSON('data/councils.json').then(j => { COUNCILS = j.councils || {}; if (view.lga) renderScope(); }).catch(() => {});
         drawMap(); readHash(); setDepth(view.depth, true); setTab(view.tab, true); render(); zoomTo(true);
       } else {
         const f = await getFeed();
@@ -220,6 +221,36 @@
     if (S.privacy) rows.push([S.privacy[0], S.privacy[1], 'Privacy complaints about state agencies.']);
     return `<ul class="links">${rows.map(([n, u, d]) => `<li><a href="${esc(safe(u))}" target="_blank" rel="noopener">${esc(n)}<small>${esc(d)}</small></a></li>`).join('')}</ul>`;
   }
+  // Council and community contacts for the council view. All links checked by hand
+  // except council websites, which come from Wikidata (cyber/data/councils.json).
+  const STATE_COUNCILS = {
+    NSW: ['Office of Local Government – find your council', 'https://www.olg.nsw.gov.au/public/find-my-council/'],
+    VIC: ['Know Your Council (Victorian Government)', 'https://www.vic.gov.au/know-your-council'],
+    QLD: ['Your local council (Queensland Government)', 'https://www.qld.gov.au/about/contact-government/contacts/your-local-council'],
+    SA: ['Find your council (SA Local Government)', 'https://www.localcouncils.sa.gov.au/get-involved/find-your-council'],
+    WA: ['My council (WA Government)', 'https://www.wa.gov.au/organisation/local-government/my-council'],
+    TAS: ['Find your local council (Tasmanian Government)', 'https://www.dpac.tas.gov.au/divisions/local_government/council_directory'],
+    NT: ['NT councils (Local Government Association of the NT)', 'https://lgant.asn.au/about/membership/'],
+  };
+  const tel = (n, label, d) => `<li><a href="tel:${n.replace(/\s/g, '')}">${esc(label)} · ${esc(n)}<small>${esc(d)}</small></a></li>`;
+  const ext = (u, label, d) => `<li><a href="${esc(safe(u))}" target="_blank" rel="noopener">${esc(label)}<small>${esc(d)}</small></a></li>`;
+  function councilContacts(st, lga) {
+    const isACT = st === 'ACT', c = (COUNCILS[st] || {})[lga];
+    let h = `<h4>${isACT ? 'Local services' : 'Your council'}</h4><ul class="links council">`;
+    if (isACT) h += ext('https://www.accesscanberra.act.gov.au/', 'Access Canberra', 'The ACT Government runs local services in every district. Call 13 22 81.') + tel('13 22 81', 'Access Canberra', 'Rates, bins, roads and local services.');
+    else if (c) h += `<li><a class="primary" href="${esc(safe(c.u))}" target="_blank" rel="noopener">${esc(lga)} council website<small>${esc(host(c.u))} · phone numbers, opening hours and how to report a problem</small></a></li>` + (c.ph ? tel(c.ph, 'Call the council', 'Main switchboard.') : '');
+    else h += ext(`https://duckduckgo.com/?q=${encodeURIComponent(lga + ' council site:gov.au')}`, `Find ${lga}'s website`, 'A web search. Check the address ends in .gov.au.');
+    if (!isACT && STATE_COUNCILS[st]) h += ext(STATE_COUNCILS[st][1], STATE_COUNCILS[st][0], 'The state list of every council and its contacts.');
+    h += `</ul><h4>Community help</h4><ul class="links">`;
+    h += ext('https://beconnected.esafety.gov.au/', 'Be Connected (eSafety)', 'Free lessons on staying safe online, and local places that help in person.');
+    if (st === 'VIC') h += ext('https://www.nhvic.org.au/find-a-neighbourhood-house', 'Find a neighbourhood house', 'Many run free computer and phone help sessions.');
+    h += ext('https://clcs.org.au/legal-help', 'Community legal centres', 'Free legal help, including if a scam or breach has cost you money.');
+    h += tel('1800 595 160', 'IDCARE', 'Free help if your identity or details were stolen.');
+    h += tel('131 444', 'Police Assistance Line', 'Non-urgent police help. In an emergency call 000.');
+    h += tel('1800 333 000', 'Crime Stoppers', 'Report information about a crime, without giving your name.');
+    h += tel('13 11 14', 'Lifeline', 'If a scam has left you upset or worried, someone will listen, any time.');
+    return h + '</ul>';
+  }
   function bars(pairs) {
     const max = Math.max(1, ...pairs.map(p => p[1]));
     return pairs.map(([k, v]) => `<div class="bar-row"><span>${esc(k)}</span><span class="tr"><span class="fl" data-w="${Math.round(v / max * 100)}"></span></span><span>${v}</span></div>`).join('');
@@ -259,11 +290,7 @@
       const q = encodeURIComponent(`${view.lga} ${isACT ? 'ACT' : 'council'} site:gov.au`);
       h = `<span class="kick">${esc(S.n)}</span><h3 class="title">${esc(view.lga)}</h3>
         <p>${mine.length ? `${mine.length} report${mine.length === 1 ? ' names' : 's name'} this ${isACT ? 'district' : 'council'} in the last 30 days.` : `No news names this ${isACT ? 'district' : 'council'} right now. That's good.`} Local risks usually come from national companies and fake messages.</p>
-        <h4>Stay safe locally</h4>
-        <ul class="links">
-          <li><a href="https://duckduckgo.com/?q=${q}" target="_blank" rel="noopener">Find ${esc(view.lga)}'s real website<small>A web search. Check the address ends in .gov.au.</small></a></li>
-          <li><a href="https://www.scamwatch.gov.au/" target="_blank" rel="noopener">Councils won't text you a payment link<small>Pay rates and fines through the council's own site. Report fakes to Scamwatch.</small></a></li>
-        </ul>`;
+        ` + councilContacts(view.state, view.lga) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
       if (D >= 2) h += `<h4>Reports naming ${esc(view.lga)}</h4><ol class="feed compact">${list(mine.slice(0, 8), 'None in the last 30 days.')}</ol><h4>Latest in ${esc(S.n)}</h4><ol class="feed compact">${list(all.filter(x => inState(x, view.state)).slice(0, 4), 'No state reports yet.')}</ol><h4>${esc(S.n)} services</h4>${stateLinks(view.state)}`;
       if (D >= 3) h += `<h4>Matching</h4><p class="small mono muted">A report is tied to ${esc(view.lga)} when its headline says "${esc(view.lga.replace(/^Greater /, ''))} council", "city council" or "shire". Scanned across ${(FEED.items || []).length} items from ${(FEED.sources || []).length} sources.</p>`;
     }

@@ -344,3 +344,7 @@ body[data-depth="2"] .tabs button.lvl2,body[data-depth="3"] .tabs button.lvl2,bo
   .tech-split .table-wrap{max-height:420px}
   .shell .foot{white-space:normal}
 }
+
+/* council contacts */
+.links.council a.primary{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel2));font-weight:600}
+.links a[href^="tel:"]{font-variant-numeric:tabular-nums}
