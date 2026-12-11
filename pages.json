@@ -1,5 +1,5 @@
 {
-  "updated": "2026-08-15",
+  "updated": "2026-12-11",
   "pages": [
     {
       "id": "memoir",
@@ -66,12 +66,18 @@
       ]
     },
     {
-      "id": "refuge",
-      "rune": "⛩",
-      "kicker": "A proposal",
-      "title": "A Place of Refuge",
-      "desc": "An independent, permanent refuge for survivors of institutional trauma.",
-      "body": "<p>This is a proposal for a permanent, independently governed <b>refuge for people who have experienced spiritual or institutional trauma</b> — at the hands of any church, school, or institution — and who have nowhere safe to go. A registered non-profit, run day to day by employed staff, open to anyone regardless of which institution caused the harm.</p>\n      <p>The argument behind it is simple: the existing systems deliver records, support and redress, but they produce no <i>secure place to be</i>. This is meant to be that place. It would be governed by an arm&rsquo;s-length board of health, clinical, governance and lived-experience people, all recruited independently. A founding constitutional term is fixed: the founder will not occupy resident accommodation — every dwelling is for a resident.</p>\n      <blockquote>The same hands and the same world that harmed me also made me. This is what I would build with them.</blockquote>\n      <p>It is a discussion draft, held quietly while the proper legal questions are worked through. Not yet a public campaign — a plan being done properly.</p>"
+      "id": "cyber",
+      "rune": "⛨",
+      "kicker": "Live dashboard",
+      "title": "Cyber Watch",
+      "desc": "Is it safe online today? Live cyber and AI threats across Australia, explained simply.",
+      "body": "<p><b>Australian Cyber Watch</b> answers one plain question: is it safe online today? It gathers live cyber and AI threats across Australia and explains them simply, with state and council detail, news video, social posts and official sign-in links.</p>\n<p>It refreshes itself through the day, so it is worth a look before you click on anything that feels off.</p>",
+      "links": [
+        {
+          "label": "Open Cyber Watch",
+          "url": "https://mahda.com.au/cyber/"
+        }
+      ]
     },
     {
       "id": "housing",
@@ -88,30 +94,29 @@
       ]
     },
     {
-      "id": "medical",
-      "rune": "⚕",
-      "kicker": "Emergency handover",
-      "title": "Medical Handover",
-      "desc": "A standing ED handover — the things a hospital needs to know, fast.",
-      "body": "<p>This is a plain, standing <b>emergency-department handover</b>: the things a hospital needs to know about me quickly, kept in one place so I don&rsquo;t have to explain them from a gurney. It exists because my cardiovascular history is complicated and two details in particular can go badly wrong if they&rsquo;re missed.</p>\n      <p><b>Two flags, first, always.</b> I have a <i>documented troponin-antibody false positive</i> — it must be raised before any bloods are taken. And I am <i>allergic to isosorbide mononitrate</i>.</p>\n      <p>Diagnoses on record: hypertensive cardiomyopathy, left ventricular hypertrophy, coronary microvascular dysfunction, chronic myocardial ischaemia. A 2019 angiogram excluded obstructive disease. I&rsquo;m under a current medication regimen prescribed by my treating doctor, with readings logged.</p>\n      <p>The live handover page carries the current detail; there&rsquo;s also an offline single-file version for when there&rsquo;s no signal. This panel is a signpost, not the document itself.</p>",
-      "links": [
-        {
-          "label": "Open the handover page",
-          "url": "https://mahda.com.au/medical/"
-        }
-      ]
-    },
-    {
       "id": "music",
-      "rune": "♫",
-      "kicker": "Demos & originals",
-      "title": "The Music",
-      "desc": "Years of demos, originals, covers and ukulele — gathered up.",
-      "body": "<p>I have played for a long time, across a lot of instruments, and much of it never left the room I was raised in. Some of it has now. Here is a gathering of demos, originals, covers and a little ukulele.</p>\n      <h3>Demos &mdash; over the years</h3>\n      <div class=\"embed tall\"><iframe scrolling=\"no\" frameborder=\"no\" allow=\"autoplay; encrypted-media\" src=\"https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A2257360856&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true\" title=\"Demos on SoundCloud\"></iframe></div>\n      <h3>Original music</h3>\n      <div class=\"embed\"><iframe src=\"https://www.youtube.com/embed/videoseries?list=PLSg_jt-Kio26xUEhrO2-m6MRGmXMEwxTH\" title=\"Original music playlist\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe></div>\n      <h3>Cover songs</h3>\n      <div class=\"embed\"><iframe src=\"https://www.youtube.com/embed/videoseries?list=PLSg_jt-Kio26EkkZHAkSxdioeP9eM2kcI\" title=\"Cover songs playlist\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe></div>\n      <h3>Ukulele</h3>\n      <div class=\"embed\"><iframe src=\"https://www.youtube.com/embed/videoseries?list=PLSg_jt-Kio27RKzZ7lp-wRq2kyJ1VZYWg\" title=\"Ukulele playlist\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe></div>",
+      "rune": "✦",
+      "kicker": "Alter ego",
+      "title": "Krystal Orion",
+      "desc": "My music, under the name of my alter ego — originals, covers and Ween by Greene.",
+      "body": "<div class=\"ko-hero\"><m-widget kind=\"orion\" class=\"ko-orion\" aria-hidden=\"true\"></m-widget><picture><source srcset=\"images/ko_logo.webp\" type=\"image/webp\"><img class=\"ko-logo\" src=\"images/ko_logo.png\" alt=\"Krystal Orion\" width=\"839\" height=\"119\" decoding=\"async\"></picture><p class=\"ko-tag\">Honest. Raw. Emotive.</p></div>\n<p class=\"ko-lede\">This black sheep uses sonic artistry and pithy lyrics to express lucid experiences of brutal reality. Born speaking music as a first language, KO has been mumbling towards a crescendo ever since.</p>\n<blockquote>It&rsquo;s not when my voice is raised that you should worry, it&rsquo;s when I have nothing more to say.<cite>&mdash; Krystal Orion</cite></blockquote>\n<div class=\"ko-shelf\"><figure class=\"ko-record\"><m-widget kind=\"vinyl\" class=\"ko-vinyl\" label=\"images/ep_cd_cover_FRONT_sm.png\" aria-hidden=\"true\"><img class=\"fb\" src=\"images/ep_cd_cover_FRONT_sm.png\" alt=\"\" width=\"400\" height=\"397\" loading=\"lazy\" decoding=\"async\"></m-widget><figcaption>Gleeful Chaos</figcaption></figure><div class=\"ko-tracks\"><h3>Originals</h3><div class=\"facade\" data-src=\"https://www.youtube-nocookie.com/embed/QRreGFolXUM?playlist=QRreGFolXUM,16P85KPKsAQ,8uluQqtSudI,o9tQH4_JCOw,d2poy0rAWEI,ngNnpHdWwjo,n9T9Vir98Uw,Q08VqSOEuIo,bzPgzp7EtbQ,sGcVhr1oqNQ,J6s8AnHYriE&autoplay=1&rel=0\" data-title=\"Krystal Orion &mdash; Originals\" role=\"button\" tabindex=\"0\" aria-label=\"Play Krystal Orion &mdash; Originals\"><img class=\"fc-poster\" src=\"https://i.ytimg.com/vi/QRreGFolXUM/hqdefault.jpg\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><span class=\"fc-play\" aria-hidden=\"true\">&#9654;</span><span class=\"fc-txt\"><span class=\"fc-title\">Krystal Orion &mdash; Originals</span><span class=\"fc-sub\">11 songs &middot; YouTube</span></span></div><h3>Covers</h3><div class=\"facade\" data-src=\"https://www.youtube-nocookie.com/embed/x-hT5zDkRvY?playlist=x-hT5zDkRvY,v563BiDfSQ4,TjkBwJhkg6g,Q1-QhNPH1lU,Kmtxgfypk9c,pSbeVbyLaUE,XJG7m0wB5h8,c6KM9VtspKM,5y9KYIxbxS0&autoplay=1&rel=0\" data-title=\"Krystal Orion &mdash; Covers\" role=\"button\" tabindex=\"0\" aria-label=\"Play Krystal Orion &mdash; Covers\"><img class=\"fc-poster\" src=\"https://i.ytimg.com/vi/x-hT5zDkRvY/hqdefault.jpg\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><span class=\"fc-play\" aria-hidden=\"true\">&#9654;</span><span class=\"fc-txt\"><span class=\"fc-title\">Krystal Orion &mdash; Covers</span><span class=\"fc-sub\">9 songs &middot; YouTube</span></span></div><h3>Ween by Greene</h3><div class=\"facade\" data-src=\"https://www.youtube-nocookie.com/embed/pSbeVbyLaUE?playlist=pSbeVbyLaUE,v563BiDfSQ4,5y9KYIxbxS0,yr2NjgM8feI&autoplay=1&rel=0\" data-title=\"Ween by Greene\" role=\"button\" tabindex=\"0\" aria-label=\"Play Ween by Greene\"><img class=\"fc-poster\" src=\"https://i.ytimg.com/vi/pSbeVbyLaUE/hqdefault.jpg\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><span class=\"fc-play\" aria-hidden=\"true\">&#9654;</span><span class=\"fc-txt\"><span class=\"fc-title\">Ween by Greene</span><span class=\"fc-sub\">4 songs &middot; YouTube</span></span></div></div></div>\n<details class=\"own-name\"><summary>Under my own name &mdash; demos, originals, covers &amp; ukulele</summary><p>Before Krystal Orion there were years of demos under my own name. They stay here, gathered up.</p><h3>Demos &mdash; over the years</h3><div class=\"facade tall\" data-src=\"https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A2257360856&color=%23ff5500&auto_play=true&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true\" data-title=\"Demos on SoundCloud\" role=\"button\" tabindex=\"0\" aria-label=\"Play Demos on SoundCloud\"><span class=\"fc-play\" aria-hidden=\"true\">&#9654;</span><span class=\"fc-txt\"><span class=\"fc-title\">Demos on SoundCloud</span><span class=\"fc-sub\">Playlist &middot; SoundCloud</span></span></div><h3>Original music</h3><div class=\"facade\" data-src=\"https://www.youtube-nocookie.com/embed/videoseries?list=PLSg_jt-Kio26xUEhrO2-m6MRGmXMEwxTH&autoplay=1&rel=0\" data-title=\"Original music\" role=\"button\" tabindex=\"0\" aria-label=\"Play Original music\"><span class=\"fc-play\" aria-hidden=\"true\">&#9654;</span><span class=\"fc-txt\"><span class=\"fc-title\">Original music</span><span class=\"fc-sub\">Playlist &middot; YouTube</span></span></div><h3>Cover songs</h3><div class=\"facade\" data-src=\"https://www.youtube-nocookie.com/embed/videoseries?list=PLSg_jt-Kio26EkkZHAkSxdioeP9eM2kcI&autoplay=1&rel=0\" data-title=\"Cover songs\" role=\"button\" tabindex=\"0\" aria-label=\"Play Cover songs\"><span class=\"fc-play\" aria-hidden=\"true\">&#9654;</span><span class=\"fc-txt\"><span class=\"fc-title\">Cover songs</span><span class=\"fc-sub\">Playlist &middot; YouTube</span></span></div><h3>Ukulele</h3><div class=\"facade\" data-src=\"https://www.youtube-nocookie.com/embed/videoseries?list=PLSg_jt-Kio27RKzZ7lp-wRq2kyJ1VZYWg&autoplay=1&rel=0\" data-title=\"Ukulele\" role=\"button\" tabindex=\"0\" aria-label=\"Play Ukulele\"><span class=\"fc-play\" aria-hidden=\"true\">&#9654;</span><span class=\"fc-txt\"><span class=\"fc-title\">Ukulele</span><span class=\"fc-sub\">Playlist &middot; YouTube</span></span></div><p class=\"own-link\"><a href=\"https://soundcloud.com/mahdachristophergreene\" target=\"_blank\" rel=\"noopener\">Mahda Christopher Greene on SoundCloud &#8599;</a></p></details>",
       "links": [
         {
-          "label": "SoundCloud",
-          "url": "https://soundcloud.com/mahdachristophergreene"
+          "label": "Krystal Orion on YouTube",
+          "url": "https://www.youtube.com/channel/UChu3mwkd7N4Cs2Yao33IBWw"
+        },
+        {
+          "label": "Krystal Orion on SoundCloud",
+          "url": "https://soundcloud.com/krystalorion"
+        },
+        {
+          "label": "Krystal Orion on Facebook",
+          "url": "https://www.facebook.com/krystalstarbelt"
+        },
+        {
+          "label": "Krystal Orion on Suno",
+          "url": "",
+          "note": "Pending: add the Suno profile link here. Links with an empty url are not shown."
         }
       ]
     },
@@ -135,7 +140,7 @@
       "kicker": "Film & video",
       "title": "Film & Video",
       "desc": "Editing, composition and moving pictures.",
-      "body": "<p>A gathering of film and video work — editing, composition and rendering, kinetic typography and the rest of the moving-picture craft.</p>\n      <div class=\"embed\"><iframe src=\"https://www.youtube.com/embed/videoseries?list=PLSg_jt-Kio26xPHg_qjvcqSFrR0teldg3\" title=\"Film and video playlist\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe></div>"
+      "body": "<p>A gathering of film and video work — editing, composition and rendering, kinetic typography and the rest of the moving-picture craft.</p>\n<div class=\"facade\" data-src=\"https://www.youtube-nocookie.com/embed/videoseries?list=PLSg_jt-Kio26xPHg_qjvcqSFrR0teldg3&autoplay=1&rel=0\" data-title=\"Film and video\" role=\"button\" tabindex=\"0\" aria-label=\"Play Film and video\"><span class=\"fc-play\" aria-hidden=\"true\">&#9654;</span><span class=\"fc-txt\"><span class=\"fc-title\">Film and video</span><span class=\"fc-sub\">Playlist &middot; YouTube</span></span></div>"
     },
     {
       "id": "name",

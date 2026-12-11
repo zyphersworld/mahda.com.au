@@ -478,9 +478,9 @@ h1.title .rubric{color:var(--rubric)}
     var(--panel-grad);
   border:1px solid var(--rule);border-radius:6px;overflow:hidden;
   box-shadow:0 8px 26px var(--shadow);
-  animation:leafIn .4s ease both;
+  animation:leafIn .45s cubic-bezier(.2,.7,.2,1) both;transform-origin:50% 0;
 }
-@keyframes leafIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes leafIn{from{opacity:0;transform:perspective(1400px) rotateX(-7deg) translateY(12px)}to{opacity:1;transform:none}}
 .leaf::before,.leaf::after{
   content:"";position:absolute;width:14px;height:14px;pointer-events:none;z-index:2;
   border-color:var(--bracket);border-style:solid;opacity:var(--bracket-op);
@@ -640,7 +640,128 @@ footer{
 footer .flourish{font-family:var(--script);font-size:22px;color:var(--gold);margin-bottom:8px}
 footer a{font-size:11px}
 
+/* ==========================================================================
+   DEPTH LAYER — 3D widgets, tilt, page turns (see js/widgets.js)
+   Everything here is additive: with no JavaScript, no WebGL or reduced
+   motion the page reads exactly as before.
+   ========================================================================== */
+
+/* ---- background ember field ---- */
+#depthField{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+
+/* ---- <m-widget>: a 3D scene that behaves like any inline element ---- */
+m-widget{display:inline-block;position:relative;vertical-align:middle}
+m-widget > .mw-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s ease;pointer-events:none}
+m-widget.live > .mw-canvas{opacity:1}
+m-widget > .fb{transition:opacity .4s ease}
+m-widget.live > .fb{opacity:0}
+
+/* masthead crest: knotwork */
+m-widget.crest{display:block;width:120px;height:86px;margin:0 auto -4px;
+  transform:translate3d(0,calc(var(--sy,0) * .12px),0)}
+m-widget.crest > .fb{display:flex;align-items:center;justify-content:center;height:100%}
+header.masthead::before{transform:translate3d(0,calc(var(--sy,0) * .22px),0) scale(1.06)}
+h1.title{transform:translate3d(0,calc(var(--sy,0) * .05px),0)}
+
+/* plaque medallion */
+.plaque m-widget.rune{width:42px;height:42px;margin:-6px 0 -4px -7px;align-self:flex-start;flex:0 0 auto}
+.plaque m-widget.rune > .fb{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+/* leaf header medallion — shares a name with the plaque's, so it flies across */
+.leaf-head{align-items:center}
+.leaf-head .lh-txt{flex:1 1 auto}
+m-widget.lh-rune{width:54px;height:54px;flex:0 0 auto;margin:-6px -4px -6px -8px;view-transition-name:rune-morph}
+m-widget.lh-rune > .fb{display:flex;align-items:center;justify-content:center;width:100%;height:100%;
+  font-family:var(--script);font-size:30px;line-height:1;color:var(--gold)}
+@media(max-width:560px){m-widget.lh-rune{width:44px;height:44px}}
+
+/* ---- plaques: rise out of the page, tilt toward the pointer ---- */
+.plaques{perspective:1100px}
+.plaques .plaque{animation:plaqueIn .7s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0) * 55ms + 80ms)}
+@keyframes plaqueIn{from{opacity:0;transform:translate3d(0,22px,-90px) rotateX(16deg)}}
+.plaque.tilt{transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translate3d(0,-3px,10px);
+  transition:transform .08s linear, box-shadow .16s ease, border-color .16s ease, background-position .55s ease}
+.plaque .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s ease;
+  background:radial-gradient(180px 140px at var(--gx,50%) var(--gy,30%), rgba(255,255,255,.22), transparent 70%);mix-blend-mode:soft-light}
+.plaque.tilt .glare{opacity:1}
+
+/* ---- page turns (View Transitions; other browsers use leafIn above) ---- */
+#leaf{view-transition-name:leaf}
+::view-transition-old(leaf){animation:.36s cubic-bezier(.4,0,.2,1) both leafFoldAway;transform-origin:50% 0}
+::view-transition-new(leaf){animation:.52s cubic-bezier(.2,.7,.2,1) .05s both leafFoldIn;transform-origin:50% 0}
+::view-transition-group(rune-morph){animation-duration:.6s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s}
+@keyframes leafFoldAway{to{opacity:0;transform:perspective(1400px) rotateX(48deg) translateY(-24px)}}
+@keyframes leafFoldIn{from{opacity:0;transform:perspective(1400px) rotateX(-34deg) translateY(36px)}}
+
+/* ---- click-to-load players ---- */
+.facade{position:relative;display:flex;align-items:flex-end;width:100%;aspect-ratio:16/9;margin:0 0 18px;
+  border:1px solid var(--rule);border-radius:4px;overflow:hidden;cursor:pointer;isolation:isolate;
+  background:radial-gradient(120% 90% at 50% 25%, rgba(255,255,255,.07), transparent 60%),var(--panel-grad);
+  transition:border-color .18s ease, box-shadow .18s ease}
+.facade.tall{aspect-ratio:auto;height:170px}
+.facade .fc-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;
+  filter:saturate(.85) brightness(.62);transition:transform .6s cubic-bezier(.2,.7,.2,1), filter .3s ease}
+.facade::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.72))}
+.facade:hover,.facade:focus-visible{border-color:var(--gold);box-shadow:0 10px 26px var(--shadow),0 0 0 1px var(--gold)}
+.facade:hover .fc-poster,.facade:focus-visible .fc-poster{transform:scale(1.05);filter:saturate(1) brightness(.72)}
+.facade .fc-play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;padding-left:4px;
+  background:radial-gradient(circle at 35% 30%, var(--gold), var(--gold-dim));
+  box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 0 6px rgba(255,255,255,.06);transition:transform .18s ease}
+.facade:hover .fc-play{transform:scale(1.08)}
+.facade.tall .fc-play{left:auto;right:20px;top:50%}
+.facade .fc-txt{display:flex;flex-direction:column;gap:2px;padding:12px 14px;text-align:left}
+.facade .fc-title{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:#f3ead8;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.facade .fc-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#d8c9a8}
+iframe.fc-frame{display:block;width:100%;aspect-ratio:16/9;height:auto;margin:0 0 18px;border:1px solid var(--rule);border-radius:4px;background:#000}
+iframe.fc-frame.tall{aspect-ratio:auto;height:450px;background:transparent}
+
+/* ---- Krystal Orion ---- */
+.ko-hero{position:relative;margin:-22px -24px 22px;padding:52px 20px 30px;min-height:250px;text-align:center;overflow:hidden;
+  background:#07070c;border-bottom:1px solid var(--rule);isolation:isolate;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.ko-hero::before{content:"";position:absolute;inset:0;z-index:-2;opacity:.5;
+  background:url("images/ko_banner_s.webp") center/cover no-repeat;
+  -webkit-mask-image:radial-gradient(120% 100% at 50% 40%,#000 30%,transparent 85%);mask-image:radial-gradient(120% 100% at 50% 40%,#000 30%,transparent 85%)}
+.ko-hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 50%,transparent,rgba(5,5,10,.55))}
+m-widget.ko-orion{position:absolute;inset:0;z-index:-1;display:block}
+.ko-logo{position:relative;width:min(94%,560px);height:auto;filter:drop-shadow(0 6px 22px rgba(0,0,0,.85))}
+.ko-tag{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:#cfd8ff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+@media(max-width:560px){.ko-hero{margin:-18px -16px 18px;min-height:200px;padding:40px 14px 24px}}
+.ko-lede{font-size:1.12em;font-style:italic}
+.ko-shelf{display:grid;grid-template-columns:220px 1fr;gap:10px 26px;align-items:start;margin:8px 0 10px}
+@media(max-width:640px){.ko-shelf{grid-template-columns:1fr}}
+.ko-record{margin:28px 0 0;text-align:center;position:sticky;top:16px}
+@media(max-width:640px){.ko-record{position:static;margin:0 auto;max-width:260px}}
+m-widget.ko-vinyl{display:block;width:100%;aspect-ratio:1.15}
+m-widget.ko-vinyl > .fb{display:block;width:78%;height:auto;margin:6% auto 0;border-radius:3px;transform:rotate(-3deg);box-shadow:0 10px 24px var(--shadow)}
+.ko-record figcaption{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);margin-top:4px}
+.ko-tracks h3:first-child{margin-top:0}
+details.own-name{margin:18px 0 6px;border-top:1px solid var(--rule);padding-top:14px}
+details.own-name > summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--display);font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);
+  background:var(--plaque-grad);border:1px solid var(--rule);border-radius:4px;padding:9px 14px;box-shadow:var(--plaque-emboss)}
+details.own-name > summary::-webkit-details-marker{display:none}
+details.own-name > summary::before{content:"\25B8";color:var(--gold);transition:transform .2s ease}
+details.own-name[open] > summary::before{transform:rotate(90deg)}
+details.own-name > summary:hover{border-color:var(--gold);color:var(--ink)}
+details.own-name[open] > summary{margin-bottom:12px}
+.own-link a{font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+
+/* ---- footer: elsewhere ---- */
+footer .elsewhere{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:4px 0 10px}
+footer .elsewhere a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+
+/* ---- page-data retry ---- */
+.status .retry{margin-left:8px;cursor:pointer;font-family:var(--display);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  background:var(--plaque-grad);border:1px solid var(--rule);color:var(--ink);padding:7px 12px;border-radius:3px;box-shadow:var(--plaque-emboss)}
+
+/* ---- reduced motion: hold everything still ---- */
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;scroll-behavior:auto;transition:none!important}
   .theme-fade{display:none!important}
+  .plaque.tilt,m-widget.crest,header.masthead::before,h1.title{transform:none!important}
+  .plaque .glare{display:none}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
