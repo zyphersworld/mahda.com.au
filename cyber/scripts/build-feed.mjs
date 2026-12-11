@@ -58,6 +58,7 @@ function parse(xml, src) {
 const CATS = [
   ['ai',         /\b(ai|a\.i\.|artificial intelligence|deepfake|deep fake|voice clon|chatbot|llm|generative|machine learning|ai-generated|agentic)\b/i],
   ['ransomware', /\bransom(ware)?\b|extort/i],
+  ['attack',     /\b(cyber[- ]?attacks?|hack(ed|ers?|ing)?|malicious actor|compromised|intrusion|cyber incident)\b/i],
   ['breach',     /\b(data breach|breach|leak(ed)?|stolen data|exposed|dark web|records)\b/i],
   ['scam',       /\b(scam|phishing|smishing|fraud|impersonat|fake (text|call|email|website))\b/i],
   ['vuln',       /\b(vulnerabilit|patch|cve-\d|zero-day|exploit|critical flaw|update now)\b/i],
