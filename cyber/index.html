@@ -89,8 +89,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             </defs>
             <rect x="-400" y="-400" width="1560" height="1500" fill="url(#grid)"/>
             <g id="states"></g>
+            <g id="lgas"></g>
             <g id="pings"></g>
             <g id="labels"></g>
+            <g id="lga-label"></g>
           </svg>
           <div class="tip" id="tip" hidden></div>
           <button class="map-back" id="map-back" hidden>← All of Australia</button>
@@ -162,22 +164,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <header class="ph"><h2>Your details were stolen. Now what?</h2></header>
     <div class="split">
       <ol class="steps">
-        <li><b>Change that password</b>, and anywhere you used the same one.</li>
-        <li><b>Turn on the extra sign-in code</b> (an app or passkey beats SMS).</li>
-        <li><b>Expect fake messages</b> that use your real name and address.</li>
-        <li><b>ID documents exposed?</b> Ask Equifax, Experian and illion for a free credit ban.</li>
-        <li><b>Get free help:</b> IDCARE 1800 595 160, or report at <a href="https://www.cyber.gov.au/report-and-recover/report" target="_blank" rel="noopener">ReportCyber</a>.</li>
+        <li><span><b>Change that password</b>, and anywhere you used the same one.</span></li>
+        <li><span><b>Turn on the extra sign-in code</b> (an app or passkey beats SMS).</span></li>
+        <li><span><b>Expect fake messages</b> that use your real name and address.</span></li>
+        <li><span><b>ID documents exposed?</b> Ask Equifax, Experian and illion for a free credit ban.</span></li>
+        <li><span><b>Get free help:</b> IDCARE 1800 595 160, or report at <a href="https://www.cyber.gov.au/report-and-recover/report" target="_blank" rel="noopener">ReportCyber</a>.</span></li>
       </ol>
       <div class="help-side">
         <div class="panel"><h3 class="sub-h">Lost money?</h3><p>Call your bank straight away on the number on your card. Then report it at ReportCyber.</p></div>
+        <div class="panel"><h3 class="sub-h">Take it with you</h3><p>A printable sheet with local council contacts, free help lines, these steps and the latest hacks. It's made fresh each time, so it's never out of date.</p><button class="pdf-btn" data-pdf="1" type="button"><span aria-hidden="true">⤓</span> Download the help sheet <small>PDF · pick a state or council on the map first to add local contacts</small></button></div>
         <div class="panel"><h3 class="sub-h">In danger?</h3><p>Call <b>000</b>. For police help that isn't urgent, call <b>131 444</b>.</p></div>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="foot mono">A community dashboard by <a href="/">Mahda Greene</a>, not a government service · headlines are each publisher's claims and tags are automatic · map: ABS, CC BY 4.0 · emergency 000</footer>
+<footer class="foot mono">A community dashboard by <a href="/">Mahda Greene</a>, not a government service · headlines are each publisher's claims and tags are automatic · map and council outlines: ABS, CC BY 4.0 · emergency 000</footer>
 
+<script src="pdf.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

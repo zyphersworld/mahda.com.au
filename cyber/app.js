@@ -41,6 +41,7 @@
   let COUNCILS = {}, FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
   const view = { tab: sessionStorage.getItem('cw-tab') || 'overview', depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
   let vbNow = VB.slice(), vbAnim = 0;
+  const SHAPES = {}, shapeLoad = {};   // council outlines per state, loaded when a state is opened
 
   /* ---------- routing: #/vic/warrnambool ---------- */
   function readHash() {
@@ -106,7 +107,7 @@
     $('#b-incidents').textContent = inc.length || '';
     $('#b-feed').textContent = scoped(FEED.items || []).filter(x => within(x, 1)).length || '';
     const pill = $('#place-pill'); pill.hidden = !view.state; pill.textContent = view.lga || (view.state ? STATES[view.state].n : '');
-    renderTicker(); renderHero(); paintMap(); renderCrumbs(); renderScope(); renderIncidents();
+    renderTicker(); renderHero(); paintMap(); ensureShapes(); renderCrumbs(); renderScope(); renderIncidents();
     renderServices(); renderWatch(); renderChips(); renderFeed(); renderAI();
     if (view.depth === 3) renderTech();
   }
@@ -151,7 +152,43 @@
     g.addEventListener('pointerleave', () => { tip.hidden = true; });
     g.addEventListener('click', e => { const p = e.target.closest('.st'); if (p) go(p.dataset.st); });
     g.addEventListener('keydown', e => { const p = e.target.closest('.st'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(p.dataset.st); } });
-    $('#map-back').addEventListener('click', () => go(''));
+    $('#map-back').addEventListener('click', () => go(view.lga ? view.state : ''));
+    const lg = $('#lgas');
+    lg.addEventListener('pointermove', e => {
+      const p = e.target.closest('.lga-shape'); if (!p) { tip.hidden = true; return; }
+      const n = p.dataset.lga, k = (FEED.items || []).filter(x => inLga(x, view.state, n)).length, r = stage.getBoundingClientRect();
+      tip.innerHTML = `<b>${esc(n)}</b>${k ? `${k} report${k === 1 ? '' : 's'} name it` : 'Tap for local contacts'}`;
+      tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false;
+    });
+    lg.addEventListener('pointerleave', () => { tip.hidden = true; });
+    lg.addEventListener('click', e => { const p = e.target.closest('.lga-shape'); if (p) { tip.hidden = true; go(view.state, p.dataset.lga); } });
+  }
+  function ensureShapes() {
+    const st = view.state;
+    if (st && !SHAPES[st] && !shapeLoad[st]) {
+      shapeLoad[st] = fetch(`data/lga/${st}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(j => { SHAPES[st] = j.lgas || {}; if (view.state === st) { drawLgas(); zoomTo(false); } })
+        .catch(() => { SHAPES[st] = {}; });
+    }
+    drawLgas();
+  }
+  function drawLgas() {
+    const g = $('#lgas'), lab = $('#lga-label'), svg = $('#map');
+    const st = view.state, S = st && SHAPES[st];
+    if (!S || !Object.keys(S).length) { g.innerHTML = ''; lab.innerHTML = ''; g.dataset.st = ''; svg.classList.remove('zoom-lga'); return; }
+    if (g.dataset.st !== st) {
+      g.dataset.st = st;
+      g.innerHTML = Object.entries(S).map(([n, x]) => `<path class="lga-shape" data-lga="${esc(n)}" d="${x.d}"></path>`).join('');
+    }
+    let on = null;
+    for (const p of g.children) { const yes = p.dataset.lga === view.lga; p.classList.toggle('on', yes); if (yes) on = p; }
+    if (on && on !== g.lastElementChild) g.appendChild(on);   // keep the picked outline on top
+    const x = view.lga && S[view.lga];
+    svg.classList.toggle('zoom-lga', !!x);
+    svg.classList.toggle('zoom-state', !!st);
+    if (!x) { lab.innerHTML = ''; return; }
+    const [x0, y0, x1, y1] = x.b, fs = Math.max(x1 - x0, y1 - y0) / 11;
+    lab.innerHTML = `<text class="lga-name" x="${((x0 + x1) / 2).toFixed(3)}" y="${(y0 - fs * 0.5).toFixed(3)}" style="font-size:${fs.toFixed(3)}px;stroke-width:${(fs / 4).toFixed(3)}px">${esc(view.lga)}</text>`;
   }
   function paintMap() {
     const wk = (FEED.items || []).filter(x => within(x, 7));
@@ -167,10 +204,19 @@
     const hot = Object.entries(counts).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
     $('#pings').innerHTML = view.state ? '' : hot.map(([s], i) => { const [x, y] = MAP[s].c; return `<circle class="ping" cx="${x}" cy="${y - 26}" r="4"/><circle class="ping-ring" cx="${x}" cy="${y - 26}" r="6" style="animation-delay:${i * .6}s"/>`; }).join('');
     $('#map-back').hidden = !view.state;
+    $('#map-back').textContent = view.lga ? `← All of ${STATES[view.state].n}` : '← All of Australia';
   }
   function zoomTo(instant) {
     let target = VB;
-    if (view.state) {
+    const cs = view.lga && SHAPES[view.state] && SHAPES[view.state][view.lga];
+    if (cs) {
+      let [x0, y0, x1, y1] = cs.b, w = Math.max(x1 - x0, 0.4), h = Math.max(y1 - y0, 0.4);
+      const pad = Math.max(w, h) * 0.32;
+      let x = (x0 + x1) / 2 - w / 2 - pad, y = (y0 + y1) / 2 - h / 2 - pad * 1.25; w += pad * 2; h += pad * 2.25;
+      const ar = VB[2] / VB[3];
+      if (w / h > ar) { const nh = w / ar; y -= (nh - h) / 2; h = nh; } else { const nw = h * ar; x -= (nw - w) / 2; w = nw; }
+      target = [x, y, w, h];
+    } else if (view.state) {
       let [x, y, w, h] = MAP[view.state].bbox;
       const pad = Math.max(w, h) * (view.state === 'ACT' ? 1.6 : 0.22);
       x -= pad; y -= pad; w += pad * 2; h += pad * 2;
@@ -183,7 +229,7 @@
     const step = t => {
       const k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 4);
       vbNow = from.map((v, i) => v + (target[i] - v) * e);
-      svg.setAttribute('viewBox', vbNow.map(v => v.toFixed(1)).join(' '));
+      svg.setAttribute('viewBox', vbNow.map(v => v.toFixed(3)).join(' '));
       if (k < 1) vbAnim = requestAnimationFrame(step);
     };
     vbAnim = requestAnimationFrame(step);
@@ -232,25 +278,35 @@
     TAS: ['Find your local council (Tasmanian Government)', 'https://www.dpac.tas.gov.au/divisions/local_government/council_directory'],
     NT: ['NT councils (Local Government Association of the NT)', 'https://lgant.asn.au/about/membership/'],
   };
-  const tel = (n, label, d) => `<li><a href="tel:${n.replace(/\s/g, '')}">${esc(label)} · ${esc(n)}<small>${esc(d)}</small></a></li>`;
-  const ext = (u, label, d) => `<li><a href="${esc(safe(u))}" target="_blank" rel="noopener">${esc(label)}<small>${esc(d)}</small></a></li>`;
-  function councilContacts(st, lga) {
-    const isACT = st === 'ACT', c = (COUNCILS[st] || {})[lga];
-    let h = `<h4>${isACT ? 'Local services' : 'Your council'}</h4><ul class="links council">`;
-    if (isACT) h += ext('https://www.accesscanberra.act.gov.au/', 'Access Canberra', 'The ACT Government runs local services in every district. Call 13 22 81.') + tel('13 22 81', 'Access Canberra', 'Rates, bins, roads and local services.');
-    else if (c) h += `<li><a class="primary" href="${esc(safe(c.u))}" target="_blank" rel="noopener">${esc(lga)} council website<small>${esc(host(c.u))} · phone numbers, opening hours and how to report a problem</small></a></li>` + (c.ph ? tel(c.ph, 'Call the council', 'Main switchboard.') : '');
-    else h += ext(`https://duckduckgo.com/?q=${encodeURIComponent(lga + ' council site:gov.au')}`, `Find ${lga}'s website`, 'A web search. Check the address ends in .gov.au.');
-    if (!isACT && STATE_COUNCILS[st]) h += ext(STATE_COUNCILS[st][1], STATE_COUNCILS[st][0], 'The state list of every council and its contacts.');
-    h += `</ul><h4>Community help</h4><ul class="links">`;
-    h += ext('https://beconnected.esafety.gov.au/', 'Be Connected (eSafety)', 'Free lessons on staying safe online, and local places that help in person.');
-    if (st === 'VIC') h += ext('https://www.nhvic.org.au/find-a-neighbourhood-house', 'Find a neighbourhood house', 'Many run free computer and phone help sessions.');
-    h += ext('https://clcs.org.au/legal-help', 'Community legal centres', 'Free legal help, including if a scam or breach has cost you money.');
-    h += tel('1800 595 160', 'IDCARE', 'Free help if your identity or details were stolen.');
-    h += tel('131 444', 'Police Assistance Line', 'Non-urgent police help. In an emergency call 000.');
-    h += tel('1800 333 000', 'Crime Stoppers', 'Report information about a crime, without giving your name.');
-    h += tel('13 11 14', 'Lifeline', 'If a scam has left you upset or worried, someone will listen, any time.');
-    return h + '</ul>';
+  // one list of contacts, used by the council view and the help sheet PDF
+  function councilRows(st, lga) {
+    const c = (COUNCILS[st] || {})[lga], rows = [];
+    if (st === 'ACT') rows.push({ n: 'Access Canberra', u: 'https://www.accesscanberra.act.gov.au/', d: 'The ACT Government runs local services in every district.' }, { n: 'Access Canberra', tel: '13 22 81', d: 'Rates, bins, roads and local services.' });
+    else if (c) { rows.push({ n: `${lga} council website`, u: c.u, d: `${host(c.u)} · phone numbers, opening hours and how to report a problem`, primary: true }); if (c.ph) rows.push({ n: 'Call the council', tel: c.ph, d: 'Main switchboard.' }); }
+    else if (lga) rows.push({ n: `Find ${lga}'s website`, u: `https://duckduckgo.com/?q=${encodeURIComponent(lga + ' council site:gov.au')}`, d: 'A web search. Check the address ends in .gov.au.', search: true });
+    if (st !== 'ACT' && STATE_COUNCILS[st]) rows.push({ n: STATE_COUNCILS[st][0], u: STATE_COUNCILS[st][1], d: 'The state list of every council and its contacts.' });
+    return rows;
   }
+  function communityRows(st) {
+    const rows = [{ n: 'Be Connected (eSafety)', u: 'https://beconnected.esafety.gov.au/', d: 'Free lessons on staying safe online, and local places that help in person.' }];
+    if (st === 'VIC') rows.push({ n: 'Find a neighbourhood house', u: 'https://www.nhvic.org.au/find-a-neighbourhood-house', d: 'Many run free computer and phone help sessions.' });
+    rows.push({ n: 'Community legal centres', u: 'https://clcs.org.au/legal-help', d: 'Free legal help, including if a scam or breach has cost you money.' },
+      { n: 'ReportCyber', u: 'https://www.cyber.gov.au/report-and-recover/report', d: 'Report a scam, hack or cybercrime to the Australian Cyber Security Centre.' },
+      { n: 'Scamwatch', u: 'https://www.scamwatch.gov.au/report-a-scam', d: 'Report a scam and see what scams are going around.' },
+      { n: 'IDCARE', tel: '1800 595 160', d: 'Free help if your identity or details were stolen.' },
+      { n: 'Police Assistance Line', tel: '131 444', d: 'Non-urgent police help. In an emergency call 000.' },
+      { n: 'Crime Stoppers', tel: '1800 333 000', d: 'Report information about a crime, without giving your name.' },
+      { n: 'Lifeline', tel: '13 11 14', d: 'If a scam has left you upset or worried, someone will listen, any time.' });
+    return rows;
+  }
+  const rowHTML = r => r.tel
+    ? `<li><a href="tel:${r.tel.replace(/\s/g, '')}">${esc(r.n)} · ${esc(r.tel)}<small>${esc(r.d)}</small></a></li>`
+    : `<li><a${r.primary ? ' class="primary"' : ''} href="${esc(safe(r.u))}" target="_blank" rel="noopener">${esc(r.n)}<small>${esc(r.d)}</small></a></li>`;
+  function councilContacts(st, lga) {
+    return `<h4>${st === 'ACT' ? 'Local services' : 'Your council'}</h4><ul class="links council">${councilRows(st, lga).map(rowHTML).join('')}</ul>` +
+      `<h4>Community help</h4><ul class="links">${communityRows(st).map(rowHTML).join('')}</ul>`;
+  }
+  const pdfBtn = where => `<button class="pdf-btn" data-pdf="1" type="button"><span aria-hidden="true">⤓</span> Download a help sheet for ${esc(where)} <small>PDF, made fresh with the latest news</small></button>`;
   function bars(pairs) {
     const max = Math.max(1, ...pairs.map(p => p[1]));
     return pairs.map(([k, v]) => `<div class="bar-row"><span>${esc(k)}</span><span class="tr"><span class="fl" data-w="${Math.round(v / max * 100)}"></span></span><span>${v}</span></div>`).join('');
@@ -266,7 +322,7 @@
       const wk = all.filter(x => within(x, 7));
       h = `<span class="kick">Australia</span><h3 class="title">The national picture</h3>
         <p>Most attacks hit big companies and government services that people use everywhere. Pick a state on the map to see local news.</p>
-        <div class="stats">${stat(all.filter(x => within(x, 1)).length, 'reports today')}${stat(wk.filter(x => (x.cats || []).some(c => /breach|attack|ransomware/.test(c))).length, 'hacks and breaches, 7 days')}${stat(all.filter(x => within(x, 14) && x.ai).length, 'AI threats, 14 days')}</div>`;
+        ${pdfBtn('Australia')}<div class="stats">${stat(all.filter(x => within(x, 1)).length, 'reports today')}${stat(wk.filter(x => (x.cats || []).some(c => /breach|attack|ransomware/.test(c))).length, 'hacks and breaches, 7 days')}${stat(all.filter(x => within(x, 14) && x.ai).length, 'AI threats, 14 days')}</div>`;
       if (D >= 2) h += `<h4>Most serious this week</h4><ol class="feed compact">${list(wk.slice().sort((a, b) => (b.sev - a.sev) || (b.ts - a.ts)).slice(0, 5), 'Nothing yet this week.')}</ol>`;
       if (D >= 3) h += `<h4>Reports by state · 7 days</h4><div class="bars">${bars(Object.keys(STATES).map(s => [s, wk.filter(x => inState(x, s)).length]).sort((a, b) => b[1] - a[1]))}</div>`;
     } else if (!view.lga) {
@@ -275,6 +331,7 @@
       const isACT = view.state === 'ACT';
       h = `<span class="kick">${view.state}</span><h3 class="title">${esc(S.n)}</h3>
         <div class="stats">${stat(st.filter(x => within(x, 1)).length, 'reports today')}${stat(st.filter(x => within(x, 7)).length, 'this week')}${stat(hot.size, isACT ? 'districts named' : 'councils named')}</div>
+        ${pdfBtn(S.n)}
         <h4>${isACT ? 'Find your district' : 'Find your council'}</h4>
         <input class="search lga-search" id="lga-q" type="search" placeholder="Type your ${isACT ? 'suburb district' : 'council'}…" aria-label="Find your council">
         <div class="lga-list" id="lga-list">${lgas.map(n => `<button class="lga${hot.has(n) ? ' has' : ''}" data-go="${view.state}" data-lga="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
@@ -290,7 +347,7 @@
       const q = encodeURIComponent(`${view.lga} ${isACT ? 'ACT' : 'council'} site:gov.au`);
       h = `<span class="kick">${esc(S.n)}</span><h3 class="title">${esc(view.lga)}</h3>
         <p>${mine.length ? `${mine.length} report${mine.length === 1 ? ' names' : 's name'} this ${isACT ? 'district' : 'council'} in the last 30 days.` : `No news names this ${isACT ? 'district' : 'council'} right now. That's good.`} Local risks usually come from national companies and fake messages.</p>
-        ` + councilContacts(view.state, view.lga) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
+        ${pdfBtn(view.lga)}` + councilContacts(view.state, view.lga) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
       if (D >= 2) h += `<h4>Reports naming ${esc(view.lga)}</h4><ol class="feed compact">${list(mine.slice(0, 8), 'None in the last 30 days.')}</ol><h4>Latest in ${esc(S.n)}</h4><ol class="feed compact">${list(all.filter(x => inState(x, view.state)).slice(0, 4), 'No state reports yet.')}</ol><h4>${esc(S.n)} services</h4>${stateLinks(view.state)}`;
       if (D >= 3) h += `<h4>Matching</h4><p class="small mono muted">A report is tied to ${esc(view.lga)} when its headline says "${esc(view.lga.replace(/^Greater /, ''))} council", "city council" or "shire". Scanned across ${(FEED.items || []).length} items from ${(FEED.sources || []).length} sources.</p>`;
     }
@@ -412,15 +469,77 @@
     if (!quiet) track('tab_view', { tab: t, depth: view.depth });
   }
 
+  /* ---------- help sheet PDF, built in the browser from the latest data ---------- */
+  const when = d => d && !isNaN(d) ? d.toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'unknown';
+  async function helpSheet(btn) {
+    if (!window.CyberPDF) return;
+    const label = btn.innerHTML; btn.disabled = true; btn.classList.add('busy'); btn.textContent = 'Getting the latest news…';
+    try {
+      const bust = p => fetch(p + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+      const [f, inc, cn] = await Promise.allSettled([getFeed(), bust('data/incidents.json'), bust('data/councils.json')]);
+      if (f.status === 'fulfilled') FEED = f.value;
+      if (inc.status === 'fulfilled') INC = inc.value;
+      if (cn.status === 'fulfilled') COUNCILS = cn.value.councils || COUNCILS;
+      const st = view.state, lga = view.lga, S = st && STATES[st];
+      const place = lga ? `${lga}, ${S.n}` : st ? S.n : 'Australia';
+      const all = FEED.items || [], now = new Date();
+      const lv = levelOf(st ? scoped(all) : all), L = LEVELS[st && lv < levelOf(all) ? Math.max(lv, 1) : lv];
+      const B = [];
+      B.push({ band: `Cyber help sheet: ${place}`, sub: `Made ${when(now)} from the latest data. News last updated ${when(new Date(FEED.updated))}.` });
+      B.push({ h2: `Threat level right now: ${L.w}` }, { p: L.s });
+      const orgs = topOrgs(all, 4);
+      if (orgs.length) B.push({ p: `This week, criminals broke into ${listJoin(orgs)}. Scammers may now use stolen names, emails and phone numbers to send messages that look real.` });
+      if (st) {
+        B.push({ h2: st === 'ACT' ? 'Local services' : lga ? `Your council: ${lga}` : `Councils in ${S.n}` });
+        const cr = councilRows(st, lga);
+        if (!lga && st !== 'ACT') B.push({ p: 'Pick your council on the map at mahda.com.au/cyber to add its own website and phone number to this sheet.' });
+        cr.forEach(r => B.push(r.tel ? { link: `${r.n}: ${r.tel}`, url: 'tel:' + r.tel.replace(/\s/g, ''), d: r.d, showUrl: false } : { link: r.n, url: r.u, d: r.search ? r.d : r.d }));
+        B.push({ small: 'Councils never text you a payment link. Pay rates and fines only through the council\'s own website.' });
+      }
+      B.push({ h2: 'Free help and where to report' });
+      communityRows(st).forEach(r => B.push(r.tel ? { link: `${r.n}: ${r.tel}`, url: 'tel:' + r.tel.replace(/\s/g, ''), d: r.d, showUrl: false } : { link: r.n, url: r.u, d: r.d }));
+      B.push({ li: 'In danger or a crime is happening: call 000.', bold: true });
+      B.push({ h2: 'Your details were stolen. Now what?' });
+      [['Change that password', ', and anywhere you used the same one.'], ['Turn on the extra sign-in code', ' (an app or passkey beats SMS).'], ['Expect fake messages', ' that use your real name and address.'], ['ID documents exposed?', ' Ask Equifax, Experian and illion for a free credit ban.'], ['Get free help:', ' call IDCARE on 1800 595 160, or report at ReportCyber.']]
+        .forEach(([a, b], i) => B.push({ li: a + b, num: i + 1 }));
+      B.push({ p: 'Lost money? Call your bank straight away on the number on your card. Then report it at ReportCyber.' });
+      const incs = (INC.items || []).filter(i => !st || i.states.includes('ALL') || i.states.includes(st)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+      if (incs.length) {
+        B.push({ h2: `Recent hacks and breaches${st ? ` affecting ${S.n}` : ''}` });
+        incs.forEach(i => B.push({ link: `${i.org} (${new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}, ${i.sev})`, url: i.src, d: i.what, showUrl: false }));
+      }
+      const local = (lga ? all.filter(x => inLga(x, st, lga)) : st ? all.filter(x => inState(x, st)) : all.slice().sort((a, b) => (b.sev - a.sev) || (b.ts - a.ts))).filter(x => kindOf(x) !== 'social').slice(0, 8);
+      B.push({ h2: lga ? `News naming ${lga}` : st ? `Latest news in ${S.n}` : 'Most serious news this week' });
+      if (local.length) local.forEach(x => B.push({ link: x.t, url: x.url, d: `${x.pub} · ${ago(x.ts)}`, showUrl: false }));
+      else B.push({ p: lga ? `No news names ${lga} right now. Local risks usually come from national companies and fake messages.` : 'No reports right now.' });
+      B.push({ gap: 8 }, { rule: true }, { small: 'Made by Cyber Watch, a community dashboard by Mahda Greene. It is not a government service. Headlines are each publisher\'s claims and tags are automatic. Check before you act, and always contact organisations using details from their own website or your card or bill. The live version is at https://mahda.com.au/cyber/' });
+      const pad = n => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const blob = window.CyberPDF.make(B, { title: `Cyber help sheet: ${place}`, author: 'Cyber Watch, mahda.com.au/cyber', stamp, footer: `Cyber help sheet: ${place} · made ${when(now)} · mahda.com.au/cyber` });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `cyber-help-${slug(place) || 'australia'}-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.pdf`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      track('download_pdf', { place: place.slice(0, 80), state: st || 'AU', council: lga || '(none)' });
+      btn.innerHTML = label; btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 2500);
+    } catch (e) {
+      console.warn(e); btn.textContent = 'Could not make the sheet. Try again.';
+      setTimeout(() => { btn.innerHTML = label; }, 3000);
+    } finally { btn.disabled = false; btn.classList.remove('busy'); }
+  }
+
   /* ---------- events ---------- */
   document.addEventListener('click', e => {
     const dep = e.target.closest('.depth button'); if (dep) { setDepth(+dep.dataset.depth); return; }
     const tb = e.target.closest('.tabs [role=tab]'); if (tb) { setTab(tb.dataset.tab); return; }
+    const pb = e.target.closest('[data-pdf]'); if (pb) { helpSheet(pb); return; }
     const a = e.target.closest('a[href^="http"]');
     if (a) { const tp = a.closest('.tp'); track('open_link', { link_domain: host(a.href), link_area: tp ? tp.dataset.panel : (a.closest('.ticker') ? 'ticker' : 'other'), link_text: (a.textContent || '').trim().slice(0, 80) }); return; }
     const b = e.target.closest('[data-go],[data-cat]'); if (!b) return;
     if (b.dataset.cat) { view.cat = b.dataset.cat; view.limit = 20; renderChips(); renderFeed(); track('filter_feed', { category: view.cat }); return; }
     go(b.dataset.go, b.dataset.lga);
+    if (b.dataset.lga && matchMedia('(max-width:760px)').matches) $('.ov-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('#more-btn').addEventListener('click', () => { setDepth(2); setTab('incidents'); });
   $('.tabs').addEventListener('keydown', e => {
