@@ -19,7 +19,7 @@ const SOURCES = {
     'Moyne': [{ kind: 'dir', u: 'https://www.moyne.vic.gov.au/Our-community/Community-Directory', t: 'Community Directory' }],
     'Glenelg': [{ kind: 'pointer', u: 'https://www.glenelg.vic.gov.au/Our-Community/Community-Support/Community-Directory', t: 'Community Directory' }],
     'Corangamite': [{ kind: 'dir', u: 'https://www.corangamite.vic.gov.au/Community/Community-Directory', t: 'Community Directory' }],
-    'Colac Otway': [{ kind: 'dir', u: 'https://www.colacotway.vic.gov.au/Community-services/Local-Directory/Find-a-community-group', t: 'Find a community group', prefix: '/Community-services/Local-Directory/' }],
+    'Colac Otway': [{ kind: 'dir', u: 'https://www.colacotway.vic.gov.au/Community-services/Local-Directory/Find-a-community-group', t: 'Find a community group' }],
     'Southern Grampians': [
       { kind: 'table', u: 'https://www.sthgrampians.vic.gov.au/Our-Services/Sport-and-Recreation/Sports-Clubs', t: 'Sports Clubs', type: 'Sports club' },
       { kind: 'table', u: 'https://www.sthgrampians.vic.gov.au/Our-Services/Sport-and-Recreation/Recreation-Clubs', t: 'Recreation Clubs', type: 'Recreation club' },
@@ -29,6 +29,7 @@ const SOURCES = {
 };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+let lastStatus = 0;
 async function get(u, opt = {}) {
   for (let i = 0; i < 2; i++) {
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 25000);
@@ -39,6 +40,7 @@ async function get(u, opt = {}) {
         const ck = (r.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ');
         return { url: r.url, html: (await r.text()).slice(0, 3_000_000), cookie: [opt.cookie, ck].filter(Boolean).join('; ') };
       }
+      lastStatus = r.status;
       if (r.status === 404) return null;
       console.log('  HTTP', r.status, u);
     } catch (e) { console.log('  fetch failed', u, e.message); } finally { clearTimeout(t); }
@@ -87,14 +89,16 @@ const PHONE = /(?:\+?61[\s-]?|\(0\d\)[\s-]?|\b0)(?:[2378][\s-]?\d{4}[\s-]?\d{4}|
 const normPhone = p => { let d = p.replace(/[^\d+]/g, '').replace(/^\+?61/, '0'); if (/^5\d{7}$/.test(d)) d = '03' + d; return d; };
 const fmtPhone = d => /^0[2378]\d{8}$/.test(d) ? `(${d.slice(0, 2)}) ${d.slice(2, 6)} ${d.slice(6)}` : /^1[38]00\d{6}$/.test(d) ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : /^13\d{4}$/.test(d) ? `${d.slice(0, 2)} ${d.slice(2, 4)} ${d.slice(4)}` : d;
 const FREEMAIL = /@(gmail|googlemail|bigpond|hotmail|outlook|live|yahoo|icloud|me|mac|aol|optusnet|iinet|tpg|internode|westnet|dodo|ozemail|msn|protonmail|proton|bigpond\.net)\b/i;
+const ROLE = /^(info|admin|secretary|sec|president|contact|enquir|hello|office|club|treasurer|membership|members|bookings?|general|reception|team|mail|committee|coordinator|manager)/i;
+const personalEmail = m => FREEMAIL.test(m) || (!ROLE.test(m) && /^[a-z]+[._-][a-z]+@/i.test(m));
 const SKIPLINK = /facebook\.com\/(sharer|share|dialog|plugins)|twitter\.com\/(intent|share)|x\.com\/intent|linkedin\.com\/share|addthis|google\.[a-z.]+\/maps|maps\.google|goo\.gl\/maps|youtube\.com\/(?!@|c\/|channel\/|user\/)|vision6|mailchimp\.com\/(?!.*list-manage)|apple\.com|play\.google/i;
 const host = u => u.hostname.replace(/^www\./, '');
 
 // sort out one entry's links and text into what we show
-function contacts(anchs, text, siteHost) {
+function contacts(anchs, text, siteHost, personalText = '') {
   const e = {}; let held = false;
   for (const a of anchs) {
-    if (/^mailto:/i.test(a.href)) { const m = decodeURIComponent(a.href.slice(7).split('?')[0]).trim(); if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(m)) continue; if (FREEMAIL.test(m)) held = true; else e.em ||= m; continue; }
+    if (/^mailto:/i.test(a.href)) { const m = decodeURIComponent(a.href.slice(7).split('?')[0]).trim(); if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(m)) continue; if (personalEmail(m)) held = true; else e.em ||= m; continue; }
     if (/^tel:/i.test(a.href)) { const d = normPhone(a.href.slice(4)); if (/^04/.test(d)) held = true; else if (d.length >= 6) e.ph ||= fmtPhone(d); continue; }
     if (!a.url || host(a.url).endsWith(siteHost) || SKIPLINK.test(a.href)) continue;
     const h = host(a.url);
@@ -103,12 +107,15 @@ function contacts(anchs, text, siteHost) {
     if (/(^|\.)(twitter|x|linkedin|youtube|tiktok)\.com$/.test(h)) continue;
     e.web ||= a.href.replace(/^http:\/\//, 'https://');
   }
+  // numbers listed next to a contact person may be their own phone: leave those on the council page
+  for (const m of (personalText.match(PHONE) || [])) { const d = normPhone(m); if (/^1[38]/.test(d) && !e.ph) e.ph = fmtPhone(d); else held = true; }
+  for (const m of (personalText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])) { if (FREEMAIL.test(m) || !ROLE.test(m)) held = true; else e.em ||= m; }
   for (const m of (text.match(PHONE) || [])) {
     const d = normPhone(m);
     if (/^04/.test(d)) { held = true; continue; }
     if (!e.ph && d.length >= 6) e.ph = fmtPhone(d);
   }
-  for (const m of (text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])) { if (FREEMAIL.test(m)) held = true; else e.em ||= m; }
+  for (const m of (text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])) { if (personalEmail(m)) held = true; else e.em ||= m; }
   if (held) e.held = 1;
   return e;
 }
@@ -166,14 +173,16 @@ async function scrapeDir(src, findTown, dbg) {
       // only keep pages that look like a directory entry
       const keys = Object.keys(f).filter(k => k !== '_');
       if (!keys.length) continue;
-      const contactText = [...(f.contact || []), ...(f['contact details'] || []), ...(f.phone || []), ...(f.telephone || []), ...(f.mobile || []), ...(f.email || []), ...(f['e-mail'] || [])].join(' \n ');
-      const e = { n: name, u: p.url, ...contacts(anchors(body, p.url), contactText, siteHost) };
+      const orgText = [...(f.phone || []), ...(f.telephone || []), ...(f.email || []), ...(f['e-mail'] || [])].join(' \n ');
+      const personText = [...(f.contact || []), ...(f['contact details'] || []), ...(f['contact person'] || []), ...(f['contact name'] || []), ...(f.mobile || [])].join(' \n ');
+      // a tel: or mailto: link inside the contact person's block counts as theirs
+      const anchs = anchors(body, p.url).filter(a => !(/^(tel|mailto):/i.test(a.href) && personText.includes(a.text)));
+      const e = { n: name, u: p.url, ...contacts(anchs, orgText, siteHost, personText) };
       const type = (f.type || f.category || f.categories || [])[0]; if (type && type.length < 60) e.type = type;
       const place = [...(f.location || []), ...(f.venue || []), ...(f.address || []), ...(f['street address'] || []), ...(f.town || [])].join(' ');
       const postal = (f['postal address'] || []).join(' ');
       const desc = [...(f.description || []), ...(f.about || []), ...(f._ || [])].join(' ');
       e.town = findTown(place, name, desc, postal) || null;
-      if (desc) e.d = desc.slice(0, 220);
       out.push(e);
     }
   }));
@@ -194,7 +203,7 @@ async function scrapeTable(src, findTown, dbg) {
     const texts = cells.map(clean);
     if (cells.length === 1 || texts.slice(1).every(t => !t)) { if (texts[0] && texts[0].length < 60) section = texts[0]; continue; }
     if (/^club$/i.test(texts[0]) || !texts[0] || texts[0].length > 120) continue;
-    const e = { n: texts[0], u: p.url, ...contacts(anchors(row, p.url), texts.slice(1).join(' \n '), siteHost) };
+    const e = { n: texts[0], u: p.url, ...contacts(anchors(row, p.url).filter(a => !/^(tel|mailto):/i.test(a.href)), '', siteHost, texts.slice(1).join(' \n ') + ' ' + anchors(row, p.url).filter(a => /^(tel|mailto):/i.test(a.href)).map(a => a.href.replace(/^(tel|mailto):/i, '')).join(' ')) };
     e.type = src.type || null;
     if (section && !/^club/i.test(section)) e.grp = section.replace(/\s+-\s+/g, ', ');
     e.town = findTown(texts[1], texts[0]) || (/hamilton based/i.test(section) ? findTown('Hamilton') : null);
@@ -261,7 +270,7 @@ for (const [st, councils] of Object.entries(SOURCES)) {
     const all = []; const used = [];
     for (const src of srcs) {
       const dbg = (tag, html) => {
-        if (!DEBUG || !/^(page)$/.test(tag)) return;
+        if (!DEBUG || !/^(none)$/.test(tag)) return;
         console.log(`::group::debug ${lga} ${tag}`);
         const hs = new Set(); for (const a of anchors(html, src.u)) { const k = a.href.slice(0, 160); if (!hs.has(k) && !/\.(css|js|png|jpg|svg)(\?|$)/.test(k)) { hs.add(k); console.log('A', k, '|', a.text.slice(0, 60)); } }
         for (const m of html.matchAll(/<(form|input|select|button)\b[^>]{0,200}/gi)) console.log('F', m[0].replace(/\s+/g, ' ').slice(0, 200));
@@ -270,7 +279,8 @@ for (const [st, councils] of Object.entries(SOURCES)) {
       };
       let r; try { r = await KIND[src.kind](src, findTown, dbg); } catch (e) { console.log(lga, src.u, 'failed', e.message); r = { entries: [], found: 0 }; }
       console.log(`${st} ${lga}: ${r.entries.length} entries from ${src.u}${r.pages ? ` (${r.pages} list pages, ${r.found} links)` : ''}`);
-      all.push(...r.entries); used.push({ u: src.u, t: src.t, n: r.entries.length });
+      all.push(...r.entries); used.push({ u: src.u, t: src.t, n: r.entries.length, ...(!r.entries.length && (lastStatus === 403 || lastStatus === 429) ? { blocked: 1 } : {}) });
+      lastStatus = 0;
     }
     // de-duplicate by name
     const seen = new Set(); const entries = all.filter(e => { const k = e.n.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
