@@ -145,6 +145,7 @@ async function scrapeDir(src, findTown, dbg) {
       const rest = path.slice(prefix.length).replace(/\/$/, '');
       if (rest && !rest.includes('/') && !SKIPPATH.test(rest) && `${a.url.origin}${a.url.pathname}` !== src.u) entryUrls.add(`${a.url.origin}${a.url.pathname}`);
     }
+    if (DEBUG) { const hs = [...new Set(anchors(p.html, p.url).filter(a => a.url && a.url.hostname.replace(/^www\./, '') === siteHost && /directory/i.test(a.url.pathname)).map(a => a.url.pathname + a.url.search))]; console.log(`  page ${pages}: ${hs.length} directory links; ${hs.slice(0, 40).join(' ')}`); }
     const nx = nextPost(p); if (!nx) break;
     await sleep(600);
     const before = entryUrls.size;
