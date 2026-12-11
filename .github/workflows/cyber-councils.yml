@@ -6,7 +6,7 @@ name: Build cyber watch council contacts
 
 on:
   schedule:
-    - cron: '23 2 * * 1'   # weekly, Monday
+    - cron: '23 2 * * *'   # daily, so new towns, suburbs and contacts land as they're mapped
   workflow_dispatch:
   push:
     branches: [ main ]
@@ -19,6 +19,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: cyber-councils
+  cancel-in-progress: false
 
 jobs:
   build:

@@ -412,3 +412,4 @@ ul.local .src{font:11px var(--mono);color:var(--dim)}
 .more-local summary{cursor:pointer;margin:8px 0;font-size:13px;color:var(--accent)}
 .src-note{margin-top:6px}
 .search-links small{font-size:11.5px}
+.placeholder{border:1px dashed var(--line);border-radius:10px;padding:8px 11px}
