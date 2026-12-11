@@ -1,0 +1,9 @@
+{
+ "note":"Curated list of confirmed incidents. Each entry links to the organisation's statement or a news report. Added by hand; the live feed below updates automatically.",
+ "items":[
+  {"org":"Woolworths Group","date":"2026-12-04","sev":"critical","states":["ALL"],"what":"About 14 million Everyday Rewards customer records accessed: names, dates of birth, addresses, emails, phone numbers and rewards card numbers. Woolworths says no card details or passwords. Online shopping paused for Woolworths, BIG W and Milkrun while a further attack is investigated.","src":"https://www.woolworthsgroup.com.au/au/en/cyber-incident.html","k":["woolworths","everyday rewards","big w","milkrun"]},
+  {"org":"Australia Post","date":"2026-12-04","sev":"critical","states":["ALL"],"what":"About 5 million customers (name, address, email) and 335,000 current and former staff (contact details, date of birth, some salary and super fund names). Australia Post says no bank, card, TFN or ID document data.","src":"https://newsroom.auspost.com.au/australia-post-statement-regarding-cyber-security-incident","k":["australia post","auspost","mypost"]},
+  {"org":"Monash IVF","date":"2026-12-01","sev":"high","states":["VIC","NSW","QLD","SA","WA","NT"],"what":"Patient health and treatment records and some Medicare and bank details copied; reports of a ransom demand.","src":"https://monashivf.com/statement-from-monash-ivf/","k":["monash ivf"]},
+  {"org":"Dan Murphy's (Endeavour Group)","date":"2026-12-03","sev":"medium","states":["ALL"],"what":"My Dan's loyalty member data (names, emails, phone numbers, dates of birth) accessed. No payment details or passwords reported.","src":"https://www.thenewdaily.com.au/themoneyedition/companies-that-matter/2026/12/04/dan-murphys-loyalty-members-targeted-in-data-breach","k":["dan murphy","my dan's","endeavour"]}
+ ]
+}
