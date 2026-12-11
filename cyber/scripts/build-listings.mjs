@@ -17,7 +17,7 @@ const UA = { 'user-agent': 'Mozilla/5.0 (compatible; cyber-watch-dashboard/1.0; 
 const SOURCES = {
   VIC: {
     'Moyne': [{ kind: 'dir', u: 'https://www.moyne.vic.gov.au/Our-community/Community-Directory', t: 'Community Directory' }],
-    'Glenelg': [{ kind: 'dir', u: 'https://www.glenelg.vic.gov.au/Our-Community/Community-Support/Community-Directory', t: 'Community Directory' }],
+    'Glenelg': [{ kind: 'pointer', u: 'https://www.glenelg.vic.gov.au/Our-Community/Community-Support/Community-Directory', t: 'Community Directory' }],
     'Corangamite': [{ kind: 'dir', u: 'https://www.corangamite.vic.gov.au/Community/Community-Directory', t: 'Community Directory' }],
     'Colac Otway': [{ kind: 'dir', u: 'https://www.colacotway.vic.gov.au/Community-services/Local-Directory/Find-a-community-group', t: 'Find a community group', prefix: '/Community-services/Local-Directory/' }],
     'Southern Grampians': [
@@ -29,17 +29,37 @@ const SOURCES = {
 };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function get(u) {
+async function get(u, opt = {}) {
   for (let i = 0; i < 2; i++) {
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 25000);
     try {
-      const r = await fetch(u, { headers: UA, redirect: 'follow', signal: ac.signal });
-      if (r.ok && /html/.test(r.headers.get('content-type') || '')) return { url: r.url, html: (await r.text()).slice(0, 2_000_000) };
+      const headers = { ...UA, ...(opt.cookie ? { cookie: opt.cookie } : {}), ...(opt.body ? { 'content-type': 'application/x-www-form-urlencoded', referer: u } : {}) };
+      const r = await fetch(u, { method: opt.body ? 'POST' : 'GET', body: opt.body, headers, redirect: 'follow', signal: ac.signal });
+      if (r.ok && /html/.test(r.headers.get('content-type') || '')) {
+        const ck = (r.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ');
+        return { url: r.url, html: (await r.text()).slice(0, 3_000_000), cookie: [opt.cookie, ck].filter(Boolean).join('; ') };
+      }
       if (r.status === 404) return null;
-    } catch {} finally { clearTimeout(t); }
+      console.log('  HTTP', r.status, u);
+    } catch (e) { console.log('  fetch failed', u, e.message); } finally { clearTimeout(t); }
     await sleep(1500);
   }
   return null;
+}
+// the next page of an ASP.NET (OpenCities "Seamless") list is a form post
+function nextPost(p) {
+  const nb = p.html.match(/<input\b[^>]*type=["']submit["'][^>]*value=["']Next["'][^>]*>/i);
+  if (!nb || /disabled/i.test(nb[0]) || !/_enabled/.test(nb[0])) return null;
+  const name = (nb[0].match(/name=["']([^"']+)["']/) || [])[1]; if (!name) return null;
+  const form = p.html.match(/<form\b[^>]*id=["']mainForm["'][^>]*>([\s\S]*?)<\/form>/i); const f = form ? form[1] : p.html;
+  const params = new URLSearchParams();
+  for (const m of f.matchAll(/<input\b[^>]*type=["']hidden["'][^>]*>/gi)) {
+    const n = (m[0].match(/name=["']([^"']+)["']/) || [])[1]; if (!n) continue;
+    params.append(n, dec((m[0].match(/value=["']([^"']*)["']/) || [, ''])[1]));
+  }
+  params.append(name, 'Next');
+  const action = (p.html.match(/<form\b[^>]*id=["']mainForm["'][^>]*action=["']([^"']+)["']/i) || p.html.match(/<form\b[^>]*action=["']([^"']+)["'][^>]*id=["']mainForm["']/i) || [])[1];
+  return { u: new URL(dec(action || p.url), p.url).href, body: params.toString() };
 }
 const ENT = { amp: '&', nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', ndash: '-', mdash: '-', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', hellip: '...' };
 const dec = s => s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : (ENT[e.toLowerCase()] ?? m));
@@ -53,7 +73,7 @@ function lines(html) {
 }
 function anchors(html, base) {
   const out = [];
-  for (const m of html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]{0,400}?)<\/a>/gi)) {
+  for (const m of html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]{0,5000}?)<\/a>/gi)) {
     const raw = dec(m[1]).trim(); let u;
     if (/^(mailto|tel):/i.test(raw)) { out.push({ href: raw, text: clean(m[2]) }); continue; }
     try { u = new URL(raw, base); } catch { continue; }
@@ -106,24 +126,23 @@ const STOP = /^(back to|share this|was this page helpful|last updated|related in
 async function scrapeDir(src, findTown, dbg) {
   const start = new URL(src.u), prefix = src.prefix || start.pathname.replace(/\/?$/, '/');
   const siteHost = start.hostname.replace(/^www\./, '');
-  const listPages = [src.u], seenList = new Set(listPages), entryUrls = new Set();
-  for (let i = 0; i < listPages.length && i < 60; i++) {
-    const p = await get(listPages[i]); if (!p) continue;
-    if (i === 0) dbg('list', p.html);
+  const entryUrls = new Set(); let pages = 0;
+  const SKIPPATH = /(add-or-update|terms|find-a-|submission|create-|update-an|manage-|listing-guidelines)/i;
+  let p = await get(src.u); if (p) dbg('list', p.html);
+  while (p && pages < 60) {
+    pages++;
     for (const a of anchors(p.html, p.url)) {
-      if (!a.url || a.url.hostname.replace(/^www\./, '') !== siteHost) continue;
+      if (!a.url || a.url.hostname.replace(/^www\./, '') !== siteHost || a.url.search) continue;
       const path = decodeURIComponent(a.url.pathname);
-      if (/dlv_|pageindex|page=\d/i.test(a.url.search) && path.toLowerCase() === new URL(listPages[0]).pathname.toLowerCase()) {
-        const u = a.url.href.split('#')[0]; if (!seenList.has(u)) { seenList.add(u); listPages.push(u); }
-        continue;
-      }
-      if (a.url.search) continue;
-      if (path.toLowerCase().startsWith(prefix.toLowerCase())) {
-        const rest = path.slice(prefix.length).replace(/\/$/, '');
-        if (rest && !rest.includes('/') && a.url.href.split('#')[0] !== src.u) entryUrls.add(`${a.url.origin}${a.url.pathname}`);
-      }
+      if (!path.toLowerCase().startsWith(prefix.toLowerCase())) continue;
+      const rest = path.slice(prefix.length).replace(/\/$/, '');
+      if (rest && !rest.includes('/') && !SKIPPATH.test(rest) && `${a.url.origin}${a.url.pathname}` !== src.u) entryUrls.add(`${a.url.origin}${a.url.pathname}`);
     }
-    await sleep(400);
+    const nx = nextPost(p); if (!nx) break;
+    await sleep(600);
+    const before = entryUrls.size;
+    p = await get(nx.u, { body: nx.body, cookie: p.cookie });
+    if (p && pages > 1 && entryUrls.size === before && !anchors(p.html, p.url).length) break;
   }
   const out = []; const urls = [...entryUrls].slice(0, 800); let n = 0;
   const queue = urls.slice();
@@ -158,7 +177,7 @@ async function scrapeDir(src, findTown, dbg) {
       out.push(e);
     }
   }));
-  return { entries: out, found: urls.length, pages: listPages.length };
+  return { entries: out, found: urls.length, pages };
 }
 
 async function scrapeTable(src, findTown, dbg) {
@@ -208,7 +227,30 @@ async function scrapePage(src, findTown, dbg) {
   return { entries: out, found: out.length };
 }
 
-const KIND = { dir: scrapeDir, table: scrapeTable, page: scrapePage };
+// a council page that points to other places (a Facebook group, a PDF directory)
+async function scrapePointer(src, findTown, dbg) {
+  const p = await get(src.u); if (!p) return { entries: [], found: 0 };
+  const siteHost = new URL(p.url).hostname.replace(/^www\./, '');
+  let body = p.html; const h1 = body.search(/<h1\b/i); if (h1 > 0) body = body.slice(h1);
+  const end = body.search(/<footer\b|id=["']footer|Related Information|class=["'][^"']*share/i); if (end > 0) body = body.slice(0, end);
+  const out = []; const seen = new Set();
+  for (const a of anchors(body, p.url)) {
+    if (!a.url || SKIPLINK.test(a.href) || seen.has(a.href)) continue;
+    const own = a.url.hostname.replace(/^www\./, '').endsWith(siteHost);
+    if (own && !/\.pdf$/i.test(a.url.pathname)) continue;
+    seen.add(a.href);
+    // name it from the heading or paragraph the link sits under
+    const before = lines(body.slice(0, body.indexOf(a.href))).filter(l => l.length > 3 && l.length < 90);
+    const n = (before.reverse().find(l => !/^(join|click|visit|download|read)/i.test(l)) || a.text || '').slice(0, 110);
+    const e = { n, u: p.url };
+    if (/(^|\.)facebook\.com$/.test(a.url.hostname.replace(/^www\./, ''))) e.fb = a.href; else e.web = a.href.replace(/^http:/, 'https:');
+    if (/\.pdf$/i.test(a.url.pathname)) e.type = 'PDF directory';
+    out.push(e);
+  }
+  return { entries: out, found: out.length };
+}
+
+const KIND = { dir: scrapeDir, table: scrapeTable, page: scrapePage, pointer: scrapePointer };
 
 for (const [st, councils] of Object.entries(SOURCES)) {
   const towns = JSON.parse(await readFile(new URL(`towns/${st}.json`, DATA), 'utf8')).councils;
@@ -219,7 +261,7 @@ for (const [st, councils] of Object.entries(SOURCES)) {
     const all = []; const used = [];
     for (const src of srcs) {
       const dbg = (tag, html) => {
-        if (!DEBUG || !/^(list|page|entry1)$/.test(tag)) return;
+        if (!DEBUG || !/^(page)$/.test(tag)) return;
         console.log(`::group::debug ${lga} ${tag}`);
         const hs = new Set(); for (const a of anchors(html, src.u)) { const k = a.href.slice(0, 160); if (!hs.has(k) && !/\.(css|js|png|jpg|svg)(\?|$)/.test(k)) { hs.add(k); console.log('A', k, '|', a.text.slice(0, 60)); } }
         for (const m of html.matchAll(/<(form|input|select|button)\b[^>]{0,200}/gi)) console.log('F', m[0].replace(/\s+/g, ' ').slice(0, 200));
