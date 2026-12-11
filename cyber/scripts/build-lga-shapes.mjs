@@ -10,6 +10,8 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 const DIR = new URL('../data/', import.meta.url);
 const OUT = new URL('lga/', DIR);
 const SVC = 'https://geo.abs.gov.au/arcgis/rest/services/ASGS2025/LGA/MapServer/0/query';
+// ABS names that differ from the names the page uses
+const ALIAS = { 'lowereyre': 'Lower Eyre Peninsula' };
 const CODES = { 1: 'NSW', 2: 'VIC', 3: 'QLD', 4: 'SA', 5: 'WA', 6: 'TAS', 7: 'NT', 8: 'ACT' };
 
 // same projection as map.json
@@ -115,8 +117,9 @@ for (const [code, st] of Object.entries(CODES)) {
     const s = shape(f.geometry);
     if (!s || !s.d) continue;
     total++;
-    const name = want.get(key(abs)) || abs.replace(/\s*\([^)]*\)\s*$/, '');
-    if (want.has(key(abs))) matched++; else missing.push(abs);
+    const k = key(abs), hit = want.get(k) || (ALIAS[k] && names.includes(ALIAS[k]) ? ALIAS[k] : null);
+    const name = hit || abs.replace(/\s*\([^)]*\)\s*$/, '');
+    if (hit) matched++; else missing.push(abs);
     out[name] = s;
   }
   const notFound = names.filter(n => !out[n]);
