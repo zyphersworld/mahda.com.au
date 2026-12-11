@@ -15,7 +15,7 @@
     NT:  { n: 'Northern Territory', police: 'https://pfes.nt.gov.au/' },
     ACT: { n: 'Australian Capital Territory', police: 'https://www.police.act.gov.au/' },
   };
-  const CAT_LABEL = { all: 'All', breach: 'Breaches', ransomware: 'Ransomware', ai: 'AI threats', scam: 'Scams', vuln: 'Vulnerabilities', outage: 'Outages', advisory: 'Official alerts' };
+  const CAT_LABEL = { all: 'All', attack: 'Attacks', breach: 'Breaches', ransomware: 'Ransomware', ai: 'AI threats', scam: 'Scams', vuln: 'Vulnerabilities', outage: 'Outages', advisory: 'Official alerts' };
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -113,7 +113,7 @@
   }
 
   function feedItem(x) {
-    const tags = (x.cats || []).filter(c => c !== 'general').slice(0, 3).map(c => `<span class="tag ${c}">${esc(CAT_LABEL[c] || c)}</span>`).join('');
+    const tags = (x.cats || []).filter(c => c !== 'general').slice(0, 3).map(c => `<span class="tag ${c === 'attack' ? 'breach' : c}">${esc(CAT_LABEL[c] || c)}</span>`).join('');
     const st = (x.states || []).map(s => `<span class="tag">${s}</span>`).join('');
     const cn = (x.councils || []).map(c => `<span class="tag">${esc(c.n)}</span>`).join('');
     return `<li class="sev${x.sev || 1}"><a class="t" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a>
