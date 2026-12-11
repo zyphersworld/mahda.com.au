@@ -426,3 +426,4 @@ ul.local.listed li .tag{background:color-mix(in srgb,var(--accent,#5ad) 16%,tran
 .map-stage.free .map-zoom-hint{opacity:0;transition:opacity .4s}
 @media (max-width:560px){.map-zoom-hint{display:none}.map-zoom button{width:40px;height:40px}}
 #map .lp{cursor:help}
+#towns .lp-label{font-family:var(--sans,Inter,system-ui,sans-serif);font-weight:500;fill:var(--muted);text-anchor:middle;paint-order:stroke;stroke:var(--bg);pointer-events:none}
