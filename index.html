@@ -65,6 +65,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <div class="knot"></div>
 
+<!-- WELCOME: sits above the plaques on every view. -->
+<section class="leaf welcome" aria-label="Welcome">
+  <div class="leaf-body">
+    <p>Welcome. This is a workshop, not a shopfront &mdash; a hand-kept place where the parallel makings live side by side. Choose a plaque above and it will open here, on this leaf.</p>
+    <p>Everything is gathered by one pair of hands, given freely, and kept plainly. The livery buttons at the top change the binding of the book; the work underneath stays the same.</p>
+  </div>
+</section>
+
 <!-- PLAQUES: the landing nav. Rendered from PAGES so adding a page = a data edit. -->
 <nav class="plaques" id="plaques" aria-label="Sections">
   <div class="status" id="plaqueStatus">
@@ -262,12 +270,8 @@ function renderPlaques(){
 }
 
 function introLeaf(){
-  $('#leaf').innerHTML=`<section class="leaf">
-    <div class="leaf-body">
-      <p>Welcome. This is a workshop, not a shopfront &mdash; a hand-kept place where the parallel makings live side by side. Choose a plaque above and it will open here, on this leaf.</p>
-      <p>Everything is gathered by one pair of hands, given freely, and kept plainly. The livery buttons at the top change the binding of the book; the work underneath stays the same.</p>
-    </div>
-  </section>`;
+  // The welcome now sits above the plaques; the leaf stays empty until one is chosen.
+  $('#leaf').innerHTML='';
 }
 
 function renderLeaf(p){
