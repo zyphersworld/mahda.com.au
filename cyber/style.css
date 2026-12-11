@@ -442,3 +442,8 @@ ul.local.listed li .tag{background:color-mix(in srgb,var(--accent,#5ad) 16%,tran
 .place-card ul.local li{background:transparent;padding:4px 28px 4px 0}
 .place-card .pc-x{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:8px;background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer}
 .place-card .pc-town{margin-top:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--accent,#5ad);background:transparent;color:var(--accent,#5ad);font:600 13px var(--sans,system-ui);cursor:pointer}
+.pc-result:empty{display:none}
+.pc-result p{margin:4px 0 6px}
+.pc-list{max-height:none;margin-bottom:8px}
+.lga.pc{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2}
+.lga.pc small{font-size:.75em;color:var(--muted);font-weight:400}
