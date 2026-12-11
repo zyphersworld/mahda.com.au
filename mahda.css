@@ -765,3 +765,7 @@ footer .elsewhere a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
   .plaque .glare{display:none}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
+
+/* welcome panel above the plaques */
+.leaf.welcome{margin-top:22px}
+#leaf:empty{display:none}
