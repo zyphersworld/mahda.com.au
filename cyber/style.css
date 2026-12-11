@@ -427,3 +427,9 @@ ul.local.listed li .tag{background:color-mix(in srgb,var(--accent,#5ad) 16%,tran
 @media (max-width:560px){.map-zoom-hint{display:none}.map-zoom button{width:40px;height:40px}}
 #map .lp{cursor:help}
 #towns .lp-label{font-family:var(--sans,Inter,system-ui,sans-serif);font-weight:500;fill:var(--muted);text-anchor:middle;paint-order:stroke;stroke:var(--bg);pointer-events:none}
+/* after a tap on the map: point to the local contacts */
+.see-contacts{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;padding:9px 16px;border-radius:999px;background:var(--accent,#5ad);color:var(--bg,#0b1020);border:0;font:600 14px/1.2 var(--sans,system-ui);box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:pop .4s var(--ease)}
+.see-contacts[hidden]{display:none}
+#scope h4.flash{animation:h4flash 1.6s ease-out}
+@keyframes h4flash{0%,30%{background:color-mix(in srgb,var(--accent,#5ad) 28%,transparent)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){#scope h4.flash{animation:none}}

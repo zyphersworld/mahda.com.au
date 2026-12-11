@@ -40,7 +40,7 @@
 
   let COUNCILS = {}, FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
   const view = { town: null, tab: sessionStorage.getItem('cw-tab') || 'overview', depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
-  let vbNow = VB.slice(), vbAnim = 0, vbTarget = VB.slice(), freeK = 1, lpList = [];
+  let revealNext = false, vbNow = VB.slice(), vbAnim = 0, vbTarget = VB.slice(), freeK = 1, lpList = [];
   const SHAPES = {}, shapeLoad = {}, TOWNS = {}, LIST = {}; let DIRS = {};   // council outlines per state, loaded when a state is opened
 
   /* ---------- routing: #/vic/warrnambool ---------- */
@@ -163,11 +163,11 @@
     lg.addEventListener('pointermove', e => {
       const p = e.target.closest('.lga-shape'); if (!p) { tip.hidden = true; return; }
       const n = p.dataset.lga, k = (FEED.items || []).filter(x => inLga(x, view.state, n)).length, r = stage.getBoundingClientRect();
-      tip.innerHTML = `<b>${esc(n)}</b>${k ? `${k} report${k === 1 ? '' : 's'} name it` : 'Tap for local contacts'}`;
+      tip.innerHTML = `<b>${esc(n)}</b>${k ? `${k} report${k === 1 ? '' : 's'} name it · ` : ''}${n === view.lga ? 'Tap to see its local contacts' : 'Tap for its towns and local contacts'}`;
       tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false;
     });
     lg.addEventListener('pointerleave', () => { tip.hidden = true; });
-    lg.addEventListener('click', e => { const p = e.target.closest('.lga-shape'); if (p) { tip.hidden = true; go(view.state, p.dataset.lga); } });
+    lg.addEventListener('click', e => { const p = e.target.closest('.lga-shape'); if (p) { tip.hidden = true; revealNext = true; if (p.dataset.lga === view.lga && !view.town) revealContacts(); else go(view.state, p.dataset.lga); } });
     const tg = $('#towns');
     tg.addEventListener('pointermove', e => {
       const lp = e.target.closest('.lp');
@@ -175,12 +175,28 @@
       const p = e.target.closest('.town'); if (!p) { tip.hidden = true; return; }
       const t = townsOf(view.state, view.lga).find(x => x.n === p.dataset.town); if (!t) return;
       const k = local(view.state, view.lga).places.filter(x => x.town === t.n).length, r = stage.getBoundingClientRect();
-      tip.innerHTML = `<b>${esc(t.n)}</b>${t.pop ? `About ${t.pop.toLocaleString('en-AU')} people · ` : ''}${k ? `${k} local contact${k === 1 ? '' : 's'}` : 'Tap for more'}`;
+      tip.innerHTML = `<b>${esc(t.n)}</b>${t.pop ? `About ${t.pop.toLocaleString('en-AU')} people · ` : ''}${k ? `${k} local contact${k === 1 ? '' : 's'} · ` : ''}Tap to see what's there`;
       tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false;
     });
     tg.addEventListener('pointerleave', () => { tip.hidden = true; });
-    tg.addEventListener('click', e => { const p = e.target.closest('.town'); if (p) { e.stopPropagation(); tip.hidden = true; go(view.state, view.lga, p.dataset.town); } });
+    tg.addEventListener('click', e => { const p = e.target.closest('.town'); if (p) { e.stopPropagation(); tip.hidden = true; revealNext = true; if (view.town && view.town.n === p.dataset.town) revealContacts(); else go(view.state, view.lga, p.dataset.town); } });
     tg.addEventListener('keydown', e => { const p = e.target.closest('.town'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(view.state, view.lga, p.dataset.town); } });
+  }
+  /* ---------- after a tap on the map, bring the local contacts into view ---------- */
+  function revealContacts() {
+    revealNext = false;
+    const sc = $('#scope'); if (!sc) return;
+    const h = [...sc.querySelectorAll('h4')].find(x => /^(Groups on|Local groups)/.test(x.textContent)); if (!h) return;
+    const stacked = matchMedia('(max-width:760px)').matches;
+    if (stacked) {
+      // on phones the contacts sit below the map: offer a button rather than jumping the page away from the map
+      const stage = $('.map-stage'); let pill = $('#see-contacts');
+      if (!pill) { stage.insertAdjacentHTML('beforeend', '<button type="button" class="see-contacts" id="see-contacts"></button>'); pill = $('#see-contacts'); pill.addEventListener('click', () => { const t = [...$('#scope').querySelectorAll('h4')].find(x => /^(Groups on|Local groups)/.test(x.textContent)); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); pill.hidden = true; }); }
+      pill.textContent = `See local contacts for ${view.town ? view.town.n : view.lga} ↓`; pill.hidden = false;
+    } else if (sc.scrollHeight > sc.clientHeight + 4) {
+      sc.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 10), behavior: 'smooth' });
+    } else h.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash');
   }
   /* ---------- free zoom and pan: wheel, drag, pinch, buttons ---------- */
   function setupPanZoom() {
@@ -217,7 +233,7 @@
         zoomAt(pinch.d / d, (a.x + b.x) / 2, (a.y + b.y) / 2); pinch.d = d; dragged = true; return;
       }
       if (!start) return;
-      if (!dragged && Math.hypot(e.clientX - start.cx, e.clientY - start.cy) < 6) return;
+      if (!dragged && Math.hypot(e.clientX - start.cx, e.clientY - start.cy) < (e.pointerType === 'touch' ? 12 : 6)) return;
       if (!dragged) { dragged = true; cancelAnimationFrame(vbAnim); try { svg.setPointerCapture(e.pointerId); } catch {} svg.classList.add('panning'); tip.hidden = true; }
       const p = toUser(e.clientX, e.clientY);
       vbNow = [vbNow[0] + start.x - p.x, vbNow[1] + start.y - p.y, vbNow[2], vbNow[3]];
@@ -794,6 +810,8 @@
   $('#more').addEventListener('click', () => { view.limit += 20; renderFeed(); });
   window.addEventListener('hashchange', () => {
     const prev = [view.state, view.lga, view.town && view.town.n]; readHash(); render(); zoomTo(false);
+    const pill = $('#see-contacts'); if (pill) pill.hidden = true;
+    if (revealNext && view.lga) requestAnimationFrame(revealContacts); else { revealNext = false; const sc = $('#scope'); if (sc && sc.scrollTop) sc.scrollTop = 0; }
     if (view.state && (view.state !== prev[0] || view.lga !== prev[1] || (view.town && view.town.n) !== prev[2])) track('select_place', { state: view.state, council: view.lga || '(none)', town: view.town ? view.town.n : '(none)' });
   });
 
