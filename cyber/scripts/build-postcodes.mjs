@@ -44,18 +44,53 @@ async function candidates() {
   return out;
 }
 
+// Reads an .xlsx (a zip of XML) with no extra packages: finds the sheet whose
+// header row has POA_CODE and turns it into CSV text.
+function xlsxToCsv(file) {
+  const z = (...a) => execFileSync('unzip', a, { maxBuffer: 1 << 29 }).toString();
+  const names = z('-Z1', file).split('\n');
+  const dec = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  const shared = names.includes('xl/sharedStrings.xml')
+    ? [...z('-p', file, 'xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => dec([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join(''))) : [];
+  const col = ref => { let n = 0; for (const c of ref.replace(/\d+/g, '')) n = n * 26 + c.charCodeAt(0) - 64; return n - 1; };
+  for (const sh of names.filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n))) {
+    const xml = z('-p', file, sh);
+    const rows = [];
+    for (const r of xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
+      const row = [];
+      for (const c of r[1].matchAll(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const t = (c[2].match(/t="(\w+)"/) || [])[1], body = c[3] || '';
+        const v = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+        row[col(c[1])] = t === 's' ? shared[+v] : t === 'inlineStr' ? dec([...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join('')) : dec(v || '');
+      }
+      rows.push(row);
+    }
+    const h = rows.findIndex(r => r.some(x => /^POA_CODE/i.test(x || '')));
+    console.log('sheet', sh, rows.length, 'rows; header at', h);
+    if (h < 0) continue;
+    return rows.slice(h).map(r => Array.from(r, x => `"${String(x ?? '').replace(/"/g, '')}"`).join(',')).join('\n');
+  }
+  return null;
+}
+
 function csvFrom(buf, u) {
   if (buf[0] === 0x50 && buf[1] === 0x4b) {
     const d = mkdtempSync(join(tmpdir(), 'poa-'));
     writeFileSync(join(d, 'a.zip'), buf);
     const names = execFileSync('unzip', ['-Z1', join(d, 'a.zip')]).toString().split('\n');
-    const n = names.find(x => /POA_2021_LGA_2021.*\.csv$/i.test(x)) || names.find(x => /poa.*lga.*\.(csv|txt)$/i.test(x)) || names.find(x => /POA_2021_LGA_20\d\d/i.test(x));
+    if (names.includes('[Content_Types].xml')) return xlsxToCsv(join(d, 'a.zip'));
+    const n = names.find(x => /POA_2021_LGA_2021.*\.csv$/i.test(x)) || names.find(x => /POA_2021_LGA_2021.*\.xlsx$/i.test(x));
     console.log('zip', u, 'has', names.length, 'files; using', n);
-    console.log('POA files in zip:', names.filter(x => /poa/i.test(x)).join(' | '));
     if (!n) return null;
-    return execFileSync('unzip', ['-p', join(d, 'a.zip'), n], { maxBuffer: 1 << 28 }).toString();
+    if (/\.csv$/i.test(n)) return execFileSync('unzip', ['-p', join(d, 'a.zip'), n], { maxBuffer: 1 << 28 }).toString();
+    execFileSync('unzip', ['-o', '-q', join(d, 'a.zip'), n, '-d', d]);
+    return xlsxToCsv(join(d, n));
   }
-  if (/\.xlsx?$/i.test(u)) return null;
+  if (/\.xlsx$/i.test(u)) {
+    const d = mkdtempSync(join(tmpdir(), 'poa-'));
+    writeFileSync(join(d, 'a.xlsx'), buf);
+    return xlsxToCsv(join(d, 'a.xlsx'));
+  }
   return buf.toString();
 }
 
