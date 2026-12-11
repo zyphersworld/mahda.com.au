@@ -8,20 +8,35 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const DIR = new URL('../data/', import.meta.url);
 const KEEP_DAYS = 30;
-const MAX_ITEMS = 400;
+const MAX_ITEMS = 500;
 
 const gnews = q => 'https://news.google.com/rss/search?' +
   new URLSearchParams({ q, hl: 'en-AU', gl: 'AU', ceid: 'AU:en' }).toString();
 
+const yt = id => `https://www.youtube.com/feeds/videos.xml?channel_id=${id}`;
+const CYBER_RX = /\b(cyber|hack(ed|ers?|ing)?|data breach|breach|ransom(ware)?|scam(s|mers?)?|phish(ing)?|malware|deepfake|voice clon|identity theft|dark web|data leak|stolen data)\b/i;
+const AU_RX = /\b(australia(n|ns)?|aussie|nsw|victoria|queensland|tasmania|canberra|sydney|melbourne|brisbane|perth|adelaide|hobart|darwin|acsc|asd)\b/i;
+
+// kind: official | news | video | social. need: 'cyber' keeps only cyber items, 'cyber+au' also needs an Australian mention.
 const SOURCES = [
-  { name: 'ASD ACSC – Alerts',     url: 'https://www.cyber.gov.au/rss/alerts',     official: true, cat: 'advisory' },
-  { name: 'ASD ACSC – Advisories', url: 'https://www.cyber.gov.au/rss/advisories', official: true, cat: 'advisory' },
-  { name: 'ASD ACSC – News',       url: 'https://www.cyber.gov.au/rss/news',       official: true },
+  { name: 'ASD ACSC – Alerts',     url: 'https://www.cyber.gov.au/rss/alerts',     kind: 'official', cat: 'advisory' },
+  { name: 'ASD ACSC – Advisories', url: 'https://www.cyber.gov.au/rss/advisories', kind: 'official', cat: 'advisory' },
+  { name: 'ASD ACSC – News',       url: 'https://www.cyber.gov.au/rss/news',       kind: 'official' },
   { name: 'News: attacks & breaches', url: gnews('(cyber attack OR data breach OR ransomware OR hackers OR "cyber incident") Australia when:7d') },
   { name: 'News: AI threats',         url: gnews('(deepfake OR "AI scam" OR "voice clone" OR "AI-generated" OR "artificial intelligence" scam OR "AI agent" hack) Australia when:14d'), cat: 'ai' },
   { name: 'News: scams & phishing',   url: gnews('(scam OR phishing OR "fake text" OR smishing) Australia warning when:7d') },
   { name: 'News: government & councils', url: gnews('(council OR department OR "state government" OR hospital) ("cyber attack" OR "data breach" OR "cyber incident") Australia when:30d') },
   { name: 'News: state cyber',        url: gnews('cyber (NSW OR Victoria OR Queensland OR Tasmania OR "Western Australia" OR "South Australia" OR "Northern Territory" OR Canberra) when:7d') },
+  { name: 'Video: TV news clips',     url: gnews('(cyber attack OR hack OR scam OR data breach OR deepfake) (site:9news.com.au/videos OR site:7news.com.au OR site:abc.net.au/news OR site:skynews.com.au) video when:14d'), kind: 'video', need: 'cyber' },
+  { name: 'Video: 9 News (YouTube)',  url: yt('UCIYLOcEUX6TbBo7HQVF2PKA'), kind: 'video', need: 'cyber' },
+  { name: 'Video: 7NEWS (YouTube)',   url: yt('UC5T7D-Dh1eDGtsAFCuwv_Sw'), kind: 'video', need: 'cyber' },
+  { name: 'Video: Sky News Australia (YouTube)', url: yt('UCO0akufu9MOzyz3nvGIXAAw'), kind: 'video', need: 'cyber' },
+  { name: 'Video: ABC News Australia (YouTube)', url: yt('UCVgO39Bk5sMo66-6o6Spn6Q'), kind: 'video', need: 'cyber' },
+  { name: 'Social: Reddit r/australia', url: 'https://www.reddit.com/r/australia/search.rss?q=cyber+OR+hack+OR+hacked+OR+scam+OR+breach&restrict_sr=1&sort=new&t=week', kind: 'social', need: 'cyber' },
+  { name: 'Social: Reddit r/cybersecurity', url: 'https://www.reddit.com/r/cybersecurity/search.rss?q=australia+OR+australian&restrict_sr=1&sort=new&t=month', kind: 'social', need: 'cyber+au' },
+  { name: 'Social: Mastodon #cybersecurity (infosec.exchange)', url: 'https://infosec.exchange/tags/cybersecurity.rss', kind: 'social', need: 'cyber+au' },
+  { name: 'Social: Mastodon #australia (infosec.exchange)', url: 'https://infosec.exchange/tags/australia.rss', kind: 'social', need: 'cyber' },
+  { name: 'Social: Mastodon #auspol (aus.social)', url: 'https://aus.social/tags/auspol.rss', kind: 'social', need: 'cyber' },
 ];
 
 // ---------- tiny RSS/Atom parsing (same approach as reckoning-desk) ----------
@@ -42,15 +57,24 @@ function linkOf(b) {
 function parse(xml, src) {
   const blocks = [...xml.matchAll(/<(item|entry)[\s>]([\s\S]*?)<\/\1>/gi)].map(m => m[2]);
   return blocks.map(b => {
+    const official = src.kind === 'official', isGoogle = /news\.google\.com/.test(src.url);
     let t = tag(b, 'title'), pub = tag(b, 'source');
-    if (!pub) { const m = t.match(/\s-\s([^-]+)$/); if (m && !src.official) { pub = m[1].trim(); t = t.replace(/\s-\s[^-]+$/, '').trim(); } }
-    else t = t.replace(/\s-\s[^-]+$/, '').trim();
-    let d = tag(b, 'description') || tag(b, 'summary');
-    if (!src.official) d = ''; // Google News descriptions just repeat the headline
+    let d = tag(b, 'description') || tag(b, 'summary') || tag(b, 'media:description') || tag(b, 'content');
+    if (!t && d) { t = d.length > 160 ? d.slice(0, 157).replace(/\s+\S*$/, '') + '…' : d; } // Mastodon posts have no title
+    if (isGoogle) {
+      if (!pub) { const m = t.match(/\s-\s([^-]+)$/); if (m) { pub = m[1].trim(); t = t.replace(/\s-\s[^-]+$/, '').trim(); } }
+      else t = t.replace(/\s-\s[^-]+$/, '').trim();
+      d = ''; // Google News descriptions just repeat the headline
+    }
+    if (!pub) pub = tag(b, 'name') || tag(b, 'dc:creator') || '';
+    if (src.kind === 'video' && /youtube/.test(src.url)) pub = src.name.replace(/^Video:\s*|\s*\(YouTube\)$/g, '');
+    if (src.kind === 'social') pub = src.name.replace(/^Social:\s*/, '');
     if (d.length > 220) d = d.slice(0, 217).replace(/\s+\S*$/, '') + '…';
     const date = tag(b, 'pubDate') || tag(b, 'updated') || tag(b, 'published');
     const url = linkOf(b);
-    return { t, d, url, pub: pub || src.name, src: src.name, official: !!src.official, date, cat0: src.cat };
+    const vid = (b.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1];
+    const thumb = vid ? `https://i.ytimg.com/vi/${vid}/mqdefault.jpg` : '';
+    return { t, d, url, pub: pub || src.name, src: src.name, official, kind: src.kind || 'news', date, cat0: src.cat, thumb, need: src.need };
   }).filter(x => x.t && /^https:\/\//.test(x.url));
 }
 
@@ -102,11 +126,12 @@ async function main() {
     try {
       const res = await fetch(src.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; AustralianCyberWatch/1.0)' }, signal: AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const items = parse(await res.text(), src);
-      status.push({ name: src.name, ok: true, count: items.length, official: !!src.official });
+      let items = parse(await res.text(), src);
+      if (src.need) items = items.filter(x => CYBER_RX.test(x.t + ' ' + x.d) && (src.need !== 'cyber+au' || AU_RX.test(x.t + ' ' + x.d)));
+      status.push({ name: src.name, ok: true, count: items.length, kind: src.kind || 'news' });
       fresh.push(...items);
     } catch (e) {
-      status.push({ name: src.name, ok: false, error: String(e.message || e).slice(0, 80), official: !!src.official });
+      status.push({ name: src.name, ok: false, error: String(e.message || e).slice(0, 80), kind: src.kind || 'news' });
     }
   }
 
@@ -123,7 +148,7 @@ async function main() {
     let sev = 1; for (const [rx, v] of SEV) if (rx.test(text)) { sev = Math.max(sev, v); }
     if (x.official && cats.includes('advisory')) sev = Math.max(sev, 2);
     const ts = Date.parse(x.date) || now;
-    return { t: x.t, d: x.d, url: x.url, pub: x.pub, src: x.src, official: x.official, ts, cats: cats.length ? cats : ['general'], ai: cats.includes('ai'), states, councils, orgs: [...new Set(hit)], sev };
+    return { t: x.t, d: x.d, url: x.url, pub: x.pub, src: x.src, official: x.official, kind: x.kind || (x.official ? 'official' : 'news'), thumb: x.thumb || '', ts, cats: cats.length ? cats : ['general'], ai: cats.includes('ai'), states, councils, orgs: [...new Set(hit)], sev };
   };
 
   const key = x => x.t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 90);
