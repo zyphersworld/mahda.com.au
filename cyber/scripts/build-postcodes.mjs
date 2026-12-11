@@ -49,8 +49,9 @@ function csvFrom(buf, u) {
     const d = mkdtempSync(join(tmpdir(), 'poa-'));
     writeFileSync(join(d, 'a.zip'), buf);
     const names = execFileSync('unzip', ['-Z1', join(d, 'a.zip')]).toString().split('\n');
-    const n = names.find(x => /POA_2021_LGA_2021.*\.csv$/i.test(x)) || names.find(x => /poa.*lga.*\.csv$/i.test(x));
+    const n = names.find(x => /POA_2021_LGA_2021.*\.csv$/i.test(x)) || names.find(x => /poa.*lga.*\.(csv|txt)$/i.test(x)) || names.find(x => /POA_2021_LGA_20\d\d/i.test(x));
     console.log('zip', u, 'has', names.length, 'files; using', n);
+    console.log('POA files in zip:', names.filter(x => /poa/i.test(x)).join(' | '));
     if (!n) return null;
     return execFileSync('unzip', ['-p', join(d, 'a.zip'), n], { maxBuffer: 1 << 28 }).toString();
   }
