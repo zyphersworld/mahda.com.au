@@ -394,14 +394,14 @@ body{overflow-wrap:break-word}
 .town:hover circle,.town:focus circle{fill:var(--accent2)}
 .town.on circle{fill:var(--accent2);stroke:var(--text)}
 .town text{font-family:var(--sans,Inter,system-ui,sans-serif);font-weight:600;fill:var(--text);text-anchor:middle;paint-order:stroke;stroke:var(--bg);pointer-events:none}
-.town.k-village text{font-weight:500;fill:var(--muted)}
+.town.k-village text,.town.k-suburb text{font-weight:500;fill:var(--muted)}
 .town.on text{font-weight:800;fill:var(--text)}
 .town:focus{outline:none}
 .lp{fill:var(--warn,#f59e0b);stroke:var(--bg)}
 #map.zoom-lga .lga-shape:not(.on){opacity:.55}
 .lga-list.towns{max-height:150px}
 .lga-list.towns .k-city,.lga-list.towns .k-town{font-weight:600}
-.lga-list.towns .k-village{color:var(--muted)}
+.lga-list.towns .k-village,.lga-list.towns .k-suburb{color:var(--muted)}
 ul.local{list-style:none;padding:0;margin:0;display:grid;gap:6px;align-content:start}
 ul.local li{padding:8px 11px;border-radius:10px;background:var(--panel2);display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;overflow-wrap:anywhere}
 ul.local .lp-name{font-weight:600;min-width:0}

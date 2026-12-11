@@ -45,7 +45,7 @@ function query(st) {
   return `[out:json][timeout:300];
 area["ISO3166-2"="AU-${st}"]->.a;
 (
-  node["place"~"^(city|town|village)$"]["name"](area.a);
+  node["place"~"^(city|town|village|suburb)$"]["name"](area.a);
   nwr["amenity"~"^(library|community_centre|social_centre|police|townhall|social_facility)$"]["name"](area.a);
   nwr["club"]["name"](area.a);
 );
@@ -160,7 +160,9 @@ for (const st of STATES) {
     if (t.wd) o.wd = t.wd;
     C(c).towns.push(o);
   }
-  for (const c of Object.values(councils)) c.towns.sort((a, b) => ({ city: 0, town: 1, village: 2 }[a.k] - { city: 0, town: 1, village: 2 }[b.k]) || (b.pop || 0) - (a.pop || 0) || a.n.localeCompare(b.n));
+  // suburbs only where a council has hardly any towns (the cities' councils)
+  for (const c of Object.values(councils)) { const real = c.towns.filter(t => t.k !== 'suburb').length; if (real >= 3) c.towns = c.towns.filter(t => t.k !== 'suburb'); }
+  for (const c of Object.values(councils)) c.towns.sort((a, b) => ({ city: 0, town: 1, village: 2, suburb: 3 }[a.k] - { city: 0, town: 1, village: 2, suburb: 3 }[b.k]) || (b.pop || 0) - (a.pop || 0) || a.n.localeCompare(b.n));
   for (const p of places) {
     const c = councilOf(p.x, p.y); if (!c) continue;
     // nearest town in the same council, within about 4 km
@@ -181,7 +183,7 @@ for (const st of STATES) {
   };
   const json = JSON.stringify({ source: 'OpenStreetMap contributors (ODbL) and Wikidata (CC0)', updated: new Date().toISOString(), coverage: cov, councils });
   await writeFile(new URL(`${st}.json`, OUT), json);
-  const line = `${st}: ${cov.towns} towns, ${cov.contacts} contacts; councils with towns ${cov.withTowns}/${cov.councils}, with contacts ${cov.withContacts}/${cov.councils}, with a phone or website ${cov.withPhoneOrWeb}/${cov.councils}; ${(json.length / 1024).toFixed(0)} KB`;
+  const line = `${st}: ${cov.towns} towns and suburbs, ${cov.contacts} contacts; councils with towns ${cov.withTowns}/${cov.councils}, with contacts ${cov.withContacts}/${cov.councils}, with a phone or website ${cov.withPhoneOrWeb}/${cov.councils}; ${(json.length / 1024).toFixed(0)} KB`;
   console.log(line); report.push(line);
   await sleep(5000);
 }
