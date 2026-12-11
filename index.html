@@ -81,7 +81,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <nav class="elsewhere" aria-label="Elsewhere">
     <a href="#/music">Krystal Orion</a>
     <a href="https://www.youtube.com/@MahdaChristopherGreene" target="_blank" rel="noopener">YouTube</a>
-    <a href="https://mahda.itch.io" target="_blank" rel="noopener">itch.io</a>
+    <a href="/s2/">SCREAM 2</a>
     <a href="https://github.com/zyphersworld" target="_blank" rel="noopener">GitHub</a>
     <a href="/cyber/">Cyber Watch</a>
   </nav>
@@ -293,7 +293,7 @@ function renderLeaf(p){
 }
 
 /* ---------- click-to-load embeds ----------
-   Nothing from YouTube, SoundCloud or itch.io loads until it is asked for.
+   Nothing from YouTube, SoundCloud or the game loads until it is asked for.
    .facade[data-src]        a video or audio player
    .game-poster[data-game]  the SCREAM build */
 function wireFacades(scope){
@@ -307,7 +307,7 @@ function wireFacades(scope){
       f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
       if(!isGame)f.className='fc-frame'+(g.classList.contains('tall')?' tall':'');
       g.replaceWith(f);
-      if(isGame){try{dataLayer.push({event:'game_load',game:'scream'});}catch(e){}}
+      if(isGame){try{dataLayer.push({event:'game_load',game:'scream2'});}catch(e){}}
       else{
         try{dataLayer.push({event:'media_load',media:f.title});}catch(e){}
         $$('m-widget[kind="vinyl"]').forEach(w=>w.setAttribute('playing',''));
