@@ -156,9 +156,11 @@ async function main() {
   const key = x => x.t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 90);
   const map = new Map();
   for (const x of [...fresh.map(tagIt), ...(prev.items || []).map(p => p.cats ? p : tagIt(p))]) {
-    const k = key(x); if (!map.has(k)) map.set(k, x);
+    x.t = clean(x.t); // tidy titles stored by older runs
+    const k = key(x), u = 'u:' + x.url;
+    if (!map.has(k) && !map.has(u)) { map.set(k, x); map.set(u, x); }
   }
-  const items = [...map.values()]
+  const items = [...new Set(map.values())]
     .filter(x => now - x.ts < KEEP_DAYS * 864e5 && x.ts <= now + 36e5)
     .sort((a, b) => b.ts - a.ts).slice(0, MAX_ITEMS);
 
