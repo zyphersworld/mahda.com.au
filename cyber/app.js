@@ -283,23 +283,38 @@
     const g = $('#towns');
     const cs = view.lga && SHAPES[view.state] && SHAPES[view.state][view.lga];
     const L = view.lga ? local(view.state, view.lga) : null;
-    if (!cs || !L || !L.towns.length) { g.innerHTML = ''; return; }
+    if (!cs || !L || !L.towns.length) { g.innerHTML = ''; lpList = []; return; }
     const t = view.town;
-    const box = t ? townBox(t) : cs.b, base = Math.max(box[2] - box[0], box[3] - box[1]) / Math.max(0.05, freeK);
-    const R = { city: base / 70, town: base / 95, village: base / 140, suburb: base / 130 };
-    const fs = base / (t ? 34 : 42);
-    const many = L.towns.length > 30;
-    let h = L.towns.map(x => {
-      const on = t && x.n === t.n, r = (on ? 1.6 : 1) * R[x.k] * (t ? 0.7 : 1);
-      const showLabel = on || (!t && ((x.k !== 'village' && x.k !== 'suburb') || !many || freeK > 2.2)) || (t && Math.hypot(x.x - t.x, x.y - t.y) < base * 0.7);
-      return `<g class="town k-${x.k}${on ? ' on' : ''}" data-town="${esc(x.n)}" tabindex="0" role="button" aria-label="${esc(x.n)}">` +
-        `<circle cx="${x.x}" cy="${x.y}" r="${r.toFixed(4)}" style="stroke-width:${(r / 3).toFixed(4)}"></circle>` +
-        (showLabel ? `<text x="${x.x}" y="${(x.y - r * 1.6).toFixed(4)}" style="font-size:${(on ? fs * 1.35 : fs * (x.k === 'village' || x.k === 'suburb' ? 0.8 : 1)).toFixed(4)}px;stroke-width:${(fs / 4).toFixed(4)}px">${esc(x.n)}</text>` : '') + '</g>';
-    }).join('');
+    // sizes are set in screen pixels, so labels stay readable and grow as you zoom in
+    const svg = $('#map'), rc = svg.getBoundingClientRect(), pw = rc.width || 700, ph = rc.height || pw * VB[3] / VB[2];
+    const vw = vbTarget[2] / Math.max(0.02, freeK), vh = vbTarget[3] / Math.max(0.02, freeK);
+    const u = Math.max(vw / pw, vh / ph);                      // map units per screen pixel
+    const grow = Math.min(1.6, Math.max(1, 1 + 0.25 * Math.log2(Math.max(1, freeK)))) * (pw < 520 ? 1.08 : 1);
+    const PX = { city: 15, town: 13.5, village: 12, suburb: 12 }, RAD = { city: 6, town: 5, village: 3.6, suburb: 3.6 };
+    const placed = [];                                          // label boxes already drawn, in map units
+    const fits = (cx, cy, w, h) => { const b = [cx - w / 2, cy - h, cx + w / 2, cy]; if (placed.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return false; placed.push(b); return true; };
+    const rank = { city: 0, town: 1, village: 2, suburb: 3 };
+    const towns = L.towns.slice().sort((a, b2) => ((t && b2.n === t.n) - (t && a.n === t.n)) || (rank[a.k] - rank[b2.k]) || ((b2.pop || 0) - (a.pop || 0)));
+    const parts = towns.map(x => {
+      const on = t && x.n === t.n, r = (on ? 1.5 : 1) * RAD[x.k] * Math.sqrt(grow) * u;
+      const fpx = (on ? 17 : PX[x.k]) * grow, fs = fpx * u, ly = x.y - r - fpx * 0.25 * u;
+      const lab = fits(x.x, ly, (x.n.length * 0.56 * fpx + 6) * u, fpx * 1.05 * u);
+      return { x, html: `<g class="town k-${x.k}${on ? ' on' : ''}" data-town="${esc(x.n)}" tabindex="0" role="button" aria-label="${esc(x.n)}">` +
+        `<circle cx="${x.x}" cy="${x.y}" r="${r.toFixed(5)}" style="stroke-width:${(r / 3).toFixed(5)}"></circle>` +
+        (lab ? `<text x="${x.x}" y="${ly.toFixed(5)}" style="font-size:${fs.toFixed(5)}px;stroke-width:${(fpx * 0.28 * u).toFixed(5)}px">${esc(x.n)}</text>` : '') + '</g>' };
+    });
+    const order = new Map(L.towns.map((x, i) => [x.n, i]));
+    let h = parts.sort((a, b2) => order.get(a.x.n) - order.get(b2.x.n)).map(p => p.html).join('');
     lpList = [];
     if (t || freeK > 2.2) {
-      const ps = lpList = t ? L.places.filter(p => p.town === t.n) : L.places, s = base / 80;
-      h += ps.map((p, i) => `<rect class="lp" data-pi="${i}" x="${(p.x - s / 2).toFixed(4)}" y="${(p.y - s / 2).toFixed(4)}" width="${s.toFixed(4)}" height="${s.toFixed(4)}" rx="${(s / 4).toFixed(4)}" style="stroke-width:${(s / 5).toFixed(4)}"><title>${esc(p.n)} (${esc(p.t)})</title></rect>`).join('');
+      const ps = lpList = t ? L.places.filter(p => p.town === t.n) : L.places, sz = 8 * Math.sqrt(grow) * u;
+      const showNames = t ? freeK >= 1 : freeK > 4.5, fpx = 11.5 * grow, fs = fpx * u;
+      h += ps.map((p, i) => {
+        const lab = showNames && fits(p.x, p.y + sz / 2 + fpx * 1.05 * u, (Math.min(p.n.length, 34) * 0.55 * fpx + 6) * u, fpx * 1.05 * u);
+        const nm = p.n.length > 34 ? p.n.slice(0, 32) + '…' : p.n;
+        return `<rect class="lp" data-pi="${i}" x="${(p.x - sz / 2).toFixed(5)}" y="${(p.y - sz / 2).toFixed(5)}" width="${sz.toFixed(5)}" height="${sz.toFixed(5)}" rx="${(sz / 4).toFixed(5)}" style="stroke-width:${(sz / 5).toFixed(5)}"><title>${esc(p.n)} (${esc(p.t)})</title></rect>` +
+          (lab ? `<text class="lp-label" x="${p.x}" y="${(p.y + sz / 2 + fpx * 0.95 * u).toFixed(5)}" style="font-size:${fs.toFixed(5)}px;stroke-width:${(fpx * 0.28 * u).toFixed(5)}px">${esc(nm)}</text>` : '');
+      }).join('');
     }
     g.innerHTML = h;
   }
@@ -772,7 +787,7 @@
     i = e.key === 'Home' ? 0 : e.key === 'End' ? vis.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + vis.length) % vis.length;
     e.preventDefault(); setTab(vis[i].dataset.tab); vis[i].focus();
   });
-  window.addEventListener('resize', () => requestAnimationFrame(inkTo));
+  window.addEventListener('resize', () => requestAnimationFrame(() => { inkTo(); drawTowns(); }));
   $('#q').addEventListener('input', e => { view.q = e.target.value; view.limit = 20; renderFeed(); if (view.q.length > 2) trackLater('q', 'search', { search_term: view.q.slice(0, 60), area: 'feed' }); });
   $('#svc-q').addEventListener('input', e => { view.svcq = e.target.value; renderServices(); if (view.svcq.length > 2) trackLater('s', 'search', { search_term: view.svcq.slice(0, 60), area: 'accounts' }); });
   $('#raw-q').addEventListener('input', e => { view.rawq = e.target.value; renderTech(); });
