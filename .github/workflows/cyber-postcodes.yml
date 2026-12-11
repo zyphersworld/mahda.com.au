@@ -1,0 +1,42 @@
+name: Build cyber watch postcode lookup
+
+# Refreshes cyber/data/postcodes.json (postcode -> councils) from the ABS
+# POA 2021 to LGA 2021 correspondence (CC BY 4.0).
+
+on:
+  schedule:
+    - cron: '11 4 1 * *'   # monthly; the ABS file changes rarely
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'cyber/scripts/build-postcodes.mjs'
+      - '.github/workflows/cyber-postcodes.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cyber-postcodes
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Postcodes to councils
+        run: node cyber/scripts/build-postcodes.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name  "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          if [ -f cyber/data/postcodes.json ]; then git add cyber/data/postcodes.json; fi
+          if git diff --staged --quiet; then echo "No changes."; else
+            git commit -m "chore: refresh postcode to council lookup"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          fi
