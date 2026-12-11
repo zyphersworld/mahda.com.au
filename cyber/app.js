@@ -226,15 +226,15 @@
     if (!cs || !L || !L.towns.length) { g.innerHTML = ''; return; }
     const t = view.town;
     const box = t ? townBox(t) : cs.b, base = Math.max(box[2] - box[0], box[3] - box[1]);
-    const R = { city: base / 70, town: base / 95, village: base / 140 };
+    const R = { city: base / 70, town: base / 95, village: base / 140, suburb: base / 130 };
     const fs = base / (t ? 34 : 42);
     const many = L.towns.length > 30;
     let h = L.towns.map(x => {
       const on = t && x.n === t.n, r = (on ? 1.6 : 1) * R[x.k] * (t ? 0.7 : 1);
-      const showLabel = on || (!t && (x.k !== 'village' || !many)) || (t && Math.hypot(x.x - t.x, x.y - t.y) < base * 0.7);
+      const showLabel = on || (!t && ((x.k !== 'village' && x.k !== 'suburb') || !many)) || (t && Math.hypot(x.x - t.x, x.y - t.y) < base * 0.7);
       return `<g class="town k-${x.k}${on ? ' on' : ''}" data-town="${esc(x.n)}" tabindex="0" role="button" aria-label="${esc(x.n)}">` +
         `<circle cx="${x.x}" cy="${x.y}" r="${r.toFixed(4)}" style="stroke-width:${(r / 3).toFixed(4)}"></circle>` +
-        (showLabel ? `<text x="${x.x}" y="${(x.y - r * 1.6).toFixed(4)}" style="font-size:${(on ? fs * 1.35 : fs * (x.k === 'village' ? 0.8 : 1)).toFixed(4)}px;stroke-width:${(fs / 4).toFixed(4)}px">${esc(x.n)}</text>` : '') + '</g>';
+        (showLabel ? `<text x="${x.x}" y="${(x.y - r * 1.6).toFixed(4)}" style="font-size:${(on ? fs * 1.35 : fs * (x.k === 'village' || x.k === 'suburb' ? 0.8 : 1)).toFixed(4)}px;stroke-width:${(fs / 4).toFixed(4)}px">${esc(x.n)}</text>` : '') + '</g>';
     }).join('');
     if (t) {
       const ps = L.places.filter(p => p.town === t.n), s = base / 80;
@@ -437,7 +437,7 @@
       const S = STATES[view.state], t = view.town, L = local(view.state, view.lga);
       const re = new RegExp(`\\b${t.n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
       const news = all.filter(x => re.test(x.t) && (inState(x, view.state) || (x.states || []).length === 0)).slice(0, 6);
-      const kinds = { city: 'City', town: 'Town', village: 'Village' };
+      const kinds = { city: 'City', town: 'Town', village: 'Village', suburb: 'Suburb' };
       h = `<span class="kick">${esc(view.lga)} · ${esc(S.n)}</span><h3 class="title">${esc(t.n)}</h3>
         <p>${kinds[t.k]} in ${esc(view.lga)}${t.pop ? `, home to about <b>${t.pop.toLocaleString('en-AU')}</b> people <span class="muted small">(${esc(t.popSrc)})</span>` : ''}.</p>
         <ul class="links">${t.wp ? `<li><a href="${esc(safe(t.wp))}" target="_blank" rel="noopener">About ${esc(t.n)} on Wikipedia<small>en.wikipedia.org</small></a></li>` : ''}${t.web && /^https:/.test(t.web) ? `<li><a href="${esc(t.web)}" target="_blank" rel="noopener nofollow">${esc(t.n)} community website<small>${esc(host(t.web))} · recorded in OpenStreetMap</small></a></li>` : ''}</ul>
