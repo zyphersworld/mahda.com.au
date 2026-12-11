@@ -40,6 +40,7 @@
 
   let COUNCILS = {}, FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
   const view = { town: null, tab: sessionStorage.getItem('cw-tab') || 'overview', depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
+  let PC = null, pcLoad = null;
   let revealNext = false, vbNow = VB.slice(), vbAnim = 0, vbTarget = VB.slice(), freeK = 1, lpList = [];
   const SHAPES = {}, shapeLoad = {}, TOWNS = {}, LIST = {}; let DIRS = {};   // council outlines per state, loaded when a state is opened
 
@@ -553,7 +554,9 @@
       const wk = all.filter(x => within(x, 7));
       h = `<span class="kick">Australia</span><h3 class="title">The national picture</h3>
         <p>Most attacks hit big companies and government services that people use everywhere. Pick a state on the map to see local news.</p>
-        ${pdfBtn('Australia')}<div class="stats">${stat(all.filter(x => within(x, 1)).length, 'reports today')}${stat(wk.filter(x => (x.cats || []).some(c => /breach|attack|ransomware/.test(c))).length, 'hacks and breaches, 7 days')}${stat(all.filter(x => within(x, 14) && x.ai).length, 'AI threats, 14 days')}</div>`;
+        ${pdfBtn('Australia')}<h4>Find your council</h4>
+        <input class="search lga-search" id="lga-q" type="search" inputmode="numeric" maxlength="4" placeholder="Type your postcode…" aria-label="Find your council by postcode">
+        <div class="pc-result" id="pc-result" aria-live="polite"></div><div class="stats">${stat(all.filter(x => within(x, 1)).length, 'reports today')}${stat(wk.filter(x => (x.cats || []).some(c => /breach|attack|ransomware/.test(c))).length, 'hacks and breaches, 7 days')}${stat(all.filter(x => within(x, 14) && x.ai).length, 'AI threats, 14 days')}</div>`;
       if (D >= 2) h += `<h4>Most serious this week</h4><ol class="feed compact">${list(wk.slice().sort((a, b) => (b.sev - a.sev) || (b.ts - a.ts)).slice(0, 5), 'Nothing yet this week.')}</ol>`;
       if (D >= 3) h += `<h4>Reports by state · 7 days</h4><div class="bars">${bars(Object.keys(STATES).map(s => [s, wk.filter(x => inState(x, s)).length]).sort((a, b) => b[1] - a[1]))}</div>`;
     } else if (!view.lga) {
@@ -564,7 +567,8 @@
         <div class="stats">${stat(st.filter(x => within(x, 1)).length, 'reports today')}${stat(st.filter(x => within(x, 7)).length, 'this week')}${stat(hot.size, isACT ? 'districts named' : 'councils named')}</div>
         ${pdfBtn(S.n)}
         <h4>${isACT ? 'Find your district' : 'Find your council'}</h4>
-        <input class="search lga-search" id="lga-q" type="search" placeholder="Type your ${isACT ? 'suburb district' : 'council'}…" aria-label="Find your council">
+        <input class="search lga-search" id="lga-q" type="search" placeholder="Type your ${isACT ? 'suburb district or postcode' : 'council or postcode'}…" aria-label="Find your council by name or postcode">
+        <div class="pc-result" id="pc-result" aria-live="polite"></div>
         <div class="lga-list" id="lga-list">${lgas.map(n => `<button class="lga${hot.has(n) ? ' has' : ''}" data-go="${view.state}" data-lga="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
       if (D >= 2) h += `<h4>Latest in ${esc(S.n)}</h4><ol class="feed compact">${list(st.slice(0, 5), 'No reports name this state in the last 30 days.')}</ol><h4>State services and help</h4>${stateLinks(view.state)}`;
       if (D >= 3) {
@@ -598,7 +602,37 @@
     else p.querySelectorAll('[data-count]').forEach(el => { el.textContent = el.dataset.count; });
     growBars(p);
     const box = $('#lga-q');
-    if (box) box.addEventListener('input', () => { const v = box.value.toLowerCase(); $$('#lga-list .lga').forEach(b => { b.hidden = !b.textContent.toLowerCase().includes(v); }); });
+    if (box) box.addEventListener('input', () => findCouncil(box));
+  }
+
+  /* ---------- find your council: by name or by postcode ---------- */
+  function loadPostcodes() {
+    return pcLoad ||= fetch('data/postcodes.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(j => { PC = j.postcodes || {}; return PC; }).catch(() => { pcLoad = null; return null; });
+  }
+  function findCouncil(box) {
+    const raw = box.value.trim(), v = raw.toLowerCase(), out = $('#pc-result'), isPc = /^\d+$/.test(raw);
+    $$('#lga-list .lga').forEach(b => { b.hidden = isPc ? raw.length > 0 : !b.textContent.toLowerCase().includes(v); });
+    if (!out) return;
+    if (!isPc) { out.innerHTML = ''; return; }
+    if (raw.length < 4) { out.innerHTML = `<p class="small muted">Keep typing: postcodes have 4 digits.</p>`; loadPostcodes(); return; }
+    out.innerHTML = `<p class="small muted">Looking up ${esc(raw)}…</p>`;
+    loadPostcodes().then(pc => {
+      if (box.value.trim() !== raw) return;
+      if (!pc) { out.innerHTML = `<p class="small muted">The postcode list didn't load. Try typing your council's name instead.</p>`; return; }
+      const hits = pc[raw] || [];
+      trackLater('pc', 'search_postcode', { postcode: raw, matches: hits.length, state: view.state || 'AU' });
+      if (!hits.length) { out.innerHTML = `<p class="small muted">No council found for postcode ${esc(raw)}. It may be a PO box postcode. Try your council's name.</p>`; return; }
+      const many = hits.length > 1;
+      const btn = ([st, n, r]) => {
+        if (!STATES[st]) return '';
+        const away = st !== view.state;
+        const share = many ? `<small>${r >= 0.6 ? 'most of it' : r >= 0.4 ? 'about half' : r >= 0.15 ? 'part of it' : 'a small part'}</small>` : '';
+        return n ? `<button class="lga pc" data-go="${esc(st)}" data-lga="${esc(n)}">${esc(n)}${away ? ` <span class="muted">${esc(st)}</span>` : ''}${share}</button>`
+          : `<button class="lga pc" data-go="${esc(st)}">${esc(STATES[st].n)}${st === 'ACT' ? '' : '<small>its council isn\'t on our map yet</small>'}${share}</button>`;
+      };
+      out.innerHTML = `<p class="small">${many ? `Postcode ${esc(raw)} crosses ${hits.length} councils. Pick yours:` : `Postcode ${esc(raw)} is in:`}</p><div class="lga-list pc-list">${hits.map(btn).join('')}</div>`;
+    });
   }
 
   function renderIncidents() {
