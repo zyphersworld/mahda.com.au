@@ -1,0 +1,51 @@
+name: Build cyber watch local listings
+
+# Refreshes cyber/data/listings/*.json: community groups and services listed on
+# councils' own websites (south-west Victoria first). Organisations only.
+
+on:
+  schedule:
+    - cron: '47 3 * * *'   # daily
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'cyber/scripts/build-listings.mjs'
+      - '.github/workflows/cyber-listings.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cyber-listings
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Council community listings
+        run: node cyber/scripts/build-listings.mjs
+        env:
+          LISTINGS_DEBUG_DIR: /tmp/listings-debug
+      - name: Keep sample pages for checking the parser
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: listings-debug
+          path: /tmp/listings-debug
+          retention-days: 2
+          if-no-files-found: ignore
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add cyber/data/listings
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: refresh local community listings"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q && break; sleep 5; done
