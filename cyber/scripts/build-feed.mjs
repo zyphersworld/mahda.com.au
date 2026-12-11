@@ -32,22 +32,24 @@ const SOURCES = [
   { name: 'Video: 7NEWS (YouTube)',   url: yt('UC5T7D-Dh1eDGtsAFCuwv_Sw'), kind: 'video', need: 'cyber' },
   { name: 'Video: Sky News Australia (YouTube)', url: yt('UCO0akufu9MOzyz3nvGIXAAw'), kind: 'video', need: 'cyber' },
   { name: 'Video: ABC News Australia (YouTube)', url: yt('UCVgO39Bk5sMo66-6o6Spn6Q'), kind: 'video', need: 'cyber' },
-  { name: 'Social: Reddit r/australia', url: 'https://www.reddit.com/r/australia/search.rss?q=cyber+OR+hack+OR+hacked+OR+scam+OR+breach&restrict_sr=1&sort=new&t=week', kind: 'social', need: 'cyber' },
-  { name: 'Social: Reddit r/cybersecurity', url: 'https://www.reddit.com/r/cybersecurity/search.rss?q=australia+OR+australian&restrict_sr=1&sort=new&t=month', kind: 'social', need: 'cyber+au' },
   { name: 'Social: Mastodon #cybersecurity (infosec.exchange)', url: 'https://infosec.exchange/tags/cybersecurity.rss', kind: 'social', need: 'cyber+au' },
   { name: 'Social: Mastodon #australia (infosec.exchange)', url: 'https://infosec.exchange/tags/australia.rss', kind: 'social', need: 'cyber' },
+  { name: 'Social: Mastodon #cybersecurity (mastodon.social)', url: 'https://mastodon.social/tags/cybersecurity.rss', kind: 'social', need: 'cyber+au' },
   { name: 'Social: Mastodon #auspol (aus.social)', url: 'https://aus.social/tags/auspol.rss', kind: 'social', need: 'cyber' },
 ];
 
 // ---------- tiny RSS/Atom parsing (same approach as reckoning-desk) ----------
-function clean(s) {
-  return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+function ents(s) {
+  return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
     .replace(/&#0?39;|&apos;/g, "'").replace(/&nbsp;/g, ' ')
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
-    .replace(/<[^>]+>/g, ' ').replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    .replace(/&amp;/g, '&');
+}
+// Entities are decoded twice because some feeds (Mastodon) double-encode them.
+function clean(s) {
+  const once = ents(s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')).replace(/<[^>]+>/g, ' ');
+  return ents(once).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 const tag = (b, n) => { const m = b.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`, 'i')); return m ? clean(m[1]) : ''; };
 function linkOf(b) {
