@@ -14,6 +14,7 @@ on:
       - 'cyber/scripts/build-councils.mjs'
       - 'cyber/scripts/build-lga-shapes.mjs'
       - 'cyber/scripts/build-towns.mjs'
+      - 'cyber/scripts/build-directories.mjs'
       - '.github/workflows/cyber-councils.yml'
 
 permissions:
@@ -33,6 +34,10 @@ jobs:
       - name: Council outlines
         run: node cyber/scripts/build-lga-shapes.mjs
         continue-on-error: true
+      - name: Council community directories
+        run: node cyber/scripts/build-directories.mjs
+        continue-on-error: true
+        timeout-minutes: 30
       - name: Towns and local contacts
         run: node cyber/scripts/build-towns.mjs
         continue-on-error: true
@@ -41,7 +46,7 @@ jobs:
         run: |
           git config user.name  "feed-bot"
           git config user.email "feed-bot@users.noreply.github.com"
-          git add cyber/data/councils.json; for d in lga towns; do if [ -d cyber/data/$d ]; then git add cyber/data/$d; fi; done
+          git add cyber/data/councils.json; if [ -f cyber/data/directories.json ]; then git add cyber/data/directories.json; fi; for d in lga towns; do if [ -d cyber/data/$d ]; then git add cyber/data/$d; fi; done
           if git diff --staged --quiet; then echo "No changes."; else
             git commit -m "chore: refresh council contacts and outlines"
             for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
