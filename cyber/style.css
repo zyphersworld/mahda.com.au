@@ -541,3 +541,14 @@ body.cr-full-on{overflow:hidden}
 .sm-msg span{display:block;max-width:320px}
 .sm-msg .cl-more{margin:4px auto}
 .sm-msg small{display:block;font-size:12px}
+
+/* pin pop-ups: anchored to the pin, with a pointer */
+.sm-card{width:min(300px,calc(100% - 16px));max-width:none;transform-origin:var(--ax,50%) 100%}
+.sm-card::after{content:"";position:absolute;left:var(--ax,50%);bottom:-7px;width:12px;height:12px;margin-left:-6px;background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.sm-card.below{transform-origin:var(--ax,50%) 0}
+.sm-card.below::after{bottom:auto;top:-7px;transform:rotate(225deg)}
+.sm-card .pc-tags{display:flex;gap:6px;flex-wrap:wrap}
+.sm-card .pc-open{color:var(--ok);border-color:var(--ok)}
+.sm-card .pc-shut{color:var(--crit);border-color:var(--crit)}
+.sm-card .lp-bits a{display:inline-block;padding:4px 0}
+.pin.sel circle{stroke-width:4;fill:var(--accent);}

@@ -1,0 +1,426 @@
+{
+"lga": "Glenelg",
+"state": "VIC",
+"updated": "2026-12-12",
+"note": "Checked by hand against Glenelg Shire Council pages and its 2025 new residents guide. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council urgent after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.glenelg.vic.gov.au",
+"ph": "1300 453 635",
+"what": "Urgent council issues after hours",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Nurse On Call",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 606 024",
+"what": "Health advice from a nurse, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Portland District Health",
+"cat": "Health",
+"town": "Portland",
+"u": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf",
+"ph": "(03) 5521 0333",
+"what": "141 to 151 Bentinck Street. Hospital and emergency",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Heywood Rural Health",
+"cat": "Health",
+"town": "Heywood",
+"u": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf",
+"ph": "(03) 5527 0555",
+"what": "21 Barclay Street. Hospital and aged care",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Casterton Memorial Hospital",
+"cat": "Health",
+"town": "Casterton",
+"u": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf",
+"ph": "(03) 5554 2555",
+"what": "63 to 69 Russell Street",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Dhauwurd-Wurrung Elderly and Community Health Service",
+"cat": "Health",
+"town": "Portland",
+"u": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf",
+"ph": "(03) 5523 7144",
+"what": "156 Percy Street. Aboriginal community health",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Winda-Mara Medical Centre",
+"cat": "Health",
+"town": "Heywood",
+"u": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf",
+"ph": "(03) 5527 0060",
+"what": "20 Hunter Street. Aboriginal medical centre",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Merino Community Health Centre",
+"cat": "Health",
+"town": "Merino",
+"u": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf",
+"ph": "(03) 5579 1303",
+"what": "19 to 21 High Street",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "South West Healthcare mental health triage",
+"cat": "Health",
+"town": null,
+"u": "https://southwesthealthcare.com.au/contact-us",
+"ph": "1800 808 284",
+"what": "Mental health help, any time",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Maternal and child health (Portland District Health)",
+"cat": "Families & children",
+"town": "Portland",
+"u": "https://www.glenelg.vic.gov.au",
+"ph": "(03) 5521 0504",
+"what": "Run by Portland District Health for the shire",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Karreeta Peeneeyt Mara",
+"cat": "Families & children",
+"town": "Portland",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "94 Julia Street. Kindergarten and children's centre",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Jaycee Kindergarten",
+"cat": "Families & children",
+"town": "Portland",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "68 Wellington Road",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Kalbarri Kindergarten",
+"cat": "Families & children",
+"town": "Portland",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "11 Mitchell Crescent",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Kathleen Millikan Centre",
+"cat": "Families & children",
+"town": "Casterton",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "1 to 7 Jackson Street. Children's centre",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Heywood Kindergarten",
+"cat": "Families & children",
+"town": "Heywood",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "24 Hunter Street",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Dartmoor Children's Centre",
+"cat": "Families & children",
+"town": "Dartmoor",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "134 Lang Street",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 271 180",
+"what": "Family violence and family wellbeing support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Glenelg Shire Youth Services",
+"cat": "Youth",
+"town": null,
+"u": "https://www.glenelg.vic.gov.au",
+"ph": "1300 453 635",
+"what": "Youth programs and events",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1300 276 749",
+"what": "Mental health for ages 12 to 25",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Portland Library",
+"cat": "Libraries & learning",
+"town": "Portland",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "32 Bentinck Street. Glenelg Libraries",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Casterton Library",
+"cat": "Libraries & learning",
+"town": "Casterton",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "67 Henty Street. Glenelg Libraries",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Heywood Library",
+"cat": "Libraries & learning",
+"town": "Heywood",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "77 Edgar Street. Glenelg Libraries",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Salvation Army Portland",
+"cat": "Food & emergency relief",
+"town": "Portland",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5523 3749",
+"what": "Emergency relief and housing support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Food relief in south-west Victoria",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://southwesthealthcare.com.au/health-promotion/food-relief-in-south-west-victoria",
+"what": "Where to get free or low-cost food",
+"src": "https://southwesthealthcare.com.au/health-promotion/food-relief-in-south-west-victoria"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Portland Transfer Station",
+"cat": "Waste & environment",
+"town": "Portland",
+"u": "https://www.glenelg.vic.gov.au",
+"ph": "(03) 5522 2312",
+"what": "210 Cape Nelson Road",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Heywood Transfer Station",
+"cat": "Waste & environment",
+"town": "Heywood",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "Heywood Tip Road",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Casterton Transfer Station",
+"cat": "Waste & environment",
+"town": "Casterton",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "Bahgallah Road",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Dartmoor Transfer Station",
+"cat": "Waste & environment",
+"town": "Dartmoor",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "Bowd's Lane, west of town",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Nelson Transfer Station",
+"cat": "Waste & environment",
+"town": "Nelson",
+"u": "https://www.glenelg.vic.gov.au",
+"what": "North Nelson Road",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Portland Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Portland",
+"u": "https://www.glenelg.vic.gov.au",
+"ph": "1800 035 567",
+"what": "Lee Breakwater Road, with the Maritime Museum",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Casterton Visitor Information and Kelpie Centre",
+"cat": "Visitor info",
+"town": "Casterton",
+"u": "https://www.glenelg.vic.gov.au",
+"ph": "(03) 5554 2440",
+"what": "139 Henty Street",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Nelson Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Nelson",
+"u": "https://www.glenelg.vic.gov.au",
+"ph": "(08) 8738 4051",
+"what": "Leake Street",
+"src": "https://www.glenelg.vic.gov.au/files/assets/public/v/1/discover-our-shire/new-residents-information/gsc-new-residents-information-online-version-2025.pdf"
+},
+{
+"n": "Glenelg Shire Council, Portland",
+"cat": "Council services",
+"town": "Portland",
+"u": "https://www.glenelg.vic.gov.au/Our-Council/Contact-Us/Customer-Service-Centres",
+"ph": "1300 453 635",
+"what": "71 Cliff Street. Weekdays 9am to 5pm",
+"src": "https://www.glenelg.vic.gov.au/Our-Council/Contact-Us/Customer-Service-Centres"
+},
+{
+"n": "Glenelg Shire Council, Casterton",
+"cat": "Council services",
+"town": "Casterton",
+"u": "https://www.glenelg.vic.gov.au/Our-Council/Contact-Us/Customer-Service-Centres",
+"ph": "(03) 5554 2444",
+"what": "67 Henty Street. Weekdays 9am to 5pm",
+"src": "https://www.glenelg.vic.gov.au/Our-Council/Contact-Us/Customer-Service-Centres"
+},
+{
+"n": "Glenelg Shire Council, Heywood",
+"cat": "Council services",
+"town": "Heywood",
+"u": "https://www.glenelg.vic.gov.au/Our-Council/Contact-Us/Customer-Service-Centres",
+"ph": "(03) 5527 0666",
+"what": "77 Edgar Street. Weekdays 9am to 5pm",
+"src": "https://www.glenelg.vic.gov.au/Our-Council/Contact-Us/Customer-Service-Centres"
+}
+]
+}
