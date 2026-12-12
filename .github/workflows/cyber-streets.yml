@@ -12,7 +12,7 @@ on:
       councils:
         description: 'STATE:Council list, comma separated'
         required: false
-        default: 'VIC:Moyne,VIC:Warrnambool,VIC:Corangamite,VIC:Glenelg,VIC:Southern Grampians,VIC:Colac Otway'
+        default: 'VIC:Warrnambool,VIC:Corangamite,VIC:Glenelg,VIC:Southern Grampians,VIC:Colac Otway,VIC:Moyne'
   push:
     branches: [ main ]
     paths:
@@ -23,7 +23,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cyber-streets
+  group: cyber-streets-${{ github.event_name }}-${{ github.event.inputs.councils || 'all' }}
   cancel-in-progress: false
 
 jobs:
@@ -35,16 +35,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Street maps
+      - name: Street maps, saved after each council
         env:
-          STREET_COUNCILS: ${{ github.event.inputs.councils || 'VIC:Moyne,VIC:Warrnambool,VIC:Corangamite,VIC:Glenelg,VIC:Southern Grampians,VIC:Colac Otway' }}
-        run: node cyber/scripts/build-streets.mjs
-      - name: Commit if changed
+          COUNCILS: ${{ github.event.inputs.councils || 'VIC:Warrnambool,VIC:Corangamite,VIC:Glenelg,VIC:Southern Grampians,VIC:Colac Otway,VIC:Moyne' }}
+          STREET_FORCE: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: |
           git config user.name  "feed-bot"
           git config user.email "feed-bot@users.noreply.github.com"
-          if [ -d cyber/data/streets ]; then git add cyber/data/streets; fi
-          if git diff --staged --quiet; then echo "No changes."; else
-            git commit -m "chore: refresh street maps"
-            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
-          fi
+          save() {
+            [ -d cyber/data/streets ] || return 0
+            git add cyber/data/streets
+            git diff --staged --quiet && return 0
+            git commit -q -m "chore: street maps, $1"
+            for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && return 0; sleep 5; done
+          }
+          (
+            IFS=',' read -ra LIST <<< "$COUNCILS"
+            for c in "${LIST[@]}"; do
+              STREET_COUNCILS="$c" node cyber/scripts/build-streets.mjs || echo "build failed for $c"
+              touch "/tmp/done-${c#*:}"
+            done
+          ) &
+          B=$!
+          # push what has landed about every 5 minutes, and once more after each council
+          while kill -0 $B 2>/dev/null; do
+            for s in $(seq 30); do sleep 10; kill -0 $B 2>/dev/null || break; ls /tmp/done-* >/dev/null 2>&1 && break; done
+            for f in /tmp/done-*; do [ -e "$f" ] && rm -f "$f" && save "${f#/tmp/done-} done"; done
+            save "progress"
+          done
+          wait $B || true
+          save "final"
