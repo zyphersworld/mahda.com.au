@@ -1,0 +1,255 @@
+{
+"lga": "Hobsons Bay",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Hobsons Bay City Council pages and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"what": "Find your nearest Orange Door for family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "Williamstown Hospital",
+"cat": "Health",
+"town": "Williamstown",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/williamstown-3016-vic/williamstown-hospital/emergency-department-service/6e24cf1e-a428-4439-e1ef-acdcbbc17b42",
+"ph": "(03) 9393 0100",
+"what": "77B Railway Crescent. Emergency 8am to 10:30pm",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/williamstown-3016-vic/williamstown-hospital/emergency-department-service/6e24cf1e-a428-4439-e1ef-acdcbbc17b42"
+},
+{
+"n": "Families and children (council)",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.hobsonsbay.vic.gov.au/Community/Community-services/Families-and-children",
+"ph": "1300 179 944",
+"what": "Includes maternal and child health",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Young people (council)",
+"cat": "Youth",
+"town": null,
+"u": "https://www.hobsonsbay.vic.gov.au/Community/Community-services/YS-Young-people",
+"ph": "1300 179 944",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Aged and disability (council)",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.hobsonsbay.vic.gov.au/Community/Community-services/Aged-and-disability",
+"ph": "1300 179 944",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Community support (council)",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.hobsonsbay.vic.gov.au/communitysupport",
+"what": "Council's list of local support services",
+"src": "https://www.hobsonsbay.vic.gov.au/communitysupport"
+},
+{
+"n": "Hobsons Bay Libraries",
+"cat": "Libraries & learning",
+"town": null,
+"u": "https://www.hobsonsbay.vic.gov.au/Libraries/Visit-us",
+"ph": "1300 179 944",
+"what": "Altona, Altona North, Altona Meadows, Williamstown, Newport, Laverton and Seabrook",
+"src": "https://www.hobsonsbay.vic.gov.au/Libraries/Visit-us"
+},
+{
+"n": "Waste and recycling (council)",
+"cat": "Waste & environment",
+"town": null,
+"u": "https://www.hobsonsbay.vic.gov.au/Services/Waste-and-recycling",
+"ph": "1300 179 944",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Language Line (council)",
+"cat": "Council services",
+"town": null,
+"u": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us",
+"ph": "(03) 9932 1212",
+"what": "Free interpreters for calling council",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Hobsons Bay City Council",
+"cat": "Council services",
+"town": "Altona",
+"u": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us",
+"ph": "1300 179 944",
+"what": "Civic Centre, 115 Civic Parade. Weekdays 8:30am to 5pm",
+"src": "https://www.hobsonsbay.vic.gov.au/Council/Contact-us"
+}
+]
+}
