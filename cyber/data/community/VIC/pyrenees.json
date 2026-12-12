@@ -1,0 +1,316 @@
+{
+"lga": "Pyrenees",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Pyrenees Shire Council pages and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact",
+"ph": "1300 797 363",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"ph": "1800 271 042",
+"what": "Family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "Beaufort and Skipton Health Service",
+"cat": "Health",
+"town": "Beaufort",
+"u": "https://bshs.org.au/",
+"ph": "(03) 5349 1600",
+"what": "28 Havelock Street",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/beaufort-3373-vic/beaufort-and-skipton-health-service-beaufort-campus/hospitals/5857cb94-ba89-769e-a868-267724a109e5"
+},
+{
+"n": "Maternal and child health, Avoca",
+"cat": "Families & children",
+"town": "Avoca",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/beaufort-3373-vic/pyrenees-shire-council/maternal-child-and-family-health/8e7c7247-bb73-b5a4-af7b-69d87671eb5b",
+"ph": "1300 797 363",
+"what": "Avoca Bush Nursing Hospital. Mondays, by appointment. Book through council",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/beaufort-3373-vic/pyrenees-shire-council/maternal-child-and-family-health/8e7c7247-bb73-b5a4-af7b-69d87671eb5b"
+},
+{
+"n": "Maternal and child health, Lexton",
+"cat": "Families & children",
+"town": "Lexton",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/beaufort-3373-vic/pyrenees-shire-council/maternal-child-and-family-health/8e7c7247-bb73-b5a4-af7b-69d87671eb5b",
+"ph": "1300 797 363",
+"what": "Community Centre. Tuesdays, by appointment. Book through council",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/beaufort-3373-vic/pyrenees-shire-council/maternal-child-and-family-health/8e7c7247-bb73-b5a4-af7b-69d87671eb5b"
+},
+{
+"n": "Maternal and child health, Snake Valley",
+"cat": "Families & children",
+"town": "Snake Valley",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/beaufort-3373-vic/pyrenees-shire-council/maternal-child-and-family-health/8e7c7247-bb73-b5a4-af7b-69d87671eb5b",
+"ph": "1300 797 363",
+"what": "Community Hall. Tuesdays, by appointment. Book through council",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/beaufort-3373-vic/pyrenees-shire-council/maternal-child-and-family-health/8e7c7247-bb73-b5a4-af7b-69d87671eb5b"
+},
+{
+"n": "Maternal and child health, Beaufort",
+"cat": "Families & children",
+"town": "Beaufort",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/beaufort-3373-vic/pyrenees-shire-council/maternal-child-and-family-health/8e7c7247-bb73-b5a4-af7b-69d87671eb5b",
+"ph": "1300 797 363",
+"what": "Beaufort Hospital. Wednesdays, by appointment. Book through council",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/beaufort-3373-vic/pyrenees-shire-council/maternal-child-and-family-health/8e7c7247-bb73-b5a4-af7b-69d87671eb5b"
+},
+{
+"n": "Beaufort Community Resource Centre and Library",
+"cat": "Libraries & learning",
+"town": "Beaufort",
+"u": "https://www.pyrenees.vic.gov.au/Community/Pyrenees-Libraries-and-Resource-Centres/Beaufort-Community-Resource-Centre",
+"ph": "(03) 5349 1180",
+"what": "72 Neill Street. Weekdays 10am to 5pm, weekends 10am to 1pm",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "Avoca Information and Community Centre",
+"cat": "Libraries & learning",
+"town": "Avoca",
+"u": "https://www.pyrenees.vic.gov.au/Community/Pyrenees-Libraries-and-Resource-Centres/Avoca-Information-and-Community-Centre",
+"ph": "(03) 5465 1000",
+"what": "122 High Street. Library and visitor info. Weekdays 10am to 5pm, weekends 10am to 1pm",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+},
+{
+"n": "Lexton Rural Transaction Centre",
+"cat": "Libraries & learning",
+"town": "Lexton",
+"u": "https://www.pyrenees.vic.gov.au/Community/Pyrenees-Libraries-and-Resource-Centres",
+"what": "Free wifi and a public computer",
+"src": "https://www.pyrenees.vic.gov.au/Community/Pyrenees-Libraries-and-Resource-Centres"
+},
+{
+"n": "Landsborough Resource Centre",
+"cat": "Libraries & learning",
+"town": "Landsborough",
+"u": "https://www.pyrenees.vic.gov.au/Community/Pyrenees-Libraries-and-Resource-Centres",
+"what": "Public computers and free wifi",
+"src": "https://www.pyrenees.vic.gov.au/Community/Pyrenees-Libraries-and-Resource-Centres"
+},
+{
+"n": "Pyrenees mobile library",
+"cat": "Libraries & learning",
+"town": null,
+"u": "https://www.pyrenees.vic.gov.au/Community/Pyrenees-Libraries-and-Resource-Centres/Pyrenees-Mobile-Library-Outreach-Service",
+"what": "Library van that travels the shire. See the schedule",
+"src": "https://www.pyrenees.vic.gov.au/Community/Pyrenees-Libraries-and-Resource-Centres"
+},
+{
+"n": "Beaufort Transfer Station",
+"cat": "Waste & environment",
+"town": "Beaufort",
+"u": "https://www.pyrenees.vic.gov.au/Residents/Waste-and-Recycling/Transfer-stations",
+"what": "2 Tip Road. Thursday, Saturday and Sunday 10am to 3pm. Closed on total fire ban days",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Waste-and-Recycling/Transfer-stations"
+},
+{
+"n": "Avoca Transfer Station",
+"cat": "Waste & environment",
+"town": "Avoca",
+"u": "https://www.pyrenees.vic.gov.au/Residents/Waste-and-Recycling/Transfer-stations",
+"what": "71 Russell Street. Thursday, Saturday and Sunday 10am to 3pm. Closed on total fire ban days",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Waste-and-Recycling/Transfer-stations"
+},
+{
+"n": "Snake Valley Transfer Station",
+"cat": "Waste & environment",
+"town": "Snake Valley",
+"u": "https://www.pyrenees.vic.gov.au/Residents/Waste-and-Recycling/Transfer-stations",
+"what": "298 Snake Valley-Morchup Road. Thursday and Sunday 10am to 4pm. Closed on total fire ban days",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Waste-and-Recycling/Transfer-stations"
+},
+{
+"n": "Landsborough Transfer Station",
+"cat": "Waste & environment",
+"town": "Landsborough",
+"u": "https://www.pyrenees.vic.gov.au/Residents/Waste-and-Recycling/Transfer-stations",
+"what": "2161 Ararat-St Arnaud Road. Thursday and Saturday 10am to 3pm. Closed on total fire ban days",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Waste-and-Recycling/Transfer-stations"
+},
+{
+"n": "Pyrenees Shire Council",
+"cat": "Council services",
+"town": "Beaufort",
+"u": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact",
+"ph": "1300 797 363",
+"what": "5 Lawrence Street. Weekdays 9am to 5pm",
+"src": "https://www.pyrenees.vic.gov.au/Residents/Contact-Us/Opening-hours-and-emergency-contact"
+}
+]
+}
