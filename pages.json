@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "pages": [
     {
       "id": "memoir",
@@ -26,6 +26,10 @@
         {
           "label": "Play SCREAM 2 full screen",
           "url": "https://mahda.com.au/s2/"
+        },
+        {
+          "label": "Pay what you want for SCREAM 2",
+          "url": "/support/#scream"
         },
         {
           "label": "Facebook group",
@@ -149,6 +153,20 @@
       "title": "On the Name",
       "desc": "Mahda — warrior hound, noble bear, luminous cradle.",
       "body": "<p><b>Mahda</b> <i>(/&#712;m&#593;&#720;.d&#601;/) &mdash; n. prop.</i> A personal name of composite Western and Eastern origin, signifying a sovereign thinker, a primal warrior spirit, and a focused mind.</p>\n      <p>It is a phonetic bridge: the Old Irish roots <i>Mada / Madadh</i> — the sacred &ldquo;warrior hound&rdquo; of tribal loyalty and relentless protection — and <i>Matha</i>, &ldquo;bear&rdquo; or &ldquo;noble fighter&rdquo;, the Celtic marker of strength and leadership; joined with the ancient Persian <i>Mahda</i>, meaning &ldquo;luminous&rdquo;, &ldquo;cradle&rdquo; or &ldquo;moon-like&rdquo;.</p>\n      <p>It is the primary title in the triad <i>Mahda Christopher Greene</i> — an anchor of personal authority balancing human history against grounded, earthly reality.</p>"
+    },
+    {
+      "id": "support",
+      "rune": "❦",
+      "kicker": "Keep the work going",
+      "title": "Support the Work",
+      "desc": "Everything here stays free. If it has helped you, you can chip in.",
+      "body": "<p>Everything on this site is made by one pair of hands and given away, and it stays free whether or not anyone chips in. If something here has helped you or meant something to you, you can support the work by PayPal or PayID.</p>\n<p>Support is a gift, not a purchase. It buys time and tools for Cyber Watch, SCREAM 2, Krystal Orion&rsquo;s EP, the memoir and the rest, and a plain log on the support page shows what has come in and where it went.</p>",
+      "links": [
+        {
+          "label": "Open the support page",
+          "url": "/support/"
+        }
+      ]
     }
   ]
 }

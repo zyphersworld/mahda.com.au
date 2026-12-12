@@ -1,0 +1,12 @@
+{
+  "updated": "2026-12-12",
+  "_note": "Edit this file to change the support page. Leave demo.src empty to show the 'coming soon' note. Add log entries newest first: {date:'YYYY-MM-DD', kind:'in'|'out', project:'…', what:'…', amount:'$0.00'}. Only add real, checked entries.",
+  "paypal": "https://www.paypal.me/mahdacgmoon",
+  "payid": "0491115860",
+  "demo": {
+    "title": "",
+    "src": "",
+    "note": "An early listen from the Krystal Orion EP demos will go here."
+  },
+  "log": []
+}
