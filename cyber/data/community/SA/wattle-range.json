@@ -1,0 +1,246 @@
+{
+"lga": "Wattle Range",
+"state": "SA",
+"updated": "2026-12-13",
+"note": "Checked by hand against Wattle Range Council pages and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.sa.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.sa.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.wattlerange.sa.gov.au/our-council/about/contacts",
+"ph": "(08) 8733 0900",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Millicent and District Hospital",
+"cat": "Health",
+"town": "Millicent",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/millicent-5280-sa/millicent-and-district-hospital-and-health-service/emergency-department-service/44df0233-8afc-e900-951c-8655de1c6671",
+"ph": "(08) 8733 0100",
+"what": "15 Mount Gambier Road. Emergency department, open 24 hours",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/millicent-5280-sa/millicent-and-district-hospital-and-health-service/emergency-department-service/44df0233-8afc-e900-951c-8655de1c6671"
+},
+{
+"n": "Millicent Library and Resource Centre",
+"cat": "Libraries & learning",
+"town": "Millicent",
+"u": "https://www.wattlerange.sa.gov.au/our-council/about/contacts",
+"ph": "(08) 8733 0903",
+"what": "Civic Centre, George Street. Tue to Thu 9am to 5:30pm, Fri 9am to 8pm, Sat 9am to noon",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "Penola School Community Library",
+"cat": "Libraries & learning",
+"town": "Penola",
+"u": "https://www.wattlerange.sa.gov.au/living-here/libraries",
+"ph": "(08) 8737 2838",
+"what": "43 Cameron Street",
+"src": "https://www.wattlerange.sa.gov.au/living-here/libraries"
+},
+{
+"n": "Beachport Branch Library",
+"cat": "Libraries & learning",
+"town": "Beachport",
+"u": "https://www.wattlerange.sa.gov.au/living-here/libraries",
+"ph": "(08) 8735 8029",
+"what": "Millicent Road",
+"src": "https://www.wattlerange.sa.gov.au/living-here/libraries"
+},
+{
+"n": "Millicent Resource Recovery Centre",
+"cat": "Waste & environment",
+"town": "Millicent",
+"u": "https://www.wattlerange.sa.gov.au/living-here/wasteandrecycling/wastedisposal",
+"what": "Saleyards Road. Tue, Thu and weekends 9am to 2:30pm",
+"src": "https://www.wattlerange.sa.gov.au/living-here/wasteandrecycling/wastedisposal"
+},
+{
+"n": "Penola Resource Recovery Centre",
+"cat": "Waste & environment",
+"town": "Penola",
+"u": "https://www.wattlerange.sa.gov.au/living-here/wasteandrecycling/wastedisposal",
+"what": "Abbey Road. Tue, Thu and weekends 11am to 2:30pm",
+"src": "https://www.wattlerange.sa.gov.au/living-here/wasteandrecycling/wastedisposal"
+},
+{
+"n": "Glencoe Waste Transfer Station",
+"cat": "Waste & environment",
+"town": "Glencoe",
+"u": "https://www.wattlerange.sa.gov.au/living-here/wasteandrecycling/wastedisposal",
+"what": "Mile Hill Road. Wed 9am to 1pm, Sun 9am to noon",
+"src": "https://www.wattlerange.sa.gov.au/living-here/wasteandrecycling/wastedisposal"
+},
+{
+"n": "Beachport Waste Transfer Station",
+"cat": "Waste & environment",
+"town": "Beachport",
+"u": "https://www.wattlerange.sa.gov.au/living-here/wasteandrecycling/wastedisposal",
+"what": "Scenic Drive. Wed 9am to 1pm, Sun 9am to noon",
+"src": "https://www.wattlerange.sa.gov.au/living-here/wasteandrecycling/wastedisposal"
+},
+{
+"n": "Furner Waste Transfer Station",
+"cat": "Waste & environment",
+"town": "Furner",
+"u": "https://www.wattlerange.sa.gov.au/living-here/wasteandrecycling/wastedisposal",
+"what": "Conmurra Road. Wed 9am to 1pm, Sun 9am to noon",
+"src": "https://www.wattlerange.sa.gov.au/living-here/wasteandrecycling/wastedisposal"
+},
+{
+"n": "Penola Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Penola",
+"u": "https://www.wattlerange.sa.gov.au/our-council/about/contacts",
+"ph": "(08) 8737 2855",
+"what": "27 Arthur Street. Also a council office",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "Beachport Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Beachport",
+"u": "https://www.wattlerange.sa.gov.au/our-council/about/contacts",
+"ph": "(08) 8735 8029",
+"what": "Millicent Road. Also a council office",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "Millicent Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Millicent",
+"u": "https://www.wattlerange.sa.gov.au/our-council/about/contacts",
+"ph": "(08) 8733 0904",
+"what": "1 Mount Gambier Road",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+},
+{
+"n": "Wattle Range Council",
+"cat": "Council services",
+"town": "Millicent",
+"u": "https://www.wattlerange.sa.gov.au/our-council/about/contacts",
+"ph": "(08) 8733 0900",
+"what": "12 North Terrace. Weekdays 8:30am to 5pm. After-hours line on the same number",
+"src": "https://www.wattlerange.sa.gov.au/our-council/about/contacts"
+}
+]
+}
