@@ -17,6 +17,32 @@
    ]
   },
   {
+   "org": "OFX",
+   "date": "2026-12-11",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "The money transfer company found unauthorised access to some data. It says its client platform databases were not accessed. A separate earlier incident in September exposed some customer login and transfer details.",
+   "src": "https://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496",
+   "k": [
+    "ofx"
+   ]
+  },
+  {
+   "org": "University of Sydney",
+   "date": "2026-12-11",
+   "sev": "low",
+   "states": [
+    "NSW"
+   ],
+   "what": "Unauthorised access was found in the School of Mathematics and Statistics and two servers were taken offline. The university says there's no evidence so far that data was accessed.",
+   "src": "https://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496",
+   "k": [
+    "university of sydney"
+   ]
+  },
+  {
    "org": "Queensland Department of Justice",
    "date": "2026-12-10",
    "sev": "high",
@@ -30,6 +56,34 @@
     "justice department",
     "qld justice",
     "queensland justice"
+   ]
+  },
+  {
+   "org": "Boost Juice (Retail Zoo)",
+   "date": "2026-12-10",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Vibe Rewards members' names, birth dates, contact details and home state were accessed through a third-party provider. No payment details were reported as taken.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "boost juice",
+    "retail zoo",
+    "vibe rewards"
+   ]
+  },
+  {
+   "org": "David Jones",
+   "date": "2026-12-10",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Loyalty program systems were accessed. Names and email addresses were taken; the company says no financial data was involved.",
+   "src": "https://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496",
+   "k": [
+    "david jones"
    ]
   },
   {
@@ -74,6 +128,59 @@
    ]
   },
   {
+   "org": "Megaport",
+   "date": "2026-12-09",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "Five servers at its Latitude.sh business were compromised and limited customer information was accessed, according to its ASX announcement. Some users have reported crypto losses; those are their claims.",
+   "src": "https://www.marketindex.com.au/asx/mp1/announcements/cyber-security-incident-2A1716111",
+   "k": [
+    "megaport",
+    "latitude.sh"
+   ]
+  },
+  {
+   "org": "McPherson's",
+   "date": "2026-12-09",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "A cyber attack disrupted the fulfilment of new orders at the consumer products company.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "mcpherson"
+   ]
+  },
+  {
+   "org": "4WD Supacentre",
+   "date": "2026-12-09",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "Customer names, emails, phone numbers and credit card details were reported stolen. If you bought from them, watch your card statements and consider a new card.",
+   "src": "https://www.4x4australia.com.au/news/4wd-supacentre-cyber-attack-credit-card-details",
+   "k": [
+    "4wd supacentre"
+   ]
+  },
+  {
+   "org": "ForHealth Group",
+   "date": "2026-12-08",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "The group, which runs more than 100 clinics, confirmed a breach. An extortion group claims it took over 100,000 patient records; that number is unconfirmed.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "forhealth"
+   ]
+  },
+  {
    "org": "Adina Hotels (TFE Hotels)",
    "date": "2026-12-07",
    "sev": "medium",
@@ -85,6 +192,84 @@
    "k": [
     "adina",
     "tfe hotels"
+   ]
+  },
+  {
+   "org": "Estia Health",
+   "date": "2026-12-07",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "The aged care provider confirmed an outside party got into its systems. The 2027 Dataleaks extortion group claims about 15,000 files and threatened to publish them.",
+   "src": "https://www.cyberdaily.au/security/14553-exclusive-estia-health-regis-healthcare-investigating-data-breaches-as-cyber-extortionist-lists-8-aussie-healthcare-providers",
+   "k": [
+    "estia"
+   ]
+  },
+  {
+   "org": "Latrobe Community Health Service",
+   "date": "2026-12-07",
+   "sev": "high",
+   "states": [
+    "VIC"
+   ],
+   "what": "Confirmed a cyber security incident. An extortion group claims it took client health records and staff pay records; that is unconfirmed.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "latrobe community health"
+   ]
+  },
+  {
+   "org": "Mind Australia",
+   "date": "2026-12-07",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "The mental health service is investigating. An extortion group claims 120,000 records including NDIS, Medicare and payroll data; that is unconfirmed.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "mind australia"
+   ]
+  },
+  {
+   "org": "4Cyte Pathology",
+   "date": "2026-12-07",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Investigating a possible breach it says is limited to one device. An extortion group claims hundreds of patient records.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "4cyte"
+   ]
+  },
+  {
+   "org": "DoorDash",
+   "date": "2026-12-07",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "Reported theft of up to 274 million customers' names, emails, addresses and phone numbers worldwide, which may include Australians.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "doordash"
+   ]
+  },
+  {
+   "org": "PetSure",
+   "date": "2026-12-05",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "The pet insurer says names, addresses, emails and phone numbers were exposed for a small number of people.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "petsure"
    ]
   },
   {
@@ -134,6 +319,63 @@
    ]
   },
   {
+   "org": "Albury Wodonga Health",
+   "date": "2026-12-03",
+   "sev": "high",
+   "states": [
+    "VIC",
+    "NSW"
+   ],
+   "what": "An extortion group claims it took tens of thousands of patient records. The health service has not confirmed what data was taken.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "albury wodonga health"
+   ]
+  },
+  {
+   "org": "Cabrini Health",
+   "date": "2026-12-03",
+   "sev": "medium",
+   "states": [
+    "VIC"
+   ],
+   "what": "An administrative staff account was accessed. Business data and limited patient information may have been taken.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "cabrini"
+   ]
+  },
+  {
+   "org": "Crown Resorts",
+   "date": "2026-12-03",
+   "sev": "high",
+   "states": [
+    "VIC",
+    "NSW",
+    "WA"
+   ],
+   "what": "Guest names, addresses, phone numbers and rewards numbers were reported stolen, with some driver's licence details accessed. Crown has offered reimbursement to affected people.",
+   "src": "https://asgam.com/2026/12/11/crown-resorts-among-growing-list-of-australian-companies-breached-by-wave-of-cyber-attacks/",
+   "k": [
+    "crown resorts",
+    "crown"
+   ]
+  },
+  {
+   "org": "Murdoch University",
+   "date": "2026-12-02",
+   "sev": "low",
+   "states": [
+    "WA"
+   ],
+   "what": "Student and staff names and emails were taken through a breach at the Turnitin plagiarism software company.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "murdoch university",
+    "turnitin"
+   ]
+  },
+  {
    "org": "Monash IVF",
    "date": "2026-12-01",
    "sev": "high",
@@ -150,7 +392,176 @@
    "k": [
     "monash ivf"
    ]
+  },
+  {
+   "org": "Regis Healthcare",
+   "date": "2026-12-01",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "The aged care provider told the ASX that limited employee, resident and visitor data was accessed. It reported no impact on clinical records, ID documents or bank details. An extortion group claims to have published some data.",
+   "src": "https://www.cyberdaily.au/security/14553-exclusive-estia-health-regis-healthcare-investigating-data-breaches-as-cyber-extortionist-lists-8-aussie-healthcare-providers",
+   "k": [
+    "regis"
+   ]
+  },
+  {
+   "org": "Lorna Jane",
+   "date": "2026-11-30",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Customer names, contact details and online purchase history were accessed through an external provider.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "lorna jane"
+   ]
+  },
+  {
+   "org": "Flight Centre",
+   "date": "2026-11-26",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "Booking records were stolen, including some passport details and some health and mobility information.",
+   "src": "https://cyberdaily.au/security/14501-hacked-flight-centre-travel-group-discloses-data-breach-significant-number-of-customers-impacted",
+   "k": [
+    "flight centre"
+   ]
+  },
+  {
+   "org": "James Cook University (Singapore)",
+   "date": "2026-11-24",
+   "sev": "medium",
+   "states": [
+    "QLD"
+   ],
+   "what": "Personal data of current and former students at its Singapore campus was accessed by an unauthorised party.",
+   "src": "https://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496",
+   "k": [
+    "james cook university",
+    "jcu"
+   ]
+  },
+  {
+   "org": "Village Roadshow Theme Parks",
+   "date": "2026-11-22",
+   "sev": "medium",
+   "states": [
+    "QLD"
+   ],
+   "what": "Customer names, gender, emails, phone numbers and some ticket barcodes were taken through a breach at ticketing provider Accesso.",
+   "src": "https://www.ausleisure.com.au/news/village-roadshow-theme-parks-confirms-customer-data-exposure-in-accesso-cyber-security-incident",
+   "k": [
+    "village roadshow",
+    "movie world",
+    "dreamworld",
+    "accesso"
+   ]
+  },
+  {
+   "org": "Bell Financial",
+   "date": "2026-11-20",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "Names, trading account numbers, tax file numbers, addresses and phone numbers were accessed.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "bell financial",
+    "bell direct"
+   ]
+  },
+  {
+   "org": "Coles",
+   "date": "2026-11-16",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Coles investigated a cyber security incident and asked customers to stay alert. Reports say no personal data was stolen.",
+   "src": "https://www.sbs.com.au/news/article/what-coles-shoppers-need-to-know-about-the-cyber-attack-on-the-retailer/0vctk8em4",
+   "k": [
+    "coles"
+   ]
+  },
+  {
+   "org": "SEA LIFE Aquariums",
+   "date": "2026-11-14",
+   "sev": "low",
+   "states": [
+    "VIC",
+    "NSW",
+    "QLD"
+   ],
+   "what": "Annual pass holders' details and pass barcodes were taken through the same Accesso ticketing breach.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "sea life",
+    "accesso"
+   ]
+  },
+  {
+   "org": "Queensland National Parks bookings",
+   "date": "2026-11-12",
+   "sev": "medium",
+   "states": [
+    "QLD"
+   ],
+   "what": "The booking service Bookeasy was breached. Names, addresses, contact and booking details were taken.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "national parks",
+    "bookeasy"
+   ]
+  },
+  {
+   "org": "Victorian Curriculum and Assessment Authority",
+   "date": "2026-11-12",
+   "sev": "medium",
+   "states": [
+    "VIC"
+   ],
+   "what": "The VCAA website was hacked. The authority denies claims that exam papers were stolen.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "vcaa",
+    "curriculum and assessment authority"
+   ]
+  },
+  {
+   "org": "Quest Apartment Hotels",
+   "date": "2026-10-26",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "Nearly two million guests' booking details, names, addresses, contacts and birth dates were taken through a third-party system. Thousands of credit card numbers with security codes were also involved.",
+   "src": "https://www.sbs.com.au/news/article/nearly-two-million-quest-apartment-hotels-customers-affected-by-data-breach/6eu396nng",
+   "k": [
+    "quest apartment",
+    "quest hotels",
+    "quest"
+   ]
+  },
+  {
+   "org": "Origin Energy",
+   "date": "2026-07-23",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "Information on about 900,000 customers was accessed, including some ID and government concession numbers and partial card details.",
+   "src": "https://bleepingcomputer.com/news/security/australian-energy-provider-origin-says-data-breach-exposes-client-data",
+   "k": [
+    "origin energy",
+    "origin"
+   ]
   }
  ],
- "updated": "2026-12-11"
+ "updated": "2026-12-12T06:03:37Z"
 }
