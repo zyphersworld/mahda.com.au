@@ -10,7 +10,7 @@ const DIR = new URL('../data/', import.meta.url);
 // FEED_PATH lets the live loop read and write its own copy (pushed to the cyber-live branch).
 const FEED = process.env.FEED_PATH ? new URL('file://' + process.env.FEED_PATH) : new URL('feed.json', DIR);
 const KEEP_DAYS = 30;
-const MAX_ITEMS = 500;
+const MAX_ITEMS = 700;
 
 const gnews = q => 'https://news.google.com/rss/search?' +
   new URLSearchParams({ q, hl: 'en-AU', gl: 'AU', ceid: 'AU:en' }).toString();
@@ -28,6 +28,17 @@ const SOURCES = [
   { name: 'News: AI threats',         url: gnews('(deepfake OR "AI scam" OR "voice clone" OR "AI-generated" OR "artificial intelligence" scam OR "AI agent" hack) Australia when:14d'), cat: 'ai' },
   { name: 'News: scams & phishing',   url: gnews('(scam OR phishing OR "fake text" OR smishing) Australia warning when:7d') },
   { name: 'News: government & councils', url: gnews('(council OR department OR "state government" OR hospital) ("cyber attack" OR "data breach" OR "cyber incident") Australia when:30d') },
+  { name: 'News: last 24 hours',      url: gnews('("cyber attack" OR "data breach" OR ransomware OR hacked OR hackers OR "cyber incident" OR "cyber security incident" OR "unauthorised access") Australia when:1d') },
+  { name: 'News: ASX cyber disclosures', url: gnews('("cyber security incident" OR "cyber incident" OR "unauthorised access") (ASX OR shareholders OR "trading halt") when:3d'), need: 'cyber' },
+  { name: 'News: health and aged care', url: gnews('(hospital OR health OR "aged care" OR pathology OR clinic OR IVF) ("cyber attack" OR "data breach" OR hacked OR "cyber incident") Australia when:7d') },
+  { name: 'News: privacy regulator (OAIC)', url: gnews('(OAIC OR "Information Commissioner") ("data breach" OR notifiable OR privacy) when:14d'), need: 'cyber' },
+  { name: 'Cyber Daily',              url: gnews('site:cyberdaily.au when:3d'), need: 'cyber' },
+  { name: 'iTnews security',          url: gnews('site:itnews.com.au (breach OR cyber OR hack OR ransomware OR scam) when:3d'), need: 'cyber' },
+  { name: 'DataBreaches.net',         url: 'https://databreaches.net/feed/', need: 'cyber+au' },
+  { name: 'The Record',               url: 'https://therecord.media/feed', need: 'cyber+au' },
+  { name: 'BleepingComputer',         url: 'https://www.bleepingcomputer.com/feed/', need: 'cyber+au' },
+  { name: 'Tracker: ransomware.live (Australian victims)', json: 'ransomware', url: 'https://api.ransomware.live/v2/countryvictims/AU', kind: 'claim' },
+  { name: 'Tracker: Have I Been Pwned (new breaches)', json: 'hibp', url: 'https://haveibeenpwned.com/api/v3/breaches' },
   { name: 'News: state cyber',        url: gnews('cyber (NSW OR Victoria OR Queensland OR Tasmania OR "Western Australia" OR "South Australia" OR "Northern Territory" OR Canberra) when:7d') },
   { name: 'Video: TV news clips',     url: gnews('(cyber attack OR hack OR scam OR data breach OR deepfake) (site:9news.com.au/videos OR site:7news.com.au OR site:abc.net.au/news OR site:skynews.com.au) video when:14d'), kind: 'video', need: 'cyber' },
   { name: 'Video: 9 News (YouTube)',  url: yt('UCIYLOcEUX6TbBo7HQVF2PKA'), kind: 'video', need: 'cyber' },
@@ -82,6 +93,29 @@ function parse(xml, src) {
   }).filter(x => x.t && /^https:\/\//.test(x.url));
 }
 
+// ---------- JSON trackers ----------
+const pick = (o, ...ks) => { for (const k of ks) if (o && o[k] != null && o[k] !== '') return o[k]; return ''; };
+function parseJSON(j, src) {
+  const now = Date.now();
+  if (src.json === 'ransomware') {
+    const arr = Array.isArray(j) ? j : (j.victims || j.data || j.results || []);
+    if (arr[0]) console.log('ransomware.live fields:', Object.keys(arr[0]).join(','));
+    return arr.map(v => {
+      const who = clean(String(pick(v, 'post_title', 'victim', 'name', 'title'))).slice(0, 120);
+      const grp = clean(String(pick(v, 'group_name', 'group'))).slice(0, 60);
+      const date = String(pick(v, 'discovered', 'published', 'attackdate', 'date'));
+      let url = String(pick(v, 'permalink', 'url', 'link'));
+      if (!/^https:\/\/(www\.)?ransomware\.live\//.test(url)) url = grp ? `https://www.ransomware.live/group/${encodeURIComponent(grp)}` : 'https://www.ransomware.live/';
+      return { t: `${grp || 'A ransomware group'} claims to have hit ${who}`, d: 'Posted on a criminal leak site and tracked by ransomware.live. The organisation has not necessarily confirmed it.', url: url + (url.includes('#') ? '' : '#' + encodeURIComponent(who).slice(0, 60)), pub: 'ransomware.live (claim)', src: src.name, official: false, kind: 'claim', date: date.replace(' ', 'T') + (/Z|[+-]\d\d:?\d\d$/.test(date) ? '' : 'Z'), cat0: 'ransomware' };
+    }).filter(x => x.t && !/claims to have hit $/.test(x.t) && now - Date.parse(x.date) < 30 * 864e5);
+  }
+  if (src.json === 'hibp') {
+    return (Array.isArray(j) ? j : []).filter(b => (/\.au$/i.test(b.Domain || '') || /\baustralia/i.test(b.Description || '')) && now - Date.parse(b.AddedDate) < 30 * 864e5)
+      .map(b => ({ t: `${clean(b.Title)} breach added to Have I Been Pwned: ${Number(b.PwnCount || 0).toLocaleString('en-AU')} accounts`, d: clean(b.Description || '').slice(0, 200), url: `https://haveibeenpwned.com/breach/${encodeURIComponent(b.Name)}`, pub: 'Have I Been Pwned', src: src.name, official: false, kind: 'news', date: b.AddedDate, cat0: 'breach' }));
+  }
+  return [];
+}
+
 // ---------- tagging ----------
 const CATS = [
   ['ai',         /\b(ai|a\.i\.|artificial intelligence|deepfake|deep fake|voice clon|chatbot|llm|generative|machine learning|ai-generated|agentic)\b/i],
@@ -126,18 +160,20 @@ async function main() {
 
   const status = [];
   let fresh = [];
-  for (const src of SOURCES) {
+  // all sources at once, so one slow site doesn't hold up the 2-minute loop
+  const results = await Promise.all(SOURCES.map(async src => {
     try {
-      const res = await fetch(src.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; AustralianCyberWatch/1.0)' }, signal: AbortSignal.timeout(20000) });
+      const res = await fetch(src.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; AustralianCyberWatch/1.0; +https://mahda.com.au/cyber/)', accept: src.json ? 'application/json' : '*/*' }, signal: AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      let items = parse(await res.text(), src);
+      let items = src.json ? parseJSON(await res.json(), src) : parse(await res.text(), src);
       if (src.need) items = items.filter(x => CYBER_RX.test(x.t + ' ' + x.d) && (src.need !== 'cyber+au' || AU_RX.test(x.t + ' ' + x.d)));
-      status.push({ name: src.name, ok: true, count: items.length, kind: src.kind || 'news' });
-      fresh.push(...items);
+      return { st: { name: src.name, ok: true, count: items.length, kind: src.kind || 'news' }, items };
     } catch (e) {
-      status.push({ name: src.name, ok: false, error: String(e.message || e).slice(0, 80), kind: src.kind || 'news' });
+      return { st: { name: src.name, ok: false, error: String(e.message || e).slice(0, 80), kind: src.kind || 'news' }, items: [] };
     }
-  }
+  }));
+  for (const r of results) { status.push(r.st); fresh.push(...r.items); }
+  for (const r of results) if (!r.st.ok || /Tracker|24 hours|ASX|DataBreaches|Record|Bleeping/.test(r.st.name)) console.log(r.st.ok ? 'ok ' : 'FAIL', r.st.name, r.st.ok ? r.st.count : r.st.error);
 
   const now = Date.now();
   const tagIt = x => {
