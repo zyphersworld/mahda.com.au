@@ -180,8 +180,8 @@
       tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false;
     });
     tg.addEventListener('pointerleave', () => { tip.hidden = true; });
-    tg.addEventListener('click', e => { const lp = e.target.closest('.lp,.lp-label'); if (lp) { e.stopPropagation(); tip.hidden = true; showPlace(+lp.dataset.pi); return; } const p = e.target.closest('.town'); if (p) { e.stopPropagation(); tip.hidden = true; revealNext = true; if (view.town && view.town.n === p.dataset.town) revealContacts(); else go(view.state, view.lga, p.dataset.town); } });
-    tg.addEventListener('keydown', e => { const lp = e.target.closest('.lp,.lp-label'); if (lp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showPlace(+lp.dataset.pi); return; } const p = e.target.closest('.town'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(view.state, view.lga, p.dataset.town); } });
+    tg.addEventListener('click', e => { const lp = e.target.closest('.lp,.lp-label'); if (lp) { e.stopPropagation(); tip.hidden = true; showPlace(+lp.dataset.pi); return; } const p = e.target.closest('.town'); if (p) { e.stopPropagation(); tip.hidden = true; revealNext = true; const tt = townsOf(view.state, view.lga).find(x => x.n === p.dataset.town); if (view.town && view.town.n === p.dataset.town) revealContacts(); else go(view.state, view.lga, p.dataset.town); openStreets(view.state, view.lga, tt); } });
+    tg.addEventListener('keydown', e => { const lp = e.target.closest('.lp,.lp-label'); if (lp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showPlace(+lp.dataset.pi); return; } const p = e.target.closest('.town'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(view.state, view.lga, p.dataset.town); openStreets(view.state, view.lga, townsOf(view.state, view.lga).find(x => x.n === p.dataset.town)); } });
   }
   /* ---------- a local group or contact picked on the map: its details in a card on the map ---------- */
   function showPlace(i) {
@@ -555,7 +555,7 @@
       h = `<span class="kick">Australia</span><h3 class="title">The national picture</h3>
         <p>Most attacks hit big companies and government services that people use everywhere. Pick a state on the map to see local news.</p>
         ${pdfBtn('Australia')}<h4>Find your council</h4>
-        <input class="search lga-search" id="lga-q" type="search" inputmode="numeric" maxlength="4" placeholder="Type your postcode…" aria-label="Find your council by postcode">
+        <input class="search lga-search" id="lga-q" type="search" placeholder="Type your postcode, town or council…" aria-label="Find your council by postcode, town or name">
         <div class="pc-result" id="pc-result" aria-live="polite"></div><div class="stats">${stat(all.filter(x => within(x, 1)).length, 'reports today')}${stat(wk.filter(x => (x.cats || []).some(c => /breach|attack|ransomware/.test(c))).length, 'hacks and breaches, 7 days')}${stat(all.filter(x => within(x, 14) && x.ai).length, 'AI threats, 14 days')}</div>`;
       if (D >= 2) h += `<h4>Most serious this week</h4><ol class="feed compact">${list(wk.slice().sort((a, b) => (b.sev - a.sev) || (b.ts - a.ts)).slice(0, 5), 'Nothing yet this week.')}</ol>`;
       if (D >= 3) h += `<h4>Reports by state · 7 days</h4><div class="bars">${bars(Object.keys(STATES).map(s => [s, wk.filter(x => inState(x, s)).length]).sort((a, b) => b[1] - a[1]))}</div>`;
@@ -567,7 +567,7 @@
         <div class="stats">${stat(st.filter(x => within(x, 1)).length, 'reports today')}${stat(st.filter(x => within(x, 7)).length, 'this week')}${stat(hot.size, isACT ? 'districts named' : 'councils named')}</div>
         ${pdfBtn(S.n)}
         <h4>${isACT ? 'Find your district' : 'Find your council'}</h4>
-        <input class="search lga-search" id="lga-q" type="search" placeholder="Type your ${isACT ? 'suburb district or postcode' : 'council or postcode'}…" aria-label="Find your council by name or postcode">
+        <input class="search lga-search" id="lga-q" type="search" placeholder="Type your ${isACT ? 'suburb district or postcode' : 'postcode, town or council'}…" aria-label="Find your council by postcode, town or name">
         <div class="pc-result" id="pc-result" aria-live="polite"></div>
         <div class="lga-list" id="lga-list">${lgas.map(n => `<button class="lga${hot.has(n) ? ' has' : ''}" data-go="${view.state}" data-lga="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
       if (D >= 2) h += `<h4>Latest in ${esc(S.n)}</h4><ol class="feed compact">${list(st.slice(0, 5), 'No reports name this state in the last 30 days.')}</ol><h4>State services and help</h4>${stateLinks(view.state)}`;
@@ -585,7 +585,7 @@
       h = `<span class="kick">${esc(view.lga)} · ${esc(S.n)}</span><h3 class="title">${esc(t.n)}</h3>
         <p>${kinds[t.k]} in ${esc(view.lga)}${t.pop ? `, home to about <b>${t.pop.toLocaleString('en-AU')}</b> people <span class="muted small">(${esc(t.popSrc)})</span>` : ''}.</p>
         <ul class="links">${t.wp ? `<li><a href="${esc(safe(t.wp))}" target="_blank" rel="noopener">About ${esc(t.n)} on Wikipedia<small>en.wikipedia.org</small></a></li>` : ''}${t.web && /^https:/.test(t.web) ? `<li><a href="${esc(t.web)}" target="_blank" rel="noopener nofollow">${esc(t.n)} community website<small>${esc(host(t.web))} · recorded in OpenStreetMap</small></a></li>` : ''}</ul>
-        ${pdfBtn(t.n)}` + listedBlock(view.state, view.lga, t.n) + localBlock(L.places.filter(p => p.town === t.n), t.n, view.state) +
+        ${pdfBtn(t.n)}<button class="pdf-btn sm-btn" type="button" data-street="${esc(t.n)}"><span aria-hidden="true">🗺</span> Street map of ${esc(t.n)} <small>supermarkets, fuel, ATMs, toilets and more</small></button>` + communityBlock(view.state, view.lga, t.n) +
         `<h4>News mentioning ${esc(t.n)}</h4><ol class="feed compact">${list(news, `No current news mentions ${t.n}. That's good.`)}</ol>` +
         councilContacts(view.state, view.lga) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
     } else {
@@ -593,16 +593,19 @@
       const q = encodeURIComponent(`${view.lga} ${isACT ? 'ACT' : 'council'} site:gov.au`);
       h = `<span class="kick">${esc(S.n)}</span><h3 class="title">${esc(view.lga)}</h3>
         <p>${mine.length ? `${mine.length} report${mine.length === 1 ? ' names' : 's name'} this ${isACT ? 'district' : 'council'} in the last 30 days.` : `No news names this ${isACT ? 'district' : 'council'} right now. That's good.`} Local risks usually come from national companies and fake messages.</p>
-        ${pdfBtn(view.lga)}` + townsBlock(view.state, view.lga) + listedBlock(view.state, view.lga) + councilContacts(view.state, view.lga) + localBlock(local(view.state, view.lga).places, view.lga, view.state) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
+        ${pdfBtn(view.lga)}` + townsBlock(view.state, view.lga) + communityBlock(view.state, view.lga) + councilContacts(view.state, view.lga) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
       if (D >= 2) h += `<h4>Reports naming ${esc(view.lga)}</h4><ol class="feed compact">${list(mine.slice(0, 8), 'None in the last 30 days.')}</ol><h4>Latest in ${esc(S.n)}</h4><ol class="feed compact">${list(all.filter(x => inState(x, view.state)).slice(0, 4), 'No state reports yet.')}</ol><h4>${esc(S.n)} services</h4>${stateLinks(view.state)}`;
       if (D >= 3) h += `<h4>Matching</h4><p class="small mono muted">A report is tied to ${esc(view.lga)} when its headline says "${esc(view.lga.replace(/^Greater /, ''))} council", "city council" or "shire". Scanned across ${(FEED.items || []).length} items from ${(FEED.sources || []).length} sources.</p>`;
     }
+    const ae = document.activeElement;
+    if (p.dataset.key === key && ae && p.contains(ae) && /^(INPUT|SELECT)$/.test(ae.tagName)) { if (ae.id === 'cl-q' || ae.id === 'cl-sort') renderCL(); return; }
     p.innerHTML = h;
+    renderCL();
     if (p.dataset.key !== key) { p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap'); p.dataset.key = key; countUp(p); }
     else p.querySelectorAll('[data-count]').forEach(el => { el.textContent = el.dataset.count; });
     growBars(p);
     const box = $('#lga-q');
-    if (box) box.addEventListener('input', () => findCouncil(box));
+    if (box) setupTypeahead(box);
   }
 
   /* ---------- find your council: by name or by postcode ---------- */
@@ -835,6 +838,388 @@
     } finally { btn.disabled = false; btn.classList.remove('busy'); }
   }
 
+  /* ---------- Community Resources: one list of local groups and services, searchable and sortable ---------- */
+  const COMM = {}; let COMM_IDX = null, commIdxLoad = null, clEntries = [], clKey = '';
+  const clState = { q: '', sort: 'rec', cat: 'all', limit: 15 };
+  function loadCommIndex() {
+    return commIdxLoad ||= fetch('data/community/index.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(j => { COMM_IDX = j.councils || {}; return COMM_IDX; }).catch(() => { COMM_IDX = {}; return COMM_IDX; });
+  }
+  function ensureComm(st, lga) {
+    const k = st + '|' + lga;
+    if (!st || !lga || COMM[k]) return;
+    COMM[k] = { loading: true, entries: [] };
+    loadCommIndex().then(idx => {
+      if (!(idx[st] || []).includes(lga)) { COMM[k] = { entries: [] }; return; }
+      return fetch(`data/community/${st}/${slug(lga)}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(j => { COMM[k] = j; if (view.state === st && view.lga === lga) renderScope(); });
+    }).catch(() => { COMM[k] = { entries: [] }; });
+  }
+  const tidyCat = c => { c = String(c || 'Other'); return c.charAt(0).toUpperCase() + c.slice(1).replace(/\b(And|Of|The)\b/g, w => w.toLowerCase()).replace(/ ([A-Z])([a-z])/g, (m, a, b) => ' ' + a.toLowerCase() + b); };
+  const OSM_CAT = { 'Police station': 'Emergency', 'Library': 'Libraries & learning', 'Neighbourhood house': 'Community houses', 'Service club': 'Service clubs', 'Council office': 'Council services' };
+  const telHref = p => `tel:${esc(String(p).replace(/[^\d+]/g, ''))}`;
+  const SRC_RANK = { checked: 0, council: 1, map: 2 };
+  // the curated list, the council's own list and OpenStreetMap, merged into one set of entries
+  function communityEntries(st, lga, town) {
+    const out = [], seen = new Map();
+    const add = e => {
+      const key = e.n.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + '|' + (e.town || '');
+      const had = seen.get(key);
+      if (had) { if (!had.ph && e.ph) had.ph = e.ph; return; }
+      seen.set(key, e); out.push(e);
+    };
+    for (const e of (COMM[st + '|' + lga] || {}).entries || []) {
+      if (town && e.town && e.town !== town) continue;
+      add({ n: e.n, cat: e.cat, town: e.town || '', what: e.what || '', ph: e.ph || '', u: e.u, src: e.src || e.u, kind: 'checked' });
+    }
+    const C = listed(st, lga);
+    for (const e of (C ? C.entries : [])) {
+      if (town && e.town !== town) continue;
+      add({ n: e.n, cat: tidyCat(e.type || e.grp || 'Community group'), town: e.town || '', ph: e.ph || '', em: e.em || '', u: /^https:/.test(e.web || '') ? e.web : '', src: e.u, fb: e.fb, ig: e.ig, held: e.held, kind: 'council' });
+    }
+    for (const p of local(st, lga).places) {
+      if (town && p.town !== town) continue;
+      add({ n: p.n, cat: OSM_CAT[p.t] || tidyCat(p.t), town: p.town || '', what: p.addr || '', ph: p.ph || '', em: p.em || '', u: /^https:/.test(p.web || '') ? p.web : '', src: osmUrl(p.osm), fb: p.fb, ig: p.ig, kind: 'map' });
+    }
+    return out;
+  }
+  function clSorted() {
+    const { q, sort, cat } = clState, v = q.trim().toLowerCase();
+    let es = clEntries.filter(e => (cat === 'all' || e.cat === cat) && (!v || `${e.n} ${e.cat} ${e.town} ${e.what}`.toLowerCase().includes(v)));
+    const town = view.town ? view.town.n : '', nm = (a, b) => a.n.localeCompare(b.n);
+    const cmp = {
+      rec: (a, b) => ((b.town === town && !!town) - (a.town === town && !!town)) || (SRC_RANK[a.kind] - SRC_RANK[b.kind]) || a.cat.localeCompare(b.cat) || nm(a, b),
+      name: nm,
+      cat: (a, b) => a.cat.localeCompare(b.cat) || nm(a, b),
+      town: (a, b) => ((a.town ? 0 : 1) - (b.town ? 0 : 1)) || a.town.localeCompare(b.town) || nm(a, b),
+      phone: (a, b) => ((b.ph ? 1 : 0) - (a.ph ? 1 : 0)) || nm(a, b),
+      src: (a, b) => (SRC_RANK[a.kind] - SRC_RANK[b.kind]) || nm(a, b),
+    }[sort] || nm;
+    return es.sort(cmp);
+  }
+  function clItem(e) {
+    const name = e.u ? `<a href="${esc(safe(e.u))}" target="_blank" rel="noopener nofollow">${esc(e.n)}</a>` : esc(e.n);
+    const bits = [];
+    if (e.ph) bits.push(`<a href="${telHref(e.ph)}">${esc(e.ph)}</a>`);
+    if (e.em) bits.push(`<a href="mailto:${esc(e.em)}">${esc(e.em)}</a>`);
+    if (e.fb && /^https:/.test(e.fb)) bits.push(`<a href="${esc(e.fb)}" target="_blank" rel="noopener nofollow">Facebook</a>`);
+    if (e.ig && /^https:/.test(e.ig)) bits.push(`<a href="${esc(e.ig)}" target="_blank" rel="noopener nofollow">Instagram</a>`);
+    const srcLabel = e.kind === 'checked' ? 'checked source' : e.kind === 'council' ? (e.held ? "contacts on the council's page" : "council's page") : 'OpenStreetMap';
+    if (/^https:/.test(e.src || '') && !(e.kind === 'checked' && e.src === e.u)) bits.push(`<a class="src" href="${esc(e.src)}" target="_blank" rel="noopener" title="Where this came from">${srcLabel}</a>`);
+    else if (e.kind === 'checked') bits.push('<span class="src">checked</span>');
+    const where = e.town || (view.lga ? (view.state === 'ACT' ? 'All districts' : 'Shire-wide') : '');
+    return `<li class="cl-item k-${e.kind}"><span class="lp-name">${name}</span><span class="tag">${esc(e.cat)}</span>` +
+      `<small>${esc(where)}${e.what ? ` · ${esc(e.what)}` : ''}</small><span class="lp-bits">${bits.join(' · ')}</span></li>`;
+  }
+  function renderCL() {
+    const list = $('#cl-list'); if (!list) return;
+    const es = clSorted(), shown = es.slice(0, clState.limit);
+    list.innerHTML = shown.length ? shown.map(clItem).join('') : `<li class="muted small">Nothing matches${clState.q ? ` "${esc(clState.q)}"` : ''}. Try another word or pick All.</li>`;
+    const more = $('#cl-more'); if (more) { more.hidden = es.length <= shown.length; more.textContent = `Show ${Math.min(30, es.length - shown.length)} more of ${es.length - shown.length}`; }
+    const cnt = $('#cl-count'); if (cnt) cnt.textContent = `${es.length} of ${clEntries.length} shown${clState.cat !== 'all' ? ` in ${clState.cat}` : ''}${clState.q ? ` matching "${clState.q}"` : ''}.`;
+    $$('#scope .cl-chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.clcat === clState.cat));
+  }
+  function communityBlock(st, lga, town) {
+    const where = town || lga, key = `${st}|${lga}|${town || ''}`;
+    if (key !== clKey) { clKey = key; clState.q = ''; clState.cat = 'all'; clState.limit = 15; }
+    ensureComm(st, lga);
+    clEntries = communityEntries(st, lga, town);
+    const T = TOWNS[st] || {}, Lst = LIST[st] || {}, CM = COMM[st + '|' + lga] || {};
+    let h = `<h4>Local groups and contacts in ${esc(where)}${clEntries.length ? ` · ${clEntries.length}` : ''}</h4>`;
+    if (!clEntries.length) {
+      h += `<p class="small muted">${T.loading || Lst.loading || CM.loading ? 'Loading…' : `No local groups or contacts for ${esc(where)} are recorded yet. New ones are added as they're found.`}</p>`;
+    } else {
+      const cats = {}; clEntries.forEach(e => { cats[e.cat] = (cats[e.cat] || 0) + 1; });
+      if (clState.cat !== 'all' && !cats[clState.cat]) clState.cat = 'all';
+      const sorts = [['rec', 'Best match first'], ['name', 'Name A to Z'], ['cat', 'Type of group'], ['town', 'Town'], ['phone', 'Has a phone number'], ['src', 'Where it came from']];
+      h += `<div class="cl-tools"><input class="search" id="cl-q" type="search" placeholder="Search ${clEntries.length} groups and services…" aria-label="Search local groups and services" value="${esc(clState.q)}">` +
+        `<label class="cl-sort"><span>Sort</span><select id="cl-sort" aria-label="Sort the list">${sorts.map(([v, l]) => `<option value="${v}"${clState.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>` +
+        `<div class="cl-chips" role="group" aria-label="Show one type"><button type="button" class="cl-chip" data-clcat="all" aria-pressed="${clState.cat === 'all'}">All · ${clEntries.length}</button>` +
+        Object.entries(cats).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([c, n]) => `<button type="button" class="cl-chip" data-clcat="${esc(c)}" aria-pressed="${clState.cat === c}">${esc(c)} · ${n}</button>`).join('') + '</div>' +
+        `<p class="small muted cl-count" id="cl-count" aria-live="polite"></p><ul class="local cl-list" id="cl-list"></ul><button type="button" class="more-local cl-more" id="cl-more" hidden></button>`;
+    }
+    const d = s => s ? new Date(s).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : '';
+    const parts = [];
+    if (CM.entries && CM.entries.length) parts.push(`services checked by hand against each organisation's own site${CM.updated ? ` (${esc(d(CM.updated))})` : ''}`);
+    if (listed(st, lga)) parts.push(`groups from the council's own directory${Lst.updated ? ` (${esc(d(Lst.updated))})` : ''}`);
+    if (local(st, lga).places.length) parts.push(`places from OpenStreetMap${T.updated ? ` (${esc(d(T.updated))})` : ''}`);
+    if (parts.length) h += `<p class="small muted src-note">This list joins ${listJoin(parts)}. Contact people's names, home addresses and mobile numbers stay on the source page. Details can change, so check before you go.</p>`;
+    const q = encodeURIComponent(`${where} ${STATES[st] ? STATES[st].n : ''} community groups`);
+    h += `<h4>Find more</h4><ul class="links search-links">` +
+      `<li><a href="https://duckduckgo.com/?q=${q}" target="_blank" rel="noopener">Search the web for groups in ${esc(where)}<small>A web search, not a checked list.</small></a></li>` +
+      `<li><a href="https://www.facebook.com/search/groups/?q=${encodeURIComponent(where + ' ' + (st || ''))}" target="_blank" rel="noopener">Search Facebook groups for ${esc(where)}<small>Local community pages often live here. Check a page is genuine before sharing details.</small></a></li></ul>`;
+    return h;
+  }
+  const scopeEl = document.getElementById('scope');
+  scopeEl.addEventListener('input', e => {
+    if (e.target.id === 'cl-q') { clState.q = e.target.value; clState.limit = 15; renderCL(); if (clState.q.length > 2) trackLater('cl', 'search', { search_term: clState.q.slice(0, 60), area: 'community', council: view.lga || '' }); }
+  });
+  scopeEl.addEventListener('change', e => { if (e.target.id === 'cl-sort') { clState.sort = e.target.value; renderCL(); track('sort_community', { sort: clState.sort }); } });
+  scopeEl.addEventListener('click', e => {
+    const c = e.target.closest('.cl-chip'); if (c) { clState.cat = c.dataset.clcat; clState.limit = 15; renderCL(); return; }
+    if (e.target.closest('#cl-more')) { clState.limit += 30; renderCL(); return; }
+    const s = e.target.closest('[data-street]'); if (s) { const t = townsOf(view.state, view.lga).find(x => x.n === s.dataset.street); if (t) openStreets(view.state, view.lga, t); }
+  });
+
+  /* ---------- find your council or town: suggestions as you type, like tagging a friend ---------- */
+  let taItems = [], taActive = -1;
+  const shareWord = r => r >= 0.6 ? 'most of it' : r >= 0.4 ? 'about half' : r >= 0.15 ? 'part of it' : 'a small part';
+  const mark = (s, v) => { const i = s.toLowerCase().indexOf(v); return i < 0 || !v ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + v.length)) + '</mark>' + esc(s.slice(i + v.length)); };
+  async function taCandidates(raw) {
+    const v = raw.toLowerCase(), out = [];
+    if (/^\d{1,4}$/.test(raw)) {
+      const pc = await loadPostcodes(); if (!pc) return [{ none: 'The postcode list didn\'t load. Try your council or town name.' }];
+      const keys = Object.keys(pc).filter(k => k.startsWith(raw)).sort();
+      for (const k of keys) {
+        const hs = pc[k];
+        for (const [st, n, r] of hs) {
+          if (!STATES[st]) continue;
+          out.push({ st, lga: n || '', main: `<b>${mark(k, raw)}</b> ${n ? esc(n) : esc(STATES[st].n)}`, sub: `${st}${hs.length > 1 ? ` · ${shareWord(r)}` : ''}${n ? '' : st === 'ACT' ? '' : " · council not on our map yet"}`, label: `${k} ${n || STATES[st].n}`, pc: k });
+          if (out.length >= 8) break;
+        }
+        if (out.length >= 8) break;
+      }
+      if (!out.length) return [{ none: raw.length < 4 ? 'No postcodes start with ' + raw + '.' : `No council found for postcode ${raw}. It may be a PO box postcode.` }];
+      return out;
+    }
+    if (v.length < 2) return [];
+    const here = view.state;
+    const lgas = Object.entries(LGAS).flatMap(([st, ns]) => (Array.isArray(ns) ? ns : []).map(n => ({ st, n })));
+    const rank = (n) => { const l = n.toLowerCase(); return l.startsWith(v) ? 0 : l.split(/[\s-]+/).some(w => w.startsWith(v)) ? 1 : l.includes(v) ? 2 : 9; };
+    const cs = lgas.map(x => ({ ...x, r: rank(x.n) })).filter(x => x.r < 9).sort((a, b) => a.r - b.r || ((b.st === here) - (a.st === here)) || a.n.localeCompare(b.n));
+    const ts = [];
+    for (const [st, T] of Object.entries(TOWNS)) for (const [lga, c] of Object.entries(T.councils || {})) for (const t of c.towns || []) { const r = rank(t.n); if (r < 2) ts.push({ st, lga, t, r }); }
+    ts.sort((a, b) => a.r - b.r || ((b.st === here) - (a.st === here)) || ((b.t.pop || 0) - (a.t.pop || 0)));
+    for (const x of ts.slice(0, 5)) out.push({ st: x.st, lga: x.lga, town: x.t.n, main: mark(x.t.n, v), sub: `${x.t.k === 'city' ? 'City' : x.t.k === 'town' ? 'Town' : x.t.k === 'suburb' ? 'Suburb' : 'Village'} in ${esc(x.lga)} · ${x.st}`, label: x.t.n });
+    for (const x of cs.slice(0, 8 - out.length)) out.push({ st: x.st, lga: x.n, main: mark(x.n, v), sub: `Council · ${x.st}`, label: x.n });
+    return out.length ? out : [{ none: `Nothing matches "${raw}". Try a postcode.` }];
+  }
+  function taShow(box, items) {
+    let ul = $('#ta-list');
+    if (!ul) { box.insertAdjacentHTML('afterend', '<ul class="ta" id="ta-list" role="listbox" aria-label="Suggestions" hidden></ul>'); ul = $('#ta-list'); ul.addEventListener('pointerdown', e => { const li = e.target.closest('[data-ti]'); if (li) { e.preventDefault(); taPick(+li.dataset.ti); } }); }
+    taItems = items; taActive = items.length && !items[0].none ? 0 : -1;
+    ul.innerHTML = items.map((x, i) => x.none ? `<li class="ta-none" role="presentation">${esc(x.none)}</li>` : `<li role="option" id="ta-${i}" data-ti="${i}" aria-selected="${i === taActive}"><span>${x.main}</span><small>${x.sub}</small></li>`).join('');
+    ul.hidden = !items.length;
+    box.setAttribute('aria-expanded', String(!!items.length));
+    if (taActive >= 0) box.setAttribute('aria-activedescendant', 'ta-' + taActive); else box.removeAttribute('aria-activedescendant');
+  }
+  function taMove(d) {
+    const opts = taItems.map((x, i) => x.none ? -1 : i).filter(i => i >= 0); if (!opts.length) return;
+    const at = opts.indexOf(taActive); taActive = opts[(at + d + opts.length) % opts.length];
+    $$('#ta-list [role=option]').forEach(li => li.setAttribute('aria-selected', String(+li.dataset.ti === taActive)));
+    const box = $('#lga-q'); if (box) box.setAttribute('aria-activedescendant', 'ta-' + taActive);
+    const li = $('#ta-' + taActive); if (li && li.scrollIntoView) li.scrollIntoView({ block: 'nearest' });
+  }
+  function taPick(i) {
+    const x = taItems[i]; if (!x || x.none) return;
+    const ul = $('#ta-list'); if (ul) ul.hidden = true;
+    track('pick_suggestion', { kind: x.town ? 'town' : x.pc ? 'postcode' : 'council', state: x.st, council: x.lga || '(none)' });
+    revealNext = !!x.lga;
+    go(x.st, x.lga, x.town);
+    if (matchMedia('(max-width:760px)').matches) $('.ov-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  let taSeq = 0;
+  function setupTypeahead(box) {
+    box.setAttribute('role', 'combobox'); box.setAttribute('aria-autocomplete', 'list'); box.setAttribute('aria-controls', 'ta-list'); box.setAttribute('aria-expanded', 'false'); box.setAttribute('autocomplete', 'off');
+    const run = async () => {
+      const raw = box.value.trim(), n = ++taSeq;
+      $$('#lga-list .lga').forEach(b => { b.hidden = /^\d+$/.test(raw) ? raw.length > 0 : !b.textContent.toLowerCase().includes(raw.toLowerCase()); });
+      if (!raw) { taShow(box, []); return; }
+      const items = await taCandidates(raw); if (n !== taSeq) return;
+      taShow(box, items);
+      if (/^\d{4}$/.test(raw)) trackLater('pc', 'search_postcode', { postcode: raw, matches: items.filter(x => !x.none).length, state: view.state || 'AU' });
+    };
+    box.addEventListener('input', run);
+    box.addEventListener('focus', () => { loadPostcodes(); if (box.value.trim()) run(); });
+    box.addEventListener('keydown', e => {
+      const ul = $('#ta-list'), open = ul && !ul.hidden;
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) run(); else taMove(1); }
+      else if (e.key === 'ArrowUp') { if (open) { e.preventDefault(); taMove(-1); } }
+      else if (e.key === 'Enter') { if (open && taActive >= 0) { e.preventDefault(); taPick(taActive); } }
+      else if (e.key === 'Escape') { if (open) { e.preventDefault(); ul.hidden = true; box.setAttribute('aria-expanded', 'false'); } }
+    });
+    box.addEventListener('blur', () => setTimeout(() => { const ul = $('#ta-list'); if (ul && document.activeElement !== box) { ul.hidden = true; box.setAttribute('aria-expanded', 'false'); } }, 150));
+  }
+
+  /* ---------- street map of a town: streets drawn as lines, with pins for everyday places ---------- */
+  const PIN = {
+    supermarket: ['🛒', 'Supermarkets', 1], 'food-shop': ['🥖', 'Food shops', 1], fuel: ['⛽', 'Fuel', 1], charging: ['🔌', 'EV charging', 1],
+    atm: ['🏧', 'ATMs and banks', 1], toilets: ['🚻', 'Toilets', 1], pharmacy: ['💊', 'Pharmacies', 1], health: ['🩺', 'Doctors and hospital', 1],
+    post: ['📮', 'Post office', 1], emergency: ['🚓', 'Police, fire, ambulance', 1], defib: ['❤️', 'Defibrillators', 1], library: ['📚', 'Library', 1],
+    community: ['🏛️', 'Community halls', 1], info: ['ℹ️', 'Visitor info', 1], water: ['🚰', 'Drinking water', 1], playground: ['🛝', 'Playgrounds', 1],
+    eat: ['☕', 'Cafés, food and pubs', 0], picnic: ['🧺', 'BBQ and picnic', 0], transport: ['🚌', 'Bus and train', 0], school: ['🏫', 'Schools and kinder', 0],
+    stay: ['🛏️', 'Places to stay', 0], park: ['🌳', 'Parks', 0], sport: ['🏊', 'Sport and pools', 0], worship: ['⛪', 'Churches', 0], shop: ['🛍️', 'Other shops', 0],
+  };
+  const smOn = new Set(Object.keys(PIN).filter(k => PIN[k][2]));
+  const SM = { data: null, vb: null, full: null, town: null };
+  const KX = Math.cos(26 * Math.PI / 180) * 20;
+  const townLatLon = t => [-9.5 - t.y / 20, t.x / KX + 112.5];
+  function pinCat(t) {
+    const a = t.amenity, s = t.shop, tr = t.tourism, l = t.leisure;
+    if (s === 'supermarket') return 'supermarket';
+    if (/^(convenience|general|greengrocer|butcher|bakery)$/.test(s)) return 'food-shop';
+    if (s === 'chemist' || a === 'pharmacy') return 'pharmacy';
+    if (/^(hardware|newsagent)$/.test(s) || a === 'veterinary') return 'shop';
+    if (a === 'fuel') return 'fuel'; if (a === 'charging_station') return 'charging';
+    if (a === 'atm' || a === 'bank') return 'atm'; if (a === 'toilets') return 'toilets';
+    if (/^(hospital|doctors|clinic|dentist)$/.test(a)) return 'health'; if (a === 'post_office') return 'post';
+    if (/^(police|fire_station|ambulance_station)$/.test(a)) return 'emergency'; if (t.emergency === 'defibrillator') return 'defib';
+    if (a === 'library') return 'library'; if (/^(community_centre|townhall|social_facility|marketplace)$/.test(a)) return 'community';
+    if (/^(cafe|restaurant|fast_food|pub)$/.test(a)) return 'eat'; if (/^(school|kindergarten|childcare)$/.test(a)) return 'school';
+    if (a === 'place_of_worship') return 'worship'; if (a === 'drinking_water') return 'water';
+    if (a === 'bbq' || tr === 'picnic_site' || a === 'shelter') return 'picnic';
+    if (a === 'bus_station' || t.highway === 'bus_stop' || t.railway === 'station') return 'transport';
+    if (tr === 'information' || tr === 'museum') return 'info'; if (/^(camp_site|caravan_site|motel|hotel|guest_house)$/.test(tr)) return 'stay';
+    if (l === 'playground') return 'playground'; if (l === 'park' || l === 'dog_park') return 'park'; if (/^(sports_centre|swimming_pool|pitch)$/.test(l)) return 'sport';
+    return null;
+  }
+  const ROADC = { motorway: 1, trunk: 1, primary: 1, secondary: 2, tertiary: 2, unclassified: 3, residential: 3, living_street: 3, service: 4, track: 5, footway: 6, path: 6, cycleway: 6, pedestrian: 6, steps: 6, bridleway: 6 };
+  // used only for towns without a prebuilt map: asks the public Overpass server directly
+  async function liveStreets(t) {
+    const [lat, lon] = townLatLon(t), r = { city: 3000, town: 1800, village: 1100 }[t.k] || 1000, A = `(around:${r},${lat.toFixed(6)},${lon.toFixed(6)})`;
+    const q = `[out:json][timeout:60];(way["highway"]["highway"!~"^(proposed|construction|abandoned|platform|raceway)$"]${A};way["waterway"~"^(river|stream)$"]${A};way["natural"="coastline"]${A};way["railway"="rail"]${A};)->.w;.w out geom;` +
+      `(nwr["shop"~"^(supermarket|convenience|general|bakery|butcher|greengrocer|chemist|hardware|newsagent)$"]${A};nwr["amenity"~"^(fuel|charging_station|atm|bank|toilets|pharmacy|post_office|hospital|doctors|clinic|dentist|police|fire_station|ambulance_station|library|community_centre|townhall|social_facility|cafe|restaurant|fast_food|pub|bus_station|drinking_water|bbq|place_of_worship|school|kindergarten|childcare)$"]${A};nwr["tourism"~"^(information|camp_site|caravan_site|picnic_site|motel|hotel|museum)$"]${A};nwr["leisure"="playground"]${A};nwr["leisure"~"^(park|sports_centre|swimming_pool)$"]["name"]${A};node["emergency"="defibrillator"]${A};nwr["railway"="station"]${A};);out center tags;`;
+    const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'content-type': 'application/x-www-form-urlencoded' } });
+    if (!res.ok) throw new Error(res.status);
+    const els = (await res.json()).elements || [], mx = 111320 * Math.cos(lat * Math.PI / 180), my = 110540;
+    const xy = (la, lo) => [Math.round((lo - lon) * mx), Math.round(-(la - lat) * my)];
+    const ways = [], pois = [];
+    for (const e of els) {
+      const g = e.tags || {};
+      if (e.type === 'way' && e.geometry) { ways.push([g.highway ? (ROADC[g.highway] || 4) : g.railway ? 8 : 7, g.name || '', e.geometry.flatMap(p => xy(p.lat, p.lon))]); continue; }
+      const c = pinCat(g); if (!c) continue;
+      const la = e.lat ?? (e.center || {}).lat, lo = e.lon ?? (e.center || {}).lon; if (la == null) continue;
+      const [x, y] = xy(la, lo), o = { c, x, y, id: e.type[0] + e.id };
+      if (g.name || g.brand) o.n = g.name || g.brand;
+      const ad = [g['addr:housenumber'], g['addr:street']].filter(Boolean).join(' '); if (ad) o.a = ad;
+      if (g.opening_hours) o.h = g.opening_hours;
+      const ph = g.phone || g['contact:phone']; if (ph && !/^(\+?614|04)/.test(ph.replace(/\s/g, ''))) o.ph = ph;
+      const w = g.website || g['contact:website']; if (/^https:\/\//.test(w || '')) o.w = w;
+      if (g.wheelchair === 'yes') o.wc = 1; if (c === 'defib' && g['defibrillator:location']) o.l = g['defibrillator:location'];
+      pois.push(o);
+    }
+    return { town: t.n, lat, lon, r, source: 'OpenStreetMap contributors, ODbL', updated: new Date().toISOString(), live: true, ways, pois };
+  }
+  function openStreets(st, lga, t) {
+    if (!t) return;
+    let box = $('#streets');
+    const stage = $('.map-stage');
+    if (!box) {
+      stage.insertAdjacentHTML('beforeend', `<div class="streets" id="streets" role="dialog" aria-label="Street map" hidden>
+        <div class="sm-head"><div><b id="sm-title"></b><small id="sm-sub">Street map with community places</small></div><button type="button" class="sm-x" data-smx aria-label="Close the street map">×</button></div>
+        <div class="sm-cats" id="sm-cats" role="group" aria-label="Show or hide kinds of places"></div>
+        <div class="sm-view"><svg id="sm-svg" role="img" aria-label="Street map"></svg>
+          <div class="map-zoom sm-zoom" role="group" aria-label="Zoom the street map"><button type="button" data-smz="in" aria-label="Zoom in">+</button><button type="button" data-smz="out" aria-label="Zoom out">−</button><button type="button" data-smz="reset" aria-label="Reset view">⟲</button></div>
+          <div class="sm-card" id="sm-card" hidden></div><p class="sm-msg" id="sm-msg" hidden></p></div>
+        <p class="sm-attr">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> <span id="sm-upd"></span></p></div>`);
+      box = $('#streets');
+      box.addEventListener('click', e => {
+        if (e.target.closest('[data-smx]')) { closeStreets(); return; }
+        const c = e.target.closest('[data-smc]'); if (c) { const k = c.dataset.smc; smOn.has(k) ? smOn.delete(k) : smOn.add(k); drawStreets(); return; }
+        const z = e.target.closest('[data-smz]'); if (z) { const k = z.dataset.smz; if (k === 'reset') { SM.vb = SM.full.slice(); smApply(); } else smZoom(k === 'in' ? 0.6 : 1.6); return; }
+        if (e.target.closest('[data-cardx]')) { $('#sm-card').hidden = true; }
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) closeStreets(); });
+      smPanZoom($('#sm-svg'));
+    }
+    $('#sm-title').textContent = t.n; $('#sm-card').hidden = true; $('#sm-upd').textContent = '';
+    const msg = $('#sm-msg'); msg.textContent = `Drawing the streets of ${t.n}…`; msg.hidden = false;
+    $('#sm-svg').innerHTML = ''; $('#sm-cats').innerHTML = '';
+    box.hidden = false; SM.town = t.n;
+    document.body.classList.add('sm-open');
+    track('open_street_map', { state: st, council: lga, town: t.n });
+    fetch(`data/streets/${st}/${slug(lga)}/${slug(t.n)}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .catch(() => liveStreets(t))
+      .then(d => { if (SM.town !== t.n) return; SM.data = d; const R = d.r * 1.08; SM.full = [-R, -R, 2 * R, 2 * R]; SM.vb = SM.full.slice(); msg.hidden = true; drawStreets();
+        $('#sm-upd').textContent = d.updated ? `· ${d.live ? 'loaded just now' : 'checked ' + new Date(d.updated).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}` : ''; })
+      .catch(() => { if (SM.town === t.n) msg.textContent = `The street map of ${t.n} couldn't load just now. Try again in a minute.`; });
+  }
+  function closeStreets() { const b = $('#streets'); if (b) b.hidden = true; SM.town = null; document.body.classList.remove('sm-open'); }
+  function smUnit() { const svg = $('#sm-svg'), r = svg.getBoundingClientRect(); return Math.max(SM.vb[2] / (r.width || 360), SM.vb[3] / (r.height || 360)); }
+  function drawStreets() {
+    const d = SM.data, svg = $('#sm-svg'); if (!d) return;
+    const counts = {}; d.pois.forEach(p => { counts[p.c] = (counts[p.c] || 0) + 1; });
+    $('#sm-cats').innerHTML = Object.keys(PIN).filter(k => counts[k]).map(k => `<button type="button" class="sm-cat" data-smc="${k}" aria-pressed="${smOn.has(k)}"><span aria-hidden="true">${PIN[k][0]}</span> ${esc(PIN[k][1])} <small>${counts[k]}</small></button>`).join('') || '<span class="small muted">No community places are mapped here yet.</span>';
+    const cls = ['', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'wat', 'rail'];
+    const path = a => { let s = ''; for (let i = 0; i < a.length; i += 2) s += (i ? 'L' : 'M') + a[i] + ' ' + a[i + 1]; return s; };
+    const byC = {}; d.ways.forEach(w => { (byC[w[0]] ||= []).push(path(w[2])); });
+    let h = `<rect class="sm-bg" x="${-d.r * 3}" y="${-d.r * 3}" width="${d.r * 6}" height="${d.r * 6}"/>`;
+    for (const c of [7, 6, 5, 4, 3, 2, 1, 8]) if (byC[c]) h += `<path class="sm-w ${cls[c]}" d="${byC[c].join('')}"/>`;
+    // one label for each named street, on its longest straight piece
+    const best = {};
+    d.ways.forEach(w => { if (w[0] > 3 || !w[1]) return; const a = w[2]; for (let i = 0; i + 3 < a.length; i += 2) { const L = Math.hypot(a[i + 2] - a[i], a[i + 3] - a[i + 1]); if (!best[w[1]] || L > best[w[1]].L) best[w[1]] = { L, x0: a[i], y0: a[i + 1], x1: a[i + 2], y1: a[i + 3], c: w[0] }; } });
+    h += '<g id="sm-names">' + Object.entries(best).filter(([, b]) => b.L > 60).map(([n, b]) => { let ang = Math.atan2(b.y1 - b.y0, b.x1 - b.x0) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180; return `<text class="sm-name c${b.c}" data-len="${b.L.toFixed(0)}" transform="translate(${((b.x0 + b.x1) / 2).toFixed(0)} ${((b.y0 + b.y1) / 2).toFixed(0)}) rotate(${ang.toFixed(1)})">${esc(n)}</text>`; }).join('') + '</g>';
+    h += `<g class="sm-centre"><circle r="1" cx="0" cy="0"/></g><g id="sm-pins">` + d.pois.map((p, i) => smOn.has(p.c) ? `<g class="pin p-${p.c}" data-pin="${i}" role="button" tabindex="0" aria-label="${esc((p.n || PIN[p.c][1]) + ', ' + PIN[p.c][1])}" data-x="${p.x}" data-y="${p.y}"><circle r="12"/><text dy="4.5">${PIN[p.c][0]}</text></g>` : '').join('') + '</g>';
+    svg.innerHTML = h;
+    smApply();
+  }
+  function smApply() {
+    const svg = $('#sm-svg'); if (!SM.vb) return;
+    svg.setAttribute('viewBox', SM.vb.map(v => v.toFixed(1)).join(' '));
+    const u = smUnit();
+    svg.style.setProperty('--u', u);
+    $$('#sm-pins .pin').forEach(g => g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${u.toFixed(4)})`));
+    $$('#sm-names text').forEach(t => { const px = t.classList.contains('c1') ? 12 : 10.5; t.style.fontSize = (px * u).toFixed(2) + 'px'; t.style.strokeWidth = (3 * u).toFixed(2) + 'px'; t.style.display = (+t.dataset.len / u > t.textContent.length * px * 0.55) ? '' : 'none'; });
+    const c = $('#streets .sm-centre circle'); if (c) c.setAttribute('r', (5 * u).toFixed(2));
+  }
+  function smZoom(f, cx, cy) {
+    const v = SM.vb; if (!v) return;
+    const w = Math.min(SM.full[2] * 1.6, Math.max(120, v[2] * f)), k = w / v[2];
+    cx = cx ?? v[0] + v[2] / 2; cy = cy ?? v[1] + v[3] / 2;
+    SM.vb = [cx - (cx - v[0]) * k, cy - (cy - v[1]) * k, w, v[3] * k]; smApply();
+  }
+  function smShowPin(i) {
+    const p = SM.data.pois[i], d = SM.data, card = $('#sm-card'); if (!p) return;
+    const lat = d.lat - p.y / 110540, lon = d.lon + p.x / (111320 * Math.cos(d.lat * Math.PI / 180));
+    const lines = [];
+    if (p.a) lines.push(esc(p.a));
+    if (p.h) lines.push('Hours: ' + esc(p.h));
+    if (p.l) lines.push(esc(p.l));
+    const flags = [p.wc && 'Wheelchair access', p.bc && 'Baby change', p.ds && 'Diesel'].filter(Boolean);
+    const links = [];
+    if (p.ph) links.push(`<a href="${telHref(p.ph)}">${esc(p.ph)}</a>`);
+    if (p.w && /^https:/.test(p.w)) links.push(`<a href="${esc(p.w)}" target="_blank" rel="noopener nofollow">Website</a>`);
+    links.push(`<a href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">Directions</a>`);
+    if (p.id) links.push(`<a class="src" href="${osmUrl(p.id)}" target="_blank" rel="noopener nofollow">source</a>`);
+    card.innerHTML = `<button type="button" class="pc-x" data-cardx aria-label="Close">×</button><b><span aria-hidden="true">${PIN[p.c][0]}</span> ${esc(p.n || PIN[p.c][1].replace(/s$/, ''))}</b><span class="tag">${esc(PIN[p.c][1])}</span>` +
+      (lines.length ? `<small>${lines.join('<br>')}</small>` : '') + (flags.length ? `<small>${esc(flags.join(' · '))}</small>` : '') + `<span class="lp-bits">${links.join(' · ')}</span>`;
+    card.hidden = false;
+    track('select_pin', { town: SM.town || '', kind: p.c });
+  }
+  function smPanZoom(svg) {
+    const pts = new Map(); let moved = 0, last = null, pinch = null;
+    const toMap = (cx, cy) => { const r = svg.getBoundingClientRect(), u = smUnit(), v = SM.vb; return [v[0] + (cx - r.left - (r.width - v[2] / u) / 2) * u, v[1] + (cy - r.top - (r.height - v[3] / u) / 2) * u]; };
+    svg.addEventListener('wheel', e => { if (!SM.vb) return; e.preventDefault(); const [x, y] = toMap(e.clientX, e.clientY); smZoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, x, y); }, { passive: false });
+    svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } try { svg.setPointerCapture(e.pointerId); } catch {} });
+    svg.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId) || !SM.vb) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]); const [x, y] = toMap((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); smZoom(pinch / dd, x, y); pinch = dd; moved = 99; return; }
+      const u = smUnit(), dx = e.clientX - last[0], dy = e.clientY - last[1]; moved += Math.abs(dx) + Math.abs(dy); last = [e.clientX, e.clientY];
+      if (moved > 4) { SM.vb[0] -= dx * u; SM.vb[1] -= dy * u; smApply(); }
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) last = [...pts.values()][0]; };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    svg.addEventListener('click', e => { if (moved > 6) return; const g = e.target.closest('[data-pin]'); if (g) smShowPin(+g.dataset.pin); else $('#sm-card').hidden = true; });
+    svg.addEventListener('keydown', e => { const g = e.target.closest('[data-pin]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); smShowPin(+g.dataset.pin); } });
+    window.addEventListener('resize', () => { if (SM.vb && !$('#streets').hidden) smApply(); });
+  }
+
+  /* ---------- Community Resources in fullscreen ---------- */
+  function setupFullscreen() {
+    const btn = $('#cr-full'), el = $('.ov'); if (!btn || !el) return;
+    const set = on => { el.classList.toggle('cr-full', on); document.body.classList.toggle('cr-full-on', on); btn.setAttribute('aria-pressed', String(on)); btn.innerHTML = on ? '<span aria-hidden="true">✕</span> Exit fullscreen' : '<span aria-hidden="true">⛶</span> Fullscreen'; requestAnimationFrame(() => { drawTowns(); if (SM.vb) smApply(); }); };
+    btn.addEventListener('click', () => {
+      const on = !el.classList.contains('cr-full');
+      track('fullscreen_community', { on });
+      if (on) { if (el.requestFullscreen) el.requestFullscreen().catch(() => {}).finally(() => set(true)); else set(true); }
+      else { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); set(false); }
+    });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && el.classList.contains('cr-full')) set(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('cr-full') && !document.fullscreenElement && (!$('#streets') || $('#streets').hidden)) set(false); });
+  }
+  setupFullscreen();
+
   /* ---------- events ---------- */
   document.addEventListener('click', e => {
     const dep = e.target.closest('.depth button'); if (dep) { setDepth(+dep.dataset.depth); return; }
@@ -845,6 +1230,7 @@
     const b = e.target.closest('[data-go],[data-cat]'); if (!b) return;
     if (b.dataset.cat) { view.cat = b.dataset.cat; view.limit = 20; renderChips(); renderFeed(); track('filter_feed', { category: view.cat }); return; }
     go(b.dataset.go, b.dataset.lga, b.dataset.town);
+    if (b.dataset.town && b.dataset.lga) { openStreets(b.dataset.go, b.dataset.lga, townsOf(b.dataset.go, b.dataset.lga).find(x => x.n === b.dataset.town)); return; }
     if (b.dataset.lga && matchMedia('(max-width:760px)').matches) $('.ov-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('#more-btn').addEventListener('click', () => { setDepth(2); setTab('incidents'); });
@@ -863,6 +1249,7 @@
   window.addEventListener('hashchange', () => {
     const prev = [view.state, view.lga, view.town && view.town.n]; readHash(); render(); zoomTo(false);
     const pill = $('#see-contacts'); if (pill) pill.hidden = true; const pc = $('#place-card'); if (pc) pc.hidden = true;
+    if (SM.town && (!view.town || view.town.n !== SM.town)) closeStreets();
     if (revealNext && view.lga) requestAnimationFrame(revealContacts); else { revealNext = false; const sc = $('#scope'); if (sc && sc.scrollTop) sc.scrollTop = 0; }
     if (view.state && (view.state !== prev[0] || view.lga !== prev[1] || (view.town && view.town.n) !== prev[2])) track('select_place', { state: view.state, council: view.lga || '(none)', town: view.town ? view.town.n : '(none)' });
   });
