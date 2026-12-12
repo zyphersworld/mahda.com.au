@@ -1,0 +1,259 @@
+{
+"lga": "Greater Bendigo",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against the City of Greater Bendigo's welcome guide and summer services guide, and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"what": "Find your nearest Orange Door for family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "Bendigo Health emergency department",
+"cat": "Health",
+"town": "Bendigo",
+"u": "https://bendigohealth.org.au/contactus/",
+"ph": "(03) 5454 6000",
+"what": "100 Barnard Street. Open 24 hours",
+"src": "https://bendigohealth.org.au/contactus/"
+},
+{
+"n": "Service finder (council)",
+"cat": "Council services",
+"town": null,
+"u": "https://www.bendigo.vic.gov.au/service-finder",
+"ph": "1300 002 642",
+"what": "Maternal and child health, youth, aged care and more",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Bendigo Library",
+"cat": "Libraries & learning",
+"town": "Bendigo",
+"u": "https://www.ncgrl.vic.gov.au/",
+"ph": "(03) 5449 2700",
+"what": "251 to 259 Hargreaves Street",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Eaglehawk Library",
+"cat": "Libraries & learning",
+"town": "Eaglehawk",
+"u": "https://www.ncgrl.vic.gov.au/",
+"ph": "(03) 5446 7577",
+"what": "1 Sailors Gully Road",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Kangaroo Flat Library",
+"cat": "Libraries & learning",
+"town": "Kangaroo Flat",
+"u": "https://www.ncgrl.vic.gov.au/",
+"ph": "(03) 5447 8344",
+"what": "23 Lockwood Road",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Heathcote Library",
+"cat": "Libraries & learning",
+"town": "Heathcote",
+"u": "https://www.ncgrl.vic.gov.au/",
+"ph": "(03) 5433 3734",
+"what": "125 High Street",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Landfill and recycling centres",
+"cat": "Waste & environment",
+"town": null,
+"u": "https://www.bendigo.vic.gov.au/sites/default/files/2025-12/City-Greater-Bendigo-Summer-Services-Guide-Nov-2025-2026.pdf",
+"ph": "1300 002 642",
+"what": "Eaglehawk landfill; recycling centres at Heathcote, Goornong, Eaglehawk and Strathfieldsaye. Closed on extreme and catastrophic fire days",
+"src": "https://www.bendigo.vic.gov.au/sites/default/files/2025-12/City-Greater-Bendigo-Summer-Services-Guide-Nov-2025-2026.pdf"
+},
+{
+"n": "City of Greater Bendigo",
+"cat": "Council services",
+"town": "Bendigo",
+"u": "https://www.bendigo.vic.gov.au/",
+"ph": "1300 002 642",
+"what": "Customer service weekdays",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+},
+{
+"n": "Heathcote Service Centre",
+"cat": "Council services",
+"town": "Heathcote",
+"u": "https://www.bendigo.vic.gov.au/",
+"ph": "1300 002 642",
+"what": "125 High Street. Weekdays 8:30am to 5pm, closed 12:30pm to 1:30pm",
+"src": "https://www.test-sh.bendigo.vic.gov.au/sites/default/files/2024-05/City-Greater-Bendigo-Welcome-Resource-2024.pdf"
+}
+]
+}
