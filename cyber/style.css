@@ -558,7 +558,7 @@ body.cr-full-on{overflow:hidden}
 
 /* pins: one colour per group, small dots when crowded, icons when zoomed in */
 .pin,.sm-cat{--pc:#7a8794}
-.g-shops{--pc:#2e9e6b}.g-health{--pc:#d84a5f}.g-loos{--pc:#2f86c9}.g-comm{--pc:#8a63d2}.g-eat{--pc:#d98a2b}.g-out{--pc:#5b9a3c}.g-move{--pc:#4a6fa5}
+.g-shops{--pc:#2e9e6b}.g-health{--pc:#d84a5f}.g-loos{--pc:#2f86c9}.g-comm{--pc:#8a63d2}.g-eat{--pc:#d98a2b}.g-out{--pc:#5b9a3c}.g-move{--pc:#4a6fa5}.g-learn{--pc:#a0607e}
 .pin circle{fill:var(--panel);stroke:var(--pc);stroke-width:2.5}
 .pin text{text-anchor:middle;font-size:12px;pointer-events:none}
 .pin:hover circle,.pin:focus-visible circle,.pin.hov circle{stroke-width:4}
