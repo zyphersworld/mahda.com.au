@@ -6,7 +6,9 @@
 // made up: a pin only appears if it is mapped in OpenStreetMap.
 // Councils to build are listed in COUNCILS below (Moyne Shire first).
 // Needs cyber/data/towns/<STATE>.json for town positions. Zero dependencies.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile as rawWrite, rename, mkdir } from 'node:fs/promises';
+// write to a temp file then rename, so a push mid-build never catches half a file
+const writeFile = async (u, d) => { const tmp = new URL(u.href + '.tmp'); await rawWrite(tmp, d); await rename(tmp, u); };
 
 const DIR = new URL('../data/', import.meta.url);
 const COUNCILS = (process.env.STREET_COUNCILS || 'VIC:Moyne').split(',').map(s => s.split(':'));
@@ -16,7 +18,7 @@ const K = Math.cos(26 * Math.PI / 180) * 20;
 const lonOf = x => x / K + 112.5, latOf = y => -9.5 - y / 20;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const RADIUS = { city: 3000, town: 1800, village: 1100, suburb: 1000, hamlet: 800, locality: 800 };
+const RADIUS = { city: 4500, town: 1800, village: 1100, suburb: 1000, hamlet: 800, locality: 800 };
 
 // what each mapped place becomes on the page (category, label)
 function cat(t) {
@@ -97,7 +99,10 @@ async function build(st, lga) {
   const out = new URL(`streets/${st}/${slug(lga)}/`, DIR);
   await mkdir(out, { recursive: true });
   const index = [];
+  const FORCE = process.env.STREET_FORCE === '1';
   for (const t of towns) {
+    const prev = await readFile(new URL(`${slug(t.n)}.json`, out), 'utf8').then(JSON.parse).catch(() => null);
+    if (prev && !FORCE && Date.now() - Date.parse(prev.updated) < 5 * 864e5) { index.push({ n: t.n, f: `${slug(t.n)}.json`, pins: prev.pois.length }); console.log(`${lga} ${t.n}: built ${prev.updated.slice(0, 10)}, kept`); continue; }
     const lat = latOf(t.y), lon = lonOf(t.x), r = RADIUS[t.k] || 1000;
     const mx = 111320 * Math.cos(lat * Math.PI / 180), my = 110540;
     const xy = (la, lo) => [Math.round((lo - lon) * mx), Math.round(-(la - lat) * my)];
@@ -138,6 +143,7 @@ async function build(st, lga) {
     const file = { town: t.n, lga, state: st, kind: t.k, lat: +lat.toFixed(5), lon: +lon.toFixed(5), r, source: 'OpenStreetMap contributors, ODbL', updated: new Date().toISOString(), ways, pois };
     await writeFile(new URL(`${slug(t.n)}.json`, out), JSON.stringify(file));
     index.push({ n: t.n, f: `${slug(t.n)}.json`, pins: pois.length });
+    await writeFile(new URL('index.json', out), JSON.stringify({ lga, state: st, updated: new Date().toISOString(), towns: index })); // so each town shows as soon as it lands
     console.log(`${lga} ${t.n}: ${ways.length} lines, ${pois.length} pins, ${(JSON.stringify(file).length / 1024).toFixed(0)} KB`);
     await sleep(4000);
   }
