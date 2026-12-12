@@ -79,8 +79,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <button class="more-btn" id="more-btn"><span>Show me more detail</span><i aria-hidden="true">→</i></button>
       </div>
 
-      <div class="ov-map">
-        <div class="map-head"><nav class="crumbs" id="crumbs" aria-label="Location"></nav><span class="map-hint">Tap a state, then your council</span></div>
+      <div class="ov-map" role="region" aria-labelledby="cr-title">
+        <div class="map-head"><div class="cr-row"><h2 class="cr-title" id="cr-title">Community Resources</h2><button type="button" class="cr-full" id="cr-full" aria-pressed="false" title="Open Community Resources in fullscreen"><span aria-hidden="true">⛶</span> Fullscreen</button></div><nav class="crumbs" id="crumbs" aria-label="Location"></nav><span class="map-hint">Tap a state, your council, then a town for its street map</span></div>
         <div class="map-stage">
           <svg id="map" viewBox="0 0 760 700" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Map of Australia">
             <defs>

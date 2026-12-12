@@ -1,0 +1,517 @@
+{
+"lga": "Moyne",
+"state": "VIC",
+"updated": "2026-12-12",
+"note": "Checked by hand against each organisation's own site and Moyne Shire Council pages. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings and hotline",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Moyne Shire emergencies",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Emergencies",
+"ph": "1300 656 564",
+"what": "Prepare, fire ready, floods, drought support",
+"src": "https://www.moyne.vic.gov.au/Emergencies"
+},
+{
+"n": "Burning off and fire restrictions",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Emergencies/Burning-off-and-fire-restrictions",
+"src": "https://www.moyne.vic.gov.au/Emergencies/Burning-off-and-fire-restrictions"
+},
+{
+"n": "Lifeline crisis support",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "24-hour crisis support and suicide prevention",
+"src": "https://www.lifeline.org.au/"
+},
+{
+"n": "Moyne Health Services",
+"cat": "Health",
+"town": "Port Fairy",
+"u": "https://moynehealth.vic.gov.au/",
+"ph": "(03) 5568 0100",
+"what": "Hospital, urgent care, community health, aged care",
+"src": "https://moynehealth.vic.gov.au/contact"
+},
+{
+"n": "Moyne Health urgent care",
+"cat": "Health",
+"town": "Port Fairy",
+"u": "https://moynehealth.vic.gov.au/services/urgent-care/",
+"ph": "(03) 5568 0100",
+"what": "Walk-in urgent care at the Port Fairy hospital",
+"src": "https://moynehealth.vic.gov.au/services/urgent-care/"
+},
+{
+"n": "Moyne Health, Koroit site",
+"cat": "Health",
+"town": "Koroit",
+"u": "https://moynehealth.vic.gov.au/",
+"ph": "(03) 5564 9500",
+"what": "Community health services in Koroit",
+"src": "https://moynehealth.vic.gov.au/contact"
+},
+{
+"n": "District nursing (Moyne Health)",
+"cat": "Health",
+"town": "Port Fairy",
+"u": "https://moynehealth.vic.gov.au/services/community-health-services/district-nursing/",
+"src": "https://moynehealth.vic.gov.au/services/community-health-services/district-nursing/"
+},
+{
+"n": "Allied health: physio, podiatry, OT, speech, dietitian",
+"cat": "Health",
+"town": "Port Fairy",
+"u": "https://moynehealth.vic.gov.au/services/community-health-services/",
+"src": "https://moynehealth.vic.gov.au/services/community-health-services/"
+},
+{
+"n": "Diabetes education (Moyne Health)",
+"cat": "Health",
+"town": "Port Fairy",
+"u": "https://moynehealth.vic.gov.au/services/community-health-services/diabetes-education/",
+"src": "https://moynehealth.vic.gov.au/services/community-health-services/diabetes-education/"
+},
+{
+"n": "Telehealth (Moyne Health)",
+"cat": "Health",
+"town": "Port Fairy",
+"u": "https://moynehealth.vic.gov.au/services/telehealth/",
+"src": "https://moynehealth.vic.gov.au/services/telehealth/"
+},
+{
+"n": "Terang & Mortlake Health Service, Mortlake",
+"cat": "Health",
+"town": "Mortlake",
+"u": "https://tmhs.vic.gov.au/",
+"ph": "(03) 5558 7000",
+"what": "Mortlake Community Health Centre",
+"src": "https://tmhs.vic.gov.au/"
+},
+{
+"n": "TMHS community health",
+"cat": "Health",
+"town": "Mortlake",
+"u": "https://tmhs.vic.gov.au/community-health/",
+"src": "https://tmhs.vic.gov.au/community-health/"
+},
+{
+"n": "Immunisation program",
+"cat": "Health",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Immunisation-program",
+"src": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Immunisation-program"
+},
+{
+"n": "Public health concerns and food safety",
+"cat": "Health",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Public-health/Reporting-public-health-concerns",
+"ph": "1300 656 564",
+"src": "https://www.moyne.vic.gov.au/Our-services/Public-health/Reporting-public-health-concerns"
+},
+{
+"n": "Support at home (council)",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Community-care/Support-at-Home",
+"ph": "1300 656 564",
+"src": "https://www.moyne.vic.gov.au/Our-services/Community-care/Support-at-Home"
+},
+{
+"n": "Commonwealth Home Support Program",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Community-care/Commonwealth-Home-Support-Program-CHSP",
+"src": "https://www.moyne.vic.gov.au/Our-services/Community-care/Commonwealth-Home-Support-Program-CHSP"
+},
+{
+"n": "Home and community care for younger people",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Community-care/Home-and-community-care-program-for-younger-people-HACC-–-PYP",
+"src": "https://www.moyne.vic.gov.au/Our-services/Community-care/Home-and-community-care-program-for-younger-people-HACC-–-PYP"
+},
+{
+"n": "Moyne Health aged care",
+"cat": "Aged & disability",
+"town": "Port Fairy",
+"u": "https://moynehealth.vic.gov.au/services/aged-care/",
+"ph": "(03) 5568 0100",
+"what": "Belfast House and Moyneyana House",
+"src": "https://moynehealth.vic.gov.au/services/aged-care/"
+},
+{
+"n": "Moyne Health social and group programs",
+"cat": "Aged & disability",
+"town": "Port Fairy",
+"u": "https://moynehealth.vic.gov.au/services/community-health-services/social-and-group-activity-programs/",
+"src": "https://moynehealth.vic.gov.au/services/community-health-services/social-and-group-activity-programs/"
+},
+{
+"n": "Accessible parking permits",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Accessibility/Accessible-parking-permits",
+"src": "https://www.moyne.vic.gov.au/Our-services/Accessibility/Accessible-parking-permits"
+},
+{
+"n": "Beach wheelchair",
+"cat": "Aged & disability",
+"town": "Port Fairy",
+"u": "https://www.moyne.vic.gov.au/Our-services/Accessibility/Beach-Wheelchair",
+"src": "https://www.moyne.vic.gov.au/Our-services/Accessibility/Beach-Wheelchair"
+},
+{
+"n": "Hidden Disabilities Sunflower program",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Accessibility/Hidden-Disabilities-Sunflower-program",
+"src": "https://www.moyne.vic.gov.au/Our-services/Accessibility/Hidden-Disabilities-Sunflower-program"
+},
+{
+"n": "Maternal and child health",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Maternal-and-child-health-service",
+"ph": "1300 656 564",
+"src": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Maternal-and-child-health-service"
+},
+{
+"n": "Kindergartens",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Kindergartens",
+"src": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Kindergartens"
+},
+{
+"n": "Child care",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Child-Care",
+"src": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Child-Care"
+},
+{
+"n": "Supported playgroups",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Supported-playgroups",
+"src": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Supported-playgroups"
+},
+{
+"n": "Hawkesdale and District Family Services Centre",
+"cat": "Families & children",
+"town": "Hawkesdale",
+"u": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Our-Centres/Hawkesdale-and-District-Family-Services-Centre",
+"src": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Our-Centres/Hawkesdale-and-District-Family-Services-Centre"
+},
+{
+"n": "Sleep and settling program",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Maternal-and-child-health-service/Sleep-and-Settling-program",
+"src": "https://www.moyne.vic.gov.au/Our-services/Early-Years/Maternal-and-child-health-service/Sleep-and-Settling-program"
+},
+{
+"n": "Youth programs and events",
+"cat": "Youth",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-community/Youth/Whats-on",
+"src": "https://www.moyne.vic.gov.au/Our-community/Youth/Whats-on"
+},
+{
+"n": "Moyne and Warrnambool Youth Advisory Board",
+"cat": "Youth",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-community/Youth/Youth-Advisory-Board",
+"src": "https://www.moyne.vic.gov.au/Our-community/Youth/Youth-Advisory-Board"
+},
+{
+"n": "Youth-led grant",
+"cat": "Youth",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-community/Youth/Youth-led-grant",
+"src": "https://www.moyne.vic.gov.au/Our-community/Youth/Youth-led-grant"
+},
+{
+"n": "Koroit Library",
+"cat": "Libraries & learning",
+"town": "Koroit",
+"u": "https://www.cmlibraries.com.au/Branches",
+"ph": "(03) 5565 8230",
+"src": "https://www.moyne.vic.gov.au/Our-services/Libraries"
+},
+{
+"n": "Mortlake Library",
+"cat": "Libraries & learning",
+"town": "Mortlake",
+"u": "https://www.cmlibraries.com.au/Branches",
+"ph": "(03) 5599 2410",
+"src": "https://www.moyne.vic.gov.au/Our-services/Libraries"
+},
+{
+"n": "Port Fairy Library",
+"cat": "Libraries & learning",
+"town": "Port Fairy",
+"u": "https://www.cmlibraries.com.au/Branches/PortFairyLibrary",
+"ph": "(03) 5568 2248",
+"src": "https://www.moyne.vic.gov.au/Our-services/Libraries"
+},
+{
+"n": "Port Fairy Community House",
+"cat": "Community houses",
+"town": "Port Fairy",
+"u": "https://www.portfairycommunityhouse.com.au/",
+"ph": "(03) 5568 2681",
+"what": "Courses, workshops, social groups and support",
+"src": "https://www.moyne.vic.gov.au/Our-community/Community-Directory/Port-Fairy-Community-House"
+},
+{
+"n": "Which bin, which day",
+"cat": "Waste & environment",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/My-kerbside-bins/Kerbside-collection-dates",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/My-kerbside-bins/Kerbside-collection-dates"
+},
+{
+"n": "Waste facilities (tips) and hours",
+"cat": "Waste & environment",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips",
+"ph": "1300 656 564",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips"
+},
+{
+"n": "Caramut waste facility",
+"cat": "Waste & environment",
+"town": "Caramut",
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips"
+},
+{
+"n": "Hawkesdale waste facility",
+"cat": "Waste & environment",
+"town": "Hawkesdale",
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips"
+},
+{
+"n": "Killarney (Crossley) waste facility",
+"cat": "Waste & environment",
+"town": "Koroit",
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips"
+},
+{
+"n": "Macarthur waste facility",
+"cat": "Waste & environment",
+"town": "Macarthur",
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips"
+},
+{
+"n": "Mortlake waste facility",
+"cat": "Waste & environment",
+"town": "Mortlake",
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips"
+},
+{
+"n": "Peterborough waste facility",
+"cat": "Waste & environment",
+"town": "Peterborough",
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips"
+},
+{
+"n": "Woolsthorpe waste facility",
+"cat": "Waste & environment",
+"town": "Woolsthorpe",
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips"
+},
+{
+"n": "Woorndoo waste facility",
+"cat": "Waste & environment",
+"town": "Woorndoo",
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Waste-facilities-tips"
+},
+{
+"n": "Special items and hard waste",
+"cat": "Waste & environment",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Special-items-and-materials",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Special-items-and-materials"
+},
+{
+"n": "Report a bin or waste problem",
+"cat": "Waste & environment",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Report-a-problem",
+"src": "https://www.moyne.vic.gov.au/Your-property/Waste-and-recycling/Report-a-problem"
+},
+{
+"n": "Griffiths Island",
+"cat": "Waste & environment",
+"town": "Port Fairy",
+"u": "https://www.moyne.vic.gov.au/Our-community/Environment/Griffiths-Island-Port-Fairy",
+"src": "https://www.moyne.vic.gov.au/Our-community/Environment/Griffiths-Island-Port-Fairy"
+},
+{
+"n": "Report a roadside weed",
+"cat": "Waste & environment",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-community/Environment/Report-a-roadside-weed",
+"src": "https://www.moyne.vic.gov.au/Our-community/Environment/Report-a-roadside-weed"
+},
+{
+"n": "Macarthur Swimming Pool",
+"cat": "Recreation",
+"town": "Macarthur",
+"u": "https://www.moyne.vic.gov.au/Our-services/Swimming-pools/Macarthur-Swimming-Pool",
+"src": "https://www.moyne.vic.gov.au/Our-services/Swimming-pools/Macarthur-Swimming-Pool"
+},
+{
+"n": "Mortlake Swimming Pool",
+"cat": "Recreation",
+"town": "Mortlake",
+"u": "https://www.moyne.vic.gov.au/Our-services/Swimming-pools/Mortlake-Swimming-Pool",
+"src": "https://www.moyne.vic.gov.au/Our-services/Swimming-pools/Mortlake-Swimming-Pool"
+},
+{
+"n": "Hawkesdale Swimming Pool",
+"cat": "Recreation",
+"town": "Hawkesdale",
+"u": "https://www.moyne.vic.gov.au/Our-services/Swimming-pools/Hawkesdale-Swimming-Pool",
+"src": "https://www.moyne.vic.gov.au/Our-services/Swimming-pools/Hawkesdale-Swimming-Pool"
+},
+{
+"n": "Where can I walk my dog?",
+"cat": "Recreation",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Animals/Where-can-I-walk-my-dog",
+"src": "https://www.moyne.vic.gov.au/Our-services/Animals/Where-can-I-walk-my-dog"
+},
+{
+"n": "Venues and halls for hire",
+"cat": "Recreation",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Councils-assets/Venues-for-hire",
+"src": "https://www.moyne.vic.gov.au/Our-services/Councils-assets/Venues-for-hire"
+},
+{
+"n": "Caravan parks",
+"cat": "Recreation",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Tourism-and-visitor-services/Caravan-Parks",
+"src": "https://www.moyne.vic.gov.au/Our-services/Tourism-and-visitor-services/Caravan-Parks"
+},
+{
+"n": "Port Fairy and Region Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Port Fairy",
+"u": "https://www.portfairyaustralia.com.au/visitor-information-centre/",
+"ph": "1300 656 564",
+"what": "Bookings, bike and wheelchair hire, free Wi-Fi",
+"src": "https://www.moyne.vic.gov.au/Our-services/Tourism-and-visitor-services/Visitor-Information-Services"
+},
+{
+"n": "Moyne Shire Council",
+"cat": "Council services",
+"town": "Port Fairy",
+"u": "https://www.moyne.vic.gov.au/",
+"ph": "1300 656 564",
+"what": "All council services",
+"src": "https://www.moyne.vic.gov.au/"
+},
+{
+"n": "Make a payment",
+"cat": "Council services",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Make-a-payment",
+"src": "https://www.moyne.vic.gov.au/Our-services/Make-a-payment"
+},
+{
+"n": "Animal registration and lost animals",
+"cat": "Council services",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Animals",
+"src": "https://www.moyne.vic.gov.au/Our-services/Animals"
+},
+{
+"n": "Roads: report a problem",
+"cat": "Council services",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Councils-assets/Roads/Let-us-know",
+"src": "https://www.moyne.vic.gov.au/Our-services/Councils-assets/Roads/Let-us-know"
+},
+{
+"n": "Community grants",
+"cat": "Council services",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-community/Grants",
+"src": "https://www.moyne.vic.gov.au/Our-community/Grants"
+},
+{
+"n": "Volunteering with council",
+"cat": "Council services",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-community/Volunteering-with-council",
+"src": "https://www.moyne.vic.gov.au/Our-community/Volunteering-with-council"
+},
+{
+"n": "Events and permits",
+"cat": "Council services",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-community/Events",
+"src": "https://www.moyne.vic.gov.au/Our-community/Events"
+},
+{
+"n": "Concession cards",
+"cat": "Council services",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-services/Accessibility/Concession-Cards",
+"src": "https://www.moyne.vic.gov.au/Our-services/Accessibility/Concession-Cards"
+},
+{
+"n": "Community directory (all groups)",
+"cat": "Council services",
+"town": null,
+"u": "https://www.moyne.vic.gov.au/Our-community/Community-Directory",
+"src": "https://www.moyne.vic.gov.au/Our-community/Community-Directory"
+}
+]
+}
