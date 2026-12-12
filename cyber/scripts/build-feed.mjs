@@ -160,20 +160,29 @@ async function main() {
 
   const status = [];
   let fresh = [];
-  // all sources at once, so one slow site doesn't hold up the 2-minute loop
-  const results = await Promise.all(SOURCES.map(async src => {
-    try {
-      const res = await fetch(src.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; AustralianCyberWatch/1.0; +https://mahda.com.au/cyber/)', accept: src.json ? 'application/json' : '*/*' }, signal: AbortSignal.timeout(20000) });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      let items = src.json ? parseJSON(await res.json(), src) : parse(await res.text(), src);
-      if (src.need) items = items.filter(x => CYBER_RX.test(x.t + ' ' + x.d) && (src.need !== 'cyber+au' || AU_RX.test(x.t + ' ' + x.d)));
-      return { st: { name: src.name, ok: true, count: items.length, kind: src.kind || 'news' }, items };
-    } catch (e) {
-      return { st: { name: src.name, ok: false, error: String(e.message || e).slice(0, 80), kind: src.kind || 'news' }, items: [] };
+  // Different sites are asked at the same time, so one slow site doesn't hold up
+  // the 2-minute loop; feeds on the same site are asked one after another, with
+  // one retry, because some sites (YouTube, cyber.gov.au) refuse bursts.
+  const one = async src => {
+    let last;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(src.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; AustralianCyberWatch/1.0; +https://mahda.com.au/cyber/)', accept: src.json ? 'application/json' : '*/*' }, signal: AbortSignal.timeout(src.official ? 40000 : 25000) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        let items = src.json ? parseJSON(await res.json(), src) : parse(await res.text(), src);
+        if (src.need) items = items.filter(x => CYBER_RX.test(x.t + ' ' + x.d) && (src.need !== 'cyber+au' || AU_RX.test(x.t + ' ' + x.d)));
+        return { st: { name: src.name, ok: true, count: items.length, kind: src.kind || 'news' }, items };
+      } catch (e) { last = e; await new Promise(r => setTimeout(r, 1500)); }
     }
-  }));
+    return { st: { name: src.name, ok: false, error: String(last.message || last).slice(0, 80), kind: src.kind || 'news' }, items: [] };
+  };
+  const byHost = new Map();
+  for (const src of SOURCES) { const h = new URL(src.url).host; if (!byHost.has(h)) byHost.set(h, []); byHost.get(h).push({ ...src, official: src.kind === 'official' }); }
+  const done = new Map();
+  await Promise.all([...byHost.values()].map(async list => { for (const src of list) { done.set(src.name, await one(src)); await new Promise(r => setTimeout(r, 400)); } }));
+  const results = SOURCES.map(src => done.get(src.name));
   for (const r of results) { status.push(r.st); fresh.push(...r.items); }
-  for (const r of results) if (!r.st.ok || /Tracker|24 hours|ASX|DataBreaches|Record|Bleeping/.test(r.st.name)) console.log(r.st.ok ? 'ok ' : 'FAIL', r.st.name, r.st.ok ? r.st.count : r.st.error);
+  for (const r of results) console.log(r.st.ok ? 'ok ' : 'FAIL', r.st.name, r.st.ok ? r.st.count : r.st.error);
 
   const now = Date.now();
   const tagIt = x => {
