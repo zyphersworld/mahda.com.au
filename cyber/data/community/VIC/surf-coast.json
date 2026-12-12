@@ -1,0 +1,433 @@
+{
+"lga": "Surf Coast",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Surf Coast Shire Council pages, including its Get Help list. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.surfcoast.vic.gov.au/contact-us",
+"ph": "(03) 5261 0600",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.surfcoast.vic.gov.au/contact-us"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door Barwon",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.orangedoor.vic.gov.au/",
+"ph": "1800 312 820",
+"what": "Family violence and family wellbeing support",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Sexual Assault and Family Violence Centre",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.safvcentre.org.au/",
+"ph": "(03) 5222 4318",
+"what": "Support after sexual assault and family violence",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Barwon Early Parenting Centre",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.barwonhealth.org.au/service/barwon-early-parenting-centre/",
+"ph": "(03) 4215 5920",
+"what": "Day stay and residential parenting support",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Child and family health (council)",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.surfcoast.vic.gov.au/Community/Families-and-children/Child-and-family-health-and-parenting",
+"ph": "(03) 5261 0600",
+"what": "Maternal and child health and parenting",
+"src": "https://www.surfcoast.vic.gov.au/contact-us"
+},
+{
+"n": "Barwon Health mental health, drugs and alcohol",
+"cat": "Health",
+"town": null,
+"u": "https://mhdas.barwonhealth.org.au/",
+"ph": "1300 094 187",
+"what": "24-hour mental health and drug and alcohol help",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Mental Health and Wellbeing Local, Geelong",
+"cat": "Health",
+"town": null,
+"u": "https://mhdas.barwonhealth.org.au/get-help/finding-help-and-support/mental-health-wellbeing-local-services/",
+"ph": "1800 573 151",
+"what": "Drop-in hub at 181 Moorabool Street, Geelong",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Great Ocean Road Health",
+"cat": "Health",
+"town": null,
+"u": "https://www.surfcoast.vic.gov.au/Community/Get-Help",
+"ph": "(03) 5237 8500",
+"what": "Health and home support along the coast",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "headspace Armstrong Creek",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/headspace-centres/armstrong-creek/",
+"ph": "(03) 5222 6690",
+"what": "Mental health for ages 12 to 25",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Surf Coast Youth (council)",
+"cat": "Youth",
+"town": null,
+"u": "https://www.surfcoast.vic.gov.au/Community/Surf-Coast-Youth",
+"ph": "(03) 5261 0600",
+"what": "Council youth programs",
+"src": "https://www.surfcoast.vic.gov.au/contact-us"
+},
+{
+"n": "Positive Ageing (council)",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.surfcoast.vic.gov.au/Community/Positive-Ageing",
+"ph": "(03) 5261 0600",
+"what": "Support and activities for older people",
+"src": "https://www.surfcoast.vic.gov.au/contact-us"
+},
+{
+"n": "Rights Information and Advocacy Centre",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://riac.org.au/",
+"ph": "(03) 5222 5499",
+"what": "Disability advocacy",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Barwon Community Legal Service",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://barwoncommunitylegal.org.au/",
+"ph": "1300 430 599",
+"what": "Free legal help, including rental stress",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "SalvoConnect Barwon",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.salvoconnect.com.au/",
+"ph": "(03) 5223 5400",
+"what": "Housing help for people without a home",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Salvation Army emergency relief",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.salvationarmy.org.au/need-help/financial-assistance/",
+"ph": "(03) 5223 9200",
+"what": "Financial help",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "CatholicCare emergency relief",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.catholiccarevic.org.au/",
+"ph": "1800 223 650",
+"what": "Emergency relief",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Foodlink Anglesea",
+"cat": "Food & emergency relief",
+"town": "Anglesea",
+"u": "https://www.surfcoast.vic.gov.au/Community/Get-Help",
+"ph": "(03) 5263 2116",
+"what": "Food relief at Anglesea Community House",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Lorne Community Connect",
+"cat": "Food & emergency relief",
+"town": "Lorne",
+"u": "https://www.surfcoast.vic.gov.au/Community/Get-Help",
+"ph": "(03) 5289 1089",
+"what": "Food relief",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Rural Financial Counselling Service",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://wswrcs.com.au/",
+"ph": "1300 735 578",
+"what": "Free financial counselling for farmers and small businesses",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Winchelsea Community House",
+"cat": "Community houses",
+"town": "Winchelsea",
+"u": "https://www.surfcoast.vic.gov.au/Experience/Libraries",
+"ph": "(03) 5267 2028",
+"what": "28 Hesse Street. Includes a toy library",
+"src": "https://www.surfcoast.vic.gov.au/Experience/Libraries"
+},
+{
+"n": "Lorne Community House",
+"cat": "Community houses",
+"town": "Lorne",
+"u": "https://www.surfcoast.vic.gov.au/Experience/Libraries",
+"ph": "(03) 5289 4383",
+"what": "16 Mountjoy Parade. Includes a toy library",
+"src": "https://www.surfcoast.vic.gov.au/Experience/Libraries"
+},
+{
+"n": "Torquay Library",
+"cat": "Libraries & learning",
+"town": "Torquay",
+"u": "https://www.surfcoast.vic.gov.au/Experience/Libraries",
+"ph": "(03) 4201 0667",
+"what": "Surf City Plaza, Beach Road. Weekdays 10am to 5:30pm, Sat 10am to 1pm, Sun 1:30pm to 4pm",
+"src": "https://www.surfcoast.vic.gov.au/Experience/Libraries"
+},
+{
+"n": "Mobile library",
+"cat": "Libraries & learning",
+"town": null,
+"u": "https://www.grlc.vic.gov.au/locate/mobile-libraries",
+"what": "Visits Surf Coast towns. See the timetable",
+"src": "https://www.surfcoast.vic.gov.au/Experience/Libraries"
+},
+{
+"n": "Anglesea Transfer Station and Landfill",
+"cat": "Waste & environment",
+"town": "Anglesea",
+"u": "https://www.surfcoast.vic.gov.au/Property/Waste-and-recycling/Transfer-Stations-and-Anglesea-Landfill/Anglesea-Transfer-Station-and-Landfill",
+"what": "See the page for hours",
+"src": "https://surfcoast.vic.gov.au/Property/Waste-and-recycling/Disposal-sites"
+},
+{
+"n": "Lorne Transfer Station",
+"cat": "Waste & environment",
+"town": "Lorne",
+"u": "https://www.surfcoast.vic.gov.au/Property/Waste-and-recycling/Transfer-Stations-and-Anglesea-Landfill/Lorne-Transfer-Station",
+"what": "See the page for hours",
+"src": "https://surfcoast.vic.gov.au/Property/Waste-and-recycling/Disposal-sites"
+},
+{
+"n": "Winchelsea Transfer Station",
+"cat": "Waste & environment",
+"town": "Winchelsea",
+"u": "https://www.surfcoast.vic.gov.au/Property/Waste-and-recycling/Transfer-Stations-and-Anglesea-Landfill/Winchelsea-Transfer-Station",
+"what": "See the page for hours",
+"src": "https://surfcoast.vic.gov.au/Property/Waste-and-recycling/Disposal-sites"
+},
+{
+"n": "Torquay residential waste drop-off",
+"cat": "Waste & environment",
+"town": "Torquay",
+"u": "https://www.surfcoast.vic.gov.au/Property/Waste-and-recycling/Transfer-Stations-and-Anglesea-Landfill/Torquay-residential-waste-drop-off",
+"what": "See the page for hours",
+"src": "https://surfcoast.vic.gov.au/Property/Waste-and-recycling/Disposal-sites"
+},
+{
+"n": "Torquay Visitor Centre",
+"cat": "Visitor info",
+"town": "Torquay",
+"u": "https://surfcoast.vic.gov.au/About-us/Contact-Us/Office-details",
+"ph": "1300 614 219",
+"src": "https://surfcoast.vic.gov.au/About-us/Contact-Us/Office-details"
+},
+{
+"n": "Lorne Visitor Centre",
+"cat": "Visitor info",
+"town": "Lorne",
+"u": "https://surfcoast.vic.gov.au/About-us/Contact-Us/Office-details",
+"ph": "1300 891 152",
+"src": "https://surfcoast.vic.gov.au/About-us/Contact-Us/Office-details"
+},
+{
+"n": "Surf Coast Shire Council",
+"cat": "Council services",
+"town": "Torquay",
+"u": "https://surfcoast.vic.gov.au/About-us/Contact-Us/Office-details",
+"ph": "(03) 5261 0600",
+"what": "1 Merrijig Drive. Weekdays 8:30am to 5pm. Also 1300 610 600",
+"src": "https://surfcoast.vic.gov.au/About-us/Contact-Us/Office-details"
+}
+]
+}
