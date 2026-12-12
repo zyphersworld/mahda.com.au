@@ -1,0 +1,267 @@
+{
+"lga": "Hindmarsh",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Hindmarsh Shire Council pages and Healthdirect. Organisations only; after-hours mobile numbers are on the council page.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council",
+"what": "Urgent local laws, roads, drains and trees. Numbers are on the council page",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council",
+"ph": null
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"what": "Find your nearest Orange Door for family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "West Wimmera Health Service, Nhill",
+"cat": "Health",
+"town": "Nhill",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/nhill-3418-vic/west-wimmera-health-service-nhill-campus/emergency-department-service/a93e3754-a782-7817-e6ce-b1256deccab6",
+"ph": "(03) 5391 4222",
+"what": "43 to 51 Nelson Street. Urgent care",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/nhill-3418-vic/west-wimmera-health-service-nhill-campus/emergency-department-service/a93e3754-a782-7817-e6ce-b1256deccab6"
+},
+{
+"n": "West Wimmera Health Service, Jeparit",
+"cat": "Health",
+"town": "Jeparit",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/jeparit-3423-vic/west-wimmera-health-service-jeparit-campus/hospitals/e47ba0f5-a01e-e0cd-27c8-cf69c4ca8767",
+"ph": "(03) 5396 5500",
+"what": "2 Charles Street",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/jeparit-3423-vic/west-wimmera-health-service-jeparit-campus/hospitals/e47ba0f5-a01e-e0cd-27c8-cf69c4ca8767"
+},
+{
+"n": "Youth and early years (council)",
+"cat": "Youth",
+"town": null,
+"u": "https://www.hindmarsh.vic.gov.au/Community/Youth-and-Early-Years",
+"ph": "(03) 5391 4444",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Nhill Library",
+"cat": "Libraries & learning",
+"town": "Nhill",
+"u": "https://www.hindmarsh.vic.gov.au/Community/Libraries",
+"ph": "(03) 5391 4449",
+"what": "5 Clarence Street. Tue, Wed and Fri 2pm to 5pm, Thu 9am to noon and 2pm to 5pm",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Dimboola Library and Customer Service Centre",
+"cat": "Libraries & learning",
+"town": "Dimboola",
+"u": "https://www.hindmarsh.vic.gov.au/Community/Libraries",
+"ph": "(03) 5391 4452",
+"what": "101 Lloyd Street. Tue to Fri 9am to noon and 2pm to 5pm",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Jeparit Library and Customer Service Centre",
+"cat": "Libraries & learning",
+"town": "Jeparit",
+"u": "https://www.hindmarsh.vic.gov.au/Community/Libraries",
+"ph": "(03) 5391 4450",
+"what": "10 Roy Street. Mon 9am to noon and 1pm to 5pm, Wed 9am to noon",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Rainbow Library and Customer Service Centre",
+"cat": "Libraries & learning",
+"town": "Rainbow",
+"u": "https://www.hindmarsh.vic.gov.au/Community/Libraries",
+"ph": "(03) 5391 4451",
+"what": "49 Federal Street. Wed 2pm to 5pm, Fri 9am to noon and 1pm to 5pm",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Transfer stations (council)",
+"cat": "Waste & environment",
+"town": null,
+"u": "https://www.hindmarsh.vic.gov.au/Residents/Rubbish-and-Recycling/Transfer-Station-Hours-and-Fees",
+"ph": "(03) 5391 4444",
+"what": "Nhill, Dimboola, Jeparit and Rainbow. 9am to noon on total fire ban days, closed on catastrophic days",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Hindmarsh Shire Council",
+"cat": "Council services",
+"town": "Nhill",
+"u": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council",
+"ph": "(03) 5391 4444",
+"what": "92 Nelson Street. Weekdays 9am to 5pm",
+"src": "https://www.hindmarsh.vic.gov.au/Contact-Us/Contact-Council"
+}
+]
+}
