@@ -1047,7 +1047,7 @@
     supermarket: ['🛒', 'Supermarkets', 1], 'food-shop': ['🥖', 'Food shops', 1], fuel: ['⛽', 'Fuel', 1], charging: ['🔌', 'EV charging', 1],
     atm: ['🏧', 'ATMs and banks', 1], toilets: ['🚻', 'Toilets', 1], pharmacy: ['💊', 'Pharmacies', 1], health: ['🩺', 'Doctors and hospital', 1],
     post: ['📮', 'Post office', 1], emergency: ['🚓', 'Police, fire, ambulance', 1], defib: ['❤️', 'Defibrillators', 1], library: ['📚', 'Library', 1],
-    community: ['🏛️', 'Community halls', 1], info: ['ℹ️', 'Visitor info', 1], water: ['🚰', 'Drinking water', 1], playground: ['🛝', 'Playgrounds', 1],
+    community: ['🏛️', 'Community halls', 1], info: ['ℹ️', 'Visitor info', 1], water: ['🚰', 'Drinking water', 0], playground: ['🛝', 'Playgrounds', 0],
     eat: ['☕', 'Cafés, food and pubs', 0], picnic: ['🧺', 'BBQ and picnic', 0], transport: ['🚌', 'Bus and train', 0], school: ['🏫', 'Schools and kinder', 0],
     stay: ['🛏️', 'Places to stay', 0], park: ['🌳', 'Parks', 0], sport: ['🏊', 'Sport and pools', 0], worship: ['⛪', 'Churches', 0], shop: ['🛍️', 'Other shops', 0],
   };
@@ -1315,7 +1315,8 @@
     const pts = new Map(); let moved = 0, last = null, pinch = null;
     const toMap = (cx, cy) => { const r = svg.getBoundingClientRect(), u = smUnit(), v = SM.vb; return [v[0] + (cx - r.left - (r.width - v[2] / u) / 2) * u, v[1] + (cy - r.top - (r.height - v[3] / u) / 2) * u]; };
     svg.addEventListener('wheel', e => { if (!SM.vb) return; e.preventDefault(); const [x, y] = toMap(e.clientX, e.clientY); smZoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, x, y); }, { passive: false });
-    svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } try { svg.setPointerCapture(e.pointerId); } catch {} });
+    let downPin = null;
+    svg.addEventListener('pointerdown', e => { downPin = e.target.closest && e.target.closest('[data-pin]'); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } try { svg.setPointerCapture(e.pointerId); } catch {} });
     svg.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId) || !SM.vb) return;
       pts.set(e.pointerId, [e.clientX, e.clientY]);
@@ -1325,7 +1326,7 @@
     });
     const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) last = [...pts.values()][0]; };
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-    svg.addEventListener('click', e => { if (moved > 6) return; const g = e.target.closest('[data-pin]'); if (g) smShowPin(+g.dataset.pin); else smHideCard(); });
+    svg.addEventListener('click', e => { if (moved > 6) return; const g = e.target.closest('[data-pin]') || downPin; downPin = null; if (g) smShowPin(+g.dataset.pin); else smHideCard(); });
     svg.addEventListener('keydown', e => { const g = e.target.closest('[data-pin]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); smShowPin(+g.dataset.pin); } });
     window.addEventListener('resize', () => { if (SM.vb && !$('#streets').hidden) smApply(); });
   }
