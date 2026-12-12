@@ -1,0 +1,50 @@
+name: Build cyber watch street maps
+
+# Builds line-drawn street maps with community pins (supermarkets, fuel, ATMs,
+# toilets and more) for towns, from OpenStreetMap through Overpass (ODbL).
+# Output: cyber/data/streets/<STATE>/<council>/<town>.json
+
+on:
+  schedule:
+    - cron: '37 5 * * 0'   # weekly, Sunday
+  workflow_dispatch:
+    inputs:
+      councils:
+        description: 'STATE:Council list, comma separated'
+        required: false
+        default: 'VIC:Moyne'
+  push:
+    branches: [ main ]
+    paths:
+      - 'cyber/scripts/build-streets.mjs'
+      - '.github/workflows/cyber-streets.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cyber-streets
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Street maps
+        env:
+          STREET_COUNCILS: ${{ github.event.inputs.councils || 'VIC:Moyne' }}
+        run: node cyber/scripts/build-streets.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name  "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          if [ -d cyber/data/streets ]; then git add cyber/data/streets; fi
+          if git diff --staged --quiet; then echo "No changes."; else
+            git commit -m "chore: refresh street maps"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          fi
