@@ -1,0 +1,177 @@
+{
+"lga": "Tatiara",
+"state": "SA",
+"updated": "2026-12-13",
+"note": "Checked by hand against SA Community and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.sa.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.sa.gov.au/"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://sacommunity.org/org/197057"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://sacommunity.org/org/197057"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://sacommunity.org/org/197057"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://sacommunity.org/org/197057"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://sacommunity.org/org/197057"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://sacommunity.org/org/197057"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://sacommunity.org/org/197057"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Bordertown Memorial Hospital",
+"cat": "Health",
+"town": "Bordertown",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/bordertown-5268-sa/bordertown-memorial-hospital/emergency-department-service/53abf7b0-102b-1709-942b-3164c6e4197a",
+"ph": "(08) 8752 9000",
+"what": "23 South Terrace. Emergency, 24 hours",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/bordertown-5268-sa/bordertown-memorial-hospital/emergency-department-service/53abf7b0-102b-1709-942b-3164c6e4197a"
+},
+{
+"n": "Keith and District Hospital",
+"cat": "Health",
+"town": "Keith",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/keith-5267-sa/keith-and-district-hospital/hospitals/874911f3-b4fc-00f6-5f19-1b1cc6f9ce07",
+"ph": "(08) 8755 1555",
+"what": "35 Hill Avenue",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/keith-5267-sa/keith-and-district-hospital/hospitals/874911f3-b4fc-00f6-5f19-1b1cc6f9ce07"
+},
+{
+"n": "Bordertown Public Library",
+"cat": "Libraries & learning",
+"town": "Bordertown",
+"u": "https://sacommunity.org/org/194864",
+"ph": "(08) 8752 1473",
+"what": "55 Woolshed Street. Weekdays 9:30am to 5:30pm, Sat 9:30am to 11:30am",
+"src": "https://sacommunity.org/org/194864"
+},
+{
+"n": "Bordertown Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Bordertown",
+"u": "https://sacommunity.org/org/195822",
+"src": "https://sacommunity.org/org/195822"
+},
+{
+"n": "Tatiara District Council",
+"cat": "Council services",
+"town": "Bordertown",
+"u": "https://www.tatiara.sa.gov.au/",
+"ph": "(08) 8752 1044",
+"what": "43 Woolshed Street. Weekdays 8:30am to 5pm",
+"src": "https://sacommunity.org/org/197057"
+},
+{
+"n": "Council office, Keith",
+"cat": "Council services",
+"town": "Keith",
+"u": "https://www.tatiara.sa.gov.au/",
+"ph": "(08) 8755 3347",
+"what": "34 Hender Street. Weekdays 9am to 4:30pm",
+"src": "https://sacommunity.org/org/197057"
+}
+]
+}
