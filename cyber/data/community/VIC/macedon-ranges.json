@@ -1,0 +1,307 @@
+{
+"lga": "Macedon Ranges",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Macedon Ranges Shire Council pages and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us",
+"ph": "(03) 5422 0333",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"what": "Find your nearest Orange Door for family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "Kyneton Health (Central Highlands Rural Health)",
+"cat": "Health",
+"town": "Kyneton",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/kyneton-3444-vic/central-highlands-rural-health-kyneton-health/emergency-department-service/8bc7f80d-d66f-92ce-565d-f3146662c924",
+"ph": "(03) 5422 9900",
+"what": "7 to 25 Caroline Chisholm Drive. Urgent care",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/kyneton-3444-vic/central-highlands-rural-health-kyneton-health/emergency-department-service/8bc7f80d-d66f-92ce-565d-f3146662c924"
+},
+{
+"n": "Emergency and support services (council)",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.mrsc.vic.gov.au/Live-Work/Fire-flood-storms/Emergency-and-support-services",
+"what": "Council's list of emergency and support services",
+"src": "https://www.mrsc.vic.gov.au/Live-Work/Fire-flood-storms/Emergency-and-support-services"
+},
+{
+"n": "Maternal and child health (council)",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.mrsc.vic.gov.au/Live-Work/Children/Maternal-Child-Health",
+"ph": "(03) 5422 0333",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Youth services (council)",
+"cat": "Youth",
+"town": null,
+"u": "https://www.mrsc.vic.gov.au/Live-Work/Youth",
+"ph": "(03) 5422 0333",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Older people (council)",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.mrsc.vic.gov.au/Live-Work/Older-People",
+"ph": "(03) 5422 0333",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Gisborne Library",
+"cat": "Libraries & learning",
+"town": "Gisborne",
+"u": "https://mrsc.vic.gov.au/See-Do/Our-Facilities/Find-A-Venue/Gisborne-Library",
+"ph": "(03) 5428 3962",
+"what": "8 Hamilton Street",
+"src": "https://mrsc.vic.gov.au/See-Do/Our-Facilities/Find-A-Venue/Gisborne-Library"
+},
+{
+"n": "Kyneton, Romsey and Woodend libraries",
+"cat": "Libraries & learning",
+"town": null,
+"u": "https://www.mrsc.vic.gov.au/See-Do/Community-Facilities/Libraries",
+"what": "Run by Goldfields Libraries. Romsey library is in the Romsey Hub",
+"src": "https://www.mrsc.vic.gov.au/See-Do/Community-Facilities/Libraries"
+},
+{
+"n": "Woodend Library",
+"cat": "Libraries & learning",
+"town": "Woodend",
+"u": "https://www.ncgrl.vic.gov.au/libraries/woodend-library/",
+"what": "In the Woodend Community Centre",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Kyneton Resource Recovery Facility",
+"cat": "Waste & environment",
+"town": "Kyneton",
+"u": "https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities/Resource-Recovery-Facility-Locations-and-Hours",
+"ph": "(03) 5422 3661",
+"what": "140 Redesdale Road. Wed, Fri, Sat and Sun 10am to 4pm",
+"src": "https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities/Resource-Recovery-Facility-Locations-and-Hours"
+},
+{
+"n": "Romsey Resource Recovery Facility",
+"cat": "Waste & environment",
+"town": "Romsey",
+"u": "https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities/Resource-Recovery-Facility-Locations-and-Hours",
+"ph": "(03) 5429 3608",
+"what": "21 Johnston Court. Tue, Fri, Sat and Sun 10am to 4pm",
+"src": "https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities/Resource-Recovery-Facility-Locations-and-Hours"
+},
+{
+"n": "Woodend Resource Recovery Facility",
+"cat": "Waste & environment",
+"town": "Woodend",
+"u": "https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities/Resource-Recovery-Facility-Locations-and-Hours",
+"ph": "(03) 5427 4195",
+"what": "149 Quarry Road. Daily 10am to 4pm except Tuesday",
+"src": "https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities/Resource-Recovery-Facility-Locations-and-Hours"
+},
+{
+"n": "Gisborne Administration Centre",
+"cat": "Council services",
+"town": "Gisborne",
+"u": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us",
+"ph": "(03) 5422 0333",
+"what": "40 Robertson Street. Weekdays 8:30am to 5pm",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Kyneton Administration Centre",
+"cat": "Council services",
+"town": "Kyneton",
+"u": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us",
+"ph": "(03) 5422 0333",
+"what": "129 Mollison Street. Weekdays 8:30am to 5pm",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+},
+{
+"n": "Romsey Hub",
+"cat": "Council services",
+"town": "Romsey",
+"u": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us",
+"ph": "(03) 5422 0333",
+"what": "96 to 100 Main Street. Weekdays 9:30am to 5pm",
+"src": "https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us"
+}
+]
+}
