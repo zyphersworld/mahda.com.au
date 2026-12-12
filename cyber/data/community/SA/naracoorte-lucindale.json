@@ -1,0 +1,247 @@
+{
+"lga": "Naracoorte Lucindale",
+"state": "SA",
+"updated": "2026-12-13",
+"note": "Checked by hand against Naracoorte Lucindale Council's 2024 welcome pack and SA Community. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.sa.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.sa.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "(08) 8760 1100",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Naracoorte Hospital and Community Health Centre",
+"cat": "Health",
+"town": "Naracoorte",
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "(08) 8762 8100",
+"what": "Hospital and community health",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Naracoorte Community Health",
+"cat": "Health",
+"town": "Naracoorte",
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "(08) 8762 8160",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Lucindale Community Health",
+"cat": "Health",
+"town": "Lucindale",
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "(08) 8766 2656",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Child and Youth Health",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "1300 364 100",
+"what": "Parenting and child health advice",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Alcohol and Drug Information Service",
+"cat": "Health",
+"town": null,
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "1300 131 340",
+"what": "Information and support",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Police assistance line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "13 14 44",
+"what": "Non-urgent police help",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "CFS fire ban information",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "1300 362 361",
+"what": "Total fire ban and bushfire information",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "SA Power Networks faults",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "13 13 66",
+"what": "Power failures",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Naracoorte Library",
+"cat": "Libraries & learning",
+"town": "Naracoorte",
+"u": "https://sacommunity.org/org/194875",
+"ph": "(08) 8762 2338",
+"what": "93 to 95 Smith Street. Weekdays from 9am (Thu to 8pm), Sat 8:30am to noon",
+"src": "https://sacommunity.org/org/194875"
+},
+{
+"n": "Naracoorte Waste Transfer Station",
+"cat": "Waste & environment",
+"town": "Naracoorte",
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "(08) 8762 4719",
+"what": "Blackwell Road. Weekdays 10am to noon, Sun 12pm to 4pm, closed Saturdays",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Naracoorte Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Naracoorte",
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "(08) 8762 1399",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Naracoorte Lucindale Council",
+"cat": "Council services",
+"town": "Naracoorte",
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "(08) 8760 1100",
+"what": "DeGaris Place. Answers 24 hours",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+},
+{
+"n": "Council office, Lucindale",
+"cat": "Council services",
+"town": "Lucindale",
+"u": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf",
+"ph": "(08) 8766 2002",
+"src": "https://www.naracoortelucindale.sa.gov.au/__data/assets/pdf_file/0027/1541349/2024-welcome-pack.pdf"
+}
+]
+}
