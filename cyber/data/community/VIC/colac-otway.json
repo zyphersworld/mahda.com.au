@@ -1,0 +1,300 @@
+{
+"lga": "Colac Otway",
+"state": "VIC",
+"updated": "2026-12-12",
+"note": "Checked by hand against Colac Otway Shire Council, Colac Area Health and Healthdirect pages. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.colacotway.vic.gov.au/Council-the-shire/Contact-Us/Contact-Council",
+"ph": "(03) 5232 9400",
+"what": "Urgent council issues, answered 24 hours",
+"src": "https://www.colacotway.vic.gov.au/Council-the-shire/Contact-Us/Contact-Council"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Nurse On Call",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 606 024",
+"what": "Health advice from a nurse, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Colac Area Health",
+"cat": "Health",
+"town": "Colac",
+"u": "https://cah.vic.gov.au/",
+"ph": "(03) 5232 5100",
+"what": "2 to 28 Connor Street. Hospital, open 24 hours",
+"src": "https://cah.vic.gov.au/services/colac-neighbourhood-house/"
+},
+{
+"n": "Great Ocean Road Health, Apollo Bay",
+"cat": "Health",
+"town": "Apollo Bay",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/apollo-bay-3233-vic/great-ocean-road-health-apollo-bay/hospitals/9043ec8a-5992-d108-6398-380f56e0e385",
+"ph": "(03) 5237 6303",
+"what": "75 McLachlan Street. Hospital, open 24 hours",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/apollo-bay-3233-vic/great-ocean-road-health-apollo-bay/hospitals/9043ec8a-5992-d108-6398-380f56e0e385"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1300 276 749",
+"what": "Mental health for ages 12 to 25",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Maternal and child health, Colac",
+"cat": "Families & children",
+"town": "Colac",
+"u": "https://www.colacotway.vic.gov.au/Community-services/Maternal-Child-Health/Maternal-Child-Health-Centre-locations",
+"ph": "(03) 5232 9570",
+"what": "49 Queen Street",
+"src": "https://www.colacotway.vic.gov.au/Community-services/Maternal-Child-Health/Maternal-Child-Health-Centre-locations"
+},
+{
+"n": "Maternal and child health, Colac East",
+"cat": "Families & children",
+"town": "Colac",
+"u": "https://www.colacotway.vic.gov.au/Community-services/Maternal-Child-Health/Maternal-Child-Health-Centre-locations",
+"ph": "(03) 5232 9570",
+"what": "Colac East Kindergarten, 1 Polwarth Street",
+"src": "https://www.colacotway.vic.gov.au/Community-services/Maternal-Child-Health/Maternal-Child-Health-Centre-locations"
+},
+{
+"n": "Maternal and child health, Apollo Bay",
+"cat": "Families & children",
+"town": "Apollo Bay",
+"u": "https://www.colacotway.vic.gov.au/Community-services/Maternal-Child-Health/Maternal-Child-Health-Centre-locations",
+"ph": "(03) 5232 9570",
+"what": "Apollo Bay Kindergarten, 23 Ramsden Avenue",
+"src": "https://www.colacotway.vic.gov.au/Community-services/Maternal-Child-Health/Maternal-Child-Health-Centre-locations"
+},
+{
+"n": "Maternal and child health, Birregurra",
+"cat": "Families & children",
+"town": "Birregurra",
+"u": "https://www.colacotway.vic.gov.au/Community-services/Maternal-Child-Health/Maternal-Child-Health-Centre-locations",
+"ph": "(03) 5232 9570",
+"what": "Birregurra Community Health, 28 to 30 Strachan Street",
+"src": "https://www.colacotway.vic.gov.au/Community-services/Maternal-Child-Health/Maternal-Child-Health-Centre-locations"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Council Ageing Well team",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.colacotway.vic.gov.au/Council-the-shire/Contact-Us/Contact-Council",
+"ph": "(03) 5232 9420",
+"what": "Support for older residents. Weekdays 8:30am to 5pm",
+"src": "https://www.colacotway.vic.gov.au/Council-the-shire/Contact-Us/Contact-Council"
+},
+{
+"n": "Colac Community Library and Learning Centre",
+"cat": "Libraries & learning",
+"town": "Colac",
+"u": "https://www.grlc.vic.gov.au/locate/colac-library",
+"ph": "(03) 5231 4613",
+"what": "173 Queen Street. Weekdays 8:30am to 5:30pm, Saturday 9am to 12pm",
+"src": "https://www.grlc.vic.gov.au/locate/colac-library"
+},
+{
+"n": "Colac Neighbourhood House",
+"cat": "Community centre",
+"town": "Colac",
+"u": "https://cah.vic.gov.au/services/colac-neighbourhood-house/",
+"ph": "(03) 5232 5368",
+"what": "23 Miller Street. Courses, groups and help",
+"src": "https://cah.vic.gov.au/services/colac-neighbourhood-house/"
+},
+{
+"n": "Salvation Army Colac",
+"cat": "Food & emergency relief",
+"town": "Colac",
+"u": "https://www.salvationarmy.org.au/colac/get-help/",
+"what": "Dennis Street. Emergency relief, low-cost community pantry, free Wednesday breakfast",
+"src": "https://www.salvationarmy.org.au/colac/get-help/"
+},
+{
+"n": "Food relief in south-west Victoria",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://southwesthealthcare.com.au/health-promotion/food-relief-in-south-west-victoria",
+"what": "Where to get free or low-cost food",
+"src": "https://southwesthealthcare.com.au/health-promotion/food-relief-in-south-west-victoria"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Alvie Transfer Station",
+"cat": "Waste & environment",
+"town": "Alvie",
+"u": "https://colacotway.vic.gov.au/My-property/Rubbish-recycling/Tip-locations",
+"what": "977 Corangamite Lake Road. Daily 10am to 2pm",
+"src": "https://colacotway.vic.gov.au/My-property/Rubbish-recycling/Tip-locations"
+},
+{
+"n": "Apollo Bay Resource Recovery Centre",
+"cat": "Waste & environment",
+"town": "Apollo Bay",
+"u": "https://colacotway.vic.gov.au/My-property/Rubbish-recycling/Tip-locations",
+"what": "10 to 18 Arthur Court. Daily 10am to 2pm",
+"src": "https://colacotway.vic.gov.au/My-property/Rubbish-recycling/Tip-locations"
+},
+{
+"n": "Birregurra Transfer Station",
+"cat": "Waste & environment",
+"town": "Birregurra",
+"u": "https://colacotway.vic.gov.au/My-property/Rubbish-recycling/Tip-locations",
+"what": "75 Scouller Street. Sundays and first Friday, 10am to 4pm",
+"src": "https://colacotway.vic.gov.au/My-property/Rubbish-recycling/Tip-locations"
+},
+{
+"n": "Great Ocean Road Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Apollo Bay",
+"u": "https://colacotway.vic.gov.au/Recreation-tourism/Facilities-venues/Venues-and-facilities/Great-Ocean-Road-Visitor-Information-Centre",
+"ph": "(03) 5232 9400",
+"what": "100 Great Ocean Road. Also council and VicRoads services, 10am to 5pm daily",
+"src": "https://www.colacotway.vic.gov.au/Council-the-shire/Contact-Us/Contact-Council"
+},
+{
+"n": "Colac Otway Shire Council, Colac",
+"cat": "Council services",
+"town": "Colac",
+"u": "https://www.colacotway.vic.gov.au/Council-the-shire/Contact-Us/Contact-Council",
+"ph": "(03) 5232 9400",
+"what": "2 to 6 Rae Street. Weekdays 8:30am to 5pm",
+"src": "https://www.colacotway.vic.gov.au/Council-the-shire/Contact-Us/Contact-Council"
+},
+{
+"n": "Colac Otway Shire Council, Apollo Bay",
+"cat": "Council services",
+"town": "Apollo Bay",
+"u": "https://www.colacotway.vic.gov.au/Council-the-shire/Contact-Us/Contact-Council",
+"ph": "(03) 5232 9400",
+"what": "At the visitor centre, 100 Great Ocean Road. 10am to 5pm daily",
+"src": "https://www.colacotway.vic.gov.au/Council-the-shire/Contact-Us/Contact-Council"
+}
+]
+}
