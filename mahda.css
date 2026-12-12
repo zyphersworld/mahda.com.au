@@ -769,3 +769,5 @@ footer .elsewhere a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
 /* welcome panel above the plaques */
 .leaf.welcome{margin-top:22px}
 #leaf:empty{display:none}
+/* Krystal Orion: note beside the Suno link */
+.ko-note{margin:18px 0 0;font-style:italic;color:var(--ink-soft);font-size:.95em}
