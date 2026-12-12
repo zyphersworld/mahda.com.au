@@ -455,13 +455,16 @@ ul.local.listed li .tag{background:color-mix(in srgb,var(--accent,#5ad) 16%,tran
 /* ---------- Community Resources ---------- */
 .cr-row{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .cr-title{margin:0;font-size:clamp(17px,1.6vw,21px);letter-spacing:-.01em;line-height:1.2}
-.cr-full{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.cr-full:hover,.cr-full[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#cr-full{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#cr-full:hover,#cr-full[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .ov.cr-full{position:fixed;inset:0;z-index:50;background:var(--bg);padding:12px;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr);overflow:auto}
 .ov.cr-full>.ov-answer{display:none}
 .ov.cr-full .ov-map{grid-column:1;grid-row:1}
 .ov.cr-full .scope{grid-column:2;grid-row:1}
 .ov:fullscreen{background:var(--bg)}
+/* fullscreen is edge to edge: no card border, corners, shadow or outline */
+.ov.cr-full,.ov:fullscreen{border:0;border-radius:0;box-shadow:none;outline:none;margin:0;max-width:none;width:100%}
+.ov:fullscreen::backdrop{background:var(--bg)}
 body.cr-full-on{overflow:hidden}
 @media (max-width:760px){
   .ov.cr-full{display:flex;flex-direction:column;padding:8px}
