@@ -1,0 +1,326 @@
+{
+"lga": "Northern Grampians",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Northern Grampians Shire Council pages and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ngshire.vic.gov.au/Council/Contact-us",
+"ph": "(03) 5358 8700",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"what": "Find your nearest Orange Door for family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "Grampians Health Stawell",
+"cat": "Health",
+"town": "Stawell",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/stawell-3380-vic/grampians-health-stawell/hospitals/07422d00-ddeb-7193-54c0-6917b1f4ad57",
+"ph": "(03) 5358 2255",
+"what": "27 to 29 Sloane Street. 24-hour emergency services",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/stawell-3380-vic/grampians-health-stawell/hospitals/07422d00-ddeb-7193-54c0-6917b1f4ad57"
+},
+{
+"n": "East Wimmera Health Service, St Arnaud",
+"cat": "Health",
+"town": "St Arnaud",
+"u": "https://ewhs.org.au/",
+"ph": "(03) 5477 2100",
+"what": "52 North Western Road. Hospital and urgent care",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/st-arnaud-3478-vic/east-wimmera-health-service-st-arnaud-campus/hospitals/b541d386-0737-89ff-3c5a-9da55db49f42"
+},
+{
+"n": "Grampians Community Health",
+"cat": "Health",
+"town": "Stawell",
+"u": "https://grampianscommunityhealth.org.au/",
+"ph": "(03) 5358 7400",
+"what": "8 to 22 Patrick Street. Counselling and community health",
+"src": "https://www.ngshire.vic.gov.au/Community/Community-centres"
+},
+{
+"n": "Medical centres and dentists (council list)",
+"cat": "Health",
+"town": null,
+"u": "https://www.ngshire.vic.gov.au/Community/Health-services/Medical-Centres-and-Dentists",
+"what": "Council's list of local GPs and dentists",
+"src": "https://www.ngshire.vic.gov.au/Community/Health-services/Medical-Centres-and-Dentists"
+},
+{
+"n": "Stawell Neighbourhood House",
+"cat": "Community houses",
+"town": "Stawell",
+"u": "https://www.snhlc.org.au/",
+"ph": "(03) 5358 3500",
+"what": "Powerhouse, 42 Sloane Street",
+"src": "https://www.ngshire.vic.gov.au/Community/Community-centres"
+},
+{
+"n": "St Arnaud Neighbourhood House",
+"cat": "Community houses",
+"town": "St Arnaud",
+"u": "https://www.ngshire.vic.gov.au/Community/Community-centres",
+"ph": "(03) 5495 3300",
+"what": "34 Alma Street",
+"src": "https://www.ngshire.vic.gov.au/Community/Community-centres"
+},
+{
+"n": "Budja Budja Neighbourhood House",
+"cat": "Community houses",
+"town": "Halls Gap",
+"u": "https://www.budjabudjaneighbourhoodhouse.org.au/",
+"ph": "(03) 5356 4485",
+"what": "42 Grampians Road",
+"src": "https://www.ngshire.vic.gov.au/Community/Community-centres"
+},
+{
+"n": "St Arnaud Community Resource Centre",
+"cat": "Community houses",
+"town": "St Arnaud",
+"u": "https://www.ngshire.vic.gov.au/Community/Community-centres",
+"ph": "(03) 5495 1997",
+"what": "85 Napier Street",
+"src": "https://www.ngshire.vic.gov.au/Community/Community-centres"
+},
+{
+"n": "Healthy Ageing Thrive 50+ Hubs",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ngshire.vic.gov.au/Community/Community-directory/Healthy-Ageing-Thrive-50-Hubs",
+"what": "Activities and social groups for people 50 and over",
+"src": "https://www.ngshire.vic.gov.au/Community/Community-directory/Healthy-Ageing-Thrive-50-Hubs"
+},
+{
+"n": "Stawell Library",
+"cat": "Libraries & learning",
+"town": "Stawell",
+"u": "https://www.ngshire.vic.gov.au/Residents/Library-services/Stawell-Library",
+"ph": "(03) 5358 1274",
+"what": "Corner of Patrick and Sloane Streets. Tue to Fri 10am to 5pm, Sat 10am to noon, Sun 2pm to 5pm",
+"src": "https://www.ngshire.vic.gov.au/Residents/Library-services/Stawell-Library"
+},
+{
+"n": "St Arnaud Library",
+"cat": "Libraries & learning",
+"town": "St Arnaud",
+"u": "https://www.ngshire.vic.gov.au/Community/Library-services/St-Arnaud-Library",
+"ph": "(03) 5358 8700",
+"what": "Municipal Offices, Napier Street. Phone via council",
+"src": "https://www.ngshire.vic.gov.au/Community/Library-services/St-Arnaud-Library"
+},
+{
+"n": "Stawell Transfer Station",
+"cat": "Waste & environment",
+"town": "Stawell",
+"u": "https://www.ngshire.vic.gov.au/Residents/Bins-recycling-and-waste/Transfer-stations",
+"what": "36 Lavett Road. Tue and Thu 1pm to 5pm, Fri 10am to noon, weekends 10am to 5pm",
+"src": "https://www.ngshire.vic.gov.au/Residents/Bins-recycling-and-waste/Transfer-stations"
+},
+{
+"n": "St Arnaud Transfer Station",
+"cat": "Waste & environment",
+"town": "St Arnaud",
+"u": "https://www.ngshire.vic.gov.au/Residents/Bins-recycling-and-waste/Transfer-stations",
+"what": "329 Old Wedderburn Road. Fri 10am to 2pm, Sat noon to 5pm, Sun 10am to 5pm. Cash only",
+"src": "https://www.ngshire.vic.gov.au/Residents/Bins-recycling-and-waste/Transfer-stations"
+},
+{
+"n": "Halls Gap Transfer Station",
+"cat": "Waste & environment",
+"town": "Halls Gap",
+"u": "https://www.ngshire.vic.gov.au/Residents/Bins-recycling-and-waste/Transfer-stations",
+"what": "4300 Ararat-Halls Gap Road. Sundays noon to 4pm. Cash only",
+"src": "https://www.ngshire.vic.gov.au/Residents/Bins-recycling-and-waste/Transfer-stations"
+},
+{
+"n": "Northern Grampians Shire Council, Stawell",
+"cat": "Council services",
+"town": "Stawell",
+"u": "https://www.ngshire.vic.gov.au/Council/Contact-us",
+"ph": "(03) 5358 8700",
+"what": "59 to 69 Main Street. Weekdays 8:30am to 4:45pm",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+},
+{
+"n": "Council customer service, St Arnaud",
+"cat": "Council services",
+"town": "St Arnaud",
+"u": "https://www.ngshire.vic.gov.au/Council/Contact-us",
+"ph": "(03) 5358 8700",
+"what": "Town Hall, 40 Napier Street. Weekdays 8:30am to 4:45pm",
+"src": "https://www.ngshire.vic.gov.au/Council/Contact-us"
+}
+]
+}
