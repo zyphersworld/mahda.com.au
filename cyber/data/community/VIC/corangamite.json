@@ -1,0 +1,520 @@
+{
+"lga": "Corangamite",
+"state": "VIC",
+"updated": "2026-12-12",
+"note": "Checked by hand against Corangamite Shire Council pages and its services guide, the library service and each organisation's own site. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Nurse On Call",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 606 024",
+"what": "Health advice from a nurse, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Lifeline South West Victoria",
+"cat": "Support lines",
+"town": "Camperdown",
+"u": "https://www.lifeline.org.au/",
+"ph": "(03) 5593 1441",
+"what": "Local Lifeline centre",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "Camperdown Hospital (South West Healthcare)",
+"cat": "Health",
+"town": "Camperdown",
+"u": "https://southwesthealthcare.com.au/patients-visitors/locations",
+"ph": "(03) 5593 7300",
+"what": "Hospital and urgent care",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "Manifold Place Community Health",
+"cat": "Health",
+"town": "Camperdown",
+"u": "https://southwesthealthcare.com.au/patients-visitors/locations",
+"ph": "(03) 5557 0900",
+"what": "Community health, dental, allied health",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "Camperdown Community Mental Health",
+"cat": "Health",
+"town": "Camperdown",
+"u": "https://southwesthealthcare.com.au/contact-us",
+"ph": "(03) 5593 6000",
+"what": "South West Healthcare mental health",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "South West Healthcare mental health triage",
+"cat": "Health",
+"town": null,
+"u": "https://southwesthealthcare.com.au/contact-us",
+"ph": "1800 808 284",
+"what": "Mental health help, any time",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Terang and Mortlake Health Service",
+"cat": "Health",
+"town": "Terang",
+"u": "https://tmhs.vic.gov.au/",
+"ph": "(03) 5592 0222",
+"what": "Hospital, aged care and allied health",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "Cobden District Health Service",
+"cat": "Health",
+"town": "Cobden",
+"u": "https://www.cobdenhealth.org.au/",
+"ph": "(03) 5595 3100",
+"what": "Hospital, aged care, community health",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "Timboon and District Healthcare Service",
+"cat": "Health",
+"town": "Timboon",
+"u": "https://www.timboonhealthcare.com.au/",
+"ph": "(03) 5558 6000",
+"what": "Hospital, district nursing, allied health",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "Lismore Community Health Centre",
+"cat": "Health",
+"town": "Lismore",
+"u": "https://southwesthealthcare.com.au/location/lismore-community-health",
+"ph": "(03) 5558 3000",
+"what": "Community health and clinic",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "Skipton Medical Practice",
+"cat": "Health",
+"town": "Skipton",
+"u": "https://bshs.org.au/services/medical-practice",
+"ph": "(03) 5340 1100",
+"what": "GP clinic",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "Health care services (council list)",
+"cat": "Health",
+"town": null,
+"u": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services",
+"what": "Council's list of hospitals, clinics, dental, mental health and more",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "Positive Ageing and Inclusion (council)",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5593 7100",
+"what": "Support at home and social programs",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Gateways Camperdown",
+"cat": "Aged & disability",
+"town": "Camperdown",
+"u": "https://www.gateways.com.au/",
+"ph": "(03) 5593 3335",
+"what": "Disability support",
+"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+},
+{
+"n": "David Newman Adult Day Centre",
+"cat": "Aged & disability",
+"town": "Camperdown",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5593 7364",
+"what": "Day program for older people",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Cobden Adult Day Centre",
+"cat": "Aged & disability",
+"town": "Cobden",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5595 1099",
+"what": "Day program and senior citizens centre",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Terang Adult Day Centre",
+"cat": "Aged & disability",
+"town": "Terang",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5592 0311",
+"what": "Day program for older people",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Skipton Adult Day Centre",
+"cat": "Aged & disability",
+"town": "Skipton",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5340 1127",
+"what": "Day program for older people",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Maternal and child health bookings",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "1800 552 902",
+"what": "Council's maternal and child health nurses",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Camperdown Kindergarten",
+"cat": "Families & children",
+"town": "Camperdown",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5593 1936",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Western Plains Kindergarten, Lismore",
+"cat": "Families & children",
+"town": "Lismore",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5596 2221",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Western Plains Kindergarten, Derrinallum",
+"cat": "Families & children",
+"town": "Derrinallum",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5597 6694",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Simpson Kindergarten",
+"cat": "Families & children",
+"town": "Simpson",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5594 3401",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Skipton Kindergarten",
+"cat": "Families & children",
+"town": "Skipton",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5340 2208",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Timboon Kindergarten",
+"cat": "Families & children",
+"town": "Timboon",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5598 3248",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 271 180",
+"what": "Family violence and family wellbeing support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Corangamite Shire Youth Services",
+"cat": "Youth",
+"town": null,
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5593 7105",
+"what": "Youth programs and events",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1300 276 749",
+"what": "Mental health for ages 12 to 25",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Camperdown Library",
+"cat": "Libraries & learning",
+"town": "Camperdown",
+"u": "https://www.cmlibraries.com.au/Branches/CamperdownLibrary",
+"ph": "(03) 5593 2356",
+"what": "212 Manifold Street. Corangamite Moyne Library Service",
+"src": "https://www.cmlibraries.com.au/Branches/BranchOpeningHrs"
+},
+{
+"n": "Cobden Library",
+"cat": "Libraries & learning",
+"town": "Cobden",
+"u": "https://www.cmlibraries.com.au/Branches/CobdenLibrary",
+"ph": "(03) 5595 1228",
+"what": "53 Victoria Street. Corangamite Moyne Library Service",
+"src": "https://www.cmlibraries.com.au/Branches/BranchOpeningHrs"
+},
+{
+"n": "Derrinallum Library",
+"cat": "Libraries & learning",
+"town": "Derrinallum",
+"u": "https://www.cmlibraries.com.au/Branches/DerrinallumLibrary",
+"ph": "(03) 5597 6658",
+"what": "44 Main Street. Corangamite Moyne Library Service",
+"src": "https://www.cmlibraries.com.au/Branches/BranchOpeningHrs"
+},
+{
+"n": "Skipton Library",
+"cat": "Libraries & learning",
+"town": "Skipton",
+"u": "https://www.cmlibraries.com.au/Branches/SkiptonLibrary",
+"what": "5 Anderson Street. Corangamite Moyne Library Service",
+"src": "https://www.cmlibraries.com.au/Branches/BranchOpeningHrs"
+},
+{
+"n": "Terang Library",
+"cat": "Libraries & learning",
+"town": "Terang",
+"u": "https://www.cmlibraries.com.au/Branches/TerangLibrary",
+"ph": "(03) 5592 1397",
+"what": "High Street. Corangamite Moyne Library Service",
+"src": "https://www.cmlibraries.com.au/Branches/BranchOpeningHrs"
+},
+{
+"n": "Timboon Library",
+"cat": "Libraries & learning",
+"town": "Timboon",
+"u": "https://www.cmlibraries.com.au/Branches/TimboonLibrary",
+"ph": "(03) 5598 3394",
+"what": "Wark Street. Corangamite Moyne Library Service",
+"src": "https://www.cmlibraries.com.au/Branches/BranchOpeningHrs"
+},
+{
+"n": "Libraries (council)",
+"cat": "Libraries & learning",
+"town": null,
+"u": "https://www.corangamite.vic.gov.au/Places-and-Events/Libraries",
+"what": "Branches, hours and online services",
+"src": "https://www.corangamite.vic.gov.au/Places-and-Events/Libraries"
+},
+{
+"n": "Food relief in south-west Victoria",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://southwesthealthcare.com.au/health-promotion/food-relief-in-south-west-victoria",
+"what": "Where to get free or low-cost food",
+"src": "https://southwesthealthcare.com.au/health-promotion/food-relief-in-south-west-victoria"
+},
+{
+"n": "St Vincent de Paul Camperdown",
+"cat": "Food & emergency relief",
+"town": "Camperdown",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5593 1122",
+"what": "Emergency relief",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Rural Financial Counselling Service",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 735 578",
+"what": "Free help for farmers and small business",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Lismore Pool",
+"cat": "Recreation",
+"town": "Lismore",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5596 2212",
+"what": "Summer season, November to March",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Skipton Pool",
+"cat": "Recreation",
+"town": "Skipton",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5340 2234",
+"what": "Summer season, November to March",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Terang Pool",
+"cat": "Recreation",
+"town": "Terang",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5592 1862",
+"what": "Summer season, November to March",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Timboon Pool",
+"cat": "Recreation",
+"town": "Timboon",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5598 3285",
+"what": "Summer season, November to March",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Hall and venue bookings",
+"cat": "Recreation",
+"town": null,
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5593 7100",
+"what": "Halls in Camperdown, Cobden, Terang, Timboon and more",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Port Campbell Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Port Campbell",
+"u": "https://www.visit12apostles.com.au/",
+"ph": "1300 137 255",
+"what": "Twelve Apostles and Great Ocean Road",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Waste and transfer stations",
+"cat": "Waste & environment",
+"town": null,
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5593 7100",
+"what": "Naroghid landfill and transfer stations at Derrinallum, Port Campbell, Simpson, Skipton, Timboon",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+},
+{
+"n": "Corangamite Shire Council",
+"cat": "Council services",
+"town": "Camperdown",
+"u": "https://www.corangamite.vic.gov.au",
+"ph": "(03) 5593 7100",
+"what": "Civic Centre, 181 Manifold Street, Camperdown",
+"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+}
+]
+}
