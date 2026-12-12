@@ -1,0 +1,224 @@
+{
+"lga": "Grant",
+"state": "SA",
+"updated": "2026-12-13",
+"note": "Checked by hand against SA Community, Healthdirect, City of Mount Gambier and the headspace Mount Gambier services list. The council is now called Southern Limestone Coast Council. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.sa.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.sa.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://sacommunity.org/org/217526",
+"ph": "(08) 8721 0444",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://sacommunity.org/org/217526"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://sacommunity.org/org/217526"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://sacommunity.org/org/217526"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://sacommunity.org/org/217526"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://sacommunity.org/org/217526"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://sacommunity.org/org/217526"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://sacommunity.org/org/217526"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://sacommunity.org/org/217526"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Mount Gambier and Districts Health Service",
+"cat": "Health",
+"town": "Mount Gambier",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/mount-gambier-5290-sa/mount-gambier-and-districts-health-service/emergency-department-service/7451a0c4-2e79-fc2e-1bdd-e9f5d9aab26b",
+"ph": "(08) 8721 1200",
+"what": "276 to 300 Wehl Street North. Emergency department, open 24 hours",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/mount-gambier-5290-sa/mount-gambier-and-districts-health-service/emergency-department-service/7451a0c4-2e79-fc2e-1bdd-e9f5d9aab26b"
+},
+{
+"n": "headspace Mount Gambier",
+"cat": "Youth",
+"town": "Mount Gambier",
+"u": "https://headspace.org.au/",
+"ph": "(08) 8725 0443",
+"what": "171 Commercial Street East. Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf"
+},
+{
+"n": "Child and Adolescent Mental Health Service",
+"cat": "Health",
+"town": "Mount Gambier",
+"u": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf",
+"ph": "(08) 8724 7055",
+"what": "2 Crouch Street North",
+"src": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf"
+},
+{
+"n": "Carers SA",
+"cat": "Aged & disability",
+"town": "Mount Gambier",
+"u": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf",
+"ph": "(08) 8724 8700",
+"what": "20 Percy Street. Support for carers",
+"src": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf"
+},
+{
+"n": "Migrant Resource Centre",
+"cat": "Community houses",
+"town": "Mount Gambier",
+"u": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf",
+"ph": "(08) 8726 4800",
+"what": "11 to 13 Elanor Street. Support for migrants",
+"src": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf"
+},
+{
+"n": "Victim Support Service",
+"cat": "Families & children",
+"town": null,
+"u": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf",
+"ph": "1800 842 846",
+"what": "Support for victims of crime",
+"src": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf"
+},
+{
+"n": "StandBy support after suicide",
+"cat": "Support lines",
+"town": null,
+"u": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf",
+"ph": "1300 727 247",
+"what": "24-hour support for people bereaved by suicide",
+"src": "https://headspace.org.au/assets/Uploads/Centres/Mount-gambier/Local-Services-directory.pdf"
+},
+{
+"n": "Mount Gambier Waste Transfer Station",
+"cat": "Waste & environment",
+"town": "Mount Gambier",
+"u": "https://mountgambier.sa.gov.au/sustainability/environmental/waste-transfer-station",
+"ph": "(08) 8721 2440",
+"what": "5 Eucalypt Drive. Weekdays 7:30am to noon, weekends 2pm to 5pm",
+"src": "https://mountgambier.sa.gov.au/sustainability/environmental/waste-transfer-station"
+},
+{
+"n": "Port MacDonnell Community Complex",
+"cat": "Libraries & learning",
+"town": "Port MacDonnell",
+"u": "https://sacommunity.org/org/202400",
+"ph": "(08) 8738 3000",
+"what": "5 to 7 Charles Street. Library, visitor info, council branch office, Service SA. Weekdays 9am to 5pm, weekends 11am to 3pm",
+"src": "https://sacommunity.org/org/202400"
+},
+{
+"n": "Southern Limestone Coast Council (formerly Grant)",
+"cat": "Council services",
+"town": "Mount Gambier",
+"u": "https://sacommunity.org/org/217526",
+"ph": "(08) 8721 0444",
+"what": "324 Commercial Street West, Mount Gambier. Weekdays 8:30am to 5pm",
+"src": "https://sacommunity.org/org/217526"
+}
+]
+}
