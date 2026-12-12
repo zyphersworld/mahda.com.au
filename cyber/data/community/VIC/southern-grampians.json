@@ -1,0 +1,449 @@
+{
+"lga": "Southern Grampians",
+"state": "VIC",
+"updated": "2026-12-12",
+"note": "Checked by hand against Southern Grampians Shire Council pages and Healthdirect listings. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.sthgrampians.vic.gov.au/Contact-Us"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.sthgrampians.vic.gov.au/Contact-Us",
+"ph": "(03) 5573 0444",
+"what": "Follow the prompts for the on-call officer: road and safety hazards, stray stock or dogs",
+"src": "https://www.sthgrampians.vic.gov.au/Contact-Us"
+},
+{
+"n": "VicRoads road hazards",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.sthgrampians.vic.gov.au/Contact-Us",
+"ph": "131 170",
+"what": "Hazards on highways and main roads",
+"src": "https://www.sthgrampians.vic.gov.au/Contact-Us"
+},
+{
+"n": "Wannon Water faults",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.sthgrampians.vic.gov.au/Contact-Us",
+"ph": "1300 926 666",
+"what": "Water and sewer problems",
+"src": "https://www.sthgrampians.vic.gov.au/Contact-Us"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Nurse On Call",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 606 024",
+"what": "Health advice from a nurse, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Hamilton Base Hospital emergency",
+"cat": "Health",
+"town": "Hamilton",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Health",
+"ph": "(03) 5551 8222",
+"what": "20 Foster Street. Western District Health Service, open 24 hours",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/hamilton-3300-vic/western-district-health-service-hamilton/emergency-department-service/d427ff0d-1a94-ad1d-ca8e-0358493834d3"
+},
+{
+"n": "Coleraine District Health Services",
+"cat": "Health",
+"town": "Coleraine",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Health",
+"ph": "(03) 5553 2000",
+"what": "71 McLeod Street. Western District Health Service campus",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/coleraine-3315-vic/western-district-health-service-coleraine/hospitals/4d7402e5-9b63-82fb-7b8c-7d525b58f08d"
+},
+{
+"n": "Penshurst District Health Service",
+"cat": "Health",
+"town": "Penshurst",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Health",
+"ph": "(03) 5552 3001",
+"what": "146 Cobb Street. Western District Health Service campus",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/penshurst-3289-vic/penshurst-and-district-health-service/hospitals/72157b87-14ad-a4ad-ede1-3cefe217319e"
+},
+{
+"n": "Frances Hewett Community Centre",
+"cat": "Health",
+"town": "Hamilton",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Family-Services/Maternal-Child-Health",
+"ph": "(03) 5551 4360",
+"what": "2 Roberts Street. Community health and maternal and child health",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Services/Family-Services/Maternal-Child-Health"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1300 276 749",
+"what": "Mental health for ages 12 to 25",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Southern Grampians youth services",
+"cat": "Youth",
+"town": null,
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Our-Community/Youth",
+"ph": "(03) 5573 0444",
+"what": "Council youth programs and events",
+"src": "https://www.sthgrampians.vic.gov.au/Contact-Us"
+},
+{
+"n": "Maternal and child health",
+"cat": "Families & children",
+"town": "Hamilton",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Family-Services/Maternal-Child-Health",
+"ph": "(03) 5551 4360",
+"what": "Frances Hewett Community Centre, 2 Roberts Street",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Services/Family-Services/Maternal-Child-Health"
+},
+{
+"n": "Combined Preschools of Southern Grampians",
+"cat": "Families & children",
+"town": null,
+"u": "https://cpsg.org.au/",
+"what": "Runs eight kindergartens across the shire",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens"
+},
+{
+"n": "Balmoral Kindergarten",
+"cat": "Families & children",
+"town": "Balmoral",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens",
+"ph": "(03) 5570 1218",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens"
+},
+{
+"n": "Hamilton Good Shepherd Kindergarten",
+"cat": "Families & children",
+"town": "Hamilton",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens",
+"ph": "(03) 5571 2661",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens"
+},
+{
+"n": "Roscoe Avenue Children's Centre",
+"cat": "Families & children",
+"town": "Hamilton",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens",
+"ph": "(03) 5571 2600",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens"
+},
+{
+"n": "Branxholme Kindergarten",
+"cat": "Families & children",
+"town": "Branxholme",
+"u": "https://cpsg.org.au/",
+"what": "Combined Preschools of Southern Grampians",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens"
+},
+{
+"n": "Cavendish Kindergarten",
+"cat": "Families & children",
+"town": "Cavendish",
+"u": "https://cpsg.org.au/",
+"what": "Combined Preschools of Southern Grampians",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens"
+},
+{
+"n": "Coleraine Kindergarten",
+"cat": "Families & children",
+"town": "Coleraine",
+"u": "https://cpsg.org.au/",
+"what": "Combined Preschools of Southern Grampians",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens"
+},
+{
+"n": "Dunkeld Kindergarten",
+"cat": "Families & children",
+"town": "Dunkeld",
+"u": "https://cpsg.org.au/",
+"what": "Combined Preschools of Southern Grampians",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens"
+},
+{
+"n": "Penshurst Kindergarten",
+"cat": "Families & children",
+"town": "Penshurst",
+"u": "https://cpsg.org.au/",
+"what": "Combined Preschools of Southern Grampians",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Shire/Live-Here/Kindergartens"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Positive ageing services",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Our-Community/Positive-Ageing",
+"ph": "(03) 5573 0444",
+"what": "Council support for older residents",
+"src": "https://www.sthgrampians.vic.gov.au/Contact-Us"
+},
+{
+"n": "Greater Hamilton Library",
+"cat": "Libraries & learning",
+"town": "Hamilton",
+"u": "https://www.sthgrampians.vic.gov.au/Greater-Hamilton-Library",
+"ph": "(03) 5573 0470",
+"what": "105 Brown Street. Weekdays 10am to 5:30pm, Saturday 9am to 12pm",
+"src": "https://www.sthgrampians.vic.gov.au/Greater-Hamilton-Library"
+},
+{
+"n": "Food relief in south-west Victoria",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://southwesthealthcare.com.au/health-promotion/food-relief-in-south-west-victoria",
+"what": "Where to get free or low-cost food",
+"src": "https://southwesthealthcare.com.au/health-promotion/food-relief-in-south-west-victoria"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Emergency recovery support",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.sthgrampians.vic.gov.au/Emergencies/Recovery-Support",
+"ph": "(03) 5573 0444",
+"what": "Help after fire, flood or storm",
+"src": "https://www.sthgrampians.vic.gov.au/Contact-Us"
+},
+{
+"n": "Balmoral Transfer Station",
+"cat": "Waste & environment",
+"town": "Balmoral",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations",
+"what": "55 Horsham Road. Closed public holidays",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations"
+},
+{
+"n": "Branxholme Transfer Station",
+"cat": "Waste & environment",
+"town": "Branxholme",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations",
+"what": "92 Branxholme-Byaduk Road. Closed public holidays",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations"
+},
+{
+"n": "Cavendish Transfer Station",
+"cat": "Waste & environment",
+"town": "Cavendish",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations",
+"what": "2478 Henty Highway. Closed public holidays",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations"
+},
+{
+"n": "Coleraine Transfer Station",
+"cat": "Waste & environment",
+"town": "Coleraine",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations",
+"what": "42 Robertson Street. Closed public holidays",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations"
+},
+{
+"n": "Dunkeld Transfer Station",
+"cat": "Waste & environment",
+"town": "Dunkeld",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations",
+"what": "7 Bellicourt Road. Closed public holidays",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations"
+},
+{
+"n": "Glenthompson Transfer Station",
+"cat": "Waste & environment",
+"town": "Glenthompson",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations",
+"what": "Boundary Road, off Maroona-Glenthompson Road. Closed public holidays",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations"
+},
+{
+"n": "Hamilton Transfer Station",
+"cat": "Waste & environment",
+"town": "Hamilton",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations",
+"what": "Elijah Street. The only one open on extreme fire danger days. Closed public holidays",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations"
+},
+{
+"n": "Penshurst Transfer Station",
+"cat": "Waste & environment",
+"town": "Penshurst",
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations",
+"what": "5408 Hamilton Highway. Closed public holidays",
+"src": "https://www.sthgrampians.vic.gov.au/Our-Services/Waste-Recycling/Transfer-Stations"
+},
+{
+"n": "Hamilton and Grampians Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Hamilton",
+"u": "https://sthgrampians.vic.gov.au/Visitor-Information-Centres",
+"ph": "1800 807 056",
+"what": "Lonsdale Street. 9am to 5pm daily",
+"src": "https://sthgrampians.vic.gov.au/Visitor-Information-Centres"
+},
+{
+"n": "Dunkeld and Grampians Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Dunkeld",
+"u": "https://sthgrampians.vic.gov.au/Visitor-Information-Centres",
+"ph": "(03) 5577 2558",
+"what": "Glenelg Highway. 10am to 4pm daily",
+"src": "https://sthgrampians.vic.gov.au/Visitor-Information-Centres"
+},
+{
+"n": "Coleraine Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Coleraine",
+"u": "https://sthgrampians.vic.gov.au/Visitor-Information-Centres",
+"ph": "(03) 5575 2733",
+"what": "Pilleau Street. 11am to 3pm daily",
+"src": "https://sthgrampians.vic.gov.au/Visitor-Information-Centres"
+},
+{
+"n": "Gunditj Mirring Traditional Owners Aboriginal Corporation",
+"cat": "Community group",
+"town": null,
+"u": "https://www.gunditjmirring.com/",
+"ph": "(03) 5527 1427",
+"what": "Traditional Owners",
+"src": "https://www.mycommunitydirectory.com.au/Victoria/Southern_Grampians"
+},
+{
+"n": "Southern Grampians Shire Council",
+"cat": "Council services",
+"town": "Hamilton",
+"u": "https://www.sthgrampians.vic.gov.au/Contact-Us",
+"ph": "(03) 5573 0444",
+"what": "111 Brown Street. Weekdays 8:30am to 5pm",
+"src": "https://www.sthgrampians.vic.gov.au/Contact-Us"
+},
+{
+"n": "Customer service on tour",
+"cat": "Council services",
+"town": null,
+"u": "https://www.sthgrampians.vic.gov.au/Our-Services/Customer-Service-on-Tour",
+"ph": "(03) 5573 0444",
+"what": "Council staff visiting smaller towns",
+"src": "https://www.sthgrampians.vic.gov.au/Contact-Us"
+}
+]
+}
