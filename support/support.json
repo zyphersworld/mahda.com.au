@@ -1,12 +1,13 @@
 {
   "updated": "2026-12-12",
-  "_note": "Edit this file to change the support page. Leave demo.src empty to show the 'coming soon' note. Add log entries newest first: {date:'YYYY-MM-DD', kind:'in'|'out', project:'…', what:'…', amount:'$0.00'}. Only add real, checked entries.",
+  "_note": "Edit this file to change the support page. demo.src plays an audio file; demo.link (a suno.com address) shows a Listen link instead. Add log entries newest first: {date:'YYYY-MM-DD', kind:'in'|'out', project:'…', what:'…', amount:'$0.00'}. Only add real, checked entries.",
   "paypal": "https://www.paypal.me/mahdacgmoon",
   "payid": "0491115860",
   "demo": {
-    "title": "",
+    "title": "Krystal Orion: a quick listen",
     "src": "",
-    "note": "An early listen from the Krystal Orion EP demos will go here."
+    "link": "https://suno.com/playlist/a04f912d-7ae3-4a69-a5b1-f22d0e577cf6",
+    "note": "Early tracks, in a playlist on Suno."
   },
   "log": []
 }
