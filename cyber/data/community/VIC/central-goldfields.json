@@ -1,0 +1,280 @@
+{
+"lga": "Central Goldfields",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Central Goldfields Shire Council pages and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us",
+"ph": "(03) 5461 0610",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"what": "Find your nearest Orange Door for family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "Maryborough District Health Service",
+"cat": "Health",
+"town": "Maryborough",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/maryborough-3465-vic/maryborough-district-health-service/hospitals/4bbe731e-4f98-8aa9-dae2-8e332d7e443f",
+"ph": "(03) 5461 0333",
+"what": "75 Clarendon Street. Hospital, open 24 hours",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/maryborough-3465-vic/maryborough-district-health-service/hospitals/4bbe731e-4f98-8aa9-dae2-8e332d7e443f"
+},
+{
+"n": "Children and families (council)",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.centralgoldfields.vic.gov.au/Your-services/Residents/Children-and-families",
+"ph": "(03) 5461 0610",
+"what": "Maternal and child health and family services",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "Young people (council)",
+"cat": "Youth",
+"town": null,
+"u": "https://www.centralgoldfields.vic.gov.au/Your-services/Residents/Young-people",
+"ph": "(03) 5461 0610",
+"what": "Council youth programs",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "Health and wellbeing (council)",
+"cat": "Health",
+"town": null,
+"u": "https://www.centralgoldfields.vic.gov.au/Your-services/Residents/Health-and-wellbeing",
+"ph": "(03) 5461 0610",
+"what": "Council health and wellbeing services",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+},
+{
+"n": "Community directory (council)",
+"cat": "Community houses",
+"town": null,
+"u": "https://www.centralgoldfields.vic.gov.au/Your-services/Participation/Community-directory-Leisure-Services-Guide",
+"what": "Council's leisure and services guide",
+"src": "https://www.centralgoldfields.vic.gov.au/Your-services/Participation/Community-directory-Leisure-Services-Guide"
+},
+{
+"n": "Maryborough Regional Library",
+"cat": "Libraries & learning",
+"town": "Maryborough",
+"u": "https://www.centralgoldfields.vic.gov.au/Your-services/Places-and-facilities/Maryborough-Regional-Library",
+"what": "Library with outreach to other towns in the shire",
+"src": "https://www.centralgoldfields.vic.gov.au/Your-services/Places-and-facilities/Maryborough-Regional-Library"
+},
+{
+"n": "Carisbrook Transfer Station",
+"cat": "Waste & environment",
+"town": "Carisbrook",
+"u": "https://www.centralgoldfields.vic.gov.au/Your-services/Services/Rubbish-and-recycling/Transfer-Stations",
+"what": "125 Williams Road, via Potts Lane. Mon, Tue, Fri 10am to 4:30pm, weekends 10am to 4pm",
+"src": "https://www.centralgoldfields.vic.gov.au/Your-services/Services/Rubbish-and-recycling/Transfer-Stations"
+},
+{
+"n": "Talbot Transfer Station",
+"cat": "Waste & environment",
+"town": "Talbot",
+"u": "https://www.centralgoldfields.vic.gov.au/Your-services/Services/Rubbish-and-recycling/Transfer-Stations",
+"what": "41 Rocky Flat Road. Wed and weekends 9am to 1pm (8am to noon in daylight saving)",
+"src": "https://www.centralgoldfields.vic.gov.au/Your-services/Services/Rubbish-and-recycling/Transfer-Stations"
+},
+{
+"n": "Dunolly Transfer Station",
+"cat": "Waste & environment",
+"town": "Dunolly",
+"u": "https://www.centralgoldfields.vic.gov.au/Your-services/Services/Rubbish-and-recycling/Transfer-Stations",
+"what": "1656 Maryborough Dunolly Road. Wed and weekends 9am to 1pm (8am to noon in daylight saving)",
+"src": "https://www.centralgoldfields.vic.gov.au/Your-services/Services/Rubbish-and-recycling/Transfer-Stations"
+},
+{
+"n": "Bealiba Transfer Station",
+"cat": "Waste & environment",
+"town": "Bealiba",
+"u": "https://www.centralgoldfields.vic.gov.au/Your-services/Services/Rubbish-and-recycling/Transfer-Stations",
+"what": "48 White Hills Road. Thu and weekends 9am to 1pm (8am to noon in daylight saving). No green waste",
+"src": "https://www.centralgoldfields.vic.gov.au/Your-services/Services/Rubbish-and-recycling/Transfer-Stations"
+},
+{
+"n": "Central Goldfields Shire Council",
+"cat": "Council services",
+"town": "Maryborough",
+"u": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us",
+"ph": "(03) 5461 0610",
+"what": "22 Nolan Street. Weekdays 9am to 4pm",
+"src": "https://www.centralgoldfields.vic.gov.au/About-Us/Council-Information/Contact-Us"
+}
+]
+}
