@@ -904,17 +904,18 @@
     if (e.em) bits.push(`<a href="mailto:${esc(e.em)}">${esc(e.em)}</a>`);
     if (e.fb && /^https:/.test(e.fb)) bits.push(`<a href="${esc(e.fb)}" target="_blank" rel="noopener nofollow">Facebook</a>`);
     if (e.ig && /^https:/.test(e.ig)) bits.push(`<a href="${esc(e.ig)}" target="_blank" rel="noopener nofollow">Instagram</a>`);
-    const srcLabel = e.kind === 'checked' ? 'checked source' : e.kind === 'council' ? (e.held ? "contacts on the council's page" : "council's page") : 'OpenStreetMap';
+    const srcLabel = e.kind === 'pin' ? 'OpenStreetMap' : e.kind === 'checked' ? 'checked source' : e.kind === 'council' ? (e.held ? "contacts on the council's page" : "council's page") : 'OpenStreetMap';
     if (/^https:/.test(e.src || '') && !(e.kind === 'checked' && e.src === e.u)) bits.push(`<a class="src" href="${esc(e.src)}" target="_blank" rel="noopener" title="Where this came from">${srcLabel}</a>`);
     else if (e.kind === 'checked') bits.push('<span class="src">checked</span>');
     const where = e.town || (view.lga ? (view.state === 'ACT' ? 'All districts' : 'Shire-wide') : '');
     return `<li class="cl-item k-${e.kind}"><span class="lp-name">${name}</span><span class="tag">${esc(e.cat)}</span>` +
       `<small>${esc(where)}${e.what ? ` · ${esc(e.what)}` : ''}</small><span class="lp-bits">${bits.join(' · ')}</span></li>`;
   }
-  function renderCL() {
+  function renderCL(hit) {
     const list = $('#cl-list'); if (!list) return;
-    const es = clSorted(), shown = es.slice(0, clState.limit);
-    list.innerHTML = shown.length ? shown.map(clItem).join('') : `<li class="muted small">Nothing matches${clState.q ? ` "${esc(clState.q)}"` : ''}. Try another word or pick All.</li>`;
+    const es = clSorted(); if (hit && hit.kind === 'pin') { es.splice(es.indexOf(hit), 1); es.unshift(hit); }
+    const shown = es.slice(0, clState.limit);
+    list.innerHTML = shown.length ? shown.map(e => e === hit ? clItem(e).replace('<li class="cl-item', '<li class="cl-item cl-hit') : clItem(e)).join('') : `<li class="muted small">Nothing matches${clState.q ? ` "${esc(clState.q)}"` : ''}. Try another word or pick All.</li>`;
     const more = $('#cl-more'); if (more) { more.hidden = es.length <= shown.length; more.textContent = `Show ${Math.min(30, es.length - shown.length)} more of ${es.length - shown.length}`; }
     const cnt = $('#cl-count'); if (cnt) cnt.textContent = `${es.length} of ${clEntries.length} shown${clState.cat !== 'all' ? ` in ${clState.cat}` : ''}${clState.q ? ` matching "${clState.q}"` : ''}.`;
     $$('#scope .cl-chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.clcat === clState.cat));
@@ -1051,7 +1052,19 @@
     eat: ['☕', 'Cafés, food and pubs', 0], picnic: ['🧺', 'BBQ and picnic', 0], transport: ['🚌', 'Bus and train', 0], school: ['🏫', 'Schools and kinder', 0],
     stay: ['🛏️', 'Places to stay', 0], park: ['🌳', 'Parks', 0], sport: ['🏊', 'Sport and pools', 0], worship: ['⛪', 'Churches', 0], shop: ['🛍️', 'Other shops', 0],
   };
-  const smOn = new Set(Object.keys(PIN).filter(k => PIN[k][2]));
+  // pins are grouped into a few kinds, each with its own colour, so the key stays short
+  const PGRP = {
+    shops: ['Shops & fuel', '🛒', ['supermarket', 'food-shop', 'fuel', 'atm', 'post'], 1],
+    health: ['Health & help', '🩺', ['health', 'pharmacy', 'emergency', 'defib'], 1],
+    loos: ['Toilets & water', '🚻', ['toilets', 'water'], 1],
+    comm: ['Community', '🏛️', ['library', 'community', 'info', 'school', 'worship'], 1],
+    eat: ['Eat, stay & shop', '☕', ['eat', 'stay', 'shop'], 0],
+    out: ['Parks & sport', '🌳', ['park', 'playground', 'picnic', 'sport'], 0],
+    move: ['Getting around', '🚌', ['transport', 'charging'], 0],
+  };
+  const PG = {}; Object.entries(PGRP).forEach(([g, v]) => v[2].forEach(k => { PG[k] = g; }));
+  const smOn = new Set(Object.keys(PGRP).filter(g => PGRP[g][3]));
+  const pinOn = k => smOn.has(PG[k] || 'eat');
   const SM = { data: null, vb: null, full: null, town: null };
   const KX = Math.cos(26 * Math.PI / 180) * 20;
   const townLatLon = t => [-9.5 - t.y / 20, t.x / KX + 112.5];
@@ -1116,9 +1129,10 @@
       box = $('#streets');
       box.addEventListener('click', e => {
         if (e.target.closest('[data-smx]')) { closeStreets(); return; }
-        const c = e.target.closest('[data-smc]'); if (c) { const k = c.dataset.smc; smOn.has(k) ? smOn.delete(k) : smOn.add(k); drawStreets(); return; }
+        const c = e.target.closest('[data-smc]'); if (c) { const k = c.dataset.smc; smOn.has(k) ? smOn.delete(k) : smOn.add(k); SM.pinned = null; smHideCard(); drawStreets(); return; }
+        const gl = e.target.closest('[data-cardlist]'); if (gl) { const i = +gl.dataset.cardlist; if (document.body.classList.contains('sm-open') && getComputedStyle($('#streets')).position === 'fixed') closeStreets(); smGoToListing(i, true); return; }
         const z = e.target.closest('[data-smz]'); if (z) { const k = z.dataset.smz; if (k === 'reset') { SM.vb = SM.full.slice(); smApply(); } else smZoom(k === 'in' ? 0.6 : 1.6); return; }
-        if (e.target.closest('[data-cardx]')) { smHideCard(); }
+        if (e.target.closest('[data-cardx]')) { SM.pinned = null; smHideCard(); }
       });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) closeStreets(); });
       smPanZoom($('#sm-svg'));
@@ -1126,7 +1140,7 @@
     $('#sm-title').textContent = t.n; smHideCard(); $('#sm-upd').textContent = '';
     const msg = $('#sm-msg'); msg.hidden = true;
     $('#sm-svg').innerHTML = ''; $('#sm-cats').innerHTML = '';
-    box.hidden = false; SM.town = t.n; SM.data = null;
+    box.hidden = false; SM.town = t.n; SM.data = null; SM.pinned = null;
     document.body.classList.add('sm-open');
     track('open_street_map', { state: st, council: lga, town: t.n });
     const t0 = performance.now();
@@ -1218,7 +1232,8 @@
   function drawStreets() {
     const d = SM.data, svg = $('#sm-svg'); if (!d) return;
     const counts = {}; d.pois.forEach(p => { counts[p.c] = (counts[p.c] || 0) + 1; });
-    $('#sm-cats').innerHTML = Object.keys(PIN).filter(k => counts[k]).map(k => `<button type="button" class="sm-cat" data-smc="${k}" aria-pressed="${smOn.has(k)}"><span aria-hidden="true">${PIN[k][0]}</span> ${esc(PIN[k][1])} <small>${counts[k]}</small></button>`).join('') || '<span class="small muted">No community places are mapped here yet.</span>';
+    const gc = {}; Object.entries(counts).forEach(([k, n]) => { const g = PG[k] || 'eat'; gc[g] = (gc[g] || 0) + n; });
+    $('#sm-cats').innerHTML = Object.keys(PGRP).filter(g => gc[g]).map(g => `<button type="button" class="sm-cat g-${g}" data-smc="${g}" aria-pressed="${smOn.has(g)}" title="${esc(PGRP[g][2].filter(k => counts[k]).map(k => PIN[k][1]).join(', '))}"><i aria-hidden="true"></i>${esc(PGRP[g][0])} <small>${gc[g]}</small></button>`).join('') || '<span class="small muted">No community places are mapped here yet.</span>';
     const cls = ['', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'wat', 'rail'];
     const path = a => { let s = ''; for (let i = 0; i < a.length; i += 2) s += (i ? 'L' : 'M') + a[i] + ' ' + a[i + 1]; return s; };
     const byC = {}; d.ways.forEach(w => { (byC[w[0]] ||= []).push(path(w[2])); });
@@ -1228,7 +1243,7 @@
     const best = {};
     d.ways.forEach(w => { if (w[0] > 3 || !w[1]) return; const a = w[2]; for (let i = 0; i + 3 < a.length; i += 2) { const L = Math.hypot(a[i + 2] - a[i], a[i + 3] - a[i + 1]); if (!best[w[1]] || L > best[w[1]].L) best[w[1]] = { L, x0: a[i], y0: a[i + 1], x1: a[i + 2], y1: a[i + 3], c: w[0] }; } });
     h += '<g id="sm-names">' + Object.entries(best).filter(([, b]) => b.L > 60).map(([n, b]) => { let ang = Math.atan2(b.y1 - b.y0, b.x1 - b.x0) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180; return `<text class="sm-name c${b.c}" data-len="${b.L.toFixed(0)}" transform="translate(${((b.x0 + b.x1) / 2).toFixed(0)} ${((b.y0 + b.y1) / 2).toFixed(0)}) rotate(${ang.toFixed(1)})">${esc(n)}</text>`; }).join('') + '</g>';
-    h += `<g class="sm-centre"><circle r="1" cx="0" cy="0"/></g><g id="sm-pins">` + d.pois.map((p, i) => smOn.has(p.c) ? `<g class="pin p-${p.c}" data-pin="${i}" role="button" tabindex="0" aria-label="${esc((p.n || PIN[p.c][1]) + ', ' + PIN[p.c][1])}" data-x="${p.x}" data-y="${p.y}"><circle r="12"/><text dy="4.5">${PIN[p.c][0]}</text></g>` : '').join('') + '</g>';
+    h += `<g class="sm-centre"><circle r="1" cx="0" cy="0"/></g><g id="sm-pins">` + d.pois.map((p, i) => pinOn(p.c) ? `<g class="pin g-${PG[p.c] || 'eat'}" data-pin="${i}" role="button" tabindex="0" aria-label="${esc((p.n || PIN[p.c][1]) + ', ' + PIN[p.c][1])}" data-x="${p.x}" data-y="${p.y}"><circle r="11"/><text dy="4">${PIN[p.c][0]}</text></g>` : '').join('') + '</g>';
     svg.innerHTML = h;
     smApply();
   }
@@ -1237,7 +1252,11 @@
     svg.setAttribute('viewBox', SM.vb.map(v => v.toFixed(1)).join(' '));
     const u = smUnit();
     svg.style.setProperty('--u', u);
-    $$('#sm-pins .pin').forEach(g => g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${u.toFixed(4)})`));
+    // when many pins are on screen, draw them as small coloured dots; zoom in to see their icons
+    const v = SM.vb, pins = $$('#sm-pins .pin');
+    let inView = 0; pins.forEach(g => { const x = +g.dataset.x, y = +g.dataset.y; if (x >= v[0] && x <= v[0] + v[2] && y >= v[1] && y <= v[1] + v[3]) inView++; });
+    const dots = inView > 35, pg = $('#sm-pins'); if (pg) pg.classList.toggle('dots', dots);
+    pins.forEach(g => { const big = !dots || g.classList.contains('sel') || g.classList.contains('hov'); g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${(u * (big ? 1 : 0.42)).toFixed(4)})`); });
     $$('#sm-names text').forEach(t => { const px = t.classList.contains('c1') ? 12 : 10.5; t.style.fontSize = (px * u).toFixed(2) + 'px'; t.style.strokeWidth = (3 * u).toFixed(2) + 'px'; t.style.display = (+t.dataset.len / u > t.textContent.length * px * 0.55) ? '' : 'none'; });
     const c = $('#streets .sm-centre circle'); if (c) c.setAttribute('r', (5 * u).toFixed(2));
     smPlaceCard();
@@ -1248,7 +1267,7 @@
     cx = cx ?? v[0] + v[2] / 2; cy = cy ?? v[1] + v[3] / 2;
     SM.vb = [cx - (cx - v[0]) * k, cy - (cy - v[1]) * k, w, v[3] * k]; smApply();
   }
-  function smShowPin(i) {
+  function smShowPin(i, hover) {
     const p = SM.data.pois[i], d = SM.data, card = $('#sm-card'); if (!p) return;
     const lat = d.lat - p.y / 110540, lon = d.lon + p.x / (111320 * Math.cos(d.lat * Math.PI / 180));
     const lines = [];
@@ -1264,13 +1283,14 @@
     const open = p.h ? openNow(p.h) : null;
     card.innerHTML = `<button type="button" class="pc-x" data-cardx aria-label="Close">×</button><b><span aria-hidden="true">${PIN[p.c][0]}</span> ${esc(p.n || PIN[p.c][1].replace(/s$/, ''))}</b>` +
       `<span class="pc-tags"><span class="tag">${esc(PIN[p.c][1])}</span>${open === true ? '<span class="tag pc-open">Open now</span>' : open === false ? '<span class="tag pc-shut">Closed now</span>' : ''}</span>` +
-      (lines.length ? `<small>${lines.join('<br>')}</small>` : '') + (flags.length ? `<small>${esc(flags.join(' · '))}</small>` : '') + `<span class="lp-bits">${links.join(' · ')}</span>`;
+      (lines.length ? `<small>${lines.join('<br>')}</small>` : '') + (flags.length ? `<small>${esc(flags.join(' · '))}</small>` : '') + `<span class="lp-bits">${links.join(' · ')}</span>` +
+      (hover ? '<small class="pc-hint">Click the pin to see it in the list</small>' : `<button type="button" class="pc-list" data-cardlist="${i}">Show in the list →</button>`);
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', p.n || PIN[p.c][1]);
-    card.hidden = false; SM.sel = i;
+    card.hidden = false; SM.sel = i; card.classList.toggle('hover', !!hover);
     $$('#sm-pins .pin.sel').forEach(g => g.classList.remove('sel'));
     const g = $(`#sm-pins [data-pin="${i}"]`); if (g) { g.classList.add('sel'); g.parentNode.appendChild(g); }
-    smPlaceCard();
-    track('select_pin', { town: SM.town || '', kind: p.c });
+    smApply();
+    if (!hover) track('select_pin', { town: SM.town || '', kind: p.c });
   }
   // keep the pop-up next to its pin while the map is panned or zoomed
   function smPlaceCard() {
@@ -1290,7 +1310,25 @@
     card.style.top = (below ? yBot + 12 : yTop - h - 12) + 'px';
     card.style.setProperty('--ax', Math.max(14, Math.min(w - 14, x - left)) + 'px');
   }
-  function smHideCard() { const c = $('#sm-card'); if (c) c.hidden = true; SM.sel = null; $$('#sm-pins .pin.sel').forEach(g => g.classList.remove('sel')); }
+  function smHideCard() { const c = $('#sm-card'); if (c) c.hidden = true; SM.sel = null; $$('#sm-pins .pin.sel').forEach(g => g.classList.remove('sel')); if (SM.vb) smApply(); }
+  // find a map pin in the list on the right; if it isn't listed there, add it at the top for now
+  const normN = s => (s || '').toLowerCase().replace(/&/g, 'and').replace(/\b(the|inc|ltd|pty|of)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  function smGoToListing(i, scroll) {
+    const p = SM.data && SM.data.pois[i]; if (!p || !$('#cl-list')) return;
+    const pn = normN(p.n || PIN[p.c][1]);
+    let e = pn.length > 2 && clEntries.find(x => { const xn = normN(x.n); return xn === pn || (xn.length > 4 && pn.length > 4 && (xn.includes(pn) || pn.includes(xn))); });
+    if (!e) {
+      clEntries = clEntries.filter(x => x.kind !== 'pin');
+      e = { n: p.n || PIN[p.c][1].replace(/s$/, ''), cat: PIN[p.c][1], town: SM.town || '', what: p.a || '', ph: p.ph || '', u: p.w && /^https:/.test(p.w) ? p.w : '', src: p.id ? osmUrl(p.id) : '', kind: 'pin' };
+      clEntries.unshift(e);
+    }
+    clState.q = ''; clState.cat = 'all';
+    const q = $('#cl-q'); if (q) q.value = '';
+    const order = clSorted(); if (e.kind === 'pin') { order.splice(order.indexOf(e), 1); order.unshift(e); }
+    const at = order.indexOf(e); clState.limit = Math.max(clState.limit, at + 1);
+    renderCL(e);
+    const li = $('#cl-list .cl-hit'); if (li && scroll) { li.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }
   // a simple reading of OpenStreetMap opening hours, e.g. "Mo-Fr 08:00-17:30; Sa 09:00-12:00" or "24/7".
   // Returns true or false, or null when the hours are written some other way.
   function openNow(h) {
@@ -1326,8 +1364,26 @@
     });
     const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) last = [...pts.values()][0]; };
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-    svg.addEventListener('click', e => { if (moved > 6) return; const g = e.target.closest('[data-pin]') || downPin; downPin = null; if (g) smShowPin(+g.dataset.pin); else smHideCard(); });
-    svg.addEventListener('keydown', e => { const g = e.target.closest('[data-pin]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); smShowPin(+g.dataset.pin); } });
+    svg.addEventListener('click', e => { if (moved > 6) return; const g = e.target.closest('[data-pin]') || downPin; downPin = null; if (g) { const i = +g.dataset.pin; SM.pinned = i; smShowPin(i); if (getComputedStyle($('#streets')).position !== 'fixed') smGoToListing(i, true); } else { SM.pinned = null; smHideCard(); } });
+    // with a mouse, hovering a pin shows its card; moving away goes back to the pin that was clicked, if any
+    let hovT = null;
+    const unhover = () => { $$('#sm-pins .pin.hov').forEach(x => x.classList.remove('hov')); if (SM.pinned != null) smShowPin(SM.pinned); else smHideCard(); };
+    svg.addEventListener('pointerover', e => {
+      if (e.pointerType !== 'mouse' || pts.size) return;
+      const g = e.target.closest && e.target.closest('[data-pin]'); if (!g) return;
+      clearTimeout(hovT); const i = +g.dataset.pin; if (SM.sel === i) return;
+      $$('#sm-pins .pin.hov').forEach(x => x.classList.remove('hov')); g.classList.add('hov');
+      smShowPin(i, SM.pinned !== i);
+    });
+    svg.addEventListener('pointerout', e => {
+      if (e.pointerType !== 'mouse') return;
+      const g = e.target.closest && e.target.closest('[data-pin]'); if (!g || (e.relatedTarget && g.contains(e.relatedTarget))) return;
+      clearTimeout(hovT); hovT = setTimeout(() => { if (+g.dataset.pin !== SM.pinned) unhover(); }, 220);
+    });
+    const cardEl = $('#sm-card');
+    cardEl.addEventListener('pointerenter', () => clearTimeout(hovT));
+    cardEl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && SM.sel !== SM.pinned) hovT = setTimeout(unhover, 220); });
+    svg.addEventListener('keydown', e => { const g = e.target.closest('[data-pin]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); SM.pinned = +g.dataset.pin; smShowPin(SM.pinned); } });
     window.addEventListener('resize', () => { if (SM.vb && !$('#streets').hidden) smApply(); });
   }
 
