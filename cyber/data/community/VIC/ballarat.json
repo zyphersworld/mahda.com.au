@@ -1,0 +1,365 @@
+{
+"lga": "Ballarat",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against City of Ballarat pages, its Intercultural Directory and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://ballarat.vic.gov.au/contact",
+"ph": "(03) 5320 5500",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://ballarat.vic.gov.au/contact"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"what": "Find your nearest Orange Door for family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "Grampians Health Ballarat (Ballarat Base Hospital)",
+"cat": "Health",
+"town": "Ballarat",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/ballarat-central-3350-vic/grampians-health-ballarat/emergency-department-service/b0847bfa-fc1d-2d06-1ec8-039346c3ffbb",
+"ph": "(03) 5320 4000",
+"what": "1 Drummond Street North. Emergency department, open 24 hours",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/ballarat-central-3350-vic/grampians-health-ballarat/emergency-department-service/b0847bfa-fc1d-2d06-1ec8-039346c3ffbb"
+},
+{
+"n": "Ballarat Community Health",
+"cat": "Health",
+"town": "Ballarat",
+"u": "https://bchc.org.au/",
+"ph": "(03) 5338 4500",
+"what": "Community health at Ballarat, Sebastopol, Lucas and Wendouree",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Women's Health Grampians",
+"cat": "Health",
+"town": "Ballarat",
+"u": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf",
+"ph": "(03) 5322 4100",
+"what": "728 Barkly Street. Women's health and wellbeing",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "WRISC Family Violence Support",
+"cat": "Families & children",
+"town": "Ballarat",
+"u": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf",
+"ph": "(03) 5333 3666",
+"what": "Family violence support",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Child and Family Services Ballarat",
+"cat": "Families & children",
+"town": "Ballarat",
+"u": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf",
+"ph": "(03) 5337 3333",
+"what": "115 Lydiard Street North. Family support",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Maternal and child health (council)",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.ballarat.vic.gov.au/community/family-and-childrens-services/maternal-and-child-health",
+"ph": "(03) 5320 5500",
+"what": "Council maternal and child health centres. Book through council",
+"src": "https://ballarat.vic.gov.au/contact"
+},
+{
+"n": "CatholicCare Victims Assistance Program",
+"cat": "Families & children",
+"town": "Ballarat",
+"u": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf",
+"ph": "1300 033 818",
+"what": "34 Peel Street North. Help for victims of violent crime",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Victims of Crime Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf",
+"ph": "1800 819 817",
+"what": "Support and legal information",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Homeless crisis response",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf",
+"ph": "1800 825 955",
+"what": "Crisis help for people without a home",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "UnitingCare youth accommodation",
+"cat": "Youth",
+"town": "Ballarat",
+"u": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf",
+"ph": "(03) 5332 1286",
+"what": "Accommodation help for young people",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Centre for Multicultural Youth",
+"cat": "Youth",
+"town": "Ballarat East",
+"u": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf",
+"ph": "(03) 5317 7172",
+"what": "Barkly Square, 25 to 39 Barkly Street. Young people from migrant and refugee backgrounds",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Ballarat Youth Services (council)",
+"cat": "Youth",
+"town": null,
+"u": "https://www.ballarat.vic.gov.au/youthservices",
+"ph": "(03) 5320 5500",
+"what": "Council youth programs",
+"src": "https://ballarat.vic.gov.au/contact"
+},
+{
+"n": "Ballarat Regional Multicultural Council",
+"cat": "Community houses",
+"town": "Ballarat East",
+"u": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf",
+"ph": "(03) 5383 0613",
+"what": "25 to 39 Barkly Street. Settlement and support for migrants and refugees",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Ballarat Neighbourhood Centre",
+"cat": "Community houses",
+"town": "Ballarat",
+"u": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf",
+"ph": "(03) 5329 3273",
+"what": "Activities and support with the Wendouree, Ballarat East and Ballarat North neighbourhood houses",
+"src": "https://www.ballarat.vic.gov.au/sites/default/files/2024-01/Intercultural%20Directory_2024_online.pdf"
+},
+{
+"n": "Ageing Well in Ballarat",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ballarat.vic.gov.au/community/ageing-well-ballarat",
+"ph": "(03) 5320 5500",
+"what": "Council support for older people",
+"src": "https://ballarat.vic.gov.au/contact"
+},
+{
+"n": "Ballarat Library",
+"cat": "Libraries & learning",
+"town": "Ballarat",
+"u": "https://www.ballarat.vic.gov.au/library",
+"ph": "(03) 5338 6850",
+"what": "178 Doveton Street North",
+"src": "https://www.ballarat.vic.gov.au/library"
+},
+{
+"n": "Sebastopol Library",
+"cat": "Libraries & learning",
+"town": "Sebastopol",
+"u": "https://www.ballarat.vic.gov.au/library",
+"ph": "(03) 5335 7985",
+"what": "181 Albert Street",
+"src": "https://www.ballarat.vic.gov.au/library"
+},
+{
+"n": "Wendouree Library",
+"cat": "Libraries & learning",
+"town": "Wendouree",
+"u": "https://www.ballarat.vic.gov.au/library",
+"what": "Stockland Wendouree Shopping Centre",
+"src": "https://www.ballarat.vic.gov.au/library"
+},
+{
+"n": "Ballarat Transfer Station",
+"cat": "Waste & environment",
+"town": "Alfredton",
+"u": "https://www.ballarat.vic.gov.au/transfer-station",
+"what": "119 Gillies Street South, Alfredton. Weekdays 8am to 4pm, weekends 10am to 4pm",
+"src": "https://www.ballarat.vic.gov.au/transfer-station"
+},
+{
+"n": "City of Ballarat",
+"cat": "Council services",
+"town": "Ballarat",
+"u": "https://ballarat.vic.gov.au/contact",
+"ph": "(03) 5320 5500",
+"what": "The Phoenix, 25 Armstrong Street South. Weekdays 8:30am to 5pm",
+"src": "https://ballarat.vic.gov.au/contact"
+}
+]
+}
