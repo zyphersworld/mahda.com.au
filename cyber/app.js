@@ -1168,6 +1168,28 @@
       (window.requestIdleCallback || (f => setTimeout(f, 300)))(next);
       return ix;
     }).catch(() => null);
+    smIdx[k].finally(() => setTimeout(() => prefetchNear(st, lga), 1500));
+  }
+  // then the councils next door: any council with a town within about 60 km of this one's towns
+  const nearDone = new Set();
+  function prefetchNear(st, lga) {
+    if (nearDone.has(st + '|' + lga)) return; nearDone.add(st + '|' + lga);
+    const save = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
+    const C = (TOWNS[st] || {}).councils || {}, mine = (C[lga] || {}).towns || []; if (save || !mine.length) return;
+    const d2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2, R2 = 11 * 11; // 1 map unit is about 5.5 km
+    const near = Object.entries(C).filter(([n, c]) => n !== lga && (c.towns || []).some(t => mine.some(m => d2(t, m) < R2)))
+      .map(([n, c]) => [n, Math.min(...c.towns.map(t => Math.min(...mine.map(m => d2(t, m)))))]).sort((a, b) => a[1] - b[1]).slice(0, 6);
+    // only the index files and the biggest town of each, so it stays light
+    let i = 0; const next = () => {
+      if (i >= near.length) return; const [n] = near[i++], k = st + '|' + n;
+      if (!smIdx[k]) smIdx[k] = fetch(`data/streets/${st}/${slug(n)}/index.json`).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(() => null);
+      smIdx[k].then(ix => {
+        const have = new Set(((ix || {}).towns || []).map(x => x.n));
+        const big = ((C[n] || {}).towns || []).filter(t => have.has(t.n)).sort((a, b) => (b.pop || 0) - (a.pop || 0))[0];
+        return big ? smGet(st, n, big).catch(() => null) : null;
+      }).finally(() => (window.requestIdleCallback || (f => setTimeout(f, 300)))(next));
+    };
+    (window.requestIdleCallback || (f => setTimeout(f, 300)))(next);
   }
   function smShow(d) {
     const msg = $('#sm-msg'); msg.hidden = true;

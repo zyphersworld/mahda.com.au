@@ -1,0 +1,704 @@
+{
+"lga": "Warrnambool",
+"state": "VIC",
+"updated": "2026-12-12",
+"note": "Checked by hand against Warrnambool City Council pages, its Wellbeing Services Directory and each organisation's own site. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Poisons Information",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 26",
+"what": "24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Translating and Interpreting Service",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 14 50",
+"what": "Interpreter for any call",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 789 978",
+"what": "24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 659 467",
+"what": "Phone counselling",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Nurse On Call",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 606 024",
+"what": "Health advice from a nurse, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "After Hours GP Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 022 222",
+"what": "When your GP is closed",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Gamblers Help",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 858 858",
+"what": "Free, confidential",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Rainbow Door",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 729 367",
+"what": "LGBTIQA+ support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "13YARN",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 92 76",
+"what": "Aboriginal and Torres Strait Islander crisis line",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Open Arms",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 011 046",
+"what": "Veterans and families counselling",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Warrnambool Base Hospital (South West Healthcare)",
+"cat": "Health",
+"town": "Warrnambool",
+"u": "https://southwesthealthcare.com.au/location/warrnambool-base-hospital",
+"ph": "(03) 5563 1666",
+"what": "Ryot Street. Open 24 hours, emergency department",
+"src": "https://southwesthealthcare.com.au/location/warrnambool-base-hospital"
+},
+{
+"n": "South West Healthcare mental health services",
+"cat": "Health",
+"town": "Warrnambool",
+"u": "https://southwesthealthcare.com.au/contact-us",
+"ph": "1800 808 284",
+"what": "Mental health triage and the Prevention and Recovery Centre",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Warrnambool Community Health",
+"cat": "Health",
+"town": "Warrnambool",
+"u": "https://southwesthealthcare.com.au/contact-us",
+"ph": "(03) 5563 4000",
+"what": "Allied health, smoking cessation clinic",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "St John of God Warrnambool Hospital",
+"cat": "Health",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5564 0600",
+"what": "Private hospital",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Warrnambool Urgent Care Clinic",
+"cat": "Health",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 9975 8403",
+"what": "Urgent but not life-threatening care",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Gunditjmara Aboriginal Cooperative",
+"cat": "Health",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5559 1234",
+"what": "Aboriginal health, family and community services",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "WRAD Health",
+"cat": "Health",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5564 5777",
+"what": "Alcohol and other drug services",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Headspace Warrnambool (Brophy)",
+"cat": "Youth",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 276 749",
+"what": "Mental health for ages 12 to 25",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Archie Graham Community Centre",
+"cat": "Aged & disability",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/archie-graham-community-centre",
+"ph": "(03) 5559 4920",
+"what": "118 Timor Street. Seniors' activities and social support",
+"src": "https://www.warrnambool.vic.gov.au/archie-graham-community-centre"
+},
+{
+"n": "Commonwealth Home Support Program (council)",
+"cat": "Aged & disability",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/commonwealth-home-support-program-chsp",
+"ph": "(03) 5559 4801",
+"what": "Help at home for people 65 and over",
+"src": "https://www.warrnambool.vic.gov.au/commonwealth-home-support-program-chsp"
+},
+{
+"n": "Home and Community Care for Younger People",
+"cat": "Aged & disability",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/hacc-pyp",
+"ph": "(03) 5559 4800",
+"what": "Support at home for younger people with a disability",
+"src": "https://www.warrnambool.vic.gov.au/hacc-pyp"
+},
+{
+"n": "Council social support",
+"cat": "Aged & disability",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/social-support",
+"ph": "(03) 5559 4800",
+"what": "Social groups and outings",
+"src": "https://www.warrnambool.vic.gov.au/social-support"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Access and inclusion (council)",
+"cat": "Aged & disability",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/access-and-inclusion",
+"what": "Accessible facilities and programs",
+"src": "https://www.warrnambool.vic.gov.au/access-and-inclusion"
+},
+{
+"n": "Children's Services Centre",
+"cat": "Families & children",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/childrens-services-centre",
+"ph": "(03) 5559 4800",
+"what": "One place for council kindergarten, child care and maternal and child health",
+"src": "https://www.warrnambool.vic.gov.au/childrens-services-centre"
+},
+{
+"n": "Children and family services (council)",
+"cat": "Families & children",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/children-and-family",
+"what": "Maternal and child health, kindergarten, immunisation, child care",
+"src": "https://www.warrnambool.vic.gov.au/children-and-family"
+},
+{
+"n": "Baby care rooms",
+"cat": "Families & children",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/baby-care-facilities",
+"what": "Where to feed and change babies in town",
+"src": "https://www.warrnambool.vic.gov.au/baby-care-facilities"
+},
+{
+"n": "The Orange Door Warrnambool",
+"cat": "Families & children",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1800 271 180",
+"what": "Family violence and family wellbeing support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Brophy Family and Youth Services",
+"cat": "Families & children",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5561 8888",
+"what": "Housing, family, youth and emergency relief",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Emma House (Sexual Assault and Family Violence Centre)",
+"cat": "Families & children",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5561 1934",
+"what": "Counselling and support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "South Western CASA",
+"cat": "Families & children",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5564 4144",
+"what": "Sexual assault support. After hours 1800 806 292",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Child Protection crisis line",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 12 78",
+"what": "24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Warrnambool City Youth",
+"cat": "Youth",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/youth",
+"ph": "(03) 5559 4800",
+"what": "Amplify music events, Inspire, open mic nights, youth summit",
+"src": "https://www.warrnambool.vic.gov.au/youth"
+},
+{
+"n": "Amplify youth events",
+"cat": "Youth",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/amplify",
+"what": "Gigs and events run by young people",
+"src": "https://www.warrnambool.vic.gov.au/amplify"
+},
+{
+"n": "Warrnambool City Library",
+"cat": "Libraries & learning",
+"town": "Warrnambool",
+"u": "https://library.warrnambool.vic.gov.au",
+"what": "8 Kepler Street, in the South West TAFE campus",
+"src": "https://library.warrnambool.vic.gov.au"
+},
+{
+"n": "The Library at West Warrnambool Neighbourhood House",
+"cat": "Libraries & learning",
+"town": "Warrnambool",
+"u": "https://whatson.warrnambool.vic.gov.au/library-west-warrnambool-neighbourhood-house",
+"what": "Library pop-up at the neighbourhood house",
+"src": "https://whatson.warrnambool.vic.gov.au/library-west-warrnambool-neighbourhood-house"
+},
+{
+"n": "South West TAFE",
+"cat": "Libraries & learning",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 648 911",
+"what": "Courses and training",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Deakin University Warrnambool",
+"cat": "Libraries & learning",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5563 1300",
+"what": "University campus",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "South West Skills and Jobs Centre",
+"cat": "Libraries & learning",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5564 8515",
+"what": "Job and training advice",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "West Warrnambool Neighbourhood House",
+"cat": "Community houses",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/west-warrnambool-neighbourhood-house",
+"ph": "(03) 5559 4800",
+"what": "Pecten Avenue. Classes, playgroup, repair café, food hampers. Phone via council",
+"src": "https://www.warrnambool.vic.gov.au/west-warrnambool-neighbourhood-house"
+},
+{
+"n": "Volunteering (council)",
+"cat": "Community houses",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/volunteering",
+"what": "Find local volunteer roles",
+"src": "https://www.warrnambool.vic.gov.au/volunteering"
+},
+{
+"n": "Connect Warrnambool directory",
+"cat": "Community houses",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-and-community",
+"what": "Council's community group directory",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-and-community"
+},
+{
+"n": "Food relief in south-west Victoria",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://southwesthealthcare.com.au/health-promotion/food-relief-in-south-west-victoria",
+"what": "Where to get free or low-cost food",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "CatholicCare Warrnambool",
+"cat": "Food & emergency relief",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5559 3000",
+"what": "Emergency relief and counselling",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Salvation Army Warrnambool",
+"cat": "Food & emergency relief",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5561 8444",
+"what": "Emergency relief",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "St Vincent de Paul Warrnambool",
+"cat": "Food & emergency relief",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5562 5274",
+"what": "Emergency relief",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Francis Foundation",
+"cat": "Food & emergency relief",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "(03) 5562 5198",
+"what": "Housing support",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Legal Aid Victoria",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.legalaid.vic.gov.au/",
+"ph": "1800 651 022",
+"what": "Free legal help",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Rural Financial Counselling Service",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"ph": "1300 735 578",
+"what": "Free help for farmers and small business",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+},
+{
+"n": "Kerbside bin collection",
+"cat": "Waste & environment",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/kerbside-bin-collection",
+"what": "Your four bins and collection days",
+"src": "https://www.warrnambool.vic.gov.au/kerbside-bin-collection"
+},
+{
+"n": "Waste management (council)",
+"cat": "Waste & environment",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/waste-management",
+"what": "Garbage, recycling, glass and FOGO",
+"src": "https://www.warrnambool.vic.gov.au/waste-management"
+},
+{
+"n": "Warrnambool Animal Shelter",
+"cat": "Waste & environment",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/warrnambool-animal-shelter",
+"what": "Lost and found pets, adoption",
+"src": "https://www.warrnambool.vic.gov.au/warrnambool-animal-shelter"
+},
+{
+"n": "Electric vehicle charging",
+"cat": "Waste & environment",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/electric-vehicle-charging",
+"what": "Public chargers in town",
+"src": "https://www.warrnambool.vic.gov.au/electric-vehicle-charging"
+},
+{
+"n": "AquaZone",
+"cat": "Recreation",
+"town": "Warrnambool",
+"u": "https://www.aquazone.com.au",
+"what": "Indoor pools and gym",
+"src": "https://www.warrnambool.vic.gov.au/facilities"
+},
+{
+"n": "Warrnambool Stadium",
+"cat": "Recreation",
+"town": "Warrnambool",
+"u": "https://www.warrnamboolstadium.com.au/",
+"ph": "(03) 5559 4555",
+"what": "71 to 77 Caramut Road. Indoor sports",
+"src": "https://www.warrnambool.vic.gov.au/facilities"
+},
+{
+"n": "Sports grounds and facilities",
+"cat": "Recreation",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/sports-grounds-and-facilities",
+"what": "Ovals, courts and bookings",
+"src": "https://www.warrnambool.vic.gov.au/sports-grounds-and-facilities"
+},
+{
+"n": "Warrnambool Art Gallery (The WAG)",
+"cat": "Recreation",
+"town": "Warrnambool",
+"u": "https://www.thewag.com.au/",
+"what": "Public art gallery",
+"src": "https://www.warrnambool.vic.gov.au/facilities"
+},
+{
+"n": "Lighthouse Theatre",
+"cat": "Recreation",
+"town": "Warrnambool",
+"u": "https://www.lighthousetheatre.com.au/",
+"what": "Performing arts centre",
+"src": "https://www.warrnambool.vic.gov.au/facilities"
+},
+{
+"n": "What's On Warrnambool",
+"cat": "Recreation",
+"town": "Warrnambool",
+"u": "https://whatson.warrnambool.vic.gov.au",
+"what": "Local events calendar",
+"src": "https://whatson.warrnambool.vic.gov.au"
+},
+{
+"n": "Warrnambool Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/visitor-information-centre",
+"ph": "1800 637 725",
+"what": "89 Merri Street at Flagstaff Hill. Daily 10am to 5pm",
+"src": "https://www.warrnambool.vic.gov.au/visitor-information-centre"
+},
+{
+"n": "Flagstaff Hill Maritime Village",
+"cat": "Visitor info",
+"town": "Warrnambool",
+"u": "https://www.flagstaffhill.com",
+"what": "Maritime museum and village",
+"src": "https://www.warrnambool.vic.gov.au/facilities"
+},
+{
+"n": "Warrnambool City Council",
+"cat": "Council services",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/contact",
+"ph": "1300 003 280",
+"what": "25 Liebig Street. Also (03) 5559 4800",
+"src": "https://www.warrnambool.vic.gov.au/contact"
+},
+{
+"n": "Pay rates, fees and fines",
+"cat": "Council services",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/payments",
+"what": "Pay online",
+"src": "https://www.warrnambool.vic.gov.au/payments"
+},
+{
+"n": "Works and road closures",
+"cat": "Council services",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/works-and-road-closures",
+"what": "Current roadworks",
+"src": "https://www.warrnambool.vic.gov.au/works-and-road-closures"
+},
+{
+"n": "Parking",
+"cat": "Council services",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/parking",
+"what": "Parking rules and permits",
+"src": "https://www.warrnambool.vic.gov.au/parking"
+},
+{
+"n": "Pet registration",
+"cat": "Council services",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/pet-ownership",
+"what": "Register your dog or cat",
+"src": "https://www.warrnambool.vic.gov.au/pet-ownership"
+},
+{
+"n": "Wellbeing services directory",
+"cat": "Council services",
+"town": "Warrnambool",
+"u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
+"what": "Council's full list of support services",
+"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+}
+]
+}
