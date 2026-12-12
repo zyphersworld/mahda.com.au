@@ -1,0 +1,277 @@
+{
+"lga": "Gannawarra",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Gannawarra Shire Council pages and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council",
+"ph": "(03) 5450 9333",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"what": "Find your nearest Orange Door for family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "Cohuna District Hospital",
+"cat": "Health",
+"town": "Cohuna",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/cohuna-3568-vic/cohuna-district-hospital/hospitals/5f6f34c6-a932-d2c5-2cd1-13a9d5cb4487",
+"ph": "(03) 5456 5300",
+"what": "144 to 158 King George Street",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/cohuna-3568-vic/cohuna-district-hospital/hospitals/5f6f34c6-a932-d2c5-2cd1-13a9d5cb4487"
+},
+{
+"n": "Sir John Gorton Library",
+"cat": "Libraries & learning",
+"town": "Kerang",
+"u": "https://gannawarra.vic.gov.au/Our-Services/Libraries/Contact-Locations-Hours-Services",
+"ph": "(03) 5452 1546",
+"what": "Corner Shadforth Street and Murray Valley Highway. Weekdays 10am to 5pm, Sat 10am to noon",
+"src": "https://gannawarra.vic.gov.au/Our-Services/Libraries/Contact-Locations-Hours-Services"
+},
+{
+"n": "Cohuna Library",
+"cat": "Libraries & learning",
+"town": "Cohuna",
+"u": "https://gannawarra.vic.gov.au/Our-Services/Libraries/Contact-Locations-Hours-Services",
+"ph": "(03) 5456 2124",
+"what": "25 King Edward Street. Mon and Wed to Fri 10am to 4pm, Sat 10am to noon",
+"src": "https://gannawarra.vic.gov.au/Our-Services/Libraries/Contact-Locations-Hours-Services"
+},
+{
+"n": "Leitchville Library",
+"cat": "Libraries & learning",
+"town": "Leitchville",
+"u": "https://gannawarra.vic.gov.au/Our-Services/Libraries/Contact-Locations-Hours-Services",
+"ph": "(03) 5456 7031",
+"what": "2 King Albert Avenue. Tue 1:30pm to 4:30pm",
+"src": "https://gannawarra.vic.gov.au/Our-Services/Libraries/Contact-Locations-Hours-Services"
+},
+{
+"n": "Quambatook library agency",
+"cat": "Libraries & learning",
+"town": "Quambatook",
+"u": "https://gannawarra.vic.gov.au/Our-Services/Libraries/Contact-Locations-Hours-Services",
+"ph": "(03) 5457 1220",
+"what": "Community Resource Centre, 8 Guthrie Street. Mon, Wed and Fri 9am to 2pm",
+"src": "https://gannawarra.vic.gov.au/Our-Services/Libraries/Contact-Locations-Hours-Services"
+},
+{
+"n": "Kerang Transfer Station",
+"cat": "Waste & environment",
+"town": "Kerang",
+"u": "https://www.gannawarra.vic.gov.au/Property/Waste/Transfer-Stations",
+"ph": "(03) 5450 9333",
+"what": "Kerang to Murrabit Road. Tue, Fri and Sun 1pm to 4pm",
+"src": "https://www.gannawarra.vic.gov.au/Property/Waste/Transfer-Stations"
+},
+{
+"n": "Cohuna Transfer Station",
+"cat": "Waste & environment",
+"town": "Cohuna",
+"u": "https://www.gannawarra.vic.gov.au/Property/Waste/Transfer-Stations",
+"ph": "(03) 5456 2613",
+"what": "Chuggs Road. Fri 9am to 11am, Sun 1pm to 4pm",
+"src": "https://www.gannawarra.vic.gov.au/Property/Waste/Transfer-Stations"
+},
+{
+"n": "Gateway to Gannawarra Visitor Centre",
+"cat": "Visitor info",
+"town": "Cohuna",
+"u": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council",
+"ph": "(03) 5456 2047",
+"what": "90 King George Street",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Gannawarra Shire Council",
+"cat": "Council services",
+"town": "Kerang",
+"u": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council",
+"ph": "(03) 5450 9333",
+"what": "Patchell Plaza, 47 Victoria Street. Weekdays 8:30am to 5pm. Same number after hours",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+},
+{
+"n": "Council office, Cohuna",
+"cat": "Council services",
+"town": "Cohuna",
+"u": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council",
+"ph": "(03) 5456 5222",
+"what": "23 to 25 King Edward Street. Weekdays 10am to 4pm",
+"src": "https://www.gannawarra.vic.gov.au/Contact-Us/Contact-Council"
+}
+]
+}
