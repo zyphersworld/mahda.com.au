@@ -1118,12 +1118,12 @@
         if (e.target.closest('[data-smx]')) { closeStreets(); return; }
         const c = e.target.closest('[data-smc]'); if (c) { const k = c.dataset.smc; smOn.has(k) ? smOn.delete(k) : smOn.add(k); drawStreets(); return; }
         const z = e.target.closest('[data-smz]'); if (z) { const k = z.dataset.smz; if (k === 'reset') { SM.vb = SM.full.slice(); smApply(); } else smZoom(k === 'in' ? 0.6 : 1.6); return; }
-        if (e.target.closest('[data-cardx]')) { $('#sm-card').hidden = true; }
+        if (e.target.closest('[data-cardx]')) { smHideCard(); }
       });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) closeStreets(); });
       smPanZoom($('#sm-svg'));
     }
-    $('#sm-title').textContent = t.n; $('#sm-card').hidden = true; $('#sm-upd').textContent = '';
+    $('#sm-title').textContent = t.n; smHideCard(); $('#sm-upd').textContent = '';
     const msg = $('#sm-msg'); msg.hidden = true;
     $('#sm-svg').innerHTML = ''; $('#sm-cats').innerHTML = '';
     box.hidden = false; SM.town = t.n; SM.data = null;
@@ -1240,6 +1240,7 @@
     $$('#sm-pins .pin').forEach(g => g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${u.toFixed(4)})`));
     $$('#sm-names text').forEach(t => { const px = t.classList.contains('c1') ? 12 : 10.5; t.style.fontSize = (px * u).toFixed(2) + 'px'; t.style.strokeWidth = (3 * u).toFixed(2) + 'px'; t.style.display = (+t.dataset.len / u > t.textContent.length * px * 0.55) ? '' : 'none'; });
     const c = $('#streets .sm-centre circle'); if (c) c.setAttribute('r', (5 * u).toFixed(2));
+    smPlaceCard();
   }
   function smZoom(f, cx, cy) {
     const v = SM.vb; if (!v) return;
@@ -1260,10 +1261,55 @@
     if (p.w && /^https:/.test(p.w)) links.push(`<a href="${esc(p.w)}" target="_blank" rel="noopener nofollow">Website</a>`);
     links.push(`<a href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">Directions</a>`);
     if (p.id) links.push(`<a class="src" href="${osmUrl(p.id)}" target="_blank" rel="noopener nofollow">source</a>`);
-    card.innerHTML = `<button type="button" class="pc-x" data-cardx aria-label="Close">×</button><b><span aria-hidden="true">${PIN[p.c][0]}</span> ${esc(p.n || PIN[p.c][1].replace(/s$/, ''))}</b><span class="tag">${esc(PIN[p.c][1])}</span>` +
+    const open = p.h ? openNow(p.h) : null;
+    card.innerHTML = `<button type="button" class="pc-x" data-cardx aria-label="Close">×</button><b><span aria-hidden="true">${PIN[p.c][0]}</span> ${esc(p.n || PIN[p.c][1].replace(/s$/, ''))}</b>` +
+      `<span class="pc-tags"><span class="tag">${esc(PIN[p.c][1])}</span>${open === true ? '<span class="tag pc-open">Open now</span>' : open === false ? '<span class="tag pc-shut">Closed now</span>' : ''}</span>` +
       (lines.length ? `<small>${lines.join('<br>')}</small>` : '') + (flags.length ? `<small>${esc(flags.join(' · '))}</small>` : '') + `<span class="lp-bits">${links.join(' · ')}</span>`;
-    card.hidden = false;
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', p.n || PIN[p.c][1]);
+    card.hidden = false; SM.sel = i;
+    $$('#sm-pins .pin.sel').forEach(g => g.classList.remove('sel'));
+    const g = $(`#sm-pins [data-pin="${i}"]`); if (g) { g.classList.add('sel'); g.parentNode.appendChild(g); }
+    smPlaceCard();
     track('select_pin', { town: SM.town || '', kind: p.c });
+  }
+  // keep the pop-up next to its pin while the map is panned or zoomed
+  function smPlaceCard() {
+    const card = $('#sm-card'); if (!card || card.hidden || SM.sel == null) return;
+    const g = $(`#sm-pins [data-pin="${SM.sel}"]`), view = card.parentNode;
+    if (!g) { smHideCard(); return; }
+    const pr = g.getBoundingClientRect(), vr = view.getBoundingClientRect();
+    if (!vr.width) return;
+    const x = pr.left + pr.width / 2 - vr.left, yTop = pr.top - vr.top, yBot = pr.bottom - vr.top;
+    const off = x < 0 || x > vr.width || yBot < 0 || yTop > vr.height;
+    card.style.visibility = off ? 'hidden' : '';
+    const w = card.offsetWidth, h = card.offsetHeight;
+    const left = Math.max(8, Math.min(vr.width - w - 8, x - w / 2));
+    const below = yTop - h - 14 < 8;
+    card.classList.toggle('below', below);
+    card.style.left = left + 'px'; card.style.right = 'auto'; card.style.bottom = 'auto';
+    card.style.top = (below ? yBot + 12 : yTop - h - 12) + 'px';
+    card.style.setProperty('--ax', Math.max(14, Math.min(w - 14, x - left)) + 'px');
+  }
+  function smHideCard() { const c = $('#sm-card'); if (c) c.hidden = true; SM.sel = null; $$('#sm-pins .pin.sel').forEach(g => g.classList.remove('sel')); }
+  // a simple reading of OpenStreetMap opening hours, e.g. "Mo-Fr 08:00-17:30; Sa 09:00-12:00" or "24/7".
+  // Returns true or false, or null when the hours are written some other way.
+  function openNow(h) {
+    if (/^\s*24\/7\s*$/.test(h)) return true;
+    const D = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Australia/Melbourne' }));
+    const day = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
+    let known = false, open = false;
+    for (const part of h.split(';')) {
+      const m = part.trim().match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)\s+(off|closed|(?:\d\d:\d\d-\d\d:\d\d,?\s*)+)$/);
+      if (!m) { if (part.trim()) return null; continue; }
+      const days = new Set();
+      m[1].split(',').filter(Boolean).forEach(r => { const [a, b] = r.split('-').map(x => D.indexOf(x)); if (b == null || b < 0) days.add(a); else for (let k = a; ; k = (k + 1) % 7) { days.add(k); if (k === b) break; } });
+      if (!days.has(day)) continue;
+      known = true; open = false;
+      if (/off|closed/.test(m[2])) continue;
+      for (const t of m[2].split(',')) { const q = t.trim().match(/(\d\d):(\d\d)-(\d\d):(\d\d)/); if (!q) continue; const a = +q[1] * 60 + +q[2], b = +q[3] * 60 + +q[4]; if (b > a ? mins >= a && mins < b : mins >= a || mins < b) open = true; }
+    }
+    return known ? open : false;
   }
   function smPanZoom(svg) {
     const pts = new Map(); let moved = 0, last = null, pinch = null;
@@ -1279,7 +1325,7 @@
     });
     const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) last = [...pts.values()][0]; };
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-    svg.addEventListener('click', e => { if (moved > 6) return; const g = e.target.closest('[data-pin]'); if (g) smShowPin(+g.dataset.pin); else $('#sm-card').hidden = true; });
+    svg.addEventListener('click', e => { if (moved > 6) return; const g = e.target.closest('[data-pin]'); if (g) smShowPin(+g.dataset.pin); else smHideCard(); });
     svg.addEventListener('keydown', e => { const g = e.target.closest('[data-pin]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); smShowPin(+g.dataset.pin); } });
     window.addEventListener('resize', () => { if (SM.vb && !$('#streets').hidden) smApply(); });
   }
