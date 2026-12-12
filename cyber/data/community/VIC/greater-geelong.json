@@ -1,0 +1,493 @@
+{
+"lga": "Greater Geelong",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against City of Greater Geelong pages, Geelong Regional Libraries, Surf Coast Shire's Get Help list for Barwon services, and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.geelongcity.vic.gov.au/contact",
+"ph": "(03) 5272 5272",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.geelongcity.vic.gov.au/contact"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "University Hospital Geelong",
+"cat": "Health",
+"town": "Geelong",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/geelong-3220-vic/barwon-health-university-hospital-geelong/emergency-department-service/79a67aa0-f86f-528a-fdbe-286b647d8ece",
+"ph": "(03) 4215 0000",
+"what": "272 to 322 Ryrie Street. Emergency department, open 24 hours",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/geelong-3220-vic/barwon-health-university-hospital-geelong/emergency-department-service/79a67aa0-f86f-528a-fdbe-286b647d8ece"
+},
+{
+"n": "The Orange Door Barwon",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.orangedoor.vic.gov.au/",
+"ph": "1800 312 820",
+"what": "Family violence and family wellbeing support",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Sexual Assault and Family Violence Centre",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.safvcentre.org.au/",
+"ph": "(03) 5222 4318",
+"what": "Support after sexual assault and family violence",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Barwon Early Parenting Centre",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.barwonhealth.org.au/service/barwon-early-parenting-centre/",
+"ph": "(03) 4215 5920",
+"what": "Day stay and residential parenting support",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Barwon Health mental health, drugs and alcohol",
+"cat": "Health",
+"town": null,
+"u": "https://mhdas.barwonhealth.org.au/",
+"ph": "1300 094 187",
+"what": "24-hour mental health and drug and alcohol help",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Mental Health and Wellbeing Local, Geelong",
+"cat": "Health",
+"town": "Geelong",
+"u": "https://mhdas.barwonhealth.org.au/get-help/finding-help-and-support/mental-health-wellbeing-local-services/",
+"ph": "1800 573 151",
+"what": "Drop-in hub at 181 Moorabool Street",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Head to Health Geelong",
+"cat": "Health",
+"town": null,
+"u": "https://ds.org.au/our-services/head-to-health-geelong/",
+"ph": "1800 595 212",
+"what": "Mental health support for adults",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "headspace Armstrong Creek",
+"cat": "Youth",
+"town": "Armstrong Creek",
+"u": "https://headspace.org.au/headspace-centres/armstrong-creek/",
+"ph": "(03) 5222 6690",
+"what": "Mental health for ages 12 to 25",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Seniors support (council)",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.geelongcity.vic.gov.au/services/family-and-community-services/seniors/support-services-people-they-age",
+"ph": "(03) 5272 5272",
+"what": "Council support for people as they age",
+"src": "https://www.geelongcity.vic.gov.au/contact"
+},
+{
+"n": "Family and community services (council)",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.geelongcity.vic.gov.au/services/family-and-community-services",
+"ph": "(03) 5272 5272",
+"what": "Maternal and child health, youth and family services",
+"src": "https://www.geelongcity.vic.gov.au/contact"
+},
+{
+"n": "Rights Information and Advocacy Centre",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://riac.org.au/",
+"ph": "(03) 5222 5499",
+"what": "Disability advocacy",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Barwon Community Legal Service",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://barwoncommunitylegal.org.au/",
+"ph": "1300 430 599",
+"what": "Free legal help, including rental stress",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "SalvoConnect Barwon",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.salvoconnect.com.au/",
+"ph": "(03) 5223 5400",
+"what": "Housing help for people without a home",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Salvation Army emergency relief",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.salvationarmy.org.au/need-help/financial-assistance/",
+"ph": "(03) 5223 9200",
+"what": "Financial help",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Feed Geelong",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.feedgeelong.com.au/i-need-support/where-you-can-eat",
+"ph": "(03) 5229 4364",
+"what": "Directory of free and low-cost meals",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Meli family and housing support",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.meli.org.au/",
+"ph": "(03) 5226 8900",
+"what": "Housing, family and youth support",
+"src": "https://www.surfcoast.vic.gov.au/Community/Get-Help"
+},
+{
+"n": "Geelong Library and Heritage Centre",
+"cat": "Libraries & learning",
+"town": "Geelong",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0600",
+"what": "51 Little Malop Street",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Biyal-a Armstrong Creek Library",
+"cat": "Libraries & learning",
+"town": "Armstrong Creek",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0672",
+"what": "20 Main Street",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Belmont Library",
+"cat": "Libraries & learning",
+"town": "Belmont",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0665",
+"what": "163 High Street",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Boronggook Drysdale Library",
+"cat": "Libraries & learning",
+"town": "Drysdale",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0656",
+"what": "2 to 8 Wyndham Street",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Chilwell Library",
+"cat": "Libraries & learning",
+"town": "Newtown",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0651",
+"what": "51 Russell Street",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Corio Library",
+"cat": "Libraries & learning",
+"town": "Norlane",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0658",
+"what": "Cox Road, corner of Moa Street",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Geelong West Library",
+"cat": "Libraries & learning",
+"town": "Geelong West",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0660",
+"what": "153a Pakington Street",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Highton Library",
+"cat": "Libraries & learning",
+"town": "Highton",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0662",
+"what": "Roslyn Road, corner of Belle Vue Road",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Lara Library",
+"cat": "Libraries & learning",
+"town": "Lara",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0668",
+"what": "5 Walkers Road",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Leopold Library",
+"cat": "Libraries & learning",
+"town": "Leopold",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0675",
+"what": "31 to 39 Kensington Road",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Newcomb Library",
+"cat": "Libraries & learning",
+"town": "Newcomb",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0657",
+"what": "Bellarine Highway, corner of Wilsons Road",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Ocean Grove Library",
+"cat": "Libraries & learning",
+"town": "Ocean Grove",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0655",
+"what": "Presidents Avenue, corner of The Avenue",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Waurn Ponds Library",
+"cat": "Libraries & learning",
+"town": "Grovedale",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0670",
+"what": "230 Pioneer Road",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Barwon Heads Library",
+"cat": "Libraries & learning",
+"town": "Barwon Heads",
+"u": "https://grlc.vic.gov.au/locate",
+"ph": "(03) 4201 0653",
+"what": "Barwon Heads Primary School, Golf Links Road",
+"src": "https://grlc.vic.gov.au/locate"
+},
+{
+"n": "Geelong Resource Recovery Centre",
+"cat": "Waste & environment",
+"town": "North Geelong",
+"u": "https://www.geelongcity.vic.gov.au/services/rubbish-and-recycling/geelong-resource-recovery-centre-interim",
+"ph": "(03) 5272 5101",
+"what": "21 Slevin Street, North Geelong. 8am to 4:15pm daily",
+"src": "https://www.geelongcity.vic.gov.au/services/rubbish-and-recycling/geelong-resource-recovery-centre-interim"
+},
+{
+"n": "Drysdale Resource Recovery Centre",
+"cat": "Waste & environment",
+"town": "Drysdale",
+"u": "https://www.geelongcity.vic.gov.au/services/rubbish-and-recycling/geelong-resource-recovery-centre-interim",
+"what": "Becks Road",
+"src": "https://www.geelongcity.vic.gov.au/services/rubbish-and-recycling/geelong-resource-recovery-centre-interim"
+},
+{
+"n": "City of Greater Geelong, Wurriki Nyal",
+"cat": "Council services",
+"town": "Geelong",
+"u": "https://www.geelongcity.vic.gov.au/contact",
+"ph": "(03) 5272 5272",
+"what": "137 to 149 Mercer Street. Weekdays 8am to 5pm",
+"src": "https://www.geelongcity.vic.gov.au/contact"
+},
+{
+"n": "Customer service, Corio",
+"cat": "Council services",
+"town": "Corio",
+"u": "https://www.geelongcity.vic.gov.au/contact",
+"ph": "(03) 5272 5272",
+"what": "Corio Shopping Centre. Weekdays 9am to 5pm",
+"src": "https://www.geelongcity.vic.gov.au/contact"
+},
+{
+"n": "Customer service, Drysdale",
+"cat": "Council services",
+"town": "Drysdale",
+"u": "https://www.geelongcity.vic.gov.au/contact",
+"ph": "(03) 5272 5272",
+"what": "10 Wyndham Street, inside the library. Weekdays 9am to 5pm",
+"src": "https://www.geelongcity.vic.gov.au/contact"
+}
+]
+}
