@@ -1,0 +1,348 @@
+{
+"lga": "Ararat",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Ararat Rural City Council pages, its community resource guide and Healthdirect. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ararat.vic.gov.au/contact-us",
+"ph": "(03) 5355 0200",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.ararat.vic.gov.au/contact-us"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "QLife",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1800 184 527",
+"what": "Support for LGBTIQ+ people",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Sexual Assault Crisis Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1800 806 292",
+"what": "Sexual assault support",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Child FIRST",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1800 705 211",
+"what": "Family support",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Victims of Crime Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1800 819 817",
+"what": "Support and legal information",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Tandem carer support line",
+"cat": "Support lines",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1800 314 325",
+"what": "Help for carers of people with mental illness",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "East Grampians Health Service",
+"cat": "Health",
+"town": "Ararat",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/ararat-3377-vic/east-grampians-health-service-ararat/emergency-department-service/a25c00be-b551-c371-a2d1-ce6b63c6360e",
+"ph": "(03) 5352 9300",
+"what": "9 to 57 Girdlestone Street. Hospital, open 24 hours",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Willaura Health Care",
+"cat": "Health",
+"town": "Willaura",
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "(03) 5354 1600",
+"what": "Delacombe Way",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Elmhurst Bush Nursing Centre",
+"cat": "Health",
+"town": "Elmhurst",
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "(03) 5355 5000",
+"what": "36 Green Street",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Grampians Community Health",
+"cat": "Health",
+"town": "Ararat",
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "(03) 5358 7400",
+"what": "Counselling, including family violence",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Rainbow Alliance",
+"cat": "Youth",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "(03) 5358 3500",
+"what": "Weekly social group for LGBTIQ+ young people aged 12 to 19, in Stawell",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Maternal and child health",
+"cat": "Families & children",
+"town": "Ararat",
+"u": "https://www.ararat.vic.gov.au/services/maternal-and-child-health",
+"ph": "(03) 5355 0224",
+"what": "East Grampians Community Health Centre, 51 to 59 Girdlestone Street",
+"src": "https://www.ararat.vic.gov.au/services/maternal-and-child-health"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1800 271 042",
+"what": "Family support and family violence help",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Ararat Library",
+"cat": "Libraries & learning",
+"town": "Ararat",
+"u": "https://www.ararat.vic.gov.au/services/library",
+"ph": "(03) 5352 1722",
+"what": "Corner of Barkly and Queen Streets",
+"src": "https://www.ararat.vic.gov.au/services/library"
+},
+{
+"n": "Lake Bolac Library",
+"cat": "Libraries & learning",
+"town": "Lake Bolac",
+"u": "https://www.ararat.vic.gov.au/services/library",
+"ph": "(03) 5350 2204",
+"what": "2110 Glenelg Highway, in the information centre",
+"src": "https://www.ararat.vic.gov.au/services/library"
+},
+{
+"n": "Mission Australia housing help",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide",
+"ph": "1800 269 672",
+"what": "Housing and homelessness support",
+"src": "https://ararat.vic.gov.au/community/community-resource-guide/community-resource-guide"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "Ararat Transfer Station",
+"cat": "Waste & environment",
+"town": "Ararat",
+"u": "https://www.ararat.vic.gov.au/services/waste-and-recycling/transfer-station-operating-hours",
+"what": "Surface Hill Court. Tuesday to Friday 10am to 1pm, weekends 10am to 5pm",
+"src": "https://www.ararat.vic.gov.au/services/waste-and-recycling/transfer-station-operating-hours"
+},
+{
+"n": "Lake Bolac Transfer Station",
+"cat": "Waste & environment",
+"town": "Lake Bolac",
+"u": "https://www.ararat.vic.gov.au/services/waste-and-recycling/transfer-station-operating-hours",
+"what": "Graham Road. Wednesday and Sunday 1pm to 5pm",
+"src": "https://www.ararat.vic.gov.au/services/waste-and-recycling/transfer-station-operating-hours"
+},
+{
+"n": "Ararat Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Ararat",
+"u": "https://www.ararat.vic.gov.au/services/visit-us",
+"ph": "1800 657 158",
+"what": "82 Vincent Street. 10am to 4pm daily",
+"src": "https://www.ararat.vic.gov.au/services/visit-us"
+},
+{
+"n": "Lake Bolac Visitor Information Centre",
+"cat": "Visitor info",
+"town": "Lake Bolac",
+"u": "https://www.ararat.vic.gov.au/services/visit-us",
+"ph": "(03) 5350 2204",
+"what": "2110 Glenelg Highway",
+"src": "https://www.ararat.vic.gov.au/services/visit-us"
+},
+{
+"n": "Ararat Rural City Council",
+"cat": "Council services",
+"town": "Ararat",
+"u": "https://www.ararat.vic.gov.au/contact-us",
+"ph": "(03) 5355 0200",
+"what": "59 Vincent Street. Weekdays 8am to 5:15pm",
+"src": "https://www.ararat.vic.gov.au/contact-us"
+}
+]
+}
