@@ -1,0 +1,341 @@
+{
+"lga": "Latrobe",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Latrobe City Council's emergency relief and support services guide (Dec 2025). Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.latrobe.vic.gov.au/closure",
+"ph": "1300 367 700",
+"what": "Same council number, also the emergency after-hours line",
+"src": "https://www.latrobe.vic.gov.au/closure"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door Inner Gippsland",
+"cat": "Families & children",
+"town": "Morwell",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "1800 319 354",
+"what": "163 Princes Drive. Family violence and family wellbeing support",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Latrobe City Council",
+"cat": "Council services",
+"town": "Morwell",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "1300 367 700",
+"what": "Corporate headquarters, 141 Commercial Road",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Moe Service Centre and Library",
+"cat": "Libraries & learning",
+"town": "Moe",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "1300 367 700",
+"what": "1 to 29 George Street",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Traralgon Service Centre and Library",
+"cat": "Libraries & learning",
+"town": "Traralgon",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "1300 367 700",
+"what": "34 to 38 Kay Street",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Morwell Library",
+"cat": "Libraries & learning",
+"town": "Morwell",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "1300 367 700",
+"what": "63 to 65 Elgin Street",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Churchill Community Hub",
+"cat": "Community houses",
+"town": "Churchill",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "1300 367 700",
+"what": "9 to 11 Philip Parade",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Churchill Neighbourhood Centre",
+"cat": "Food & emergency relief",
+"town": "Churchill",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "(03) 5120 3850",
+"what": "9 to 11 Philip Parade",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Morwell Neighbourhood House",
+"cat": "Community houses",
+"town": "Morwell",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "(03) 5134 5488",
+"what": "48 to 50 Beattie Crescent. Food relief",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Salvation Army Morwell",
+"cat": "Food & emergency relief",
+"town": "Morwell",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "(03) 5126 7100",
+"what": "57 Bridle Road",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Uniting Vic Tas Morwell",
+"cat": "Food & emergency relief",
+"town": "Morwell",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "(03) 9051 7000",
+"what": "131 Princes Drive",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "St Vincent de Paul Assistance Centre",
+"cat": "Food & emergency relief",
+"town": "Traralgon",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "(03) 5174 2278",
+"what": "43 Kay Street",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Mick's Kitchen, St Michael's Parish",
+"cat": "Food & emergency relief",
+"town": "Traralgon",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "(03) 5174 2060",
+"what": "43 Kay Street. Community meals",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "GCC Community Care",
+"cat": "Food & emergency relief",
+"town": "Moe",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "(03) 5126 1647",
+"what": "Level 1, 36 George Street",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Moe Neighbourhood House",
+"cat": "Community houses",
+"town": "Moe",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "(03) 5126 3123",
+"what": "1 to 11 James Street",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Latrobe Mental Health and Wellbeing Local",
+"cat": "Health",
+"town": "Morwell",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "1800 571 142",
+"what": "23 Hazelwood Road",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Latrobe Community Health Service",
+"cat": "Health",
+"town": null,
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "1800 242 696",
+"what": "Sites across Latrobe",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "Ramahyuck District Aboriginal Corporation",
+"cat": "Health",
+"town": "Morwell",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "(03) 5136 5100",
+"what": "15 to 17 Collins Street",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+},
+{
+"n": "VACCA Morwell",
+"cat": "Families & children",
+"town": "Morwell",
+"u": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf",
+"ph": "(03) 5135 6055",
+"what": "21 Hazelwood Road. Crisis help for Aboriginal and Torres Strait Islander families",
+"src": "https://www.latrobe.vic.gov.au/sites/default/files/2025-12/12pg%20Emergency%20Relief%20_%20Support%20Services_Dec%202025_A5.pdf"
+}
+]
+}

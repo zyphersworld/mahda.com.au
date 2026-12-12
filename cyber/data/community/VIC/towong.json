@@ -1,0 +1,239 @@
+{
+"lga": "Towong",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Towong Shire Council pages. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://towong.vic.gov.au/2-residents/emergency-management/emergency-contacts",
+"ph": "1300 365 222",
+"what": "Shire office number, also the after-hours contact",
+"src": "https://towong.vic.gov.au/2-residents/emergency-management/emergency-contacts"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"what": "Find your nearest Orange Door for family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "Towong Shire Council",
+"cat": "Council services",
+"town": "Tallangatta",
+"u": "https://www.towong.vic.gov.au/1-council/contact-us",
+"ph": "1300 365 222",
+"what": "Head office, 32 Towong Street. Weekdays 8:30am to 5pm",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "Tallangatta Library and Customer Service Centre",
+"cat": "Libraries & learning",
+"town": "Tallangatta",
+"u": "https://www.towong.vic.gov.au/1-council/contact-us",
+"what": "33 Towong Street. Weekdays 9am to 5pm, Saturday 10am to 1pm",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "Corryong Library and Customer Service Centre",
+"cat": "Libraries & learning",
+"town": "Corryong",
+"u": "https://www.towong.vic.gov.au/1-council/contact-us",
+"what": "76 Hanson Street. Weekdays 9am to 4:30pm",
+"src": "https://www.towong.vic.gov.au/1-council/contact-us"
+},
+{
+"n": "Tallangatta Health Service",
+"cat": "Health",
+"town": "Tallangatta",
+"u": "https://towong.vic.gov.au/2-residents/emergency-management/emergency-contacts",
+"ph": "(02) 6071 5200",
+"what": "25 Barree Street",
+"src": "https://towong.vic.gov.au/2-residents/emergency-management/emergency-contacts"
+},
+{
+"n": "Corryong Health",
+"cat": "Health",
+"town": "Corryong",
+"u": "https://towong.vic.gov.au/2-residents/emergency-management/emergency-contacts",
+"ph": "(02) 6076 3200",
+"what": "Kiell Street",
+"src": "https://towong.vic.gov.au/2-residents/emergency-management/emergency-contacts"
+},
+{
+"n": "Walwa Bush Nursing Centre",
+"cat": "Health",
+"town": "Walwa",
+"u": "https://towong.vic.gov.au/2-residents/emergency-management/emergency-contacts",
+"ph": "(02) 6037 1220",
+"what": "16 to 18 Main Street",
+"src": "https://towong.vic.gov.au/2-residents/emergency-management/emergency-contacts"
+}
+]
+}
