@@ -1138,7 +1138,8 @@
     }).catch(() => {
       clearTimeout(slow); if (SM.town !== t.n) return;
       const [la, lo] = townLatLon(t);
-      msg.innerHTML = `<span>The street map of ${esc(t.n)} isn't ready yet. It's added when the weekly map update reaches this area.<br><br>` +
+      const asked = askBuild(st, lga);
+      msg.innerHTML = `<span>The street map of ${esc(t.n)} isn't ready yet. <span id="sm-ask">${asked ? 'I&#39;ve asked for it to be built now. It usually appears within 15 minutes.' : 'It&#39;s added when the weekly map update reaches this area.'}</span><br><br>` +
         `<button type="button" class="cl-more" id="sm-live">Load it live from OpenStreetMap</button><small>This can take 30 seconds or more.</small><br>` +
         `<a href="https://www.openstreetmap.org/#map=16/${la.toFixed(5)}/${lo.toFixed(5)}" target="_blank" rel="noopener">Open ${esc(t.n)} on openstreetmap.org</a></span>`;
       msg.hidden = false;
@@ -1148,6 +1149,21 @@
           .catch(() => { if (SM.town === t.n) msg.textContent = `OpenStreetMap didn't answer just now. Try again in a minute.`; });
       });
     });
+  }
+  // when a visitor opens a town with no map yet, ask the build relay to make that council's maps.
+  // The relay holds the GitHub token; the site only knows its address. Empty means off.
+  const MAP_RELAY = (document.querySelector('meta[name="map-relay"]') || {}).content || '';
+  const askedBuild = new Set();
+  function askBuild(st, lga) {
+    if (!/^https:\/\//.test(MAP_RELAY)) return false;
+    const k = st + '|' + lga; if (askedBuild.has(k)) return true; askedBuild.add(k);
+    fetch(MAP_RELAY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state: st, council: lga }) })
+      .then(r => r.json()).then(j => { const el = $('#sm-ask'); if (!el) return;
+        if (j.status === 'built') el.textContent = 'It was built recently. Reload the page to see it.';
+        else if (j.status === 'busy' || j.status === 'error') el.textContent = 'It\'s added when the weekly map update reaches this area.'; })
+      .catch(() => {});
+    track('ask_map_build', { state: st, council: lga });
+    return true;
   }
   // street maps are built ahead of time (weekly) and kept in memory once loaded
   const SMC = new Map(), smIdx = {};
