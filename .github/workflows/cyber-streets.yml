@@ -12,7 +12,7 @@ on:
       councils:
         description: 'STATE:Council list, comma separated'
         required: false
-        default: 'VIC:Moyne'
+        default: 'VIC:Moyne,VIC:Warrnambool,VIC:Corangamite,VIC:Glenelg,VIC:Southern Grampians,VIC:Colac Otway'
   push:
     branches: [ main ]
     paths:
@@ -29,7 +29,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,7 +37,7 @@ jobs:
           node-version: '20'
       - name: Street maps
         env:
-          STREET_COUNCILS: ${{ github.event.inputs.councils || 'VIC:Moyne' }}
+          STREET_COUNCILS: ${{ github.event.inputs.councils || 'VIC:Moyne,VIC:Warrnambool,VIC:Corangamite,VIC:Glenelg,VIC:Southern Grampians,VIC:Colac Otway' }}
         run: node cyber/scripts/build-streets.mjs
       - name: Commit if changed
         run: |

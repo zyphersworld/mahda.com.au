@@ -923,6 +923,7 @@
     const where = town || lga, key = `${st}|${lga}|${town || ''}`;
     if (key !== clKey) { clKey = key; clState.q = ''; clState.cat = 'all'; clState.limit = 15; }
     ensureComm(st, lga);
+    if (townsOf(st, lga).length) prefetchStreets(st, lga);
     clEntries = communityEntries(st, lga, town);
     const T = TOWNS[st] || {}, Lst = LIST[st] || {}, CM = COMM[st + '|' + lga] || {};
     let h = `<h4>Local groups and contacts in ${esc(where)}${clEntries.length ? ` · ${clEntries.length}` : ''}</h4>`;
@@ -1123,16 +1124,56 @@
       smPanZoom($('#sm-svg'));
     }
     $('#sm-title').textContent = t.n; $('#sm-card').hidden = true; $('#sm-upd').textContent = '';
-    const msg = $('#sm-msg'); msg.textContent = `Drawing the streets of ${t.n}…`; msg.hidden = false;
+    const msg = $('#sm-msg'); msg.hidden = true;
     $('#sm-svg').innerHTML = ''; $('#sm-cats').innerHTML = '';
-    box.hidden = false; SM.town = t.n;
+    box.hidden = false; SM.town = t.n; SM.data = null;
     document.body.classList.add('sm-open');
     track('open_street_map', { state: st, council: lga, town: t.n });
-    fetch(`data/streets/${st}/${slug(lga)}/${slug(t.n)}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .catch(() => liveStreets(t))
-      .then(d => { if (SM.town !== t.n) return; SM.data = d; const R = d.r * 1.08; SM.full = [-R, -R, 2 * R, 2 * R]; SM.vb = SM.full.slice(); msg.hidden = true; drawStreets();
-        $('#sm-upd').textContent = d.updated ? `· ${d.live ? 'loaded just now' : 'checked ' + new Date(d.updated).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}` : ''; })
-      .catch(() => { if (SM.town === t.n) msg.textContent = `The street map of ${t.n} couldn't load just now. Try again in a minute.`; });
+    const t0 = performance.now();
+    // only say "loading" if the map isn't already in memory a moment later
+    const slow = setTimeout(() => { if (SM.town === t.n && !SM.data) { msg.textContent = `Loading the street map of ${t.n}…`; msg.hidden = false; } }, 120);
+    smGet(st, lga, t).then(d => {
+      clearTimeout(slow); if (SM.town !== t.n) return;
+      smShow(d); SM.ms = Math.round(performance.now() - t0);
+    }).catch(() => {
+      clearTimeout(slow); if (SM.town !== t.n) return;
+      const [la, lo] = townLatLon(t);
+      msg.innerHTML = `<span>The street map of ${esc(t.n)} isn't ready yet. It's added when the weekly map update reaches this area.<br><br>` +
+        `<button type="button" class="cl-more" id="sm-live">Load it live from OpenStreetMap</button><small>This can take 30 seconds or more.</small><br>` +
+        `<a href="https://www.openstreetmap.org/#map=16/${la.toFixed(5)}/${lo.toFixed(5)}" target="_blank" rel="noopener">Open ${esc(t.n)} on openstreetmap.org</a></span>`;
+      msg.hidden = false;
+      $('#sm-live').addEventListener('click', () => {
+        msg.textContent = `Asking OpenStreetMap for the streets of ${t.n}. This can take 30 seconds or more…`;
+        liveStreets(t).then(d => { SMC.set(smKey(st, lga, t), Promise.resolve(d)); if (SM.town === t.n) smShow(d); })
+          .catch(() => { if (SM.town === t.n) msg.textContent = `OpenStreetMap didn't answer just now. Try again in a minute.`; });
+      });
+    });
+  }
+  // street maps are built ahead of time (weekly) and kept in memory once loaded
+  const SMC = new Map(), smIdx = {};
+  const smKey = (st, lga, t) => `data/streets/${st}/${slug(lga)}/${slug(t.n)}.json`;
+  function smGet(st, lga, t) {
+    const k = smKey(st, lga, t);
+    if (!SMC.has(k)) { const p = fetch(k).then(r => r.ok ? r.json() : Promise.reject(r.status)); p.catch(() => SMC.delete(k)); SMC.set(k, p); }
+    return SMC.get(k);
+  }
+  // when a council or town is opened, fetch its bigger towns' maps quietly in the background
+  function prefetchStreets(st, lga) {
+    const k = st + '|' + lga; if (!st || !lga || smIdx[k]) return;
+    smIdx[k] = fetch(`data/streets/${st}/${slug(lga)}/index.json`).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(ix => {
+      const have = new Set((ix.towns || []).map(x => x.n)), ts = townsOf(st, lga).filter(t => have.has(t.n) && (t.k === 'city' || t.k === 'town'));
+      const save = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
+      if (save) return ix;
+      let i = 0; const next = () => { if (i < ts.length) { smGet(st, lga, ts[i++]).finally(() => setTimeout(next, 50)); } };
+      (window.requestIdleCallback || (f => setTimeout(f, 300)))(next);
+      return ix;
+    }).catch(() => null);
+  }
+  function smShow(d) {
+    const msg = $('#sm-msg'); msg.hidden = true;
+    SM.data = d; const R = d.r * 1.08; SM.full = [-R, -R, 2 * R, 2 * R]; SM.vb = SM.full.slice();
+    drawStreets();
+    $('#sm-upd').textContent = d.updated ? `· ${d.live ? 'loaded just now' : 'updated ' + new Date(d.updated).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}` : '';
   }
   function closeStreets() { const b = $('#streets'); if (b) b.hidden = true; SM.town = null; document.body.classList.remove('sm-open'); }
   function smUnit() { const svg = $('#sm-svg'), r = svg.getBoundingClientRect(); return Math.max(SM.vb[2] / (r.width || 360), SM.vb[3] / (r.height || 360)); }
@@ -1219,6 +1260,12 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('cr-full') && !document.fullscreenElement && (!$('#streets') || $('#streets').hidden)) set(false); });
   }
   setupFullscreen();
+  // start loading a town's street map as soon as a finger or pointer lands on it
+  document.addEventListener('pointerover', e => {
+    const g = e.target.closest && e.target.closest('#towns .town, [data-town][data-lga], [data-street]'); if (!g || !view.state) return;
+    const lga = g.dataset.lga || view.lga, n = g.dataset.town || g.dataset.street, t = n && townsOf(view.state, lga).find(x => x.n === n);
+    if (t && smIdx[view.state + '|' + lga]) smIdx[view.state + '|' + lga].then(ix => { if (ix && (ix.towns || []).some(x => x.n === t.n)) smGet(view.state, lga, t); });
+  }, { passive: true });
 
   /* ---------- events ---------- */
   document.addEventListener('click', e => {

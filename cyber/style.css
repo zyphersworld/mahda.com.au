@@ -538,3 +538,6 @@ body.cr-full-on{overflow:hidden}
   .streets{position:fixed;inset:0;z-index:70;border-radius:0}
   body.sm-open{overflow:hidden}
 }
+.sm-msg span{display:block;max-width:320px}
+.sm-msg .cl-more{margin:4px auto}
+.sm-msg small{display:block;font-size:12px}
