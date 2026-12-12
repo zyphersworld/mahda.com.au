@@ -1,0 +1,420 @@
+{
+"lga": "Golden Plains",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Golden Plains Shire Council pages and its community assistance directory. Organisations only.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.goldenplains.vic.gov.au/contact-us",
+"ph": "(03) 5220 7111",
+"what": "Call the main line after hours and follow the menu",
+"src": "https://www.goldenplains.vic.gov.au/contact-us"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"ph": "1800 312 820",
+"what": "Family violence and family wellbeing support",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Sexual Assault and Family Violence Centre",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.safvcentre.org.au/",
+"ph": "(03) 5222 4318",
+"what": "24-hour crisis care after a recent sexual assault, counselling",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Maternal and child health, Bannockburn",
+"cat": "Families & children",
+"town": "Bannockburn",
+"u": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health",
+"ph": "(03) 5220 7230",
+"what": "Bannockburn Family Services Centre, 2a Pope Street. Book on this number",
+"src": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health"
+},
+{
+"n": "Maternal and child health, Inverleigh",
+"cat": "Families & children",
+"town": "Inverleigh",
+"u": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health",
+"ph": "(03) 5220 7230",
+"what": "Inverleigh Kindergarten, 23 Dundas Street. Book on this number",
+"src": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health"
+},
+{
+"n": "Maternal and child health, Meredith",
+"cat": "Families & children",
+"town": "Meredith",
+"u": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health",
+"ph": "(03) 5220 7230",
+"what": "Meredith Community Hub, 4 Russell Street. Book on this number",
+"src": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health"
+},
+{
+"n": "Maternal and child health, Rokewood",
+"cat": "Families & children",
+"town": "Rokewood",
+"u": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health",
+"ph": "(03) 5220 7230",
+"what": "Rokewood Kindergarten, 38 Aitchison Street. Book on this number",
+"src": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health"
+},
+{
+"n": "Maternal and child health, Smythesdale",
+"cat": "Families & children",
+"town": "Smythesdale",
+"u": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health",
+"ph": "(03) 5220 7230",
+"what": "The Well, 19 Heales Street. Book on this number",
+"src": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health"
+},
+{
+"n": "Maternal and child health, Teesdale",
+"cat": "Families & children",
+"town": "Teesdale",
+"u": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health",
+"ph": "(03) 5220 7230",
+"what": "Teesdale Kindergarten, 1107 Bannockburn-Shelford Road. Book on this number",
+"src": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health"
+},
+{
+"n": "Maternal and child health, Haddon",
+"cat": "Families & children",
+"town": "Haddon",
+"u": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health",
+"ph": "(03) 5220 7230",
+"what": "Haddon Kindergarten, 28 Haddon-Windermere Road. Book on this number",
+"src": "https://www.goldenplains.vic.gov.au/resident/child-and-family/maternal-and-child-health"
+},
+{
+"n": "Hesse Rural Health",
+"cat": "Health",
+"town": null,
+"u": "https://www.hesseruralhealth.net.au/",
+"ph": "(03) 5267 1247",
+"what": "District nursing, physio, diabetes education, home care. At Bannockburn and Rokewood",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Ballarat Community Health",
+"cat": "Health",
+"town": "Smythesdale",
+"u": "https://bchc.org.au/",
+"ph": "(03) 5338 4500",
+"what": "Podiatry, dietetics, exercise classes at The Well, Smythesdale",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Barwon Health community services",
+"cat": "Health",
+"town": "Bannockburn",
+"u": "https://www.barwonhealth.org.au/",
+"ph": "1300 715 673",
+"what": "Speech pathology, dietetics, podiatry at the Bannockburn Family Services Centre",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Bannockburn Surgery",
+"cat": "Health",
+"town": "Bannockburn",
+"u": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory",
+"ph": "(03) 5281 1481",
+"what": "16 High Street",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Golden Plains Medical Centre",
+"cat": "Health",
+"town": "Bannockburn",
+"u": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory",
+"ph": "(03) 5281 2320",
+"what": "59 Geelong Road",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Teesdale Family Medical Centre",
+"cat": "Health",
+"town": "Teesdale",
+"u": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory",
+"ph": "(03) 5214 9912",
+"what": "33 Bruce Street",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "First Point Medical Centre",
+"cat": "Health",
+"town": "Meredith",
+"u": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory",
+"ph": "(03) 5274 9090",
+"what": "32 Staughton Street",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Active Ageing and Inclusion (council)",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory",
+"ph": "(03) 5220 7151",
+"what": "Help with My Aged Care and inclusion support",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Golden Plains Youth",
+"cat": "Youth",
+"town": null,
+"u": "https://www.goldenplains.vic.gov.au/community/youth",
+"ph": "(03) 5220 7111",
+"what": "Council youth programs and events",
+"src": "https://www.goldenplains.vic.gov.au/community/youth"
+},
+{
+"n": "Bannockburn Library",
+"cat": "Libraries & learning",
+"town": "Bannockburn",
+"u": "https://www.goldenplains.vic.gov.au/community/community-facilities/libraries",
+"ph": "(03) 5281 2367",
+"what": "27 High Street. Tue to Fri 10am to 5pm (Wed to 6pm), Mon 10am to 1pm, Sat 9am to noon",
+"src": "https://www.goldenplains.vic.gov.au/community/community-facilities/libraries"
+},
+{
+"n": "Mobile library",
+"cat": "Libraries & learning",
+"town": null,
+"u": "https://www.grlc.vic.gov.au/locate/mobile-libraries",
+"ph": "(03) 4201 0600",
+"what": "Visits nine townships weekly. See the timetable",
+"src": "https://www.goldenplains.vic.gov.au/community/community-facilities/libraries"
+},
+{
+"n": "CatholicCare emergency relief",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.centacareballarat.org.au/",
+"ph": "(03) 9287 5512",
+"what": "Financial or material aid for people in hardship",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Council hardship help",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory",
+"ph": "(03) 5220 7111",
+"what": "Rate payment plans and emergency relief packs",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "No Interest Loans (NILS)",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://nils.com.au/",
+"ph": "1300 303 988",
+"what": "No-interest loans for essential items",
+"src": "https://www.goldenplains.vic.gov.au/community/community-resources/community-assistance-directory"
+},
+{
+"n": "Rokewood Transfer Station",
+"cat": "Waste & environment",
+"town": "Rokewood",
+"u": "https://www.goldenplains.vic.gov.au/property-planning/waste-management-and-septic-systems/resource-recovery-centre",
+"what": "141 Meadows Road. Sundays 10am to 3pm, closed on total fire ban days",
+"src": "https://www.goldenplains.vic.gov.au/property-planning/waste-management-and-septic-systems/resource-recovery-centre"
+},
+{
+"n": "Bannockburn Customer Hub",
+"cat": "Council services",
+"town": "Bannockburn",
+"u": "https://www.goldenplains.vic.gov.au/contact-us",
+"ph": "(03) 5220 7111",
+"what": "2 Pope Street. Weekdays 8:30am to 5pm. Toll free in the shire 1300 363 036",
+"src": "https://www.goldenplains.vic.gov.au/contact-us"
+},
+{
+"n": "Smythesdale Customer Hub",
+"cat": "Council services",
+"town": "Smythesdale",
+"u": "https://www.goldenplains.vic.gov.au/contact-us",
+"ph": "(03) 5220 7111",
+"what": "19 Heales Street. Weekdays 8:30am to 5pm",
+"src": "https://www.goldenplains.vic.gov.au/contact-us"
+},
+{
+"n": "Online community directory",
+"cat": "Community houses",
+"town": null,
+"u": "https://www.goldenplains.vic.gov.au/online-community-directory",
+"what": "Council's directory of local clubs and groups",
+"src": "https://www.goldenplains.vic.gov.au/online-community-directory"
+}
+]
+}
