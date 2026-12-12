@@ -42,20 +42,6 @@
       ]
     },
     {
-      "id": "pitstop",
-      "rune": "⚑",
-      "kicker": "Race-week hub",
-      "title": "The Pitstop",
-      "desc": "A fan-kept countdown and hub for the Grand Annual Sprintcar Classic.",
-      "body": "<p>The Pitstop is a fan-kept race-week hub and countdown for the <b>Grand Annual Sprintcar Classic</b> at Premier Speedway, Warrnambool — the schedule, the card, where to watch, and everything moving on the wire. Same maker, different livery: where this page is a manuscript, that one is an arcade sprintcar HUD.</p>\n      <p>It is not official, and it always defers to the club for the last word — but it is the fan&rsquo;s pit board.</p>",
-      "links": [
-        {
-          "label": "Open The Pitstop",
-          "url": "https://mahda.com.au/gasc/"
-        }
-      ]
-    },
-    {
       "id": "reckoning",
       "rune": "⚖",
       "kicker": "Public monitoring page",
