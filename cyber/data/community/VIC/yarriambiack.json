@@ -1,0 +1,271 @@
+{
+"lga": "Yarriambiack",
+"state": "VIC",
+"updated": "2026-12-13",
+"note": "Checked by hand against Yarriambiack Shire Council pages and Healthdirect. Organisations only; after-hours mobile numbers are on the council page.",
+"entries": [
+{
+"n": "Emergency: police, fire, ambulance",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.triplezero.gov.au/",
+"ph": "000",
+"what": "Life-threatening emergencies, any time",
+"src": "https://www.triplezero.gov.au/"
+},
+{
+"n": "SES flood and storm help",
+"cat": "Emergency",
+"town": null,
+"u": "https://www.ses.vic.gov.au/",
+"ph": "132 500",
+"what": "Trees down, flooding, storm damage",
+"src": "https://www.ses.vic.gov.au/"
+},
+{
+"n": "VicEmergency warnings",
+"cat": "Emergency",
+"town": null,
+"u": "https://emergency.vic.gov.au/",
+"ph": "1800 226 226",
+"what": "Fire, flood and storm warnings",
+"src": "https://emergency.vic.gov.au/"
+},
+{
+"n": "Council after-hours line",
+"cat": "Emergency",
+"town": null,
+"u": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us",
+"what": "Urgent storms, floods, trees down and animal emergencies. Numbers are on the council page",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "Lifeline",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.lifeline.org.au/",
+"ph": "13 11 14",
+"what": "Crisis support, 24 hours",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "Beyond Blue",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.beyondblue.org.au/",
+"ph": "1300 224 636",
+"what": "Anxiety and depression support",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "Suicide Call Back Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.suicidecallbackservice.org.au/",
+"ph": "1300 659 467",
+"what": "Counselling, 24 hours",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "MensLine Australia",
+"cat": "Support lines",
+"town": null,
+"u": "https://mensline.org.au/",
+"ph": "1300 78 99 78",
+"what": "Support for men",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "Kids Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://kidshelpline.com.au/",
+"ph": "1800 551 800",
+"what": "Ages 5 to 25, 24 hours",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "1800RESPECT",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.1800respect.org.au/",
+"ph": "1800 737 732",
+"what": "Family violence and sexual assault counselling",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "Safe Steps",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.safesteps.org.au/",
+"ph": "1800 015 188",
+"what": "Family violence response, 24 hours",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "Men's Referral Service",
+"cat": "Support lines",
+"town": null,
+"u": "https://ntv.org.au/",
+"ph": "1300 766 491",
+"what": "Support for men using family violence",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "Maternal and Child Health Line",
+"cat": "Support lines",
+"town": null,
+"u": "https://www.betterhealth.vic.gov.au/",
+"ph": "13 22 29",
+"what": "Parenting help, 24 hours",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "National Debt Helpline",
+"cat": "Support lines",
+"town": null,
+"u": "https://ndh.org.au/",
+"ph": "1800 007 007",
+"what": "Free financial counselling",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "My Aged Care",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.myagedcare.gov.au/",
+"ph": "1800 200 422",
+"what": "Aged care assessments for 65 and over",
+"src": "https://www.myagedcare.gov.au/"
+},
+{
+"n": "NDIS",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.ndis.gov.au/",
+"ph": "1800 800 110",
+"what": "Disability support",
+"src": "https://www.ndis.gov.au/"
+},
+{
+"n": "Carer Gateway",
+"cat": "Aged & disability",
+"town": null,
+"u": "https://www.carergateway.gov.au/",
+"ph": "1800 422 737",
+"what": "Support for carers",
+"src": "https://www.carergateway.gov.au/"
+},
+{
+"n": "Headspace",
+"cat": "Youth",
+"town": null,
+"u": "https://headspace.org.au/",
+"ph": "1800 650 890",
+"what": "Mental health for ages 12 to 25",
+"src": "https://headspace.org.au/"
+},
+{
+"n": "Housing call centre",
+"cat": "Food & emergency relief",
+"town": null,
+"u": "https://www.homes.vic.gov.au/",
+"ph": "13 11 72",
+"what": "Homes Victoria, 24 hours",
+"src": "https://www.homes.vic.gov.au/"
+},
+{
+"n": "The Orange Door",
+"cat": "Families & children",
+"town": null,
+"u": "https://orangedoor.vic.gov.au/",
+"what": "Find your nearest Orange Door for family violence and family wellbeing support",
+"src": "https://orangedoor.vic.gov.au/"
+},
+{
+"n": "Rural Northwest Health, Warracknabeal",
+"cat": "Health",
+"town": "Warracknabeal",
+"u": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/warracknabeal-3393-vic/rural-north-west-health-warracknabeal-campus/emergency-department-service/cbbfb7a7-daf4-3a9f-6321-c36b80034198",
+"ph": "(03) 5396 1200",
+"what": "18 Dimboola Road. Urgent care",
+"src": "https://www.healthdirect.gov.au/australian-health-services/healthcare-service/warracknabeal-3393-vic/rural-north-west-health-warracknabeal-campus/emergency-department-service/cbbfb7a7-daf4-3a9f-6321-c36b80034198"
+},
+{
+"n": "Early years services (council)",
+"cat": "Families & children",
+"town": null,
+"u": "https://www.yarriambiack.vic.gov.au/Council-Services/Community-Programs/Early-Years-Services-incl.-Kindergartens",
+"ph": "(03) 5398 0100",
+"what": "Kindergartens and early years",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "Youth engagement (council)",
+"cat": "Youth",
+"town": null,
+"u": "https://www.yarriambiack.vic.gov.au/Council-Services/Community-Programs/Youth-Engagement",
+"ph": "(03) 5398 0100",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "Hopetoun and District Neighbourhood House",
+"cat": "Community houses",
+"town": "Hopetoun",
+"u": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us",
+"ph": "(03) 5083 3408",
+"what": "75 Lascelles Street. Also offers limited council services",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+},
+{
+"n": "Yarriambiack Libraries",
+"cat": "Libraries & learning",
+"town": "Warracknabeal",
+"u": "https://www.yarriambiack.vic.gov.au/Libraries",
+"ph": "(03) 5398 1270",
+"what": "Main library at 36 Lyle Street, Warracknabeal. Other branches listed on the page",
+"src": "https://www.yarriambiack.vic.gov.au/Libraries"
+},
+{
+"n": "Warracknabeal Transfer Station",
+"cat": "Waste & environment",
+"town": "Warracknabeal",
+"u": "https://www.yarriambiack.vic.gov.au/Council-Services/Waste/Transfer-Stations",
+"what": "108 Tip Road. Tue to Fri 8am to noon, Sat 9am to noon, Sun 11am to 2pm",
+"src": "https://www.yarriambiack.vic.gov.au/Council-Services/Waste/Transfer-Stations"
+},
+{
+"n": "Murtoa Transfer Station",
+"cat": "Waste & environment",
+"town": "Murtoa",
+"u": "https://www.yarriambiack.vic.gov.au/Council-Services/Waste/Transfer-Stations",
+"what": "1281 Wimmera Highway. Tue and Fri 9am to noon, Sun 12:30pm to 2pm",
+"src": "https://www.yarriambiack.vic.gov.au/Council-Services/Waste/Transfer-Stations"
+},
+{
+"n": "Hopetoun Transfer Station",
+"cat": "Waste & environment",
+"town": "Hopetoun",
+"u": "https://www.yarriambiack.vic.gov.au/Council-Services/Waste/Transfer-Stations",
+"what": "8 Tip Road. Tue 9am to noon, Sun 11am to 2pm",
+"src": "https://www.yarriambiack.vic.gov.au/Council-Services/Waste/Transfer-Stations"
+},
+{
+"n": "Other transfer stations",
+"cat": "Waste & environment",
+"town": null,
+"u": "https://www.yarriambiack.vic.gov.au/Council-Services/Waste/Transfer-Stations",
+"what": "Beulah, Minyip, Rupanyup, Woomelang and Speed/Tempy open an hour or so midweek and Sunday",
+"src": "https://www.yarriambiack.vic.gov.au/Council-Services/Waste/Transfer-Stations"
+},
+{
+"n": "Yarriambiack Shire Council",
+"cat": "Council services",
+"town": "Warracknabeal",
+"u": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us",
+"ph": "(03) 5398 0100",
+"what": "34 Lyle Street. Weekdays 8:30am to 5pm. Free call 1800 065 647",
+"src": "https://yarriambiack.vic.gov.au/Engage-With-Us/Contact-Us"
+}
+]
+}
