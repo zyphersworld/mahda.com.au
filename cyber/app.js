@@ -411,7 +411,7 @@
     const cn = (x.councils || []).map(c => `<span class="tag">${esc(c.n)}</span>`).join('');
     const k = kindOf(x);
     return `<li class="s${x.sev || 1}"><div><a class="t" href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${k === 'video' ? '▶ ' : ''}${esc(x.t)}</a>
-      <div class="meta">${k === 'official' ? '<span class="tag official">Official</span>' : ''}<span>${esc(x.pub)}</span><span>· ${ago(x.ts)}</span>${tags}${st}${cn}</div></div></li>`;
+      <div class="meta">${k === 'official' ? '<span class="tag official">Official</span>' : k === 'claim' ? '<span class="tag claim">Hacker claim, not confirmed</span>' : ''}<span>${esc(x.pub)}</span><span>· ${ago(x.ts)}</span>${tags}${st}${cn}</div></div></li>`;
   }
   const list = (items, empty) => items.length ? items.map(item).join('') : `<li class="empty">${esc(empty)}</li>`;
   const stat = (n, label) => `<div class="stat"><b data-count="${n}">0</b><span>${esc(label)}</span></div>`;
@@ -645,6 +645,9 @@
         <h3>${esc(i.org)}</h3><div class="meta">${esc(new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))} · ${i.states.includes('ALL') ? 'National' : esc(i.states.join(', '))}${news ? ` · ${news} reports` : ''}</div>
         <p>${esc(D >= 2 ? i.what : first)}</p><a class="small" href="${esc(safe(i.src))}" target="_blank" rel="noopener">Source: ${esc(host(i.src))} ↗</a></article>`;
     }).join('') || '<p class="empty">No confirmed incidents for this area.</p>';
+    const claims = (FEED.items || []).filter(x => kindOf(x) === 'claim' && within(x, 14) && (!view.state || inState(x, view.state) || !(x.states || []).length)).slice(0, D >= 2 ? 20 : 8);
+    $('#incidents').innerHTML += `<div class="inc-foot"><p class="small muted">Each card above is checked by hand against the organisation's statement or major news, and the list was last checked ${INC.updated ? esc(ago(Date.parse(INC.updated))) : 'recently'}. New reports land in the live feed first, about every 2 minutes.</p>` +
+      (claims.length ? `<h4>Claimed by ransomware groups · last 14 days</h4><p class="small muted">Criminal groups post these on leak sites to pressure victims. They are tracked automatically and are not confirmed by the organisations.</p><ul class="claims">${claims.map(x => `<li><a href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a> <span class="muted small">· ${esc(ago(x.ts))}</span></li>`).join('')}</ul>` : '') + '</div>';
   }
 
   function renderServices() {
