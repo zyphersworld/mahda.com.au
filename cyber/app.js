@@ -689,39 +689,229 @@
   }
   function renderAI() { $('#ai-feed').innerHTML = list(scoped(FEED.items || []).filter(x => x.ai).slice(0, 6), 'No AI reports for this area yet.'); }
 
-  /* ---------- technical ---------- */
-  function renderTech() {
-    const all = FEED.items || [];
-    // per-day stacked by kind
-    const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d.getTime(); });
-    const kinds = ['official', 'news', 'video', 'social'], col = { official: 'var(--accent)', news: 'var(--accent2)', video: 'var(--warn)', social: 'var(--ai)' };
-    const counts = days.map(d => kinds.map(k => all.filter(x => x.ts >= d && x.ts < d + DAY && kindOf(x) === k).length));
-    const max = Math.max(1, ...counts.map(c => c.reduce((a, b) => a + b, 0)));
-    const W = 560, H = 140, bw = W / 14;
-    let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Reports per day">`;
-    counts.forEach((c, i) => {
-      let y = H - 16;
-      c.forEach((v, j) => { const hh = v / max * (H - 30); y -= hh; svg += `<rect x="${i * bw + 3}" y="${y.toFixed(1)}" width="${bw - 6}" height="${hh.toFixed(1)}" rx="2" fill="${col[kinds[j]]}"><title>${v} ${kinds[j]}</title></rect>`; });
-      if (i % 2 === 0) svg += `<text x="${i * bw + bw / 2}" y="${H - 3}" text-anchor="middle">${new Date(days[i]).getDate()}</text>`;
-    });
-    $('#chart-days').innerHTML = svg + '</svg>' + `<div class="meta">${kinds.map(k => `<span class="tag" style="color:${col[k]};border-color:${col[k]}">${k}</span>`).join('')}</div>`;
-    const wk = all.filter(x => within(x, 7)), cats = {};
-    for (const x of wk) for (const c of x.cats || []) cats[c] = (cats[c] || 0) + 1;
-    $('#chart-cats').innerHTML = bars(Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 9));
-    $('#chart-states').innerHTML = bars(Object.keys(STATES).map(s => [s, wk.filter(x => inState(x, s)).length]).sort((a, b) => b[1] - a[1]));
-    const ok = (FEED.sources || []).filter(s => s.ok).length;
-    $('#pipeline').innerHTML = [
-      ['last build', FEED.updated ? new Date(FEED.updated).toISOString().replace('.000', '') : '—'],
-      ['age', FEED.updated ? ago(Date.parse(FEED.updated)) : '—'],
-      ['schedule', 'GitHub Actions loop, rebuilt about every 2 min'], ['served from', FEED._via === 'live' ? 'cyber-live branch (raw.githubusercontent.com)' : 'site copy (data/feed.json)'], ['client poll', '60 s while visible'],
-      ['sources ok', `${ok}/${(FEED.sources || []).length}`], ['items held', `${all.length} (30-day window)`],
-      ['data', '<a href="data/feed.json" target="_blank">feed.json</a> · <a href="data/services.json" target="_blank">services.json</a> · <a href="data/lgas.json" target="_blank">lgas.json</a>'],
-    ].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'data' ? v : esc(v)}</dd>`).join('');
-    $('#sources').innerHTML = '<tr><th>Source</th><th>Kind</th><th>Status</th><th>Items</th></tr>' + (FEED.sources || []).map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.kind || (s.official ? 'official' : 'news'))}</td><td class="${s.ok ? 'ok' : 'bad'}">${s.ok ? 'ok' : esc(s.error || 'failed')}</td><td>${s.ok ? s.count : '—'}</td></tr>`).join('');
-    let raw = scoped(all);
+  /* ---------- telemetry ---------- */
+  let INTEL = null, intelAt = 0, intelLoad = null, pingTimer = 0, pingIdx = 0;
+  const tl = { range: 1, kind: '', cat: '', sev: '', st: '', bt: 'brief', page: 0, sort: 'ts', dir: -1 };
+  const SEVN = { 3: 'High', 2: 'Medium', 1: 'Low' }, SEVC = { 3: 'var(--crit)', 2: 'var(--high)', 1: 'var(--warn)' };
+  const KINDN = { official: 'Official', news: 'News', claim: 'Ransom claim', video: 'TV clip', social: 'Social' };
+  const CC = { US: 'United States', NL: 'Netherlands', DE: 'Germany', FR: 'France', GB: 'United Kingdom', RU: 'Russia', CN: 'China', SG: 'Singapore', CA: 'Canada', AU: 'Australia', JP: 'Japan', HK: 'Hong Kong', IN: 'India', BR: 'Brazil', UA: 'Ukraine', PL: 'Poland', RO: 'Romania', BG: 'Bulgaria', LT: 'Lithuania', SE: 'Sweden', FI: 'Finland', CH: 'Switzerland', IT: 'Italy', ES: 'Spain', TR: 'Turkey', KR: 'South Korea', VN: 'Vietnam', ID: 'Indonesia', MD: 'Moldova', SC: 'Seychelles', CZ: 'Czechia', AT: 'Austria', IR: 'Iran', ZA: 'South Africa', MX: 'Mexico', AR: 'Argentina', NZ: 'New Zealand', TH: 'Thailand', MY: 'Malaysia', LV: 'Latvia', EE: 'Estonia', BE: 'Belgium', IE: 'Ireland', PT: 'Portugal', GR: 'Greece', HU: 'Hungary', NO: 'Norway', DK: 'Denmark' };
+  const PORTN = { 22: 'SSH', 23: 'Telnet', 25: 'SMTP', 53: 'DNS', 80: 'HTTP', 81: 'HTTP alt', 123: 'NTP', 443: 'HTTPS', 445: 'SMB', 1433: 'MS SQL', 2323: 'Telnet alt', 3389: 'Remote Desktop', 5060: 'SIP', 5555: 'Android debug', 5900: 'VNC', 6379: 'Redis', 8080: 'HTTP alt', 8443: 'HTTPS alt', 8888: 'HTTP alt', 9200: 'Elasticsearch', 37215: 'Huawei router', 52869: 'UPnP' };
+  const ccName = c => CC[c] || c || '—';
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const nf = n => (n ?? 0).toLocaleString('en-AU');
+
+  function loadIntel(force) {
+    if (!force && INTEL && Date.now() - intelAt < 5 * 6e4) return Promise.resolve(INTEL);
+    return intelLoad ||= fetch('data/intel.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(j => { INTEL = j; intelAt = Date.now(); return j; }).catch(() => INTEL).finally(() => { intelLoad = null; });
+  }
+
+  function tlBase() {
+    let a = FEED.items || [];
+    if (tl.kind) a = a.filter(x => kindOf(x) === tl.kind);
+    if (tl.cat) a = a.filter(x => (x.cats || []).includes(tl.cat));
+    if (tl.sev) a = a.filter(x => String(x.sev || 1) === tl.sev);
+    if (tl.st) a = a.filter(x => inState(x, tl.st));
+    return a;
+  }
+  const inRange = (x, days, off = 0) => { const age = Date.now() - x.ts; return age >= off * days * DAY && age < (off + 1) * days * DAY; };
+
+  function spark(vals, color, w = 90, h = 26) {
+    const max = Math.max(1, ...vals), n = vals.length;
+    const pts = vals.map((v, i) => `${(i / Math.max(1, n - 1) * w).toFixed(1)},${(h - 2 - v / max * (h - 4)).toFixed(1)}`).join(' ');
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  }
+  const kpiRow = (icon, label, val, color, title) => `<div class="kr"${title ? ` title="${esc(title)}"` : ''}><span><i aria-hidden="true">${icon}</i>${esc(label)}</span><b style="color:${color}">${esc(val)}</b></div>`;
+  function buckets(items, days) {
+    const n = days === 1 ? 24 : days === 7 ? 28 : 30, size = days * DAY / n, start = Date.now() - days * DAY;
+    const b = [...Array(n)].map((_, i) => ({ t: start + i * size, all: 0, h: 0, m: 0 }));
+    for (const x of items) { const i = Math.floor((x.ts - start) / size); if (i >= 0 && i < n) { b[i].all++; if (x.sev === 3) b[i].h++; else if (x.sev === 2) b[i].m++; } }
+    return { b, size };
+  }
+
+  function renderKpis(cur, prev) {
+    const R = tl.range, I = INTEL || {}, hi = cur.filter(x => x.sev === 3).length, hour = cur.filter(x => Date.now() - x.ts < 36e5).length;
+    const diff = prev && prev.length ? Math.round((cur.length - prev.length) / prev.length * 100) : null;
+    const { b } = buckets(cur, R), ok = (FEED.sources || []).filter(s => s.ok).length;
+    $('#k-vol').innerHTML = `<div class="kh"><span>Report volume</span><i aria-hidden="true">◉</i></div>
+      <div class="kbig"><b style="color:var(--accent)">${nf(cur.length)}</b>${spark(b.map(x => x.all), 'var(--accent)')}</div>
+      <div class="ksub"><span>reports · current filter</span>${diff === null ? '' : `<span style="color:${diff > 0 ? 'var(--high)' : 'var(--ok)'}">${diff > 0 ? '▲' : diff < 0 ? '▼' : '•'} ${Math.abs(diff)}% vs previous</span>`}</div>
+      ${kpiRow('⚠', 'High severity', nf(hi), 'var(--crit)')}${kpiRow('◷', 'In the last hour', nf(hour), 'var(--high)')}${kpiRow('✓', 'Sources working', `${ok}/${(FEED.sources || []).length}`, 'var(--ok)')}`;
+    const kd = (I.kev && I.kev.byDay) || [], kr = kd.slice(-Math.min(R, 30)), kevN = kr.reduce((a, x) => a + x.n, 0), kevR = kr.reduce((a, x) => a + x.r, 0);
+    const nv = I.nvd || {}, nd = nv.byDay || [], ndr = nd.slice(-Math.min(R, 7)), crit = ndr.reduce((a, x) => a + x.c, 0), allN = ndr.reduce((a, x) => a + x.c + x.h + x.m + x.l + x.n, 0);
+    const claims = cur.filter(x => kindOf(x) === 'claim').length;
+    $('#k-vuln').innerHTML = `<div class="kh"><span>New vulnerabilities</span><i aria-hidden="true">✶</i></div>
+      <div class="kbig"><b style="color:var(--high)">${INTEL ? nf(allN) : '—'}</b>${spark(nd.map(x => x.c + x.h + x.m + x.l + x.n), 'var(--high)')}</div>
+      <div class="ksub"><span>new CVEs published · ${R > 7 ? 'last 7 days (NVD keeps 7 here)' : R === 1 ? 'today' : 'last 7 days'}</span></div>
+      ${kpiRow('⚡', 'Critical CVEs', INTEL ? nf(crit) : '—', 'var(--crit)', 'CVSS 9.0 to 10')}${kpiRow('☢', `Added to exploited list · ${R === 1 ? '24h' : R + 'd'}`, INTEL ? nf(kevN) : '—', 'var(--high)', 'CISA Known Exploited Vulnerabilities')}${kpiRow('🔒', 'Of those used by ransomware', INTEL ? nf(kevR) : '—', 'var(--ai)')}${kpiRow('☠', 'Ransomware claims on Australians', nf(claims), 'var(--crit)', 'Leak-site claims in the feed for this range')}`;
+    const cats = {}; for (const x of cur) for (const c of x.cats || []) if (c !== 'general') cats[c] = (cats[c] || 0) + 1;
+    const topCat = Object.entries(cats).sort((a, b) => b[1] - a[1])[0];
+    const sts = Object.keys(STATES).map(s => [s, cur.filter(x => inState(x, s)).length]).sort((a, b) => b[1] - a[1]);
+    const org = topOrgCounts(cur, 1)[0], c2 = I.c2 || {};
+    const catTrend = topCat ? b.map((_, i) => 0) : [];
+    if (topCat) { const { b: bb } = buckets(cur.filter(x => (x.cats || []).includes(topCat[0])), R); bb.forEach((x, i) => { catTrend[i] = x.all; }); }
+    $('#k-land').innerHTML = `<div class="kh"><span>Threat landscape</span><i aria-hidden="true">◎</i></div>
+      <div class="kbig"><b style="color:var(--ai)">${topCat ? esc(CAT[topCat[0]] || topCat[0]) : '—'}</b>${topCat ? spark(catTrend, 'var(--ai)') : ''}</div>
+      <div class="ksub"><span>top category${topCat ? ` · ${pct(topCat[1], cur.length)}% of reports` : ''}</span></div>
+      ${kpiRow('⌖', 'State named most', sts[0] && sts[0][1] ? STATES[sts[0][0]].n : '—', 'var(--high)')}${kpiRow('▣', 'Organisation named most', org ? org[0] : '—', 'var(--warn)')}${kpiRow('⛓', 'Botnet servers online', INTEL && c2.total !== undefined ? `${nf(c2.online)} of ${nf(c2.total)}` : '—', 'var(--ai)', 'abuse.ch Feodo Tracker, worldwide')}${kpiRow('☁', 'Malware links still live', INTEL && I.urlhaus ? nf(I.urlhaus.online) : '—', 'var(--accent)', 'abuse.ch URLhaus, worldwide, recent additions')}`;
+  }
+  function topOrgCounts(items, n) {
+    const c = new Map();
+    for (const x of items) for (const o of x.orgs || []) { const k = short(o); if (/ReportCyber|Scamwatch|IDCARE|OAIC|Pwned|Equifax|Experian|illion|myGov|IDMatch/.test(k)) continue; c.set(k, (c.get(k) || 0) + 1); }
+    return [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+  }
+
+  function renderBrief(cur, prev) {
+    const R = tl.range, I = INTEL || {}, span = R === 1 ? '24 hours' : R + ' days', body = $('#tl-brief-body');
+    $$('.tl-brief-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.bt === tl.bt)));
+    const cats = {}; for (const x of cur) for (const c of x.cats || []) if (c !== 'general') cats[c] = (cats[c] || 0) + 1;
+    const cs = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+    const sts = Object.keys(STATES).map(s => [s, cur.filter(x => inState(x, s)).length, prev ? prev.filter(x => inState(x, s)).length : 0]);
+    if (tl.bt === 'brief') {
+      const diff = prev && prev.length ? Math.round((cur.length - prev.length) / prev.length * 100) : null;
+      const hi = cur.filter(x => x.sev === 3).length, top = sts.slice().sort((a, b) => b[1] - a[1]).filter(s => s[1]);
+      let lead = cur.length ? `${nf(cur.length)} reports in the last ${span}${diff === null ? '' : diff === 0 ? ', the same as the ' + span + ' before' : `, ${diff > 0 ? 'up' : 'down'} ${Math.abs(diff)}% on the ${span} before`}, ${hi ? `with ${nf(hi)} rated high` : 'none rated high'}.` : `No reports match this filter in the last ${span}.`;
+      let more = [];
+      if (cs.length) more.push(`${CAT[cs[0][0]] || cs[0][0]} made up ${pct(cs[0][1], cur.length)}% of them${cs[1] ? `, then ${(CAT[cs[1][0]] || cs[1][0]).toLowerCase()} at ${pct(cs[1][1], cur.length)}%` : ''}.`);
+      if (top.length) more.push(`${STATES[top[0][0]].n} was named most (${top[0][1]})${top[1] ? `, followed by ${STATES[top[1][0]].n} (${top[1][1]})` : ''}.`);
+      if (I.kev) { const k = I.kev.byDay.slice(-Math.min(R, 30)), n = k.reduce((a, x) => a + x.n, 0), r = k.reduce((a, x) => a + x.r, 0); more.push(n ? `The US government added ${n} flaw${n > 1 ? 's' : ''} that criminals are already using to its exploited list${r ? `, ${r} linked to ransomware` : ''}.` : `No new flaws joined the US government's exploited list in this time.`); }
+      if (I.c2 && I.c2.total) more.push(`abuse.ch is tracking ${nf(I.c2.total)} botnet control servers worldwide, ${nf(I.c2.online)} online now, most hosted in ${ccName((I.c2.byCountry[0] || [])[0])}.`);
+      body.innerHTML = `<p class="tl-lead mono">${esc(lead)}</p><p class="small muted">${esc(more.join(' '))}</p>`;
+    } else if (tl.bt === 'next') {
+      if (!prev) { body.innerHTML = '<p class="small muted">Switch to 24H to see what is rising. News feeds drop older stories, so longer ranges can\'t be compared fairly.</p>'; return; }
+      const rise = sts.map(([s, a, b]) => [s, a, b, a - b]).filter(x => x[3] > 0).sort((a, b) => b[3] - a[3]).slice(0, 4);
+      const pc = {}; for (const x of prev) for (const c of x.cats || []) if (c !== 'general') pc[c] = (pc[c] || 0) + 1;
+      const crise = cs.map(([c, n]) => [c, n, pc[c] || 0, n - (pc[c] || 0)]).filter(x => x[3] > 0).sort((a, b) => b[3] - a[3]).slice(0, 3);
+      const po = new Map(topOrgCounts(prev, 50)), orgs = topOrgCounts(cur, 30).filter(([o, n]) => n >= 2 && n > (po.get(o) || 0) * 2).slice(0, 4);
+      body.innerHTML = `<p class="small muted">What is rising compared with the ${span} before. A rise in reports can mean more attacks, or just more coverage.</p><div class="tl-next">
+        <div><h4>States</h4>${rise.length ? `<ul>${rise.map(([s, a, b]) => `<li><b>${esc(STATES[s].n)}</b> <span class="mono">${b} → ${a}</span></li>`).join('')}</ul>` : '<p class="small muted">No state is rising.</p>'}</div>
+        <div><h4>Categories</h4>${crise.length ? `<ul>${crise.map(([c, a, b]) => `<li><b>${esc(CAT[c] || c)}</b> <span class="mono">${b} → ${a}</span></li>`).join('')}</ul>` : '<p class="small muted">No category is rising.</p>'}</div>
+        <div><h4>Organisations</h4>${orgs.length ? `<ul>${orgs.map(([o, n]) => `<li><b>${esc(o)}</b> <span class="mono">${po.get(o) || 0} → ${n}</span></li>`).join('')}</ul>` : '<p class="small muted">No organisation stands out.</p>'}</div></div>`;
+    } else {
+      const ic = (I.isc && I.isc.infocon) || '', lv = { green: ['Normal', 'var(--ok)'], yellow: ['Raised', 'var(--warn)'], orange: ['High', 'var(--high)'], red: ['Severe', 'var(--crit)'] }[ic];
+      const ports = ((I.isc && I.isc.ports) || []).slice(0, 5);
+      body.innerHTML = `<div class="tl-cond"><div class="tl-infocon" style="--c:${lv ? lv[1] : 'var(--dim)'}"><span class="mono small">Internet threat level · SANS ISC</span><b>${lv ? lv[0] : 'Not available'}</b>${ic ? `<span class="mono small muted">Infocon ${esc(ic)}</span>` : ''}</div>
+        <div><p class="small muted">The SANS Internet Storm Center watches attack traffic around the world. Green means nothing unusual is going on.</p>${ports.length ? `<p class="small">Most scanned right now: ${ports.map(p => `<b>${esc(PORTN[p.port] || 'port ' + p.port)}</b>`).join(', ')}. Make sure anything you run on these is up to date and not open to the internet unless it has to be.</p>` : ''}</div></div>`;
+    }
+  }
+
+  function renderTlMap(cur) {
+    const g = $('#tl-states');
+    if (!g.dataset.done && MAP.NSW) { g.innerHTML = Object.keys(STATES).map(s => `<path class="tls" data-st="${s}" d="${MAP[s].d}"><title>${esc(STATES[s].n)}</title></path>`).join(''); g.dataset.done = '1'; }
+    const counts = Object.fromEntries(Object.keys(STATES).map(s => [s, cur.filter(x => inState(x, s))]));
+    const max = Math.max(1, ...Object.values(counts).map(a => a.length));
+    $$('#tl-states .tls').forEach(p => { const n = counts[p.dataset.st].length; p.style.setProperty('--k', (n / max).toFixed(3)); p.classList.toggle('sel', tl.st === p.dataset.st); p.querySelector('title').textContent = `${STATES[p.dataset.st].n}: ${n} reports`; });
+    $('#tl-dots').innerHTML = Object.entries(counts).filter(([s, a]) => a.length && MAP[s]).map(([s, a]) => {
+      const [x, y] = MAP[s].c, h = a.filter(i => i.sev === 3).length, m = a.filter(i => i.sev === 2).length, sev = h ? 3 : m ? 2 : 1, r = 6 + Math.sqrt(a.length / max) * 16;
+      return `<g class="tld"><circle cx="${x}" cy="${y - 34}" r="${r.toFixed(1)}" fill="${SEVC[sev]}" fill-opacity=".22" stroke="${SEVC[sev]}"/><text x="${x}" y="${y - 30}" text-anchor="middle">${a.length}</text></g>`;
+    }).join('');
+    clearInterval(pingTimer);
+    const live = cur.filter(x => (x.states || []).length).sort((a, b) => b.ts - a.ts).slice(0, 40);
+    const step = () => {
+      if (!live.length || document.hidden || view.tab !== 'tech') return;
+      const x = live[pingIdx++ % live.length], s = x.states.find(s => MAP[s]); if (!s) return;
+      const [cx, cy] = MAP[s].c, jx = cx + (Math.random() - .5) * 60, jy = cy + (Math.random() - .5) * 50, ang = Math.random() * Math.PI * 2, sx = jx + Math.cos(ang) * 420, sy = jy + Math.sin(ang) * 420;
+      const col = SEVC[x.sev || 1], el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      el.innerHTML = `<line class="streak" x1="${sx.toFixed(0)}" y1="${sy.toFixed(0)}" x2="${jx.toFixed(0)}" y2="${jy.toFixed(0)}" stroke="${col}"/><circle class="hit" cx="${jx.toFixed(0)}" cy="${jy.toFixed(0)}" r="4" fill="${col}"/><circle class="hit-ring" cx="${jx.toFixed(0)}" cy="${jy.toFixed(0)}" r="5" stroke="${col}"/>`;
+      $('#tl-pings').appendChild(el); setTimeout(() => el.remove(), 2600);
+      $('#tl-live').innerHTML = `<span style="color:${col}">● ${esc(SEVN[x.sev || 1])}</span> ${esc(s)} · ${esc(ago(x.ts))} · ${esc(x.t)}`;
+    };
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { step(); pingTimer = setInterval(step, 1800); }
+    else if (live[0]) $('#tl-live').textContent = `Latest: ${live[0].t}`;
+  }
+
+  function renderFreq(cur) {
+    const R = tl.range, { b, size } = buckets(cur, R), W = 640, H = 170, P = 22, n = b.length;
+    const max = Math.max(1, ...b.map(x => x.all));
+    const X = i => P + i / Math.max(1, n - 1) * (W - P * 2), Y = v => H - 18 - v / max * (H - 34);
+    const line = k => b.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(x[k]).toFixed(1)}`).join('');
+    const area = `${line('all')}L${X(n - 1).toFixed(1)},${H - 18}L${X(0).toFixed(1)},${H - 18}Z`;
+    const lab = i => { const d = new Date(b[i].t + size); return R === 1 ? d.toLocaleTimeString('en-AU', { hour: 'numeric' }) : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); };
+    const ticks = [0, Math.floor(n / 3), Math.floor(2 * n / 3), n - 1];
+    let grid = ''; for (const f of [0, .5, 1]) { const y = Y(max * f); grid += `<line x1="${P}" x2="${W - P}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="gl"/><text x="2" y="${(y + 3).toFixed(1)}">${Math.round(max * f)}</text>`; }
+    $('#tl-freq').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reports over time">${grid}<path d="${area}" class="ar"/><path d="${line('all')}" class="lt"/><path d="${line('h')}" class="lh"/><path d="${line('m')}" class="lm"/>${ticks.map(i => `<text x="${X(i).toFixed(1)}" y="${H - 3}" text-anchor="middle">${esc(lab(i))}</text>`).join('')}${b.map((x, i) => `<rect x="${(X(i) - (W - P * 2) / n / 2).toFixed(1)}" y="0" width="${((W - P * 2) / n).toFixed(1)}" height="${H}" fill="transparent"><title>${esc(lab(i))}: ${x.all} reports, ${x.h} high, ${x.m} medium</title></rect>`).join('')}</svg>`;
+    const kinds = {}; for (const x of cur) { const k = kindOf(x); kinds[k] = (kinds[k] || 0) + 1; }
+    const kc = { official: 'var(--accent)', news: 'var(--accent2)', claim: 'var(--crit)', video: 'var(--warn)', social: 'var(--ai)' }, tot = cur.length || 1;
+    $('#tl-freq').insertAdjacentHTML('beforeend', R > 1 ? '<p class="mono small muted tl-fnote">Older days hold fewer reports because news feeds drop older stories.</p>' : '');
+    $('#tl-kinds').innerHTML = `<div class="stk">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span style="flex:${v};background:${kc[k] || 'var(--dim)'}" title="${esc(KINDN[k] || k)}: ${v}"></span>`).join('')}</div><div class="stk-l mono small">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span><i style="background:${kc[k] || 'var(--dim)'}"></i>${esc(KINDN[k] || k)} ${pct(v, tot)}%</span>`).join('')}</div>`;
+  }
+
+  function renderIntelPanels() {
+    const I = INTEL || {}, none = '<p class="empty small">Waiting for the next data run.</p>';
+    const c2 = I.c2, uh = I.urlhaus, isc = I.isc;
+    $('#tl-c2cc').innerHTML = c2 && c2.byCountry.length ? bars(c2.byCountry.slice(0, 8).map(([c, n]) => [ccName(c), n])) : none;
+    $('#tl-c2mw').innerHTML = c2 && c2.byMalware.length ? bars(c2.byMalware.slice(0, 8)) : none;
+    $('#tl-uh').innerHTML = uh && uh.byTag.length ? bars(uh.byTag.slice(0, 8)) : none;
+    $('#tl-ports').innerHTML = isc && isc.ports.length ? bars(isc.ports.slice(0, 8).map(p => [`${p.port} ${PORTN[p.port] || ''}`.trim(), p.records])) : none;
+    const kev = I.kev, nvd = I.nvd;
+    $('#tl-kev-n').textContent = kev ? `${nf(kev.total)} in the catalogue` : '';
+    $('#tl-kev').innerHTML = kev && kev.recent.length ? '<tr><th>Added</th><th>CVE</th><th>Product</th><th>Flaw</th><th>Ransomware</th></tr>' + kev.recent.map(v => `<tr><td>${esc(v.added.slice(5))}</td><td><a href="https://nvd.nist.gov/vuln/detail/${esc(encodeURIComponent(v.id))}" target="_blank" rel="noopener">${esc(v.id)}</a></td><td>${esc(v.vendor)} ${esc(v.product)}</td><td title="${esc(v.d)}">${esc(v.name)}</td><td class="${v.ransom ? 'bad' : ''}">${v.ransom ? 'Yes' : '—'}</td></tr>`).join('') : `<tr><td>${none}</td></tr>`;
+    $('#tl-nvd-n').textContent = nvd ? `${nf(nvd.bySev.CRITICAL)} critical · ${nf(nvd.bySev.HIGH)} high · ${nf(nvd.total)} total` : '';
+    $('#tl-nvd').innerHTML = nvd && nvd.critical.length ? '<tr><th>Published</th><th>CVE</th><th>Score</th><th>Summary</th></tr>' + nvd.critical.map(v => `<tr><td>${esc(String(v.pub || '').slice(5, 10))}</td><td><a href="https://nvd.nist.gov/vuln/detail/${esc(encodeURIComponent(v.id))}" target="_blank" rel="noopener">${esc(v.id)}</a></td><td class="bad">${esc(v.score ?? '')}</td><td>${esc(v.d)}</td></tr>`).join('') : `<tr><td>${none}</td></tr>`;
+    $('#tl-c2-n').textContent = c2 ? `${nf(c2.new24)} new in 24h · not clickable on purpose` : '';
+    $('#tl-c2').innerHTML = c2 && c2.recent.length ? '<tr><th>First seen</th><th>Address</th><th>Malware</th><th>Country</th><th>Status</th></tr>' + c2.recent.map(v => `<tr><td>${esc(String(v.first || '').slice(5, 16))}</td><td>${esc(v.ip)}:${esc(v.port)}</td><td>${esc(v.malware)}</td><td>${esc(ccName(v.cc))}</td><td class="${v.status === 'online' ? 'bad' : 'ok'}">${esc(v.status)}</td></tr>`).join('') : `<tr><td>${none}</td></tr>`;
+  }
+
+  function rawRows(cur) {
+    let raw = cur.slice();
     if (view.rawq) { const q = view.rawq.toLowerCase(); raw = raw.filter(x => [x.t, x.pub, x.src, kindOf(x), ...(x.cats || []), ...(x.states || []), ...(x.orgs || []), ...(x.councils || []).map(c => c.n)].join(' ').toLowerCase().includes(q)); }
-    $('#raw').innerHTML = '<tr><th>Time (UTC)</th><th>Sev</th><th>Kind</th><th>Tags</th><th>Headline</th><th>Source</th></tr>' + raw.slice(0, 300).map(x => `<tr><td>${esc(new Date(x.ts).toISOString().slice(5, 16).replace('T', ' '))}</td><td>${x.sev}</td><td>${esc(kindOf(x))}</td><td>${esc([...(x.cats || []), ...(x.states || [])].join(' '))}</td><td><a href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a></td><td>${esc(x.pub)}</td></tr>`).join('');
+    const key = { ts: x => x.ts, sev: x => x.sev || 1, kind: x => kindOf(x), tags: x => (x.cats || []).join(' '), state: x => (x.states || []).join(' '), t: x => x.t, pub: x => x.pub || '' }[tl.sort];
+    return raw.sort((a, b) => { const A = key(a), B = key(b); return (A > B ? 1 : A < B ? -1 : 0) * tl.dir; });
+  }
+  function renderRaw(cur) {
+    const rows = rawRows(cur), per = 50, pages = Math.max(1, Math.ceil(rows.length / per));
+    tl.page = Math.min(tl.page, pages - 1);
+    const cols = [['ts', 'Time'], ['sev', 'Severity'], ['kind', 'Type'], ['tags', 'Category'], ['state', 'State'], ['t', 'Headline'], ['pub', 'Source']];
+    $('#raw-n').textContent = `· ${nf(rows.length)}`;
+    $('#raw').innerHTML = '<tr>' + cols.map(([k, n]) => `<th><button type="button" class="srt" data-sort="${k}" aria-sort="${tl.sort === k ? (tl.dir > 0 ? 'ascending' : 'descending') : 'none'}">${n}${tl.sort === k ? (tl.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('') + '</tr>' +
+      rows.slice(tl.page * per, tl.page * per + per).map(x => `<tr><td>${esc(new Date(x.ts).toLocaleString('en-AU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }))}</td><td><span class="sevp" style="--c:${SEVC[x.sev || 1]}">${esc(SEVN[x.sev || 1])}</span></td><td>${esc(KINDN[kindOf(x)] || kindOf(x))}</td><td>${esc((x.cats || []).map(c => CAT[c] || c).join(', '))}</td><td>${esc((x.states || []).join(' ') || '—')}</td><td><a href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a></td><td>${esc(x.pub)}</td></tr>`).join('');
+    $('#raw-pg').textContent = `${tl.page + 1} / ${pages}`; $('#raw-prev').disabled = tl.page === 0; $('#raw-next').disabled = tl.page >= pages - 1;
+  }
+  function exportCsv() {
+    const cur = tlBase().filter(x => inRange(x, tl.range)), rows = rawRows(cur);
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const csv = [['time_utc', 'severity', 'type', 'categories', 'states', 'headline', 'source', 'url'].join(','), ...rows.map(x => [new Date(x.ts).toISOString(), SEVN[x.sev || 1], kindOf(x), (x.cats || []).join(' '), (x.states || []).join(' '), x.t, x.pub, safe(x.url)].map(cell).join(','))].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `cyber-watch-reports-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  function renderTech() {
+    if (!$('#tl-cat').options.length || $('#tl-cat').options.length < 2) {
+      $('#tl-cat').innerHTML += Object.entries(CAT).filter(([k]) => k !== 'all').map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+      $('#tl-st').innerHTML += Object.entries(STATES).map(([k, v]) => `<option value="${k}">${esc(v.n)}</option>`).join('');
+    }
+    $$('.tl-seg button').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.range === tl.range)));
+    const base = tlBase(), cur = base.filter(x => inRange(x, tl.range)), prev = tl.range === 1 ? base.filter(x => inRange(x, 1, 1)) : null;
+    $('#tl-upd').textContent = `Reports ${FEED.updated ? ago(Date.parse(FEED.updated)) : '—'} · threat intel ${INTEL && INTEL.updated ? ago(Date.parse(INTEL.updated)) : 'loading'}`;
+    renderKpis(cur, prev); renderBrief(cur, prev); renderTlMap(cur); renderFreq(cur);
+    const cats = {}; for (const x of cur) for (const c of x.cats || []) cats[c] = (cats[c] || 0) + 1;
+    $('#chart-cats').innerHTML = bars(Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 9).map(([k, v]) => [CAT[k] || k, v]));
+    $('#chart-states').innerHTML = bars(Object.keys(STATES).map(s => [s, cur.filter(x => inState(x, s)).length]).sort((a, b) => b[1] - a[1]));
+    $('#tl-orgs').innerHTML = bars(topOrgCounts(cur, 8)) || '<p class="empty small">None named.</p>';
+    const pubs = {}; for (const x of cur) if (x.pub) pubs[x.pub] = (pubs[x.pub] || 0) + 1;
+    $('#tl-pubs').innerHTML = bars(Object.entries(pubs).sort((a, b) => b[1] - a[1]).slice(0, 8));
+    renderIntelPanels(); renderRaw(cur);
+    const ok = (FEED.sources || []).filter(s => s.ok).length, iok = INTEL ? INTEL.sources.filter(s => s.ok).length : 0;
+    $('#pipeline').innerHTML = [
+      ['reports built', FEED.updated ? new Date(FEED.updated).toISOString().replace('.000', '') : '—'],
+      ['reports schedule', 'GitHub Actions loop, about every 2 min'], ['served from', FEED._via === 'live' ? 'cyber-live branch' : 'site copy (data/feed.json)'],
+      ['intel built', INTEL && INTEL.updated ? new Date(INTEL.updated).toISOString().replace('.000', '') : '—'], ['intel schedule', 'every 30 min'],
+      ['client poll', '60 s while visible'], ['sources ok', `${ok}/${(FEED.sources || []).length} reports · ${iok}/${INTEL ? INTEL.sources.length : 0} intel`], ['items held', `${(FEED.items || []).length} (30-day window)`],
+      ['data', '<a href="data/feed.json" target="_blank">feed.json</a> · <a href="data/intel.json" target="_blank">intel.json</a> · <a href="data/services.json" target="_blank">services.json</a>'],
+    ].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'data' ? v : esc(v)}</dd>`).join('');
+    $('#sources').innerHTML = '<tr><th>Source</th><th>Kind</th><th>Status</th><th>Items</th></tr>' + [...(FEED.sources || []), ...((INTEL && INTEL.sources) || []).map(s => ({ ...s, kind: 'intel · ' + s.licence }))].map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.kind || (s.official ? 'official' : 'news'))}</td><td class="${s.ok ? 'ok' : 'bad'}">${s.ok ? 'ok' : esc(s.error || 'failed')}</td><td>${s.ok ? nf(s.count) : '—'}</td></tr>`).join('');
     growBars($('[data-panel="tech"]'));
+    if (!INTEL || Date.now() - intelAt > 5 * 6e4) loadIntel().then(j => { if (j && view.tab === 'tech' && view.depth === 3) { renderKpis(cur, prev); renderBrief(cur, prev); renderIntelPanels(); $('#tl-upd').textContent = `Reports ${FEED.updated ? ago(Date.parse(FEED.updated)) : '—'} · threat intel ${INTEL.updated ? ago(Date.parse(INTEL.updated)) : '—'}`; growBars($('[data-panel="tech"]')); } });
+  }
+  function wireTech() {
+    $$('.tl-seg button').forEach(b => b.addEventListener('click', () => { tl.range = +b.dataset.range; tl.page = 0; renderTech(); }));
+    [['#tl-kind', 'kind'], ['#tl-cat', 'cat'], ['#tl-sev', 'sev'], ['#tl-st', 'st']].forEach(([s, k]) => $(s).addEventListener('change', e => { tl[k] = e.target.value; tl.page = 0; renderTech(); }));
+    $$('.tl-brief-tabs [role=tab]').forEach(b => b.addEventListener('click', () => { tl.bt = b.dataset.bt; renderTech(); }));
+    $('#tl-states').addEventListener('click', e => { const p = e.target.closest('.tls'); if (!p) return; tl.st = tl.st === p.dataset.st ? '' : p.dataset.st; $('#tl-st').value = tl.st; tl.page = 0; renderTech(); });
+    $('#raw').addEventListener('click', e => { const b = e.target.closest('.srt'); if (!b) return; if (tl.sort === b.dataset.sort) tl.dir *= -1; else { tl.sort = b.dataset.sort; tl.dir = b.dataset.sort === 'ts' || b.dataset.sort === 'sev' ? -1 : 1; } renderRaw(tlBase().filter(x => inRange(x, tl.range))); });
+    $('#raw-prev').addEventListener('click', () => { tl.page--; renderRaw(tlBase().filter(x => inRange(x, tl.range))); });
+    $('#raw-next').addEventListener('click', () => { tl.page++; renderRaw(tlBase().filter(x => inRange(x, tl.range))); });
+    $('#tl-csv').addEventListener('click', exportCsv);
   }
 
   /* ---------- depth ---------- */
@@ -1433,7 +1623,8 @@
   window.addEventListener('resize', () => requestAnimationFrame(() => { inkTo(); drawTowns(); }));
   $('#q').addEventListener('input', e => { view.q = e.target.value; view.limit = 20; renderFeed(); if (view.q.length > 2) trackLater('q', 'search', { search_term: view.q.slice(0, 60), area: 'feed' }); });
   $('#svc-q').addEventListener('input', e => { view.svcq = e.target.value; renderServices(); if (view.svcq.length > 2) trackLater('s', 'search', { search_term: view.svcq.slice(0, 60), area: 'accounts' }); });
-  $('#raw-q').addEventListener('input', e => { view.rawq = e.target.value; renderTech(); });
+  $('#raw-q').addEventListener('input', e => { view.rawq = e.target.value; tl.page = 0; renderRaw(tlBase().filter(x => inRange(x, tl.range))); });
+  wireTech();
   $('#more').addEventListener('click', () => { view.limit += 20; renderFeed(); });
   window.addEventListener('hashchange', () => {
     const prev = [view.state, view.lga, view.town && view.town.n]; readHash(); render(); zoomTo(false);
