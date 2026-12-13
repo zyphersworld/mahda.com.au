@@ -25,7 +25,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261213b">
+<link rel="stylesheet" href="style.css?v=20261213t">
 </head>
 <body data-depth="1" class="shell">
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NL6F28VS" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -147,17 +147,73 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </section>
 
   <section class="tp" data-panel="tech" role="tabpanel" aria-label="Telemetry">
-    <div class="tech-grid">
-      <div class="panel"><h3 class="sub-h">Reports per day · 14 days</h3><div id="chart-days" class="chart"></div></div>
-      <div class="panel"><h3 class="sub-h">By type · 7 days</h3><div id="chart-cats" class="bars"></div></div>
-      <div class="panel"><h3 class="sub-h">By state · 7 days</h3><div id="chart-states" class="bars"></div></div>
-      <div class="panel"><h3 class="sub-h">Pipeline</h3><dl class="kv" id="pipeline"></dl></div>
+    <div class="tl-head">
+      <div class="tl-title"><span class="tl-live mono"><span class="live-dot" aria-hidden="true"></span>Live open-source feeds</span><h2>Threat telemetry</h2><span class="mono small muted" id="tl-upd">Loading…</span></div>
+      <div class="tl-filters" role="group" aria-label="Telemetry filters">
+        <div class="tl-seg" role="radiogroup" aria-label="Time range"><button type="button" role="radio" data-range="1" aria-checked="true">24H</button><button type="button" role="radio" data-range="7" aria-checked="false">7D</button><button type="button" role="radio" data-range="30" aria-checked="false">30D</button></div>
+        <select id="tl-kind" aria-label="Report type"><option value="">All report types</option><option value="official">Official alerts</option><option value="news">News</option><option value="claim">Ransomware claims</option><option value="video">TV clips</option><option value="social">Social posts</option></select>
+        <select id="tl-cat" aria-label="Category"><option value="">All categories</option></select>
+        <select id="tl-sev" aria-label="Severity"><option value="">All severity</option><option value="3">High</option><option value="2">Medium</option><option value="1">Low</option></select>
+        <select id="tl-st" aria-label="State"><option value="">All states</option></select>
+      </div>
     </div>
-    <div class="tech-split">
-      <div class="panel"><h3 class="sub-h">Source health (last run)</h3><div class="table-wrap"><table class="tbl" id="sources"></table></div></div>
-      <div class="panel">
-        <div class="feed-tools"><h3 class="sub-h">Raw stream</h3><input id="raw-q" class="search" type="search" placeholder="Filter: text, tag, state, source" aria-label="Filter raw stream"></div>
-        <div class="table-wrap"><table class="tbl raw" id="raw"></table></div>
+
+    <div class="tl-kpis">
+      <article class="panel kpi" id="k-vol"></article>
+      <article class="panel kpi" id="k-vuln"></article>
+      <article class="panel kpi" id="k-land"></article>
+    </div>
+
+    <div class="panel tl-brief">
+      <div class="tl-brief-tabs" role="tablist" aria-label="Summary"><button type="button" role="tab" data-bt="brief" aria-selected="true">Briefing</button><button type="button" role="tab" data-bt="next" aria-selected="false">Watch next</button><button type="button" role="tab" data-bt="cond" aria-selected="false">Conditions</button><span class="mono small muted tl-note">worked out from the numbers on this page</span></div>
+      <div id="tl-brief-body" class="tl-brief-body" aria-live="polite"></div>
+    </div>
+
+    <div class="tl-mid">
+      <div class="panel tl-map-panel">
+        <div class="tl-ph"><h3 class="sub-h">Where reports point</h3><div class="tl-legend mono"><span><i class="lg h"></i>high</span><span><i class="lg m"></i>medium</span><span><i class="lg l"></i>low</span></div></div>
+        <svg id="tl-map" viewBox="0 0 760 700" role="img" aria-label="Map of Australia shaded by reports in the selected time range"><g id="tl-states"></g><g id="tl-dots"></g><g id="tl-pings"></g></svg>
+        <p class="tl-livefeed mono small" id="tl-live" aria-live="off"></p>
+      </div>
+      <div class="panel tl-freq-panel">
+        <div class="tl-ph"><h3 class="sub-h">Report frequency</h3><div class="tl-legend mono"><span><i class="ln t"></i>total</span><span><i class="ln h"></i>high</span><span><i class="ln m"></i>medium</span></div></div>
+        <div id="tl-freq" class="tl-freq"></div>
+        <h3 class="sub-h tl-gap">Report types</h3>
+        <div id="tl-kinds" class="tl-stack"></div>
+      </div>
+    </div>
+
+    <div class="tech-grid tl-grid">
+      <div class="panel"><h3 class="sub-h">By category</h3><div id="chart-cats" class="bars"></div></div>
+      <div class="panel"><h3 class="sub-h">By state</h3><div id="chart-states" class="bars"></div></div>
+      <div class="panel"><h3 class="sub-h">Organisations named most</h3><div id="tl-orgs" class="bars"></div></div>
+      <div class="panel"><h3 class="sub-h">Busiest publishers</h3><div id="tl-pubs" class="bars"></div></div>
+      <div class="panel"><h3 class="sub-h">Botnet servers by hosting country</h3><div id="tl-c2cc" class="bars"></div></div>
+      <div class="panel"><h3 class="sub-h">Botnet malware families</h3><div id="tl-c2mw" class="bars"></div></div>
+      <div class="panel"><h3 class="sub-h">Malware links by tag · URLhaus</h3><div id="tl-uh" class="bars"></div></div>
+      <div class="panel"><h3 class="sub-h">Most scanned ports · SANS ISC</h3><div id="tl-ports" class="bars"></div></div>
+    </div>
+
+    <div class="tl-tables">
+      <div class="panel"><div class="tl-ph"><h3 class="sub-h">Flaws being exploited now · CISA list</h3><span class="mono small muted" id="tl-kev-n"></span></div><div class="table-wrap"><table class="tbl" id="tl-kev"></table></div></div>
+      <div class="panel"><div class="tl-ph"><h3 class="sub-h">New critical flaws · NVD, 7 days</h3><span class="mono small muted" id="tl-nvd-n"></span></div><div class="table-wrap"><table class="tbl" id="tl-nvd"></table></div></div>
+      <div class="panel"><div class="tl-ph"><h3 class="sub-h">Newest botnet control servers · Feodo Tracker</h3><span class="mono small muted" id="tl-c2-n"></span></div><div class="table-wrap"><table class="tbl" id="tl-c2"></table></div></div>
+    </div>
+
+    <div class="panel tl-stream">
+      <div class="feed-tools"><h3 class="sub-h">Live reports <span class="mono muted" id="raw-n"></span></h3><input id="raw-q" class="search" type="search" placeholder="Filter: text, tag, state, source" aria-label="Filter live reports"><button type="button" class="tl-btn" id="tl-csv">⤓ Export CSV</button></div>
+      <div class="table-wrap"><table class="tbl raw" id="raw"></table></div>
+      <div class="tl-pager mono small"><button type="button" class="tl-btn" id="raw-prev">Prev</button><span id="raw-pg">1 / 1</span><button type="button" class="tl-btn" id="raw-next">Next</button></div>
+    </div>
+
+    <div class="tech-split tl-bottom">
+      <div class="panel"><h3 class="sub-h">Source health</h3><div class="table-wrap"><table class="tbl" id="sources"></table></div></div>
+      <div class="panel"><h3 class="sub-h">Pipeline</h3><dl class="kv" id="pipeline"></dl>
+        <details class="tl-sevinfo"><summary class="mono small">How severity is worked out</summary>
+          <p class="small muted"><b>Reports</b> get a severity from words in the headline when they are collected. High means words like ransom, critical, nationwide, millions, shut down or emergency. Medium means words like breach, stolen, hack, attack, leak or exposed, and every official alert. Low is everything else. It is automatic and can be wrong.</p>
+          <p class="small muted"><b>Software flaws</b> use the CVSS score the NVD publishes: critical is 9.0 to 10, high is 7.0 to 8.9. The CISA list only holds flaws that criminals are already using.</p>
+          <p class="small muted"><b>Botnet servers</b> are machines that abuse.ch has seen controlling infected computers. They sit all over the world and attack everyone, not Australia in particular.</p>
+        </details>
       </div>
     </div>
   </section>
@@ -184,6 +240,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <footer class="foot mono">A community dashboard by <a href="/">Mahda Greene</a>, not a government service · headlines are each publisher's claims and tags are automatic · map and council outlines: ABS, CC BY 4.0 · towns and local contacts: OpenStreetMap contributors (ODbL) and Wikidata · emergency 000</footer>
 
 <script src="pdf.js" defer></script>
-<script src="app.js?v=20261213b" defer></script>
+<script src="app.js?v=20261213t" defer></script>
 </body>
 </html>
