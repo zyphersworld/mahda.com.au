@@ -669,3 +669,5 @@ body.cr-full-on{overflow:hidden}
 @media (prefers-reduced-motion: reduce){.tl-brief::before{animation:none;display:none}}
 .tp[data-panel="tech"]>*{flex-shrink:0}
 .tl-legend i.ln{display:inline-block;width:14px;height:3px;border-radius:2px}
+.tl-legend i.h{margin-bottom:0;max-width:none}
+#tl-map{overflow:hidden}
