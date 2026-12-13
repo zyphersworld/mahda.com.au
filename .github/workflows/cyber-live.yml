@@ -4,6 +4,9 @@ name: Cyber watch live feed (loop)
 # rebuilding the feed about every 2 minutes and force-pushing it as a single
 # commit to the `cyber-live` branch (so main's history and GitHub Pages builds
 # aren't touched). The page reads it from raw.githubusercontent.com.
+# Every 15 minutes it also starts cyber-feed.yml (site copy on main) and every
+# 30 minutes cyber-intel.yml, because GitHub's own timers often run late or skip.
+# Each round picks up script changes from main, so new sources go live within minutes.
 # When the job ends it starts the next one; the hourly schedule restarts the
 # loop if anything ever breaks the chain.
 
@@ -43,6 +46,7 @@ jobs:
       - name: Rebuild and publish every 2 minutes
         env:
           TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -u
@@ -59,6 +63,11 @@ jobs:
           n=0
           while [ "$(date +%s)" -lt "$end" ]; do
             n=$((n+1)); t0=$(date +%s)
+            { git fetch -q --depth 1 origin main && git reset -q --hard FETCH_HEAD; } 2>/dev/null || true
+            if [ $(( n % 8 )) -eq 1 ]; then
+              gh workflow run cyber-feed.yml --ref main -R "$REPO" >/dev/null 2>&1 && echo "[$n] started site-copy feed build" || echo "[$n] could not start site-copy feed build"
+              if [ $(( n % 16 )) -eq 1 ]; then gh workflow run cyber-intel.yml --ref main -R "$REPO" >/dev/null 2>&1 || true; fi
+            fi
             if node cyber/scripts/build-feed.mjs; then
               pub=$(mktemp -d)
               cp live/feed.json "$pub/feed.json"

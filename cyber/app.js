@@ -68,8 +68,17 @@
     const ok = [a, b].filter(x => x.status === 'fulfilled' && x.value && x.value.items).map(x => x.value);
     if (!ok.length) throw new Error('feed unavailable');
     ok.sort((x, y) => Date.parse(y.updated || 0) - Date.parse(x.updated || 0));
-    ok[0]._via = ok[0] === (a.value || null) ? 'live' : 'site';
-    return ok[0];
+    const top = ok[0];
+    top._via = top === (a.value || null) ? 'live' : 'site';
+    // add anything only the other copy has (e.g. a newly added source), newest first
+    if (ok[1]) {
+      const seen = new Set(top.items.map(x => x.url));
+      const extra = ok[1].items.filter(x => x && x.url && !seen.has(x.url));
+      if (extra.length) top.items = top.items.concat(extra).sort((x, y) => (y.ts || 0) - (x.ts || 0));
+      const names = new Set((top.sources || []).map(x => x.name));
+      top.sources = (top.sources || []).concat((ok[1].sources || []).filter(x => !names.has(x.name)));
+    }
+    return top;
   }
   const getJSON = async p => { const r = await fetch(p + (p.includes('feed') ? '?t=' + Date.now() : ''), { cache: 'no-store' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
   async function load(first) {
@@ -541,7 +550,7 @@
   const pdfBtn = where => `<button class="pdf-btn" data-pdf="1" type="button"><span aria-hidden="true">⤓</span> Download a help sheet for ${esc(where)} <small>PDF, made fresh with the latest news</small></button>`;
   function bars(pairs) {
     const max = Math.max(1, ...pairs.map(p => p[1]));
-    return pairs.map(([k, v]) => `<div class="bar-row"><span>${esc(k)}</span><span class="tr"><span class="fl" data-w="${Math.round(v / max * 100)}"></span></span><span>${v}</span></div>`).join('');
+    return pairs.map(([k, v]) => `<div class="bar-row"><span>${esc(k)}</span><span class="tr"><span class="fl" data-w="${Math.round(v / max * 100)}" style="width:${Math.round(v / max * 100)}%"></span></span><span>${v}</span></div>`).join('');
   }
   const growBars = root => requestAnimationFrame(() => root.querySelectorAll('.fl').forEach(f => { f.style.width = f.dataset.w + '%'; }));
 
@@ -894,7 +903,7 @@
     const ok = (FEED.sources || []).filter(s => s.ok).length, iok = INTEL ? INTEL.sources.filter(s => s.ok).length : 0;
     $('#pipeline').innerHTML = [
       ['reports built', FEED.updated ? new Date(FEED.updated).toISOString().replace('.000', '') : '—'],
-      ['reports schedule', 'GitHub Actions loop, about every 2 min'], ['served from', FEED._via === 'live' ? 'cyber-live branch' : 'site copy (data/feed.json)'],
+      ['reports schedule', 'GitHub Actions loop, about every 2 min; site copy every 15 min'], ['served from', FEED._via === 'live' ? 'cyber-live branch' : 'site copy (data/feed.json)'],
       ['intel built', INTEL && INTEL.updated ? new Date(INTEL.updated).toISOString().replace('.000', '') : '—'], ['intel schedule', 'every 30 min'],
       ['client poll', '60 s while visible'], ['sources ok', `${ok}/${(FEED.sources || []).length} reports · ${iok}/${INTEL ? INTEL.sources.length : 0} intel`], ['items held', `${(FEED.items || []).length} (30-day window)`],
       ['data', '<a href="data/feed.json" target="_blank">feed.json</a> · <a href="data/intel.json" target="_blank">intel.json</a> · <a href="data/services.json" target="_blank">services.json</a>'],
