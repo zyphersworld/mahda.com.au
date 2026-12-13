@@ -57,8 +57,6 @@ const SOURCES = [
   { name: 'Social: Mastodon #cybersecurity (mastodon.au)', url: 'https://mastodon.au/tags/cybersecurity.rss', kind: 'social', need: 'cyber' },
   { name: 'Social: Mastodon #auspol (mastodon.au)', url: 'https://mastodon.au/tags/auspol.rss', kind: 'social', need: 'cyber' },
   { name: 'Social: Mastodon #databreach (infosec.exchange)', url: 'https://infosec.exchange/tags/databreach.rss', kind: 'social', need: 'cyber+au' },
-  { name: 'Social: Lemmy Australia (aussie.zone)', url: 'https://aussie.zone/feeds/c/australia.xml?sort=New', kind: 'social', need: 'cyber' },
-  { name: 'Social: Lemmy Technology (aussie.zone)', url: 'https://aussie.zone/feeds/c/technology.xml?sort=New', kind: 'social', need: 'cyber+au' },
 ];
 
 // ---------- tiny RSS/Atom parsing (same approach as reckoning-desk) ----------
