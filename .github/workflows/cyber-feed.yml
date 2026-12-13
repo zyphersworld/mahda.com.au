@@ -6,7 +6,7 @@ name: Build cyber watch feed
 
 on:
   schedule:
-    - cron: '15,45 * * * *'   # every 30 minutes, offset from the Reckoning Desk feed
+    - cron: '3,18,33,48 * * * *'   # every 15 minutes; GitHub can delay or skip these, so cyber-live.yml also starts this every 15 minutes
   workflow_dispatch:
   push:
     branches: [ main ]

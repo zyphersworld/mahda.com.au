@@ -24,6 +24,7 @@ const SOURCES = [
   { name: 'ASD ACSC – Alerts',     url: 'https://www.cyber.gov.au/rss/alerts',     kind: 'official', cat: 'advisory' },
   { name: 'ASD ACSC – Advisories', url: 'https://www.cyber.gov.au/rss/advisories', kind: 'official', cat: 'advisory' },
   { name: 'ASD ACSC – News',       url: 'https://www.cyber.gov.au/rss/news',       kind: 'official' },
+  { name: 'ASD ACSC (via Google News)', url: gnews('site:cyber.gov.au when:30d'), kind: 'official', cat: 'advisory' },
   { name: 'News: attacks & breaches', url: gnews('(cyber attack OR data breach OR ransomware OR hackers OR "cyber incident") Australia when:7d') },
   { name: 'News: AI threats',         url: gnews('(deepfake OR "AI scam" OR "voice clone" OR "AI-generated" OR "artificial intelligence" scam OR "AI agent" hack) Australia when:14d'), cat: 'ai' },
   { name: 'News: scams & phishing',   url: gnews('(scam OR phishing OR "fake text" OR smishing) Australia warning when:7d') },
@@ -49,6 +50,15 @@ const SOURCES = [
   { name: 'Social: Mastodon #australia (infosec.exchange)', url: 'https://infosec.exchange/tags/australia.rss', kind: 'social', need: 'cyber' },
   { name: 'Social: Mastodon #cybersecurity (mastodon.social)', url: 'https://mastodon.social/tags/cybersecurity.rss', kind: 'social', need: 'cyber+au' },
   { name: 'Social: Mastodon #auspol (aus.social)', url: 'https://aus.social/tags/auspol.rss', kind: 'social', need: 'cyber' },
+  { name: 'Social: Mastodon #cybersecurity (aus.social)', url: 'https://aus.social/tags/cybersecurity.rss', kind: 'social', need: 'cyber' },
+  { name: 'Social: Mastodon #infosec (aus.social)', url: 'https://aus.social/tags/infosec.rss', kind: 'social', need: 'cyber' },
+  { name: 'Social: Mastodon #databreach (aus.social)', url: 'https://aus.social/tags/databreach.rss', kind: 'social', need: 'cyber' },
+  { name: 'Social: Mastodon #scam (aus.social)', url: 'https://aus.social/tags/scam.rss', kind: 'social', need: 'cyber' },
+  { name: 'Social: Mastodon #cybersecurity (mastodon.au)', url: 'https://mastodon.au/tags/cybersecurity.rss', kind: 'social', need: 'cyber' },
+  { name: 'Social: Mastodon #auspol (mastodon.au)', url: 'https://mastodon.au/tags/auspol.rss', kind: 'social', need: 'cyber' },
+  { name: 'Social: Mastodon #databreach (infosec.exchange)', url: 'https://infosec.exchange/tags/databreach.rss', kind: 'social', need: 'cyber+au' },
+  { name: 'Social: Lemmy Australia (aussie.zone)', url: 'https://aussie.zone/feeds/c/australia.xml?sort=New', kind: 'social', need: 'cyber' },
+  { name: 'Social: Lemmy Technology (aussie.zone)', url: 'https://aussie.zone/feeds/c/technology.xml?sort=New', kind: 'social', need: 'cyber+au' },
 ];
 
 // ---------- tiny RSS/Atom parsing (same approach as reckoning-desk) ----------
