@@ -753,7 +753,7 @@
     $('#k-land').innerHTML = `<div class="kh"><span>Threat landscape</span><i aria-hidden="true">◎</i></div>
       <div class="kbig"><b style="color:var(--ai)">${topCat ? esc(CAT[topCat[0]] || topCat[0]) : '—'}</b>${topCat ? spark(catTrend, 'var(--ai)') : ''}</div>
       <div class="ksub"><span>top category${topCat ? ` · ${pct(topCat[1], cur.length)}% of reports` : ''}</span></div>
-      ${kpiRow('⌖', 'State named most', sts[0] && sts[0][1] ? STATES[sts[0][0]].n : '—', 'var(--high)')}${kpiRow('▣', 'Organisation named most', org ? org[0] : '—', 'var(--warn)')}${kpiRow('⛓', 'Botnet servers online', INTEL && c2.total !== undefined ? `${nf(c2.online)} of ${nf(c2.total)}` : '—', 'var(--ai)', 'abuse.ch Feodo Tracker, worldwide')}${kpiRow('☁', 'Malware links still live', INTEL && I.urlhaus ? nf(I.urlhaus.online) : '—', 'var(--accent)', 'abuse.ch URLhaus, worldwide, recent additions')}`;
+      ${kpiRow('⌖', 'State named most', sts[0] && sts[0][1] ? STATES[sts[0][0]].n : '—', 'var(--high)')}${kpiRow('▣', 'Organisation named most', org ? org[0] : '—', 'var(--warn)')}${kpiRow('⛓', 'Botnet servers online', INTEL && c2.total !== undefined ? `${nf(c2.online)} of ${nf(c2.total)}` : '—', 'var(--ai)', 'abuse.ch Feodo Tracker, worldwide')}${kpiRow('☁', 'Critical CVEs this week', INTEL && I.nvd ? nf(I.nvd.bySev.CRITICAL) : '—', 'var(--accent)', 'NVD, worldwide, last 7 days')}`;
   }
   function topOrgCounts(items, n) {
     const c = new Map();
@@ -838,10 +838,10 @@
 
   function renderIntelPanels() {
     const I = INTEL || {}, none = '<p class="empty small">Waiting for the next data run.</p>';
-    const c2 = I.c2, uh = I.urlhaus, isc = I.isc;
+    const c2 = I.c2, isc = I.isc, kv = I.kev;
     $('#tl-c2cc').innerHTML = c2 && c2.byCountry.length ? bars(c2.byCountry.slice(0, 8).map(([c, n]) => [ccName(c), n])) : none;
     $('#tl-c2mw').innerHTML = c2 && c2.byMalware.length ? bars(c2.byMalware.slice(0, 8)) : none;
-    $('#tl-uh').innerHTML = uh && uh.byTag.length ? bars(uh.byTag.slice(0, 8)) : none;
+    $('#tl-uh').innerHTML = kv && kv.vendors && kv.vendors.length ? bars(kv.vendors.slice(0, 8)) : none;
     $('#tl-ports').innerHTML = isc && isc.ports.length ? bars(isc.ports.slice(0, 8).map(p => [`${p.port} ${PORTN[p.port] || ''}`.trim(), p.records])) : none;
     const kev = I.kev, nvd = I.nvd;
     $('#tl-kev-n').textContent = kev ? `${nf(kev.total)} in the catalogue` : '';

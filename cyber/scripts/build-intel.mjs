@@ -84,23 +84,21 @@ const c2 = await step('abuse.ch Feodo Tracker (botnet control servers)', 'CC0', 
   return { count: v.length, data: { total: v.length, online: online.length, byCountry: tally(v, x => x.country).slice(0, 12), byMalware: tally(v, x => x.malware).slice(0, 10), new24: v.filter(x => Date.parse(String(x.first_seen).replace(' ', 'T') + 'Z') > now - DAY).length, recent } };
 });
 
-const uh = await step('abuse.ch URLhaus (malware links, counts only)', 'CC0', async () => {
-  const j = await get('https://urlhaus.abuse.ch/downloads/json_recent/');
-  const v = Object.values(j || {}).flat();
-  const days = lastDays(7), idx = Object.fromEntries(days.map((d, i) => [d, i])), byDay = days.map(d => ({ d, n: 0 }));
-  for (const x of v) { const i = idx[String(x.dateadded).slice(0, 10)]; if (i !== undefined) byDay[i].n++; }
-  const tags = {}; for (const x of v) for (const t of x.tags || []) if (t) tags[t] = (tags[t] || 0) + 1;
-  return { count: v.length, data: { total: v.length, online: v.filter(x => x.url_status === 'online').length, byThreat: tally(v, x => x.threat).slice(0, 6), byTag: Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 12), byDay } };
-});
 
 const isc = await step('SANS Internet Storm Center', 'CC BY-NC-SA', async () => {
   const info = await get('https://isc.sans.edu/api/infocon?json');
   await sleep(1500);
-  const tp = await get('https://isc.sans.edu/api/topports/records/10?json');
-  const rows = Object.values(tp || {}).filter(r => r && typeof r === 'object' && r.targetport !== undefined)
-    .map(r => ({ port: +r.targetport, records: +r.records, targets: +r.targets, sources: +r.sources }));
+  const pick = o => { const out = []; const walk = x => { if (!x || typeof x !== 'object') return; if (x.targetport !== undefined) { out.push(x); return; } for (const y of Object.values(x)) walk(y); }; walk(o); return out; };
+  let rows = [];
+  for (const back of [1, 2, 3]) {
+    const day = new Date(now - back * DAY).toISOString().slice(0, 10);
+    const tp = await get(`https://isc.sans.edu/api/topports/records/10/${day}?json`);
+    rows = pick(tp).map(r => ({ port: +r.targetport, records: +r.records, targets: +r.targets, sources: +r.sources, day })).filter(r => r.port >= 0 && r.records > 0);
+    if (rows.length) break;
+    await sleep(1500);
+  }
   return { count: rows.length, data: { infocon: String(info && info.status || '').toLowerCase(), ports: rows } };
 });
 
-await writeFile(OUT, JSON.stringify({ updated: new Date(now).toISOString(), sources, kev, nvd, c2, urlhaus: uh, isc }));
+await writeFile(OUT, JSON.stringify({ updated: new Date(now).toISOString(), sources, kev, nvd, c2, isc }));
 console.log('intel.json:', sources.map(s => `${s.name}: ${s.ok ? s.count : s.error}`).join(' | '));
