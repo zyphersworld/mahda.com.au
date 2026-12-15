@@ -17,6 +17,8 @@ let towns = [];
 let suggest = [];
 let suggestI = -1;
 let returnFocus = null;
+let placeCounts = {};
+let railMore = false;
 
 function readJSON(key) {
   try {
@@ -128,7 +130,50 @@ function setLayer(id, on) {
   layerChoice[id] = !!on;
   save(LAYER_STORE, layerChoice);
   if (mapApi) mapApi.setLayers(layerOn);
+  const box = document.querySelector(`#layers input[data-layer="${CSS.escape(id)}"]`);
+  if (box) box.checked = !!on;
   writeHash();
+  renderRail();
+}
+
+function layerCatalog() {
+  const resources = PIN_CATS.map((id) => ({ id, label: id, amenity: false, ...CAT_STYLE[id] }));
+  const amenities = AMENITY_GROUPS.flatMap((g) => g.layers.filter((l) => !amenityHave || amenityHave.has(l.id)).map((l) => ({ ...l, amenity: true })));
+  return [...resources, ...amenities];
+}
+
+function renderRail() {
+  const rail = $('#layer-rail');
+  if (!rail) return;
+  const zoom = mapApi ? mapApi.view().zoom : 0;
+  const zoomed = !!(selected && selected.lga) || zoom >= 11;
+  const counts = mapApi && zoomed ? mapApi.countsInView() : {};
+  const fromMap = Object.keys(counts).length > 0;
+  const available = zoomed ? layerCatalog().filter((l) => ((fromMap ? counts[l.id] : placeCounts[l.id]) || 0) > 0) : [];
+  if (!available.length) { rail.hidden = true; rail.innerHTML = ''; return; }
+  const shown = available.slice(0, 6);
+  const extra = available.slice(6);
+  const button = (l) => {
+    const n = counts[l.id] || 0;
+    const title = n ? `${l.label}, ${n} in view` : l.label;
+    const on = layerOn(l.id);
+    return `<button type="button" class="rail-btn" data-layer="${esc(l.id)}" data-amenity="${l.amenity ? '1' : '0'}" aria-pressed="${on ? 'true' : 'false'}" title="${esc(title)}" aria-label="${esc(title)}" style="--c:${l.color}"><svg aria-hidden="true"><use href="#i-${esc(l.icon || 'pin')}"></use></svg></button>`;
+  };
+  const pack = (list) => {
+    let html = '';
+    let gap = false;
+    for (const l of list) {
+      if (l.amenity && !gap && html) { html += '<span class="rail-gap" aria-hidden="true"></span>'; gap = true; }
+      if (l.amenity) gap = true;
+      html += button(l);
+    }
+    return html;
+  };
+  const more = extra.length
+    ? `<button type="button" class="rail-more" id="rail-more" aria-expanded="${railMore ? 'true' : 'false'}" aria-controls="rail-extra">${railMore ? 'Less' : 'More'}</button><div id="rail-extra" class="rail-group" role="group" aria-label="More layers" ${railMore ? '' : 'hidden'}>${pack(extra)}</div>`
+    : '';
+  rail.hidden = false;
+  rail.innerHTML = `<div class="rail-group" role="group" aria-label="Layers in view">${pack(shown)}</div>${more}`;
 }
 
 function renderList(catalog) {
@@ -163,17 +208,8 @@ function resourceItem(r) {
   if (safeUrl(r.u)) bits.push(`<a href="${esc(safeUrl(r.u))}" target="_blank" rel="noopener noreferrer">Website</a>`);
   if (safeUrl(r.src)) bits.push(`<a href="${esc(safeUrl(r.src))}" target="_blank" rel="noopener noreferrer">Source</a>`);
   const show = r.lat != null ? `<button type="button" class="row-btn" data-lng="${r.lng}" data-lat="${r.lat}">Show on map</button>` : '';
-  return `<li class="card"><strong>${esc(r.n)}</strong> <span class="swatch" style="--c:${styleOf(r.cat).color}">${esc(styleOf(r.cat).mark)}</span><small class="meta">${esc([r.cat, r.town, dist].filter(Boolean).join(' · '))}</small>${r.what ? `<small class="meta">${esc(r.what)}</small>` : ''}${r.unmapped ? '<small class="meta unmapped">Location not mapped</small>' : ''}${bits.length ? `<span class="meta">${bits.join(' · ')}</span>` : ''}${show}</li>`;
-}
-
-function groupResources(rows) {
-  const groups = new Map();
-  for (const r of rows) {
-    const cat = r.cat || 'Contact';
-    if (!groups.has(cat)) groups.set(cat, []);
-    groups.get(cat).push(r);
-  }
-  return [...groups.entries()];
+  const icon = styleOf(r.cat).icon ? `<span class="row-ico" style="--c:${styleOf(r.cat).color}"><svg aria-hidden="true"><use href="#i-${esc(styleOf(r.cat).icon)}"></use></svg></span>` : '';
+  return `<li class="card">${icon}<strong>${esc(r.n)}</strong><small class="meta">${esc([r.town, dist].filter(Boolean).join(' · '))}</small>${r.what ? `<small class="meta">${esc(r.what)}</small>` : ''}${r.unmapped ? '<small class="meta unmapped">Location not mapped</small>' : ''}${bits.length ? `<span class="meta">${bits.join(' · ')}</span>` : ''}${show}</li>`;
 }
 
 function openDrawer() {
@@ -193,7 +229,9 @@ function closeDrawer() {
   document.querySelector('.stage').classList.remove('place-open');
   if (mapApi) mapApi.clearSelect();
   setTimeout(() => { if (!d.classList.contains('open')) d.hidden = true; }, reduce ? 0 : 400);
+  if (!selected) placeCounts = {};
   syncPad();
+  renderRail();
   if (returnFocus) returnFocus.focus();
 }
 
@@ -235,10 +273,12 @@ async function showPlace(sel) {
   chips.push(`<span>${esc(sel.st)}</span>`);
   const pop = place.pop ? `<p class="fact">About ${Number(place.pop).toLocaleString('en-AU')} people${place.popSrc ? ` (${esc(place.popSrc)})` : ''}.</p>` : '';
   $('#panel-overview').innerHTML = `<div class="reveal"><div class="stat-chips">${chips.join('')}</div>${pop}<h3 class="cat-h">Council and contacts</h3><ul class="links">${place.links.map(linkItem).join('') || '<li>No council website listed yet.</li>'}</ul></div>`;
-  const groups = groupResources(place.resources);
-  $('#panel-nearby').innerHTML = groups.length
-    ? `<div class="reveal">${groups.map(([cat, rows]) => `<h3 class="cat-h">${esc(cat)} · ${rows.length}</h3><ul class="res-list">${rows.map(resourceItem).join('')}</ul>`).join('')}</div>`
+  placeCounts = {};
+  for (const r of place.resources) if (r.cat) placeCounts[r.cat] = (placeCounts[r.cat] || 0) + 1;
+  $('#panel-nearby').innerHTML = place.resources.length
+    ? `<ul class="res-list reveal">${place.resources.map(resourceItem).join('')}</ul>`
     : '<p>No local resources listed for this place yet.</p>';
+  renderRail();
   $('#panel-services').innerHTML = `<div class="reveal"><p class="hint">These are statewide and national contacts, not specific to this place.</p><ul class="links">${place.services.map(linkItem).join('')}</ul></div>`;
   $('#q').value = place.title;
   $('#drawer-title').focus();
@@ -336,6 +376,7 @@ function wire() {
       renderLayers();
       if (mapApi) mapApi.setLayers(layerOn);
       writeHash();
+      renderRail();
       return;
     }
     const disc = e.target.closest('.disc');
@@ -349,7 +390,20 @@ function wire() {
   });
   $('#zoom-in').onclick = () => mapApi && mapApi.zoomBy(1);
   $('#zoom-out').onclick = () => mapApi && mapApi.zoomBy(-1);
-  $('#au').onclick = () => { selected = null; closeDrawer(); mapApi && mapApi.australia(); };
+  $('#au').onclick = () => { selected = null; placeCounts = {}; closeDrawer(); mapApi && mapApi.australia(); renderRail(); };
+  $('#layer-rail').addEventListener('click', (e) => {
+    const more = e.target.closest('#rail-more');
+    if (more) {
+      railMore = more.getAttribute('aria-expanded') !== 'true';
+      renderRail();
+      const again = $('#rail-more');
+      if (again) again.focus();
+      return;
+    }
+    const b = e.target.closest('.rail-btn[data-layer]');
+    if (!b) return;
+    setLayer(b.dataset.layer, b.getAttribute('aria-pressed') !== 'true');
+  });
   $('#near').onclick = async () => {
     if (!navigator.geolocation) { say('Location is not available in this browser.'); return; }
     say('Asking for your location.');
@@ -496,7 +550,8 @@ async function main() {
       showPin(leaves[0]);
       say(`${leaves.length} places share this point. Showing ${leaves[0].name}.`);
     },
-    onMove: () => { writeHash(); ensureTowns(false); if (mapApi && mapApi.view().zoom >= 10) ensureAmenities(); },
+    onMove: () => { writeHash(); ensureTowns(false); if (mapApi && mapApi.view().zoom >= 10) ensureAmenities(); renderRail(); },
+    onCounts: () => renderRail(),
   });
   mapApi.readyCatalog(base.catalog);
   syncPad();

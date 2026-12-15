@@ -98,6 +98,20 @@ a { color: var(--accent); }
 .tools button { width: 48px; padding: 0; }
 #list-open { width: auto; padding: 0 12px; }
 .float.layers { position: absolute; z-index: 5; top: 68px; right: 12px; width: min(340px, calc(100vw - 24px)); max-height: min(70dvh, 560px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 10px 12px 14px; }
+.layer-rail { position: absolute; z-index: 5; left: 180px; right: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; max-width: min(720px, calc(100% - 200px)); }
+.rail-group[hidden] { display: none; }
+.stage.place-open .layer-rail { right: 428px; }
+.rail-group { display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.rail-gap { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--line); }
+.rail-btn, .rail-more { min-width: 44px; min-height: 44px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2.5px solid var(--c, var(--line)); background: var(--panel-solid); color: var(--c, var(--ink)); display: inline-flex; align-items: center; justify-content: center; }
+.rail-more { width: auto; padding: 0 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+.rail-btn[aria-pressed="false"] { opacity: 0.4; }
+.rail-btn svg { width: 18px; height: 18px; display: block; }
+.row-ico { display: inline-flex; color: var(--c); margin-right: 6px; vertical-align: -3px; }
+.row-ico svg { width: 16px; height: 16px; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .rail-group { background: var(--panel-solid); }
+}
 .brand, .title, .search input, .chip-btn, .tools button, .sos, .float.layers, .drawer, .pin-card { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .brand, .title, .search input, .chip-btn, .tools button, .sos, .float.layers, .drawer, .pin-card { background: var(--panel-solid); }
@@ -178,6 +192,10 @@ a { color: var(--accent); }
   .search { order: 3; flex: 1 1 100%; }
   .sos { top: auto; bottom: 118px; }
   .tools { bottom: 64px; flex-direction: row; }
+  .layer-rail { left: 0; right: 0; bottom: 120px; max-width: none; overflow-x: auto; flex-wrap: nowrap; padding: 0 8px 4px; scroll-snap-type: x proximity; }
+  .stage.place-open .layer-rail { right: 0; bottom: calc(53dvh + 8px); }
+  .rail-group { flex: 0 0 auto; }
+  .rail-btn, .rail-more { scroll-snap-align: start; }
   .drawer { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 92dvh; border-radius: 22px 22px 0 0; transform: translateY(105%); opacity: 1; }
   .drawer.open.snap-peek { transform: translateY(calc(100% - 168px)); }
   .drawer.open.snap-half { transform: translateY(42%); }

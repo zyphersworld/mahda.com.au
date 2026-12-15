@@ -73,6 +73,7 @@ try {
   <p class="sos" role="note">In an emergency call <a href="tel:000">000</a></p>
 
   <div id="layers" class="float layers" role="region" aria-label="Map layers" hidden></div>
+  <div id="layer-rail" class="layer-rail" hidden></div>
 
   <div class="tools" aria-label="Map tools">
     <button type="button" id="zoom-in" aria-label="+ Zoom in">+</button>
@@ -93,7 +94,7 @@ try {
     <p class="lead" id="drawer-lead"></p>
     <div class="tabs" role="tablist" aria-label="Place details">
       <button type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
-      <button type="button" role="tab" id="tab-nearby" aria-selected="false" aria-controls="panel-nearby" tabindex="-1">Nearby</button>
+      <button type="button" role="tab" id="tab-nearby" aria-selected="false" aria-controls="panel-nearby" tabindex="-1">Local Resources</button>
       <button type="button" role="tab" id="tab-services" aria-selected="false" aria-controls="panel-services" tabindex="-1">Services</button>
     </div>
     <div class="drawer-body">
