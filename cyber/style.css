@@ -673,3 +673,17 @@ body.cr-full-on{overflow:hidden}
 .tl-legend i.ln{display:inline-block;width:14px;height:3px;border-radius:2px}
 .tl-legend i.h{margin-bottom:0;max-width:none}
 #tl-map{overflow:hidden}
+
+/* ---------- Incident status labels (schema v2) ---------- */
+.card-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.st-badge{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.st-badge.st-confirmed{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.st-badge.st-claimed,.st-badge.st-unconfirmed{color:var(--warn);border-color:var(--warn);border-style:dashed}
+.st-badge.st-media{color:var(--accent2);border-color:var(--accent2);border-style:dashed}
+.card.st-claimed,.card.st-unconfirmed,.card.st-media{border-style:dashed}
+.card.st-claimed::before,.card.st-unconfirmed::before{background:repeating-linear-gradient(180deg,var(--warn) 0 6px,transparent 6px 10px)}
+.inc-srcs{display:flex;flex-wrap:wrap;gap:4px 12px}
+.inc-extra{font-size:13px}
+.inc-sec{grid-column:1/-1;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.inc-sec h3{margin:0 0 4px;font-size:18px}
+.inc-sec p{margin:0}
