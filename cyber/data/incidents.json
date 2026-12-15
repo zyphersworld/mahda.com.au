@@ -2,6 +2,119 @@
  "note": "Curated list of confirmed incidents. Each entry links to the organisation's statement or a news report. Added by hand; the live feed below updates automatically.",
  "items": [
   {
+   "org": "TAFE NSW",
+   "date": "2026-12-15",
+   "sev": "low",
+   "states": [
+    "NSW"
+   ],
+   "what": "TAFE NSW reported unauthorised access to limited student and staff information. The email addresses and TAFE user IDs of about 1,600 people were accessed; the minister said the information did not appear to have been downloaded. TAFE NSW is working with Cyber Security NSW and has notified the NSW Privacy Commissioner and affected individuals.",
+   "src": "https://www.abc.net.au/news/2026-12-15/nsw-tafe-cyber-security-saga-unauthorised-information-accessed/107503112",
+   "k": [
+    "tafe nsw",
+    "tafe"
+   ]
+  },
+  {
+   "org": "Austin Health",
+   "date": "2026-12-15",
+   "sev": "high",
+   "states": [
+    "VIC"
+   ],
+   "what": "Austin Health is responding to a cyber security incident involving unauthorised access to internal information and says some information was taken. It is reviewing the affected files to establish who is impacted and what was taken. Hospital services are operating as normal.",
+   "src": "https://www.austin.org.au/cyber-security-incident/",
+   "k": [
+    "austin health",
+    "austin hospital"
+   ]
+  },
+  {
+   "org": "Australian Charities and Not-for-profits Commission (ACNC)",
+   "date": "2026-12-14",
+   "sev": "low",
+   "states": [
+    "ALL"
+   ],
+   "what": "Names and email addresses used to log in to the ACNC Charity Portal were accessed without authorisation for 352 records, covering logins from 2 to 5 December, through a third-party service provider. The ACNC says no other information was accessed and it found no evidence the data was copied or altered. It has contacted those affected and notified the OAIC.",
+   "src": "https://www.acnc.gov.au/media/news/unauthorised-access-names-and-email-addresses-352-acnc-charity-portal-records",
+   "k": [
+    "acnc",
+    "charities and not-for-profits commission",
+    "charity portal"
+   ]
+  },
+  {
+   "org": "Origin Energy (1Bill)",
+   "date": "2026-12-14",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Origin told the ASX that security testing found unauthorised access to customer systems at 1Bill, its wholly owned bill management and comparison subsidiary, and took 1Bill's systems offline as a precaution. The extent of the access and the data affected are still being determined. This is separate from Origin's July 2026 breach.",
+   "src": "https://www.originenergy.com.au/about/investors-media/1bill-investigating-cyber-security-incident/",
+   "k": [
+    "1bill"
+   ]
+  },
+  {
+   "org": "Workforce Health Assessors",
+   "date": "2026-12-14",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "The workplace health assessment provider told clients that an unknown person exploited a vulnerability in Metabase, a third-party analytics platform, and copied data from a connected database. Affected information varies by person and may include names, dates of birth, addresses, contact details, health assessment details and questionnaire answers, and for some people Medicare numbers, signatures, driver's licence or passport numbers. WHA says its CoreAssess application was not compromised and has reported the breach to the OAIC and New Zealand's Privacy Commissioner.",
+   "src": "https://www.nine.com.au/australia-news/workforce-health-assessors-national-health-service-cyberattack-20261214-p61mas.html",
+   "k": [
+    "workforce health assessors",
+    "wha"
+   ]
+  },
+  {
+   "org": "Queensland Rural and Industry Development Authority (QRIDA)",
+   "date": "2026-12-12",
+   "sev": "medium",
+   "states": [
+    "QLD"
+   ],
+   "what": "Queensland's Open Data Minister said a cyber attack on QRIDA's online grant application portal gave unauthorised access to 12 individual profiles. The portal was taken offline and those potentially affected have been contacted. The minister said the incident is separate from the Department of Justice phishing attack.",
+   "src": "https://www.brisbanetimes.com.au/national/queensland/more-victims-exposed-in-queensland-cyberattack-as-fresh-breach-emerges-20261212-p61ly7.html",
+   "k": [
+    "qrida",
+    "queensland rural and industry development"
+   ]
+  },
+  {
+   "org": "Energy Queensland (Yurika meter data platform)",
+   "date": "2026-12-12",
+   "sev": "low",
+   "states": [
+    "QLD"
+   ],
+   "what": "A meter data platform used by Energy Queensland subsidiary Yurika was taken offline on 12 December. A notice on the site said Energy Queensland was investigating a cyber security incident involving unauthorised access to an externally hosted platform. No details of any data accessed have been released.",
+   "src": "https://www.abc.net.au/news/2026-12-12/woolworths-hack-impacts-supply-everyday-rewards-points-back/107492774",
+   "k": [
+    "energy queensland",
+    "yurika",
+    "infodynamics"
+   ]
+  },
+  {
+   "org": "Tasmanian Government",
+   "date": "2026-12-12",
+   "sev": "low",
+   "states": [
+    "TAS"
+   ],
+   "what": "The Tasmanian Government said an internal IT system supporting routine technology functions was hacked overnight on 11 December and promptly isolated. It did not name the agency involved and said no personal data was compromised and services were not disrupted.",
+   "src": "https://www.abc.net.au/news/2026-12-12/tasmanian-government-cyber-attack/107493074",
+   "k": [
+    "tasmanian government",
+    "felix ellis"
+   ]
+  },
+  {
    "org": "Attorney-General's Department",
    "date": "2026-12-11",
    "sev": "medium",
@@ -40,6 +153,60 @@
    "src": "https://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496",
    "k": [
     "university of sydney"
+   ]
+  },
+  {
+   "org": "Australian Finance Group (AFG)",
+   "date": "2026-12-11",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "AFG confirmed that data belonging to 13 brokers was accessed through online forms on two ancillary broker websites, which were taken offline; it said no customer data was accessed. On 14 December it told the ASX it had found suspicious activity on its BrokerEngine loan platform, contained it and took the platform offline, with no evidence so far that broker or customer personal data was accessed.",
+   "src": "https://www.brokerdaily.au/broker/22361-afg-confirms-broker-data-accessed-in-cyber-breach",
+   "k": [
+    "afg",
+    "australian finance group",
+    "brokerengine"
+   ]
+  },
+  {
+   "org": "Virgin Australia",
+   "date": "2026-12-11",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Virgin Australia said an unauthorised party accessed information about current and former employees and contractors, including names, work email addresses and job titles, held by a third-party provider. It said its own systems remain secure and there was no impact on operations or customers.",
+   "src": "https://www.sbs.com.au/news/article/cyber-attacks-cause-mass-disruption-worldwide-as-more-australian-companies-breached/aqxajbe94",
+   "k": [
+    "virgin australia"
+   ]
+  },
+  {
+   "org": "North Sydney Council",
+   "date": "2026-12-11",
+   "sev": "low",
+   "states": [
+    "NSW"
+   ],
+   "what": "The council's security systems detected and contained a cyber incident on its online eServices system on the evening of 9 December, taking online payments and DA tracking offline. It said investigations found no personal information was accessed, and on 14 December said all systems were operating normally again.",
+   "src": "https://www.northsydney.nsw.gov.au/news/article/511/important-update-on-council-s-eservices-outage",
+   "k": [
+    "north sydney council"
+   ]
+  },
+  {
+   "org": "Legal Aid Queensland",
+   "date": "2026-12-11",
+   "sev": "medium",
+   "states": [
+    "QLD"
+   ],
+   "what": "Queensland's Customer Services Minister said about 800 documents, mostly administrative, were accessed in a similar phishing attack on Legal Aid Queensland on Tuesday 8 December.",
+   "src": "https://www.brisbanetimes.com.au/national/queensland/queensland-parliament-website-taken-down-as-state-wrestles-cyberattacks-20261211-p61lov.html",
+   "k": [
+    "legal aid queensland"
    ]
   },
   {
@@ -84,6 +251,50 @@
    "src": "https://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496",
    "k": [
     "david jones"
+   ]
+  },
+  {
+   "org": "JB Hi-Fi (Commercial and Education Portal)",
+   "date": "2026-12-10",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "JB Hi-Fi notified Commercial and Education Portal customers of unauthorised activity involving the third-party provider that hosts the portal. Names, email addresses, delivery addresses, phone numbers and email addresses linked to PayPal accounts may have been accessed. The portal was taken offline while the incident is investigated.",
+   "src": "https://www.smartcompany.com.au/information-technology/one-week-18-businesses-customer-records-list-of-australia-cyber-breach-attack/",
+   "k": [
+    "jb hi-fi",
+    "jb hifi"
+   ]
+  },
+  {
+   "org": "Black Dog Institute",
+   "date": "2026-12-10",
+   "sev": "medium",
+   "states": [
+    "NSW"
+   ],
+   "what": "The Black Dog Institute confirmed a cyber incident on 10 December and urged its donors to cancel their bank cards as a precaution. Reports do not say what donor information was involved or how many people were affected.",
+   "src": "https://techau.com.au/australias-worst-cyber-month-on-record-more-than-25-organisations-hit-in-just-10-days/",
+   "k": [
+    "black dog institute",
+    "black dog"
+   ]
+  },
+  {
+   "org": "The Abnormal Beauty Company (DECIEM)",
+   "date": "2026-12-10",
+   "sev": "low",
+   "states": [
+    "ALL"
+   ],
+   "what": "The company, known for The Ordinary skincare, emailed customers that a breach at Bazaarvoice, the third-party provider behind its online rating system, on 24 November gave unauthorised access to some customers' names, email addresses, order details, city and IP addresses. It said passwords, government ID numbers and payment details were not included.",
+   "src": "https://www.abc.net.au/news/2026-12-10/woolworths-cyber-attack-dec-10/107482302",
+   "k": [
+    "abnormal beauty",
+    "deciem",
+    "the ordinary",
+    "bazaarvoice"
    ]
   },
   {
@@ -165,6 +376,21 @@
    "src": "https://www.4x4australia.com.au/news/4wd-supacentre-cyber-attack-credit-card-details",
    "k": [
     "4wd supacentre"
+   ]
+  },
+  {
+   "org": "St Vincent's Hospital Melbourne",
+   "date": "2026-12-09",
+   "sev": "high",
+   "states": [
+    "VIC"
+   ],
+   "what": "St Vincent's Hospital Melbourne said it is responding to a data breach involving unauthorised access to internal information, which it believes is part of a broader campaign targeting Victorian health services. It says the incident is contained and hospital operations are unaffected, and it is still working out what information was accessed and who may be affected.",
+   "src": "https://www.svha.org.au/news/latest/data-breach-at-st-vincent-s-hospital-melbourne",
+   "k": [
+    "st vincent's hospital melbourne",
+    "st vincents",
+    "svhm"
    ]
   },
   {
@@ -273,6 +499,20 @@
    ]
   },
   {
+   "org": "Scanlan Theodore",
+   "date": "2026-12-05",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "The fashion label emailed customers of its Australian online store that their details may have been exposed in a breach at Triple Whale, a third-party analytics provider. Names, contact details, addresses and order history may be involved; passwords, card and bank details were not.",
+   "src": "https://www.yourlifechoices.com.au/technology/fashion-retailer-warns-customer-data-may-have-been-exposed-in-cyber-attack/",
+   "k": [
+    "scanlan theodore",
+    "triple whale"
+   ]
+  },
+  {
    "org": "Woolworths Group",
    "date": "2026-12-04",
    "sev": "critical",
@@ -301,6 +541,20 @@
     "australia post",
     "auspost",
     "mypost"
+   ]
+  },
+  {
+   "org": "Maytronics Australia",
+   "date": "2026-12-04",
+   "sev": "medium",
+   "states": [
+    "QLD"
+   ],
+   "what": "Maytronics, maker of Dolphin pool cleaners, said an unauthorised party accessed customer-facing systems supporting its mobile apps, online warranty registration and customer records, and customer information was taken. The data may include contact details, product and registration details, Wi-Fi network names, usernames with salted and hashed passwords, and order history. It says no credit card or bank account information was involved.",
+   "src": "https://www.maytronics.com.au/public-notice-dec-2026/",
+   "k": [
+    "maytronics",
+    "dolphin pool"
    ]
   },
   {
@@ -420,6 +674,34 @@
    ]
   },
   {
+   "org": "Kinatico (Cited)",
+   "date": "2026-11-27",
+   "sev": "high",
+   "states": [
+    "ALL"
+   ],
+   "what": "Kinatico told the ASX it was investigating a cyber incident involving limited external AI agent driven activity in Cited, one of its legacy solutions, which it took offline. It found unauthorised access to personal details of 320 individuals, including passport or driver's licence numbers for 19 of them, and said scanned ID documents, card, payment and bank details were not accessed.",
+   "src": "https://www.aspecthuntley.com.au/asxdata/20261127/pdf/03167674.pdf",
+   "k": [
+    "kinatico",
+    "cited"
+   ]
+  },
+  {
+   "org": "Snowys (Snowy's Camping Goods)",
+   "date": "2026-11-27",
+   "sev": "medium",
+   "states": [
+    "SA"
+   ],
+   "what": "Snowys, a South Australian camping and outdoor retailer, warned customers that an attack on its website may have exposed account passwords along with personal contact or order details.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "snowys",
+    "snowy's"
+   ]
+  },
+  {
    "org": "Flight Centre",
    "date": "2026-11-26",
    "sev": "high",
@@ -430,6 +712,21 @@
    "src": "https://cyberdaily.au/security/14501-hacked-flight-centre-travel-group-discloses-data-breach-significant-number-of-customers-impacted",
    "k": [
     "flight centre"
+   ]
+  },
+  {
+   "org": "TCA Accountants & Bookkeepers",
+   "date": "2026-11-25",
+   "sev": "high",
+   "states": [
+    "NT"
+   ],
+   "what": "The Darwin accounting firm said an unauthorised party accessed part of its systems, engaged experts, notified the ACSC and would contact anyone affected. The Hyflock extortion group listed TCA on 10 November and later published data; Cyber Daily saw published documents including tax records with tax file numbers and bank details.",
+   "src": "https://www.cyberdaily.au/security/14487-exclusive-darwin-based-accountancy-firm-listed-by-hyflock-ransomware",
+   "k": [
+    "tca accountants",
+    "tca",
+    "hyflock"
    ]
   },
   {
@@ -474,6 +771,19 @@
    "k": [
     "bell financial",
     "bell direct"
+   ]
+  },
+  {
+   "org": "Cabcharge",
+   "date": "2026-11-18",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Cabcharge says a threat actor exploited a vulnerability in a content management system run by a third-party web supplier and accessed personal information Cabcharge held. It contained the access on 3 November. Affected people include some account applicants and some cardholders whose cards were cancelled before November 2022; Cabcharge says no payment details were accessible.",
+   "src": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+   "k": [
+    "cabcharge"
    ]
   },
   {
@@ -534,6 +844,101 @@
    ]
   },
   {
+   "org": "Calvary Christian College (Townsville)",
+   "date": "2026-11-10",
+   "sev": "low",
+   "states": [
+    "QLD"
+   ],
+   "what": "The Townsville college confirmed it was investigating a cyber incident in which an unauthorised party accessed part of its IT environment, limited to a single system used for permission forms. It said affected people will be contacted.",
+   "src": "https://www.cyberdaily.au/security/14423-exclusive-townsville-s-calvary-christian-college-investigating-cyber-incident",
+   "k": [
+    "calvary christian college"
+   ]
+  },
+  {
+   "org": "Who Gives A Crap",
+   "date": "2026-11-07",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Who Gives A Crap told customers that some of their personal information was accessed without authorisation in a security incident at one of its marketing software providers. It learned of the incident on 6 November and emailed affected customers on 7 November.",
+   "src": "https://au.whogivesacrap.org/pages/november-2026-incident-notice",
+   "k": [
+    "who gives a crap",
+    "whogivesacrap"
+   ]
+  },
+  {
+   "org": "Epichealth Medical Clinics",
+   "date": "2026-11-04",
+   "sev": "high",
+   "states": [
+    "VIC"
+   ],
+   "what": "Epichealth, which runs four Victorian clinics including the Warrnambool Medicare Urgent Care Clinic, said an unauthorised third party accessed part of its IT systems. Personal information affected may include names, dates of birth, contact details, Medicare numbers, Centrelink and DVA numbers and health information. Clinics remained open.",
+   "src": "https://www.epichealth.com.au/important-update-from-epichealth-cyber-incident/",
+   "k": [
+    "epichealth"
+   ]
+  },
+  {
+   "org": "NSW Health (Oral Health Fee For Service Scheme website)",
+   "date": "2026-11-04",
+   "sev": "medium",
+   "states": [
+    "NSW"
+   ],
+   "what": "An isolated server supporting the NSW Health Oral Health Fee For Service Scheme website was accessed without authorisation, and NSW Police said about 4GB of data was stolen. Officials said a small number of third-party provider details, mainly dentists, were involved and that patient data was not compromised. The breach was declared a major incident.",
+   "src": "https://www.medicalrepublic.com.au/police-investigating-nsw-health-cyber-breach/130686",
+   "k": [
+    "nsw health",
+    "oral health fee"
+   ]
+  },
+  {
+   "org": "First State Auctions",
+   "date": "2026-11-03",
+   "sev": "medium",
+   "states": [
+    "NSW"
+   ],
+   "what": "The Sydney auction house confirmed an incident in which an unauthorised external party accessed part of a system holding some customer information, mostly basic contact details. It said there was no evidence credit card details or passwords were impacted.",
+   "src": "https://www.cyberdaily.au/security/14393-exclusive-sydney-based-first-state-auctions-customer-data-impacted-by-cyber-incident",
+   "k": [
+    "first state auctions"
+   ]
+  },
+  {
+   "org": "The Calile Hotel",
+   "date": "2026-10-30",
+   "sev": "medium",
+   "states": [
+    "QLD"
+   ],
+   "what": "The Brisbane hotel said a routine security audit on 28 October found unauthorised access to an external automation server supporting its loyalty app. Its live booking and payment systems were not affected. On 12 November it said the investigation was complete and everyone impacted had been contacted.",
+   "src": "https://thecalilehotel.com/notice/",
+   "k": [
+    "calile"
+   ]
+  },
+  {
+   "org": "RMS Cloud",
+   "date": "2026-10-27",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "RMS Cloud, a booking and property management software provider, was breached, and major holiday park operators including BIG4, Reflections and G'day Parks warned guests about scam messages quoting real booking details. This is the supplier breach behind the Quest Apartment Hotels entry.",
+   "src": "https://www.abc.net.au/news/2026-10-27/rms-holiday-booking-software-hacked/107315194",
+   "k": [
+    "rms cloud",
+    "big4",
+    "holiday park"
+   ]
+  },
+  {
    "org": "Quest Apartment Hotels",
    "date": "2026-10-26",
    "sev": "high",
@@ -546,6 +951,159 @@
     "quest apartment",
     "quest hotels",
     "quest"
+   ]
+  },
+  {
+   "org": "Bathurst RSL Club",
+   "date": "2026-10-26",
+   "sev": "medium",
+   "states": [
+    "NSW"
+   ],
+   "what": "Bathurst RSL Club said a cyber incident involving an unauthorised third party was contained and that it was contacting individuals whose personal information was involved. It said gaming and membership systems were not affected.",
+   "src": "https://www.cyberdaily.au/security/14349-exclusive-bathurst-rsl-says-cyber-incident-contained-after-qilin-ransomware-attack",
+   "k": [
+    "bathurst rsl"
+   ]
+  },
+  {
+   "org": "Campbelltown Anglican Schools Council",
+   "date": "2026-10-22",
+   "sev": "medium",
+   "states": [
+    "NSW"
+   ],
+   "what": "The council behind Anglican schools in Campbelltown said an unauthorised third party accessed part of its systems. It said the systems were secured, forensic experts were engaged, and it was still verifying what information was involved.",
+   "src": "https://www.cyberdaily.au/security/14340-exclusive-campbelltown-anglican-schools-council-investigating-cyber-incident-following-ransomware-claims",
+   "k": [
+    "campbelltown anglican",
+    "st peter's anglican"
+   ]
+  },
+  {
+   "org": "Virtual Ideas",
+   "date": "2026-10-22",
+   "sev": "medium",
+   "states": [
+    "NSW"
+   ],
+   "what": "The Sydney visualisation firm told Cyber Daily it learned of a cyber incident on 27 September and was responding to it. The Lamashtu ransomware group listed the firm and claimed to have published about 35GB of company data.",
+   "src": "https://www.cyberdaily.au/security/14337-exclusive-sydney-based-visualisation-firm-virtual-ideas-hit-by-lamashtu-ransomware-attack",
+   "k": [
+    "virtual ideas",
+    "lamashtu"
+   ]
+  },
+  {
+   "org": "Canva",
+   "date": "2026-10-19",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Canva disclosed that some enterprise customer records were exposed during a cyber security incident affecting Canny, a third-party product feedback tool it used. Canva said its own platform was not compromised.",
+   "src": "https://www.cyberdaily.au/security/14317-exclusive-aussie-software-giant-canva-confirms-third-party-data-incident",
+   "k": [
+    "canva",
+    "canny"
+   ]
+  },
+  {
+   "org": "The Poole Group",
+   "date": "2026-10-16",
+   "sev": "medium",
+   "states": [
+    "QLD"
+   ],
+   "what": "The Sunshine Coast accounting and advisory firm said it was responding to a cyber incident affecting part of its IT environment, that the incident was contained and the scope was still being assessed.",
+   "src": "https://www.cyberdaily.au/security/14307-exclusive-poole-group-investigating-lockbit-ransomware-attack",
+   "k": [
+    "poole group"
+   ]
+  },
+  {
+   "org": "Hunter Neurology",
+   "date": "2026-10-15",
+   "sev": "high",
+   "states": [
+    "NSW"
+   ],
+   "what": "The East Maitland neurology practice confirmed it was investigating claims by the n0n extortion group, which claimed patient images, letters, reports and medical records. The practice said it understood the claim related to a third-party technology provider.",
+   "src": "https://www.cyberdaily.au/security/14305-exclusive-hunter-neurology-investigating-patient-data-breach-claims",
+   "k": [
+    "hunter neurology"
+   ]
+  },
+  {
+   "org": "Mandurah SES",
+   "date": "2026-10-14",
+   "sev": "low",
+   "states": [
+    "WA"
+   ],
+   "what": "The Mandurah unit of the WA State Emergency Service acknowledged unauthorised access to one server holding historical records from before 2022. It said operations were unaffected.",
+   "src": "https://www.cyberdaily.au/security/14294-exclusive-mandurah-ses-confirms-operations-unaffected-by-ransomware-attack",
+   "k": [
+    "mandurah ses",
+    "mandurah"
+   ]
+  },
+  {
+   "org": "All Souls St Gabriels School",
+   "date": "2026-10-13",
+   "sev": "medium",
+   "states": [
+    "QLD"
+   ],
+   "what": "The Charters Towers school confirmed an unauthorised party accessed part of its systems and said it would contact individuals if personal information was involved. It reported the incident to the ACSC and later the OAIC, and obtained a court injunction against publication of the data.",
+   "src": "https://www.cyberdaily.au/security/14287-exclusive-all-souls-st-gabriels-school-investigating-cyber-incident-in-wake-of-ransomware-claims",
+   "k": [
+    "all souls",
+    "st gabriels"
+   ]
+  },
+  {
+   "org": "Icon Group (Icon Cancer Centre)",
+   "date": "2026-10-12",
+   "sev": "high",
+   "states": [
+    "QLD"
+   ],
+   "what": "Icon said it was managing a data breach involving unauthorised access to some patient information held on a supplier's system, believed to be discrete correspondence documents rather than complete patient files. It notified the AFP and regulators. A hacking forum user claimed more than 31,000 documents.",
+   "src": "https://www.cyberdaily.au/security/14285-exclusive-australian-patient-data-compromised-in-icon-cancer-centre-hack",
+   "k": [
+    "icon cancer",
+    "icon group",
+    "icon oncology"
+   ]
+  },
+  {
+   "org": "St Andrew's Hospital (Adelaide)",
+   "date": "2026-10-08",
+   "sev": "high",
+   "states": [
+    "SA"
+   ],
+   "what": "The Adelaide private hospital confirmed a data breach of personal information affecting \"a group of individuals\". It said affected individuals and federal privacy and cyber security agencies had been notified.",
+   "src": "https://www.abc.net.au/news/2026-10-08/group-of-individuals-impacted-by-st-andrews-hospital-data-breach/107243514",
+   "k": [
+    "st andrew's hospital",
+    "st andrews"
+   ]
+  },
+  {
+   "org": "Stake (DriveWealth supplier breach)",
+   "date": "2026-09-21",
+   "sev": "medium",
+   "states": [
+    "ALL"
+   ],
+   "what": "Stake told customers that DriveWealth, the US broker supporting its US trading, had a cyber incident and that some personal information belonging to Stake customers was affected. Stake said its own systems were not affected and no unauthorised trading or withdrawals occurred.",
+   "src": "https://hellostake.com/au/blog/stake-updates/drivewealth-data-security-incident",
+   "k": [
+    "stake",
+    "drivewealth",
+    "pearler"
    ]
   },
   {
@@ -563,5 +1121,5 @@
    ]
   }
  ],
- "updated": "2026-12-12T06:03:37Z"
+ "updated": "2026-12-15T05:42:51Z"
 }
