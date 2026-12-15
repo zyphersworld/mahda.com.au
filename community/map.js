@@ -14,6 +14,37 @@
     lga: 'Local government area', district: 'District', territory: 'Territory', alias: 'Territory',
   };
   const CAT_ORDER = ['Emergency', 'Support lines', 'Housing', 'Health', 'Mental health', 'Libraries & learning', 'Community houses', 'Government services', 'Council services'];
+  // Same idea as Cyber Watch street pins: one colour and icon per group.
+  // Community-resource categories, not the street-map shop groups.
+  const PIN_CATS = ['Emergency', 'Support lines', 'Housing', 'Health', 'Mental health', 'Libraries & learning', 'Community houses', 'Service clubs', 'Food relief', 'Government services', 'Council services'];
+  const CAT_STYLE = {
+    Emergency: { color: '#d84a5f', icon: '🚓' },
+    'Support lines': { color: '#d98a2b', icon: '☎' },
+    Housing: { color: '#a0607e', icon: '🏠' },
+    Health: { color: '#c4476a', icon: '🩺' },
+    'Mental health': { color: '#8a63d2', icon: '💬' },
+    'Libraries & learning': { color: '#2f86c9', icon: '📚' },
+    'Community houses': { color: '#6b4c9a', icon: '🏛' },
+    'Service clubs': { color: '#5b9a3c', icon: '🤝' },
+    'Food relief': { color: '#c47a2a', icon: '🍞' },
+    'Government services': { color: '#4a6fa5', icon: '🏢' },
+    'Council services': { color: '#2e9e6b', icon: '🏛' },
+  };
+  const OSM_CAT = {
+    'Police station': 'Emergency',
+    Library: 'Libraries & learning',
+    'Neighbourhood house': 'Community houses',
+    'Community centre': 'Community houses',
+    'Community hall': 'Community houses',
+    "Men's shed": 'Community houses',
+    'Community club': 'Community houses',
+    'Service club': 'Service clubs',
+    'Food relief': 'Food relief',
+    'Support service': 'Support lines',
+    'Council office': 'Council services',
+  };
+  // Inverse of the projection used in cyber/data/towns (see build-map-data.mjs).
+  const PROJ_K = Math.cos((26 * Math.PI) / 180) * 20;
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -65,6 +96,17 @@
   const listingsCache = {};
   const servicesCache = {};
   let actContacts = null;
+  let labelLayer = null;
+  let pinLayer = null;
+  let casingByState = {};
+  const pinCache = {};
+  const pinLoading = {};
+  const pinCatsOn = new Set(PIN_CATS);
+  let pinViewKey = '';
+  let pinShowChain = Promise.resolve();
+  let lastPinAddMs = 0;
+  let townByLga = null;
+  let townByStateName = null;
   const SERVICE_FILES = {
     WA: 'data/services-wa.json',
     TAS: 'data/services-tas.json',
@@ -767,17 +809,33 @@
     const on = selected && selected.st === p.st && selected.lga === p.n;
     const dim = stateFilter && stateFilter !== p.st;
     return {
-      color: on ? cssColor('--accent', '#33e1c9') : cssColor('--accent2', '#5aa9ff'),
-      weight: on ? 2.6 : 1,
-      fillColor: on ? cssColor('--accent', '#33e1c9') : cssColor('--accent2', '#5aa9ff'),
-      fillOpacity: dim ? 0.05 : on ? 0.38 : 0.16,
+      color: on ? '#066b5e' : '#123a66',
+      weight: on ? 3.2 : 2.1,
+      opacity: dim ? 0.4 : 1,
+      lineJoin: 'round',
+      lineCap: 'round',
+      fillColor: on ? '#148f7e' : '#2a6cb0',
+      fillOpacity: dim ? 0.04 : on ? 0.34 : 0.16,
+    };
+  }
+
+  function casingStyle(feature) {
+    const p = feature.properties || {};
+    const dim = stateFilter && stateFilter !== p.st;
+    return {
+      color: '#ffffff',
+      weight: 5.5,
+      opacity: dim ? 0.28 : 0.92,
+      fill: false,
+      interactive: false,
+      lineJoin: 'round',
+      lineCap: 'round',
     };
   }
 
   function restyle() {
-    for (const st of Object.keys(geoByState)) {
-      geoByState[st].setStyle(styleOf);
-    }
+    for (const st of Object.keys(geoByState)) geoByState[st].setStyle(styleOf);
+    for (const st of Object.keys(casingByState)) casingByState[st].setStyle(casingStyle);
     paintListPressed();
   }
 
@@ -802,10 +860,10 @@
         renderer: townLayer.options.renderer,
         pane: 'towns',
         radius: t.k === 'city' ? 5 : t.k === 'town' ? 4 : 3,
-        color: cssColor('--text', '#e6eef5'),
+        color: '#142033',
         weight: 1,
-        fillColor: cssColor('--warn', '#ffc04d'),
-        fillOpacity: 0.9,
+        fillColor: '#c47a12',
+        fillOpacity: 0.95,
       });
       marker.bindTooltip(`${t.n} · ${t.l}`, { direction: 'top' });
       marker.on('click', (ev) => {
@@ -838,6 +896,447 @@
       });
       marker.addTo(eventLayer);
     }
+  }
+
+  function drawLabels() {
+    if (!map || !labelLayer || !catalog) return;
+    labelLayer.clearLayers();
+    const z = map.getZoom();
+    if (z < 6) return;
+    const size = map.getSize();
+    const bounds = map.getBounds().pad(0.08);
+    const candidates = [];
+    if (z <= 11) {
+      for (const st of STATES) {
+        if (stateFilter && st !== stateFilter) continue;
+        for (const row of lgasOf(st)) {
+          if (row.lat == null || row.lng == null) continue;
+          if (!bounds.contains([row.lat, row.lng])) continue;
+          const box = row.bbox;
+          const span = box ? Math.max(box[2] - box[0], box[3] - box[1]) : 0.2;
+          if (z <= 6 && span < 1.2) continue;
+          if (z === 7 && span < 0.55) continue;
+          if (z === 8 && span < 0.22) continue;
+          const area = box ? (box[2] - box[0]) * (box[3] - box[1]) : 0;
+          const on = selected && selected.st === st && selected.lga === row.n;
+          candidates.push({ lat: row.lat, lng: row.lng, text: row.n, kind: 'shire', priority: on ? -1e9 : -area });
+        }
+      }
+    } else if (selected) {
+      const row = lgaRow(selected.st, selected.lga);
+      if (row && row.lat != null && bounds.contains([row.lat, row.lng])) {
+        candidates.push({ lat: row.lat, lng: row.lng, text: row.n, kind: 'shire', priority: -1e9 });
+      }
+    }
+    const focus = selected && selected.lga;
+    for (const t of towns) {
+      if (stateFilter && t.s !== stateFilter) continue;
+      if (t.a == null || t.g == null) continue;
+      const inFocus = !!(focus && t.s === selected.st && t.l === focus);
+      let show = false;
+      if (t.k === 'city') show = z >= (inFocus ? 7 : 8);
+      else if (t.k === 'town') show = z >= (inFocus ? 8 : 9);
+      else if (t.k === 'village') show = z >= (inFocus ? 9 : 10);
+      else show = z >= (inFocus ? 11 : 12);
+      if (!show || !bounds.contains([t.a, t.g])) continue;
+      const on = selected && selected.town && selected.st === t.s && selected.lga === t.l && norm(selected.town) === norm(t.n);
+      const rank = { city: 0, town: 1, village: 2, suburb: 3, neighbourhood: 4 }[t.k] ?? 5;
+      candidates.push({
+        lat: t.a, lng: t.g, text: t.n, kind: 'town', k: t.k,
+        priority: on ? -1e8 : rank * 1e7 - (t.p || 0),
+      });
+    }
+    candidates.sort((a, b) => a.priority - b.priority);
+    const boxes = [];
+    let placed = 0;
+    const cap = z >= 12 ? 70 : 48;
+    for (const c of candidates) {
+      if (placed >= cap && c.priority > -1e8) break;
+      const fs = c.kind === 'shire' ? 13 : (c.k === 'village' || c.k === 'suburb' || c.k === 'neighbourhood' ? 11 : 12);
+      const w = Math.ceil(String(c.text).length * fs * 0.56) + 10;
+      const h = fs + 6;
+      const pt = map.latLngToContainerPoint([c.lat, c.lng]);
+      if (pt.x < -8 || pt.y < -8 || pt.x > size.x + 8 || pt.y > size.y + 8) continue;
+      const box = { x: pt.x - w / 2, y: pt.y - h - 1, w, h };
+      let hit = false;
+      for (const b of boxes) {
+        if (box.x < b.x + b.w + 5 && box.x + box.w + 5 > b.x && box.y < b.y + b.h + 3 && box.y + box.h + 3 > b.y) { hit = true; break; }
+      }
+      if (hit) continue;
+      boxes.push(box);
+      const icon = L.divIcon({
+        className: `map-label ${c.kind}-label${c.k ? ' k-' + c.k : ''}`,
+        html: `<span>${esc(c.text)}</span>`,
+        iconSize: [w, h],
+        iconAnchor: [Math.round(w / 2), h],
+      });
+      L.marker([c.lat, c.lng], { icon, interactive: false, keyboard: false, pane: 'labels' }).addTo(labelLayer);
+      placed += 1;
+    }
+  }
+
+  function indexTowns() {
+    townByLga = new Map();
+    townByStateName = new Map();
+    for (const t of towns) {
+      if (t.a == null || t.g == null) continue;
+      const k = t.s + '|' + norm(t.l) + '|' + norm(t.n);
+      const prev = townByLga.get(k);
+      if (!prev || (t.p || 0) > (prev.p || 0)) townByLga.set(k, t);
+      const nk = t.s + '|' + norm(t.n);
+      if (!townByStateName.has(nk)) townByStateName.set(nk, []);
+      townByStateName.get(nk).push(t);
+    }
+  }
+
+  function locateTown(st, lga, name) {
+    const n = norm(name);
+    if (!n || !townByLga) return null;
+    if (lga) return townByLga.get(st + '|' + norm(lga) + '|' + n) || null;
+    const list = townByStateName.get(st + '|' + n) || [];
+    if (!list.length) return null;
+    return list.slice().sort((a, b) => (b.p || 0) - (a.p || 0) || a.l.localeCompare(b.l))[0];
+  }
+
+  function xyToLatLng(x, y) {
+    return [-9.5 - y / 20, x / PROJ_K + 112.5];
+  }
+
+  function inAustralia(lat, lng) {
+    return lat >= -45 && lat <= -9 && lng >= 110 && lng <= 160;
+  }
+
+  function styleFor(cat) {
+    return CAT_STYLE[cat] || { color: '#4a6fa5', icon: '●' };
+  }
+
+  const pinIcons = {};
+  function iconFor(cat) {
+    if (pinIcons[cat]) return pinIcons[cat];
+    const s = styleFor(cat);
+    pinIcons[cat] = L.divIcon({
+      className: 'res-pin',
+      html: `<span class="res-pin-dot" style="--pc:${s.color}"><span aria-hidden="true">${s.icon}</span></span>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -16],
+    });
+    return pinIcons[cat];
+  }
+
+  function townOffset(lat, lng, slot) {
+    const angle = slot * 2.399963229728653;
+    const meters = Math.min(80 + slot * 36, 460);
+    const dLat = (meters * Math.cos(angle)) / 111320;
+    const cos = Math.cos((lat * Math.PI) / 180) || 1;
+    const dLng = (meters * Math.sin(angle)) / (111320 * cos);
+    return [lat + dLat, lng + dLng];
+  }
+
+  function pinPopup(p) {
+    const url = safeUrl(p.u);
+    const src = safeUrl(p.src);
+    let html = `<div class="pin-pop"><b>${esc(p.n)}</b><span class="tag">${esc(p.cat || 'Contact')}</span>`;
+    if (p.town) html += `<small>${esc(p.town)}</small>`;
+    if (p.addr) html += `<small>${esc(p.addr)}</small>`;
+    if (p.what && p.what !== p.addr) html += `<small>${esc(p.what)}</small>`;
+    const bits = [];
+    if (p.ph) bits.push(`<a href="${esc(telHref(p.ph))}">${esc(p.ph)}</a>`);
+    if (p.alt_ph) bits.push(`<a href="${esc(telHref(p.alt_ph))}">${esc(p.alt_ph)}</a>`);
+    if (url) bits.push(`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Website</a>`);
+    if (src) bits.push(`<a class="src" href="${esc(src)}" target="_blank" rel="noopener noreferrer">source</a>`);
+    if (bits.length) html += `<span class="lp-bits">${bits.join(' · ')}</span>`;
+    if (p.approx) html += '<small class="approx">location approximate (town centre)</small>';
+    html += '</div>';
+    return html;
+  }
+
+  function makePinMarker(p) {
+    const marker = L.marker([p.lat, p.lng], {
+      icon: iconFor(p.cat),
+      title: `${p.n}${p.cat ? ', ' + p.cat : ''}`,
+      alt: `${p.n}${p.cat ? ', ' + p.cat : ''}`,
+      pane: 'resources',
+      keyboard: true,
+      cat: p.cat,
+      st: p.st,
+    });
+    marker.bindPopup(pinPopup(p), { maxWidth: 300, minWidth: 180, autoPan: true, className: 'pin-popup' });
+    marker.on('click', (ev) => { if (ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent); });
+    return marker;
+  }
+
+  function nearExact(exact, name, lga, lat, lng) {
+    const n = norm(name);
+    const ln = lga ? norm(lga) : '';
+    for (const e of exact) {
+      if (norm(e.n) !== n) continue;
+      if (ln && norm(e.lga) !== ln) continue;
+      const dLat = (e.lat - lat) * 111320;
+      const dLng = (e.lng - lng) * 111320 * Math.cos((lat * Math.PI) / 180);
+      if (Math.hypot(dLat, dLng) < 2500) return true;
+    }
+    return false;
+  }
+
+  function rememberCat(cat) {
+    const c = cat || 'Contact';
+    if (!PIN_CATS.includes(c)) {
+      PIN_CATS.push(c);
+      pinCatsOn.add(c);
+    }
+    return c;
+  }
+
+  async function mapPool(items, limit, fn) {
+    const ret = new Array(items.length);
+    let i = 0;
+    async function worker() {
+      while (i < items.length) {
+        const k = i;
+        i += 1;
+        ret[k] = await fn(items[k]);
+      }
+    }
+    const n = Math.min(limit, items.length) || 0;
+    await Promise.all(Array.from({ length: n }, worker));
+    return ret;
+  }
+
+  async function loadPins(st) {
+    const t0 = performance.now();
+    const exact = [];
+    const approxIn = [];
+    const stats = { exact: 0, approx: 0, skippedNoTown: 0, skippedUnmatched: 0, skippedDedupe: 0, osm: 0, osmWithPhone: 0, osmWithWeb: 0 };
+    if (st !== 'ACT') {
+      let data = { councils: {} };
+      try { data = await loadJSON(`../cyber/data/towns/${st}.json`); }
+      catch (err) { console.error(err); }
+      for (const [lga, bucket] of Object.entries((data && data.councils) || {})) {
+        for (const p of bucket.places || []) {
+          stats.osm += 1;
+          if (p.ph) stats.osmWithPhone += 1;
+          if (p.web) stats.osmWithWeb += 1;
+          if (p.x == null || p.y == null) continue;
+          const [lat, lng] = xyToLatLng(p.x, p.y);
+          if (!inAustralia(lat, lng)) continue;
+          const cat = rememberCat(OSM_CAT[p.t] || p.t || 'Contact');
+          exact.push({
+            lat, lng, approx: false, n: p.n, cat, town: p.town || '', addr: p.addr || '',
+            what: '', ph: p.ph || '', u: p.web || '', src: osmUrl(p.osm), st, lga,
+          });
+        }
+      }
+    }
+    const checked = [];
+    if (st === 'VIC' || st === 'SA') {
+      const files = lgasOf(st).map((r) => r.checked).filter(Boolean);
+      const packs = await mapPool(files, 8, (file) => loadCommunity(st, file));
+      files.forEach((file, i) => {
+        const lga = (lgasOf(st).find((r) => r.checked === file) || {}).n || '';
+        for (const e of (packs[i] && packs[i].entries) || []) checked.push({ e, lga });
+      });
+    } else if (SERVICE_FILES[st]) {
+      const services = await loadServices(st);
+      for (const e of (services && services.entries) || []) checked.push({ e, lga: e.lga || '' });
+    }
+    for (const { e, lga } of checked) {
+      const townName = e.town || '';
+      if (!townName) { stats.skippedNoTown += 1; continue; }
+      const town = locateTown(st, lga, townName);
+      if (!town) { stats.skippedUnmatched += 1; continue; }
+      const cat = rememberCat(e.cat || 'Contact');
+      const alt = e.alt_listed || null;
+      approxIn.push({
+        baseLat: town.a, baseLng: town.g, n: e.n, cat, town: townName, addr: '',
+        what: e.what || '', ph: e.ph || '', alt_ph: (alt && alt.ph) || '',
+        u: e.u || '', src: e.src || e.u || '', st, lga: lga || town.l,
+      });
+    }
+    const groups = new Map();
+    for (const row of approxIn) {
+      const key = st + '|' + norm(row.lga) + '|' + norm(row.town);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
+    }
+    const approx = [];
+    for (const rows of groups.values()) {
+      rows.sort((a, b) => String(a.n).localeCompare(String(b.n)) || String(a.cat).localeCompare(String(b.cat)));
+      const kept = [];
+      for (const row of rows) {
+        if (nearExact(exact, row.n, row.lga, row.baseLat, row.baseLng)) { stats.skippedDedupe += 1; continue; }
+        kept.push(row);
+      }
+      kept.forEach((row, slot) => {
+        const [lat, lng] = townOffset(row.baseLat, row.baseLng, slot);
+        approx.push({
+          lat, lng, approx: true, n: row.n, cat: row.cat, town: row.town, addr: '',
+          what: row.what, ph: row.ph, alt_ph: row.alt_ph, u: row.u, src: row.src, st, lga: row.lga,
+        });
+      });
+    }
+    const markers = exact.concat(approx).map(makePinMarker);
+    stats.exact = exact.length;
+    stats.approx = approx.length;
+    stats.ms = Math.round(performance.now() - t0);
+    stats.markers = markers;
+    return stats;
+  }
+
+  function pinStats() {
+    const out = {};
+    for (const st of STATES) {
+      const p = pinCache[st];
+      if (!p || !p.markers) continue;
+      out[st] = {
+        exact: p.exact, approx: p.approx, skippedNoTown: p.skippedNoTown,
+        skippedUnmatched: p.skippedUnmatched, skippedDedupe: p.skippedDedupe,
+        osm: p.osm, osmWithPhone: p.osmWithPhone, osmWithWeb: p.osmWithWeb, ms: p.ms,
+        markers: p.markers.length,
+      };
+    }
+    out.addMs = lastPinAddMs;
+    return out;
+  }
+
+  function catCounts() {
+    const counts = {};
+    for (const st of statesInView()) {
+      const pack = pinCache[st];
+      if (!pack) continue;
+      for (const m of pack.markers) counts[m.options.cat] = (counts[m.options.cat] || 0) + 1;
+    }
+    return counts;
+  }
+
+  function paintPinCats() {
+    const box = $('#pin-cats');
+    if (!box) return;
+    const counts = catCounts();
+    const cats = PIN_CATS.filter((c) => pinCatsOn.has(c) || counts[c] || CAT_STYLE[c]);
+    box.innerHTML = cats.map((c) => {
+      const on = pinCatsOn.has(c);
+      const n = counts[c] || 0;
+      return `<button type="button" class="pin-cat" data-cat="${esc(c)}" aria-pressed="${on ? 'true' : 'false'}" style="--pc:${styleFor(c).color}"><i aria-hidden="true"></i>${esc(n ? `${c} · ${n}` : c)}</button>`;
+    }).join('');
+  }
+
+  function statesInView() {
+    if (!map || !catalog) return [];
+    if (stateFilter) return [stateFilter];
+    if (map.getZoom() < 6) return [];
+    const b = map.getBounds();
+    const out = [];
+    for (const st of STATES) {
+      const box = catalog.states[st] && catalog.states[st].bbox;
+      if (!box) continue;
+      if (b.intersects(L.latLngBounds([box[1], box[0]], [box[3], box[2]]))) out.push(st);
+    }
+    return out;
+  }
+
+  function updatePinStatus() {
+    const status = $('#map-status');
+    if (!status || !catalog) return;
+    const cov = catalog.coverage || {};
+    const base = `Map ready · ${cov.lgasWithBoundary || 0} areas with boundaries`;
+    const visible = statesInView();
+    const loading = visible.some((st) => pinLoading[st]);
+    let exact = 0;
+    let approx = 0;
+    for (const st of visible) {
+      const p = pinCache[st];
+      if (!p) continue;
+      exact += p.exact;
+      approx += p.approx;
+    }
+    if (!visible.length) {
+      status.textContent = `${base}. Zoom in or choose a state to load community resource pins.`;
+      return;
+    }
+    const where = stateFilter || visible.filter((st) => pinCache[st]).join(', ');
+    const line = `${exact + approx} resource pins (${exact} at a mapped point, ${approx} near a town centre)`;
+    status.textContent = loading
+      ? `${base}. Loading pins… ${line} so far${where ? ' for ' + where : ''}.`
+      : `${base}. ${line}${where ? ' for ' + where : ''}.`;
+  }
+
+  function showPins() {
+    if (!pinLayer) return pinShowChain;
+    const states = statesInView().filter((st) => pinCache[st]);
+    const cats = [...pinCatsOn].sort().join('\n');
+    const key = states.join(',') + '|' + cats;
+    if (key === pinViewKey) return pinShowChain;
+    pinViewKey = key;
+    const layers = [];
+    for (const st of states) {
+      for (const m of pinCache[st].markers) if (pinCatsOn.has(m.options.cat)) layers.push(m);
+    }
+    const t0 = performance.now();
+    pinShowChain = pinShowChain.then(() => new Promise((resolve) => {
+      if (!pinLayer) { resolve(); return; }
+      pinLayer.clearLayers();
+      if (!layers.length) {
+        updatePinStatus();
+        paintPinCats();
+        resolve();
+        return;
+      }
+      pinLayer.options.chunkProgress = (done, total) => {
+        if (done < total) return;
+        lastPinAddMs = Math.round(performance.now() - t0);
+        setTimeout(() => {
+          updatePinStatus();
+          paintPinCats();
+          const el = $('#au-map');
+          if (el) el.dataset.pins = '1';
+          resolve();
+        }, 0);
+      };
+      pinLayer.addLayers(layers);
+    })).catch((err) => { console.error(err); });
+    return pinShowChain;
+  }
+
+  function ensurePins(st) {
+    if (pinCache[st]) return Promise.resolve(pinCache[st]);
+    if (pinLoading[st]) return pinLoading[st];
+    pinLoading[st] = loadPins(st).then((pack) => {
+      pinCache[st] = pack;
+      return pack;
+    }).finally(() => { delete pinLoading[st]; });
+    return pinLoading[st];
+  }
+
+  let pinPump = null;
+  function schedulePins() {
+    if (!map || !pinLayer || !catalog) return;
+    const want = statesInView().filter((st) => !pinCache[st]);
+    showPins();
+    if (!want.length) { updatePinStatus(); return; }
+    if (pinPump) return;
+    pinPump = (async () => {
+      try {
+        while (map && pinLayer) {
+          const next = statesInView().find((st) => !pinCache[st] && !pinLoading[st]);
+          if (!next) break;
+          updatePinStatus();
+          const status = $('#map-status');
+          if (status) status.textContent = `Loading community resource pins for ${next}…`;
+          await ensurePins(next);
+          pinViewKey = '';
+          await showPins();
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        pinPump = null;
+        updatePinStatus();
+        paintPinCats();
+        const still = map && statesInView().some((st) => !pinCache[st]);
+        if (still) schedulePins();
+      }
+    })();
   }
 
   function highlightTown(st, lga, town) {
@@ -956,6 +1455,7 @@
   async function loadGeo(st) {
     if (geoByState[st] || !map) return;
     const fc = await loadJSON(`data/geo/${st}.geojson`);
+    casingByState[st] = L.geoJSON(fc, { pane: 'casing', interactive: false, style: casingStyle }).addTo(map);
     geoByState[st] = L.geoJSON(fc, { style: styleOf, onEachFeature }).addTo(map);
     const status = $('#map-status');
     if (status) {
@@ -968,7 +1468,10 @@
 
   function hookMap() {
     let timer = 0;
-    const redraw = () => { clearTimeout(timer); timer = setTimeout(() => { drawTowns(); drawEventMarkers(); }, 60); };
+    const redraw = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { drawTowns(); drawLabels(); drawEventMarkers(); schedulePins(); }, 60);
+    };
     map.on('moveend', redraw);
     map.on('zoomend', redraw);
     const Home = L.Control.extend({
@@ -999,6 +1502,11 @@
     if (!el || map) return;
     await loadScript('vendor/leaflet/leaflet.js?v=1.9.4');
     if (typeof L === 'undefined') throw new Error('Leaflet missing');
+    try {
+      await loadScript('vendor/leaflet.markercluster/leaflet.markercluster.js?v=1.5.3');
+    } catch (err) {
+      console.error(err);
+    }
     map = L.map(el, {
       zoomControl: true,
       minZoom: 4,
@@ -1007,16 +1515,29 @@
       maxBoundsViscosity: 0.65,
       attributionControl: true,
     });
+    // OSM standard tiles. CARTO Positron/Voyager now require an API key
+    // (unauthenticated raster tiles are a watermark, since 25 Sep 2026).
+    // detectRetina asks for the next zoom and draws it sharper; maxNativeZoom
+    // stops Leaflet scaling a tile up past the last real OSM zoom.
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      maxNativeZoom: 19,
+      detectRetina: true,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
     }).addTo(map);
     map.attributionControl.addAttribution('Shire outlines: ABS ASGS 2025, CC BY 4.0');
-    map.attributionControl.addAttribution('Towns: OpenStreetMap contributors');
+    map.attributionControl.addAttribution('Towns and places: OpenStreetMap contributors, ODbL');
+    map.createPane('casing');
+    map.getPane('casing').style.zIndex = 350;
     map.createPane('towns');
     map.getPane('towns').style.zIndex = 450;
+    map.createPane('resources');
+    map.getPane('resources').style.zIndex = 470;
     map.createPane('events');
-    map.getPane('events').style.zIndex = 460;
+    map.getPane('events').style.zIndex = 620;
+    map.createPane('labels');
+    map.getPane('labels').style.zIndex = 650;
+    map.getPane('labels').style.pointerEvents = 'none';
     const townRenderer = L.svg({ pane: 'towns' });
     townLayer = L.layerGroup().addTo(map);
     townLayer.options.renderer = townRenderer;
@@ -1024,6 +1545,29 @@
     eventLayer = L.layerGroup().addTo(map);
     eventLayer.options.renderer = eventRenderer;
     highlightLayer = L.layerGroup().addTo(map);
+    labelLayer = L.layerGroup().addTo(map);
+    if (typeof L.markerClusterGroup === 'function') {
+      pinLayer = L.markerClusterGroup({
+        chunkedLoading: true,
+        chunkInterval: 40,
+        chunkDelay: 12,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+        zoomToBoundsOnClick: true,
+        disableClusteringAtZoom: 14,
+        removeOutsideVisibleBounds: true,
+        animate: !reduceMotion(),
+        animateAddingMarkers: false,
+        clusterPane: 'resources',
+        maxClusterRadius: (z) => (z < 8 ? 72 : z < 11 ? 52 : 34),
+      }).addTo(map);
+      pinLayer.on('clusterclick', (ev) => {
+        if (ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent);
+      });
+    } else {
+      const status = $('#map-status');
+      if (status) status.textContent = 'Resource pins did not load. Shires, towns and the place list still work.';
+    }
     hookMap();
     fitAustralia();
     await Promise.all(STATES.map((st) => loadGeo(st).catch((err) => {
@@ -1032,10 +1576,19 @@
       if (status) status.textContent = `Some outlines did not load (${st}). The place list below still works.`;
     })));
     drawTowns();
+    drawLabels();
     drawEventMarkers();
     el.dataset.ready = '1';
     if (selected) focusSelection();
-    window.communityPlaces = { map, select: selectPlace, get selected() { return selected; } };
+    schedulePins();
+    window.communityPlaces = {
+      map,
+      select: selectPlace,
+      pinStats,
+      pins: pinCache,
+      whenPins: () => pinShowChain,
+      get selected() { return selected; },
+    };
   }
 
   function readHash() {
@@ -1092,6 +1645,20 @@
       renderGroups();
       input.focus();
     });
+    const pinCats = $('#pin-cats');
+    if (pinCats) {
+      paintPinCats();
+      pinCats.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        const cat = btn.dataset.cat;
+        if (pinCatsOn.has(cat)) pinCatsOn.delete(cat);
+        else pinCatsOn.add(cat);
+        pinViewKey = '';
+        paintPinCats();
+        showPins();
+      });
+    }
     $('#place-fallback').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-st]');
       if (!btn) return;
@@ -1129,6 +1696,7 @@
     ]).then(([cat, townFile, links, councilFile, dirFile, phoneFile, webFile, actFile]) => {
       catalog = cat;
       towns = (townFile && townFile.towns) || [];
+      indexTowns();
       stateLinks = links || stateLinks;
       councils = mergeCouncilExtras((councilFile && councilFile.councils) || {}, phoneFile, webFile);
       directories = (dirFile && dirFile.directories) || {};
