@@ -60,6 +60,7 @@ function parseHash() {
   if (parts[0] === 'map') {
     return { zoom: +parts[1], lat: +parts[2], lng: +parts[3], layers: (parts[4] || '').split('|').filter(Boolean) };
   }
+  if (parts.length === 1 && parts[0] && parts[0] !== 'places') return { q: parts[0] };
   if (parts[0] !== 'places' || !parts[1] || !parts[2]) return {};
   const out = { st: parts[1], lga: parts[2], town: '', district: '', layers: [] };
   let i = 3;
@@ -94,14 +95,17 @@ function applyHashLayers(list) {
   save(LAYER_STORE, layerChoice);
 }
 
+const STATE_TINT = {
+  NSW: '#1a4f86', VIC: '#0e6a58', QLD: '#8a4e16', SA: '#7a3050',
+  WA: '#8a6412', TAS: '#1a5570', NT: '#8a3a28', ACT: '#3a3a78',
+};
 function paintThemeBtn() {
   const b = $('#theme-btn');
   const dark = theme === 'dark';
   b.setAttribute('aria-pressed', dark ? 'true' : 'false');
-  b.textContent = dark ? 'Dark' : 'Light';
-  b.setAttribute('aria-label', dark ? 'Dark. Switch to light mode' : 'Light. Switch to dark mode');
+  b.setAttribute('aria-label', dark ? 'Dark mode on. Switch to light mode' : 'Light mode on. Switch to dark mode');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? '#14181e' : '#e4dfd2';
+  if (meta) meta.content = dark ? '#071018' : '#efe2cc';
 }
 
 function renderLayers() {
@@ -184,6 +188,7 @@ function closeDrawer() {
   d.classList.remove('open', 'snap-peek', 'snap-half', 'snap-full');
   d.style.transform = '';
   document.querySelector('.stage').classList.remove('place-open');
+  if (mapApi) mapApi.clearSelect();
   setTimeout(() => { if (!d.classList.contains('open')) d.hidden = true; }, reduce ? 0 : 400);
   syncPad();
   if (returnFocus) returnFocus.focus();
@@ -218,11 +223,15 @@ async function showPlace(sel) {
     return;
   }
   if (selected !== sel) return;
+  $('#drawer').style.setProperty('--tint', STATE_TINT[sel.st] || '#0e6a58');
   $('#drawer-kicker').textContent = `${sel.st} · ${place.kind}`;
   $('#drawer-title').textContent = place.title;
   $('#drawer-lead').textContent = place.lead;
+  const chips = [`<span>${esc(place.kind)}</span>`];
+  if (place.pop) chips.push(`<span>${Number(place.pop).toLocaleString('en-AU')} people</span>`);
+  chips.push(`<span>${esc(sel.st)}</span>`);
   const pop = place.pop ? `<p class="fact">About ${Number(place.pop).toLocaleString('en-AU')} people${place.popSrc ? ` (${esc(place.popSrc)})` : ''}.</p>` : '';
-  $('#panel-overview').innerHTML = `<div class="reveal">${pop}<h3 class="cat-h">Council and contacts</h3><ul class="links">${place.links.map(linkItem).join('') || '<li>No council website listed yet.</li>'}</ul></div>`;
+  $('#panel-overview').innerHTML = `<div class="reveal"><div class="stat-chips">${chips.join('')}</div>${pop}<h3 class="cat-h">Council and contacts</h3><ul class="links">${place.links.map(linkItem).join('') || '<li>No council website listed yet.</li>'}</ul></div>`;
   const groups = groupResources(place.resources);
   $('#panel-nearby').innerHTML = groups.length
     ? `<div class="reveal">${groups.map(([cat, rows]) => `<h3 class="cat-h">${esc(cat)} · ${rows.length}</h3><ul class="res-list">${rows.map(resourceItem).join('')}</ul>`).join('')}</div>`
@@ -493,7 +502,20 @@ async function main() {
   $('#map-status').textContent = 'Map ready. Search for a place, or choose one from the list.';
   say('Community map ready.');
   if (hash.st && hash.lga) showPlace({ st: hash.st, lga: hash.lga, town: hash.town || '', district: hash.district || '' });
+  else if (hash.q) openQuery(hash.q);
   else mapApi.refreshView();
+}
+
+async function openQuery(q) {
+  const name = q.trim().toLowerCase();
+  const list = await ensureTowns(true);
+  const town = list.find((t) => t.n.toLowerCase() === name && (t.k === 'city' || t.k === 'town')) || list.find((t) => t.n.toLowerCase() === name);
+  if (town) { showPlace({ st: town.s, lga: town.l, town: town.n }); return; }
+  for (const st of STATES) {
+    const row = lgasOf(st).find((r) => r.n.toLowerCase() === name);
+    if (row) { showPlace({ st, lga: row.n, town: '' }); return; }
+  }
+  mapApi.refreshView();
 }
 
 main().catch((err) => {
