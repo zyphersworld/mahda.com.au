@@ -46,6 +46,12 @@ export async function mountMap(container, opts) {
     maxZoom: 18,
   });
   map.setView(opts.center ? [opts.center[1], opts.center[0]] : [-25.7, 134.2], opts.zoom || 4.15);
+  const dimPane = map.createPane('dim');
+  dimPane.style.zIndex = '350';
+  dimPane.style.pointerEvents = 'none';
+  const labelPane = map.createPane('labels');
+  labelPane.style.zIndex = '680';
+  labelPane.style.pointerEvents = 'none';
 
   const tiles = L.tileLayer(TILES, { maxZoom: 19 });
   tiles.addTo(map);
@@ -101,17 +107,20 @@ export async function mountMap(container, opts) {
   let amenitySet = null;
   let amenityKey = '';
   let resourcesOnMap = false;
+  let mask = null;
+  let strokeZoom = -1;
 
   function duration() { return reduce ? 0 : 0.85; }
   function styleFor(p, on) {
     const dark = theme === 'dark';
-    const dim = !!(selected && selected.lga && !on);
+    const z = map.getZoom();
+    const weight = on ? 2.5 : (z <= 5 ? 0.7 : z <= 8 ? 1 : 1.35);
     return {
-      color: on ? (dark ? '#d8fff6' : '#06382e') : (dark ? '#5dffe0' : '#0e4f45'),
-      weight: on ? 3.2 : (dark ? 1.35 : 1.5),
-      opacity: dim ? 0.28 : 1,
+      color: on ? (dark ? '#e9fff8' : '#08362e') : (dark ? '#7dffe8' : (z <= 5 ? '#2f6d60' : '#14584c')),
+      weight,
+      opacity: on ? 1 : 0.92,
       fillColor: dark ? '#5dffe0' : '#0e6a58',
-      fillOpacity: on ? (dark ? 0.22 : 0.16) : (dim ? 0.02 : (dark ? 0.05 : 0.07)),
+      fillOpacity: on ? 0.04 : (z <= 5 ? 0.015 : 0.035),
       lineJoin: 'round',
       lineCap: 'round',
     };
@@ -119,9 +128,11 @@ export async function mountMap(container, opts) {
 
   function badgeIcon(cat, label) {
     const s = styleOf(cat);
+    const name = `${label}, ${s.label || cat}`;
+    const icon = s.icon || 'pin';
     return L.divIcon({
       className: 'pin',
-      html: `<button type="button" class="badge" style="--c:${s.color}" aria-label="${esc(label)}, ${esc(s.label || cat)}">${esc(s.mark || '•')}</button>`,
+      html: `<button type="button" class="badge" style="--c:${s.color}" aria-label="${esc(name)}" title="${esc(name)}"><svg aria-hidden="true" width="16" height="16"><use href="#i-${esc(icon)}"></use></svg></button>`,
       iconSize: [32, 32],
       iconAnchor: [16, 16],
     });
@@ -136,6 +147,33 @@ export async function mountMap(container, opts) {
     });
   }
 
+  function holesForSelection() {
+    let feature = null;
+    lgaLayer.eachLayer((layer) => {
+      const p = layer.feature && layer.feature.properties || {};
+      if (selected && p.st === selected.st && p.n === selected.lga) feature = layer.feature;
+    });
+    const geom = feature && feature.geometry;
+    if (!geom) return [];
+    const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
+    return polys.map((poly) => (poly[0] || []).map(([lng, lat]) => [lat, lng])).filter((ring) => ring.length > 2);
+  }
+
+  function updateMask() {
+    if (mask) { map.removeLayer(mask); mask = null; }
+    const holes = holesForSelection();
+    if (!holes.length) return;
+    const outer = [[-5, 100], [-5, 170], [-50, 170], [-50, 100]];
+    mask = L.polygon([outer, ...holes], {
+      stroke: false,
+      fillColor: theme === 'dark' ? '#02060c' : '#1c1812',
+      fillOpacity: 0.35,
+      interactive: false,
+      className: 'shire-mask',
+      pane: 'dim',
+    }).addTo(map);
+  }
+
   function paintLgas() {
     map.getContainer().classList.toggle('has-selection', !!(selected && selected.lga));
     lgaLayer.eachLayer((layer) => {
@@ -145,8 +183,13 @@ export async function mountMap(container, opts) {
       const el = layer.getElement();
       if (!el) return;
       el.classList.toggle('is-on', on);
-      if (on) el.setAttribute('pathLength', '1');
+      if (on) {
+        el.setAttribute('pathLength', '1');
+        layer.bringToFront();
+      }
     });
+    updateMask();
+    strokeZoom = Math.round(map.getZoom());
   }
 
   const CAPITALS = new Set(['Sydney', 'Melbourne', 'Brisbane', 'Perth', 'Adelaide', 'Hobart', 'Darwin', 'Canberra']);
@@ -203,7 +246,7 @@ export async function mountMap(container, opts) {
       if (c.kind === 'shire') {
         wantShire.add(c.id);
         if (!shireMarkers.has(c.id)) {
-          const m = L.marker([c.lat, c.lng], { icon: labelIcon(c.name, 'shire'), keyboard: true, zIndexOffset: 300, autoPanOnFocus: false });
+          const m = L.marker([c.lat, c.lng], { icon: labelIcon(c.name, 'shire'), keyboard: true, pane: 'labels', zIndexOffset: 800, autoPanOnFocus: false });
           m.on('click', (e) => { L.DomEvent.stopPropagation(e); opts.onPlace && opts.onPlace({ st: c.st, lga: c.lga, town: '' }); });
           shireMarkers.set(c.id, m);
           shireLayer.addLayer(m);
@@ -212,7 +255,7 @@ export async function mountMap(container, opts) {
         wantTown.add(c.id);
         if (!townMarkers.has(c.id)) {
           const place = { st: c.st, lga: c.lga, town: c.name };
-          const m = L.marker([c.lat, c.lng], { icon: labelIcon(c.name, c.k), keyboard: true, zIndexOffset: 400, autoPanOnFocus: false });
+          const m = L.marker([c.lat, c.lng], { icon: labelIcon(c.name, c.k), keyboard: true, pane: 'labels', zIndexOffset: 900, autoPanOnFocus: false });
           m.on('click', (e) => { L.DomEvent.stopPropagation(e); opts.onPlace && opts.onPlace(place); });
           townMarkers.set(c.id, m);
           townLayer.addLayer(m);
@@ -375,6 +418,7 @@ export async function mountMap(container, opts) {
   function refreshView() {
     const z = map.getZoom();
     container.dataset.zoom = z.toFixed(2);
+    if (Math.round(z) !== strokeZoom) paintLgas();
     placeLabels();
     if (z >= 8 && !resourcesOnMap) { resourcesOnMap = true; syncResources(); }
     else if (z < 8 && resourcesOnMap) { resourcesOnMap = false; resCluster.clearLayers(); }

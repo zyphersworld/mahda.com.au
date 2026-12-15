@@ -9,44 +9,44 @@ export const KIND_LABEL = {
 };
 export const PIN_CATS = ['Emergency', 'Support lines', 'Housing', 'Health', 'Mental health', 'Libraries & learning', 'Community houses', 'Service clubs', 'Food relief', 'Government services', 'Council services'];
 export const CAT_STYLE = {
-  Emergency: { color: '#c44858', mark: 'Em' },
-  'Support lines': { color: '#c4842a', mark: 'Su' },
-  Housing: { color: '#8d5470', mark: 'Ho' },
-  Health: { color: '#b23d62', mark: 'He' },
-  'Mental health': { color: '#7a56c2', mark: 'Mh' },
-  'Libraries & learning': { color: '#2b74b8', mark: 'Li' },
-  'Community houses': { color: '#6a4c96', mark: 'Ch' },
-  'Service clubs': { color: '#4e8a38', mark: 'Sc' },
-  'Food relief': { color: '#b56a28', mark: 'Fr' },
-  'Government services': { color: '#3f6294', mark: 'Gv' },
-  'Council services': { color: '#1f8a5c', mark: 'Co' },
+  Emergency: { color: '#c44858', mark: 'Em', icon: 'siren' },
+  'Support lines': { color: '#c4842a', mark: 'Su', icon: 'phone' },
+  Housing: { color: '#8d5470', mark: 'Ho', icon: 'house' },
+  Health: { color: '#b23d62', mark: 'He', icon: 'cross' },
+  'Mental health': { color: '#7a56c2', mark: 'Mh', icon: 'heart' },
+  'Libraries & learning': { color: '#2b74b8', mark: 'Li', icon: 'book' },
+  'Community houses': { color: '#6a4c96', mark: 'Ch', icon: 'people' },
+  'Service clubs': { color: '#4e8a38', mark: 'Sc', icon: 'ribbon' },
+  'Food relief': { color: '#b56a28', mark: 'Fr', icon: 'bowl' },
+  'Government services': { color: '#3f6294', mark: 'Gv', icon: 'columns' },
+  'Council services': { color: '#1f8a5c', mark: 'Co', icon: 'hall' },
 };
 export const AMENITY_GROUPS = [
   { id: 'essentials', title: 'Essentials', note: 'From zoom 11.', layers: [
-    { id: 'toilets', label: 'Public toilets', color: '#4d6c78', mark: 'WC', on: true },
-    { id: 'water', label: 'Drinking water', color: '#2f7388', mark: 'W', on: false },
-    { id: 'defib', label: 'Defibrillators', color: '#a85d68', mark: '+', on: true },
+    { id: 'toilets', label: 'Public toilets', color: '#4d6c78', mark: 'WC', icon: 'toilet', on: true },
+    { id: 'water', label: 'Drinking water', color: '#2f7388', mark: 'W', icon: 'drop', on: false },
+    { id: 'defib', label: 'Defibrillators', color: '#a85d68', mark: '+', icon: 'pulse', on: true },
   ] },
   { id: 'transport', title: 'Transport and fuel', note: 'From zoom 11.', layers: [
-    { id: 'fuel', label: 'Petrol stations', color: '#8a7040', mark: 'F', on: false },
-    { id: 'ev', label: 'EV charging', color: '#2f7a5c', mark: 'E', on: false },
-    { id: 'dump', label: 'Dump points', color: '#6e6248', mark: 'D', on: false },
+    { id: 'fuel', label: 'Petrol stations', color: '#8a7040', mark: 'F', icon: 'fuel', on: false },
+    { id: 'ev', label: 'EV charging', color: '#2f7a5c', mark: 'E', icon: 'plug', on: false },
+    { id: 'dump', label: 'Dump points', color: '#6e6248', mark: 'D', icon: 'dump', on: false },
   ] },
   { id: 'health', title: 'Health and safety', note: 'From zoom 11.', layers: [
-    { id: 'pharmacy', label: 'Pharmacies', color: '#3d6e62', mark: 'Rx', on: false },
-    { id: 'hospital', label: 'Hospitals and urgent care', color: '#8d5560', mark: 'H', on: false },
-    { id: 'police', label: 'Police', color: '#3a5878', mark: 'Po', on: false },
-    { id: 'fire', label: 'Fire stations', color: '#8a5638', mark: 'Fi', on: false },
-    { id: 'ambulance', label: 'Ambulance', color: '#7a5054', mark: 'A', on: false },
-    { id: 'evac', label: 'Evacuation centres', color: '#8a6234', mark: 'Ev', on: false },
+    { id: 'pharmacy', label: 'Pharmacies', color: '#3d6e62', mark: 'Rx', icon: 'rx', on: false },
+    { id: 'hospital', label: 'Hospitals and urgent care', color: '#8d5560', mark: 'H', icon: 'cross', on: false },
+    { id: 'police', label: 'Police', color: '#3a5878', mark: 'Po', icon: 'shield', on: false },
+    { id: 'fire', label: 'Fire stations', color: '#8a5638', mark: 'Fi', icon: 'flame', on: false },
+    { id: 'ambulance', label: 'Ambulance', color: '#7a5054', mark: 'A', icon: 'ambulance', on: false },
+    { id: 'evac', label: 'Evacuation centres', color: '#8a6234', mark: 'Ev', icon: 'shelter', on: false },
   ] },
   { id: 'community', title: 'Community and services', note: 'From zoom 11.', layers: [
-    { id: 'library', label: 'Libraries', color: '#45627a', mark: 'L', on: false },
-    { id: 'centre', label: 'Community centres', color: '#5e5278', mark: 'C', on: false },
-    { id: 'post', label: 'Post offices', color: '#7a5840', mark: 'P', on: false },
-    { id: 'playground', label: 'Playgrounds', color: '#4a7044', mark: 'Pl', on: false },
-    { id: 'picnic', label: 'BBQs and picnic shelters', color: '#746438', mark: 'B', on: false },
-    { id: 'wifi', label: 'Free public Wi-Fi', color: '#3e6880', mark: 'Wi', on: false },
+    { id: 'library', label: 'Libraries', color: '#45627a', mark: 'L', icon: 'book', on: false },
+    { id: 'centre', label: 'Community centres', color: '#5e5278', mark: 'C', icon: 'people', on: false },
+    { id: 'post', label: 'Post offices', color: '#7a5840', mark: 'P', icon: 'post', on: false },
+    { id: 'playground', label: 'Playgrounds', color: '#4a7044', mark: 'Pl', icon: 'play', on: false },
+    { id: 'picnic', label: 'BBQs and picnic shelters', color: '#746438', mark: 'B', icon: 'bbq', on: false },
+    { id: 'wifi', label: 'Free public Wi-Fi', color: '#3e6880', mark: 'Wi', icon: 'wifi', on: false },
   ] },
 ];
 export const AMENITY_STYLE = Object.fromEntries(AMENITY_GROUPS.flatMap((g) => g.layers.map((l) => [l.id, l])));
@@ -92,6 +92,6 @@ export function haversine(aLat, aLng, bLat, bLng) {
   const s = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * p) * Math.cos(bLat * p) * Math.sin(dLng / 2) ** 2;
   return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(s)));
 }
-export const styleOf = (id) => CAT_STYLE[id] || AMENITY_STYLE[id] || { color: '#5c6570', mark: '•' };
+export const styleOf = (id) => CAT_STYLE[id] || AMENITY_STYLE[id] || { color: '#5c6570', mark: '•', icon: 'pin', label: id };
 export const isAmenity = (id) => !!AMENITY_STYLE[id];
 export const defaultOn = (id) => (id === 'toilets' || id === 'defib' ? true : isAmenity(id) ? false : true);

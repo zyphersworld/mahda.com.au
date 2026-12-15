@@ -116,7 +116,10 @@ function renderLayers() {
   ];
   root.innerHTML = `<h2>Layers</h2>` + groups.filter((g) => g.layers.length).map((g) => {
     const open = groupsOpen[g.id] !== false && (groupsOpen[g.id] === true || g.id === 'resources' || g.id === 'essentials');
-    const rows = g.layers.map((l) => `<label class="layer-row"><input type="checkbox" data-layer="${esc(l.id)}" ${layerOn(l.id) ? 'checked' : ''}><i class="swatch" style="--c:${l.color}" aria-hidden="true">${esc(l.mark || '•')}</i><span class="name">${esc(l.label)}</span></label>`).join('');
+    const rows = g.layers.map((l) => {
+      const glyph = l.icon ? `<svg aria-hidden="true"><use href="#i-${esc(l.icon)}"></use></svg>` : esc(l.mark || '•');
+      return `<label class="layer-row"><input type="checkbox" data-layer="${esc(l.id)}" ${layerOn(l.id) ? 'checked' : ''}><i class="swatch" style="--c:${l.color}" aria-hidden="true">${glyph}</i><span class="name">${esc(l.label)}</span></label>`;
+    }).join('');
     return `<div class="layer-group"><div class="layer-bar"><button type="button" class="disc" data-group="${esc(g.id)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="lg-${esc(g.id)}">${esc(g.title)}</button><button type="button" class="bulk" data-all="${esc(g.id)}" data-on="1">All on</button><button type="button" class="bulk" data-all="${esc(g.id)}" data-on="0">All off</button></div><div id="lg-${esc(g.id)}" ${open ? '' : 'hidden'}>${g.note ? `<p class="layer-note">${esc(g.note)}</p>` : ''}${rows}</div></div>`;
   }).join('');
 }
