@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15T06:16:24Z",
+  "generated": "2026-12-15T20:12:40Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Each entry links to its sources; the live feed below updates automatically.",
@@ -87,6 +87,128 @@
       "summary": "The 2027 Dataleaks group listed cgw.com.au, the domain of Brisbane law firm Cooper Grace Ward, on its leak site on 15 December 2026 (AEDT). It claims to hold breach registers, injury-claim records and tax and estate documents. The firm has not commented.",
       "severity": null,
       "legacy_key": [],
+      "tag": "CWR"
+    },
+    {
+      "id": "legal-aid-nsw-2026-12-15",
+      "title": "Legal Aid NSW: cyber incident declared a major incident, police investigating",
+      "organisation": "Legal Aid NSW",
+      "date_disclosed": "2026-12-15",
+      "status": "confirmed",
+      "type": "cyber incident",
+      "sector": "Government",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        },
+        {
+          "name": "ABC News: Cyber security incidents hit Legal Aid NSW, TAFE and a NSW Police website (15 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-15/nsw-tafe-cyber-security-saga-unauthorised-information-accessed/107503112",
+          "type": "media"
+        },
+        {
+          "name": "SMH: 'Major incident': NSW Legal Aid, police, TAFE targeted in hack attacks (15 Dec 2026)",
+          "url": "https://www.smh.com.au/national/nsw/nsw-legal-aid-nsw-police-and-tafe-latest-victims-of-cyberattacks-20261215-p61mod.html",
+          "type": "media"
+        },
+        {
+          "name": "The Guardian: Cyber-attacks affect NIB travel, NSW police website, Tafe and Legal Aid (15 Dec 2026)",
+          "url": "https://www.theguardian.com/business/2026/dec/15/inghams-chicken-australia-woolworths-cyber-attack-supply-chain-costs",
+          "type": "media"
+        }
+      ],
+      "summary": "The NSW Government said it is responding to a cyber security incident that may have involved unauthorised access to Legal Aid NSW information, declared a major incident by the NSW Chief Cyber Security Officer. NSW Police's Cybercrime Squad is investigating with Legal Aid and Cyber Security NSW; what was accessed and how many people are affected has not been disclosed.",
+      "severity": null,
+      "legacy_key": [
+        "legal aid nsw",
+        "legal aid"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "nib-travel-world-nomads-2026-12-15",
+      "title": "nib travel: unauthorised access to World Nomads customer web service",
+      "organisation": "nib travel (World Nomads)",
+      "date_disclosed": "2026-12-15",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Financial services",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "dates of birth",
+        "email addresses"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "AFR: Hackers breach NIB travel insurance business, access customer data (15 Dec 2026)",
+          "url": "https://www.afr.com/technology/hackers-breach-nib-travel-insurance-business-access-customer-data-20261215-p61mdf",
+          "type": "media"
+        },
+        {
+          "name": "The Guardian: Cyber-attacks affect NIB travel, NSW police website, Tafe and Legal Aid (15 Dec 2026)",
+          "url": "https://www.theguardian.com/business/2026/dec/15/inghams-chicken-australia-woolworths-cyber-attack-supply-chain-costs",
+          "type": "media"
+        }
+      ],
+      "summary": "nib said unauthorised access to a web service operated by nib travel on behalf of World Nomads travel insurance plans was identified on 8 December 2026; the service was taken offline and the incident contained. Customers' first and last names, dates of birth and email addresses were involved; nib said no banking, card, medical, travel or claims information was involved and nib private health insurance was not affected. Numbers not disclosed.",
+      "severity": null,
+      "legacy_key": [
+        "nib",
+        "world nomads"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "nsw-police-force-third-party-insurance-service-2026-12-15",
+      "title": "NSW Police Force: third-party insurance service on police website breached",
+      "organisation": "NSW Police Force (third-party insurance service provider)",
+      "date_disclosed": "2026-12-15",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Government",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "data_exposed": [
+        "insurance-related request details"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        },
+        {
+          "name": "ABC News: Cyber security incidents hit Legal Aid NSW, TAFE and a NSW Police website (15 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-15/nsw-tafe-cyber-security-saga-unauthorised-information-accessed/107503112",
+          "type": "media"
+        },
+        {
+          "name": "The Guardian: Cyber-attacks affect NIB travel, NSW police website, Tafe and Legal Aid (15 Dec 2026)",
+          "url": "https://www.theguardian.com/business/2026/dec/15/inghams-chicken-australia-woolworths-cyber-attack-supply-chain-costs",
+          "type": "media"
+        }
+      ],
+      "summary": "NSW Police said its Cybercrime Squad was alerted on Sunday 13 December 2026 to a data breach of a third-party service provider accessible on the NSW Police Force website, used to lodge insurance-related requests; initial investigations indicate the details accessed relate to insurance matters. The provider has not been named and numbers affected have not been disclosed; Strike Force Civic is investigating.",
+      "severity": null,
+      "legacy_key": [
+        "nsw police",
+        "police website",
+        "strike force civic"
+      ],
       "tag": "CWR"
     },
     {
