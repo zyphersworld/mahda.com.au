@@ -10,6 +10,23 @@ node community/scripts/build-map-data.mjs
 
 The script does not use the network. It reads `cyber/data/` and the hand-checked files in this folder, and writes `catalog.json`, `towns.json` and `geo/*.geojson`. Coverage counts include the council phones and websites and the WA, TAS, NT and ACT lists. The script does not write phone numbers back into `cyber/data/`.
 
+Two other scripts do use the network. Run them from the repository root when coordinates or amenity layers need a refresh:
+
+```bash
+node community/scripts/geocode-resources.mjs
+node community/scripts/refresh-amenities.mjs
+```
+
+`geocode-resources.mjs` calls Nominatim at most once a second (User-Agent `mahda-community-map/1.0`), caches every query in `geocode-cache.json`, and writes hits to `resource-geo.json`. Re-running it skips queries already in the cache.
+
+`refresh-amenities.mjs` calls Overpass (`out center`) and writes `amenities/`. If the public Overpass servers are busy, the same file layout can be built from a Geofabrik Australia extract:
+
+```bash
+node community/scripts/refresh-amenities.mjs --from-pbf australia-latest.osm.pbf
+```
+
+Way and relation positions are the centre of the bounding box, the same point Overpass `out center` returns. The browser never geocodes and never calls Overpass.
+
 ## What already existed
 
 There was no Leaflet, MapLibre, GeoJSON or TopoJSON map in this repository, including on `support-hub`, `cyber-live` and the `cursor/*` branches. The map that already existed is the zoomable SVG in Cyber Watch (`cyber/app.js`, `cyber/index.html`, `cyber/data/map.json`). It draws Australia, then a state, then a council, using outlines and contacts produced by these workflows (not modified by this map):
@@ -41,6 +58,10 @@ The LGA files are not latitude/longitude. They use the same local projection as 
 | `council-websites.json` | The eight areas that have no website in `cyber/data/councils.json`, with `u`, `body_type`, `ph` and `src`. |
 | `services-wa.json`, `services-tas.json`, `services-nt.json` | Hand-checked services in the same fields as `cyber/data/community/` (`n`, `cat`, `town`, `u`, `ph`, `what`, `src`), plus optional `lga`. |
 | `act-contacts.json` | Territory-wide ACT contacts in that same shape, plus `districts` for the nine ACT districts. |
+| `resource-geo.json` | Latitude and longitude for resource pins, plus `src` (`osm` or `nominatim`). OpenStreetMap ids use the node coordinate or the way/relation centre. Street addresses are Nominatim hits. There is no town-centre ring. |
+| `geocode-cache.json` | Every Nominatim query, including misses, so a refresh does not repeat them. |
+| `amenities/index.json` | Amenity layer counts by state, the list of zoom-8 tiles, and any layer that was left out. |
+| `amenities/8/<x>/<y>.json` | Compact amenity points for one map tile. The page loads a tile only when the viewport needs it, and only draws them from zoom 11. |
 
 Approximate sizes after generation: NSW outlines 514 KB, Queensland 336 KB, Western Australia 308 KB, Victoria 232 KB, Tasmania 136 KB, South Australia 110 KB, Northern Territory 70 KB, ACT 1 KB, town index 440 KB, catalog 55 KB.
 
@@ -58,7 +79,8 @@ Approximate sizes after generation: NSW outlines 514 KB, Queensland 336 KB, West
 - **Incidents:** `community/events.json`. A marker is drawn only when a location string matches a council or town already in the data.
 - **Tiles:** OpenStreetMap standard raster tiles, © OpenStreetMap contributors (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`). CARTO Positron and Voyager were considered for crisper labels. As of 25 September 2026 those raster tiles are served only with a CARTO API key; a request without one returns a watermark image, not the map (`https://carto.com/legal/basemap-terms/`). This page has no key, so it stays on OSM standard. The layer sets `detectRetina` (on a high-density screen Leaflet requests the next zoom and draws it at half the CSS size, which keeps labels sharper) and `maxNativeZoom: 19` so a zoom past the last real OSM tile is not scaled up into a blur. Shire names (mid zoom) and town names (higher zoom) are drawn by the page: dark text, white halo, dropped when they would overlap.
 - **Libraries:** Leaflet 1.9.4 (BSD 2-Clause) in `community/vendor/leaflet/`. Leaflet.markercluster 1.5.3 (MIT) in `community/vendor/leaflet.markercluster/`, used to cluster resource pins when zoomed out.
-- **Resource pins:** Hand-checked lists (`cyber/data/community` for Victoria and South Australia, `services-wa.json`, `services-tas.json`, `services-nt.json`, `act-contacts.json`) and OpenStreetMap places in `cyber/data/towns/<STATE>.json`. An OpenStreetMap place is pinned at the latitude and longitude converted from its stored `x`/`y`. A hand-checked entry with a town and no coordinates is pinned at that town’s point from `community/data/towns.json`, shifted by a small deterministic offset so pins in one town do not stack, and the popup says `location approximate (town centre)`. An entry with no town, or a town that is not in the towns file, is not pinned. Nothing else is invented. Pins load one state at a time, the first time that state is selected or scrolled into view at zoom 6 or closer. Category colours follow the Cyber Watch pin idea (one colour and icon per kind of place). Clicking the shire outline still opens the place panel.
+- **Resource pins:** Hand-checked lists (`cyber/data/community` for Victoria and South Australia, `services-wa.json`, `services-tas.json`, `services-nt.json`, `act-contacts.json`) and OpenStreetMap places in `cyber/data/towns/<STATE>.json`. An OpenStreetMap place is pinned at the centre stored in `resource-geo.json` when that file has the object, otherwise at the latitude and longitude converted from its stored `x`/`y` (those values were produced with Overpass `out center`). A hand-checked entry is pinned only when `resource-geo.json` has a Nominatim hit for its street address. An entry that only names a town is not given a pin. The side panel says `Location not mapped`. Pins that share a point stay clustered so markercluster can spiderfy them. Pins load one state at a time, the first time that state is in view at zoom 6 or closer. The legend on the map is the category filter.
+- **Amenity layers:** OpenStreetMap, ODbL, via `refresh-amenities.mjs`. Public toilets (not `access=private` or `access=customers`), defibrillators, drinking water, petrol stations, EV charging, dump points, pharmacies, hospitals and urgent care, police, fire, ambulance, SES where tagged, evacuation centres, libraries, community centres, post offices, playgrounds, BBQs and picnic shelters, and free public Wi-Fi when the extract is not too noisy. Stored as zoom-8 tiles under `amenities/` and drawn from zoom 11, in small muted icons, on their own cluster layer. Toilets and defibrillators start on. The other amenity layers start off. Choices and whether the legend is open are remembered in `localStorage`. On a narrow screen the legend starts closed.
 
 ## Coverage (generated with the files on this branch)
 

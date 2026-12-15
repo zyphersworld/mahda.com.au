@@ -30,6 +30,57 @@
     'Government services': { color: '#4a6fa5', icon: '🏢' },
     'Council services': { color: '#2e9e6b', icon: '🏛' },
   };
+  const AMENITY_MIN_ZOOM = 11;
+  const LAYER_STORE = 'mahda.map.layers';
+  const LEGEND_STORE = 'mahda.map.legend';
+  const GROUP_STORE = 'mahda.map.groups';
+  // Amenity layers are smaller and muted so the community-resource pins stay
+  // the ones you notice. Only toilets and defibrillators start turned on.
+  const AMENITY_GROUPS = [
+    {
+      id: 'essentials', title: 'Essentials', note: 'Shown from zoom 11.',
+      layers: [
+        { id: 'toilets', label: 'Public toilets', color: '#5d7380', mark: 'WC', on: true },
+        { id: 'water', label: 'Drinking water', color: '#3d7d94', mark: 'W', on: false },
+        { id: 'defib', label: 'Defibrillators', color: '#a85d68', mark: '+', on: true },
+      ],
+    },
+    {
+      id: 'transport', title: 'Transport and fuel', note: 'Shown from zoom 11.',
+      layers: [
+        { id: 'fuel', label: 'Petrol stations', color: '#8d7344', mark: 'F', on: false },
+        { id: 'ev', label: 'EV charging', color: '#3f7d62', mark: 'E', on: false },
+        { id: 'dump', label: 'Dump points', color: '#7a6848', mark: 'D', on: false },
+        { id: 'parking', label: 'Accessible parking', color: '#5c6b78', mark: 'P', on: false },
+      ],
+    },
+    {
+      id: 'health', title: 'Health and safety', note: 'Shown from zoom 11.',
+      layers: [
+        { id: 'pharmacy', label: 'Pharmacies', color: '#3f6f62', mark: 'Rx', on: false },
+        { id: 'hospital', label: 'Hospitals and urgent care', color: '#8d5a64', mark: 'H', on: false },
+        { id: 'police', label: 'Police', color: '#3d5c80', mark: 'Po', on: false },
+        { id: 'fire', label: 'Fire stations', color: '#8d5a3c', mark: 'Fi', on: false },
+        { id: 'ambulance', label: 'Ambulance', color: '#7a5558', mark: 'A', on: false },
+        { id: 'ses', label: 'SES', color: '#8d6a32', mark: 'S', on: false },
+        { id: 'evac', label: 'Evacuation centres', color: '#8a6230', mark: 'Ev', on: false },
+      ],
+    },
+    {
+      id: 'community', title: 'Community and services', note: 'Shown from zoom 11.',
+      layers: [
+        { id: 'library', label: 'Libraries', color: '#4d6580', mark: 'L', on: false },
+        { id: 'centre', label: 'Community centres', color: '#655880', mark: 'C', on: false },
+        { id: 'post', label: 'Post offices', color: '#7a5c40', mark: 'Po', on: false },
+        { id: 'playground', label: 'Playgrounds', color: '#4f7348', mark: 'Pl', on: false },
+        { id: 'picnic', label: 'BBQs and picnic shelters', color: '#7a6840', mark: 'B', on: false },
+        { id: 'wifi', label: 'Free public Wi-Fi', color: '#4a6e84', mark: 'Wi', on: false },
+      ],
+    },
+  ];
+  const AMENITY_STYLE = {};
+  for (const group of AMENITY_GROUPS) for (const layer of group.layers) AMENITY_STYLE[layer.id] = layer;
+
   const OSM_CAT = {
     'Police station': 'Emergency',
     Library: 'Libraries & learning',
@@ -101,10 +152,20 @@
   let casingByState = {};
   const pinCache = {};
   const pinLoading = {};
-  const pinCatsOn = new Set(PIN_CATS);
+  let layerChoice = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAYER_STORE) || 'null');
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) layerChoice = saved;
+  } catch { layerChoice = null; }
   let pinViewKey = '';
   let pinShowChain = Promise.resolve();
   let lastPinAddMs = 0;
+  let resourceGeo = { osm: {}, places: {} };
+  let amenityIndex = null;
+  const amenityTiles = {};
+  const amenityTileLoads = {};
+  let amenityLayer = null;
+  let amenitySeq = 0;
   let townByLga = null;
   let townByStateName = null;
   const SERVICE_FILES = {
@@ -301,7 +362,8 @@
     const src = safeUrl(e.src);
     if (!e.alt_ph && src && src !== url) bits.push(srcAnchor(src));
     const where = [e.town || '', e.what || ''].filter(Boolean).join(' · ');
-    return `<li class="contact"><span class="lp-name">${name}</span><span class="tag">${esc(e.cat || 'Contact')}</span>${where ? `<small>${esc(where)}</small>` : ''}${bits.length ? `<span class="lp-bits">${bits.join(' · ')}</span>` : ''}</li>`;
+    const unmapped = e.unmapped ? '<small class="unmapped">Location not mapped</small>' : '';
+    return `<li class="contact"><span class="lp-name">${name}</span><span class="tag">${esc(e.cat || 'Contact')}</span>${where ? `<small>${esc(where)}</small>` : ''}${unmapped}${bits.length ? `<span class="lp-bits">${bits.join(' · ')}</span>` : ''}</li>`;
   }
 
   function sortContacts(list) {
@@ -324,6 +386,13 @@
         if (!prev.u && row.u) prev.u = row.u;
         if (!prev.em && row.em) prev.em = row.em;
         if (!prev.what && row.what) prev.what = row.what;
+        if (row.lat != null && prev.lat == null) {
+          prev.lat = row.lat;
+          prev.lng = row.lng;
+          prev.geo = row.geo;
+        }
+        if (prev.lat != null) prev.unmapped = false;
+        else if (row.unmapped) prev.unmapped = true;
         continue;
       }
       seen.set(key, row);
@@ -366,10 +435,13 @@
     for (const p of C.places || []) {
       if (town && p.town && norm(p.town) !== norm(town)) continue;
       if (town && !p.town) continue;
+      const point = coordsFromOsm(p.osm, p.x, p.y);
       rows.push({
         n: p.n, cat: p.t || 'Place', town: p.town || '', what: p.addr || '',
         ph: p.ph || '', em: p.em || '', u: safeUrl(p.web), src: osmUrl(p.osm),
-        fb: p.fb, ig: p.ig, kind: 'osm',
+        fb: p.fb, ig: p.ig, kind: 'osm', osm: p.osm || '',
+        lat: point && point.lat, lng: point && point.lng, geo: point && point.geo,
+        unmapped: !!(p.town && !point),
       });
     }
     return rows;
@@ -438,7 +510,8 @@
     return {
       n: e.n, cat: e.cat || 'Contact', town: e.town || '', what: e.what || '',
       ph: e.ph || '', em: e.em || '', u: safeUrl(e.u), src: safeUrl(e.src || e.u),
-      alt_ph: (alt && alt.ph) || '', alt_src: safeUrl(alt && alt.src), kind: 'checked',
+      alt_ph: (alt && alt.ph) || '', alt_src: safeUrl(alt && alt.src),
+      lga: e.lga || '', kind: 'checked',
     };
   }
 
@@ -618,6 +691,12 @@
         else if (!e.lga && e.town) unplaced.push(entryFromChecked(e));
       }
     }
+    const names = osmNamesFor(full, sel.lga);
+    for (const row of specific) locateChecked(row, sel.st, sel.lga, names);
+    for (const row of shireWide) locateChecked(row, sel.st, sel.lga, names);
+    for (const row of unplaced) locateChecked(row, sel.st, row.lga || '', names);
+    for (const row of actDistrict) locateChecked(row, 'ACT', 'Australian Capital Territory', names);
+    for (const row of actTerritory) locateChecked(row, 'ACT', 'Australian Capital Territory', names);
     const localSpecific = mergeContacts(specific);
     const localShire = mergeContacts(shireWide);
     let anyLocal = localSpecific.length || localShire.length || (directory && safeUrl(directory.u));
@@ -840,7 +919,7 @@
   }
 
   function drawTowns() {
-    if (!map || !townLayer) return;
+    if (!map || !townLayer || !map._loaded) return;
     townLayer.clearLayers();
     const z = map.getZoom();
     const bounds = map.getBounds().pad(0.15);
@@ -899,7 +978,7 @@
   }
 
   function drawLabels() {
-    if (!map || !labelLayer || !catalog) return;
+    if (!map || !labelLayer || !catalog || !map._loaded) return;
     labelLayer.clearLayers();
     const z = map.getZoom();
     if (z < 6) return;
@@ -1024,13 +1103,57 @@
     return pinIcons[cat];
   }
 
-  function townOffset(lat, lng, slot) {
-    const angle = slot * 2.399963229728653;
-    const meters = Math.min(80 + slot * 36, 460);
-    const dLat = (meters * Math.cos(angle)) / 111320;
-    const cos = Math.cos((lat * Math.PI) / 180) || 1;
-    const dLng = (meters * Math.sin(angle)) / (111320 * cos);
-    return [lat + dLat, lng + dLng];
+  function layerOn(id) {
+    if (layerChoice && Object.prototype.hasOwnProperty.call(layerChoice, id)) return !!layerChoice[id];
+    if (AMENITY_STYLE[id]) return !!AMENITY_STYLE[id].on;
+    return true;
+  }
+
+  function saveLayers() {
+    try { localStorage.setItem(LAYER_STORE, JSON.stringify(layerChoice || {})); } catch { /* private mode */ }
+  }
+
+  function geoKey(st, lga, name, town) {
+    return st + '|' + norm(lga) + '|' + norm(name) + '|' + norm(town);
+  }
+
+  function lookupPlace(st, lga, name, town) {
+    const places = (resourceGeo && resourceGeo.places) || {};
+    return places[geoKey(st, lga, name, town)] || places[geoKey(st, '', name, town)] || null;
+  }
+
+  function coordsFromOsm(id, x, y) {
+    const hit = id && resourceGeo && resourceGeo.osm && resourceGeo.osm[id];
+    if (hit && hit.length === 2 && Number.isFinite(hit[0]) && Number.isFinite(hit[1])) return { lat: hit[0], lng: hit[1], geo: 'osm' };
+    if (x == null || y == null) return null;
+    const [lat, lng] = xyToLatLng(x, y);
+    if (!inAustralia(lat, lng)) return null;
+    return { lat, lng, geo: 'osm' };
+  }
+
+  function osmNamesFor(full, lga) {
+    const set = new Set();
+    const bucket = full && full.councils && full.councils[lga];
+    if (!bucket) return set;
+    for (const p of bucket.places || []) set.add(norm(lga) + '|' + norm(p.n));
+    return set;
+  }
+
+  function locateChecked(row, st, lga, names) {
+    if (!row || row.kind !== 'checked') return row;
+    const townRec = row.town ? locateTown(st, row.lga || lga || '', row.town) : null;
+    const useLga = row.lga || (townRec && townRec.l) || lga || '';
+    const hit = lookupPlace(st, useLga, row.n, row.town);
+    if (hit && Number.isFinite(hit.lat) && Number.isFinite(hit.lng)) {
+      row.lat = hit.lat;
+      row.lng = hit.lng;
+      row.geo = hit.src || 'nominatim';
+      row.unmapped = false;
+      return row;
+    }
+    const named = !!(names && names.has(norm(useLga) + '|' + norm(row.n)));
+    row.unmapped = !!(row.town && !named);
+    return row;
   }
 
   function pinPopup(p) {
@@ -1046,7 +1169,7 @@
     if (url) bits.push(`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Website</a>`);
     if (src) bits.push(`<a class="src" href="${esc(src)}" target="_blank" rel="noopener noreferrer">source</a>`);
     if (bits.length) html += `<span class="lp-bits">${bits.join(' · ')}</span>`;
-    if (p.approx) html += '<small class="approx">location approximate (town centre)</small>';
+    if (p.geo === 'nominatim') html += '<small>Mapped from its street address</small>';
     html += '</div>';
     return html;
   }
@@ -1060,31 +1183,16 @@
       keyboard: true,
       cat: p.cat,
       st: p.st,
+      osm: p.osm || '',
     });
     marker.bindPopup(pinPopup(p), { maxWidth: 300, minWidth: 180, autoPan: true, className: 'pin-popup' });
     marker.on('click', (ev) => { if (ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent); });
     return marker;
   }
 
-  function nearExact(exact, name, lga, lat, lng) {
-    const n = norm(name);
-    const ln = lga ? norm(lga) : '';
-    for (const e of exact) {
-      if (norm(e.n) !== n) continue;
-      if (ln && norm(e.lga) !== ln) continue;
-      const dLat = (e.lat - lat) * 111320;
-      const dLng = (e.lng - lng) * 111320 * Math.cos((lat * Math.PI) / 180);
-      if (Math.hypot(dLat, dLng) < 2500) return true;
-    }
-    return false;
-  }
-
   function rememberCat(cat) {
     const c = cat || 'Contact';
-    if (!PIN_CATS.includes(c)) {
-      PIN_CATS.push(c);
-      pinCatsOn.add(c);
-    }
+    if (!PIN_CATS.includes(c)) PIN_CATS.push(c);
     return c;
   }
 
@@ -1106,8 +1214,8 @@
   async function loadPins(st) {
     const t0 = performance.now();
     const exact = [];
-    const approxIn = [];
-    const stats = { exact: 0, approx: 0, skippedNoTown: 0, skippedUnmatched: 0, skippedDedupe: 0, osm: 0, osmWithPhone: 0, osmWithWeb: 0 };
+    const names = new Set();
+    const stats = { exact: 0, listOnly: 0, coveredByOsm: 0, skippedNoTown: 0, skippedUnmatched: 0, osm: 0, osmWithPhone: 0, osmWithWeb: 0 };
     if (st !== 'ACT') {
       let data = { councils: {} };
       try { data = await loadJSON(`../cyber/data/towns/${st}.json`); }
@@ -1117,13 +1225,13 @@
           stats.osm += 1;
           if (p.ph) stats.osmWithPhone += 1;
           if (p.web) stats.osmWithWeb += 1;
-          if (p.x == null || p.y == null) continue;
-          const [lat, lng] = xyToLatLng(p.x, p.y);
-          if (!inAustralia(lat, lng)) continue;
+          const point = coordsFromOsm(p.osm, p.x, p.y);
+          if (!point) continue;
           const cat = rememberCat(OSM_CAT[p.t] || p.t || 'Contact');
+          names.add(norm(lga) + '|' + norm(p.n));
           exact.push({
-            lat, lng, approx: false, n: p.n, cat, town: p.town || '', addr: p.addr || '',
-            what: '', ph: p.ph || '', u: p.web || '', src: osmUrl(p.osm), st, lga,
+            lat: point.lat, lng: point.lng, geo: 'osm', osm: p.osm || '', n: p.n, cat, town: p.town || '',
+            addr: p.addr || '', what: '', ph: p.ph || '', u: p.web || '', src: osmUrl(p.osm), st, lga,
           });
         }
       }
@@ -1142,42 +1250,28 @@
     }
     for (const { e, lga } of checked) {
       const townName = e.town || '';
-      if (!townName) { stats.skippedNoTown += 1; continue; }
-      const town = locateTown(st, lga, townName);
-      if (!town) { stats.skippedUnmatched += 1; continue; }
-      const cat = rememberCat(e.cat || 'Contact');
-      const alt = e.alt_listed || null;
-      approxIn.push({
-        baseLat: town.a, baseLng: town.g, n: e.n, cat, town: townName, addr: '',
-        what: e.what || '', ph: e.ph || '', alt_ph: (alt && alt.ph) || '',
-        u: e.u || '', src: e.src || e.u || '', st, lga: lga || town.l,
-      });
-    }
-    const groups = new Map();
-    for (const row of approxIn) {
-      const key = st + '|' + norm(row.lga) + '|' + norm(row.town);
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(row);
-    }
-    const approx = [];
-    for (const rows of groups.values()) {
-      rows.sort((a, b) => String(a.n).localeCompare(String(b.n)) || String(a.cat).localeCompare(String(b.cat)));
-      const kept = [];
-      for (const row of rows) {
-        if (nearExact(exact, row.n, row.lga, row.baseLat, row.baseLng)) { stats.skippedDedupe += 1; continue; }
-        kept.push(row);
-      }
-      kept.forEach((row, slot) => {
-        const [lat, lng] = townOffset(row.baseLat, row.baseLng, slot);
-        approx.push({
-          lat, lng, approx: true, n: row.n, cat: row.cat, town: row.town, addr: '',
-          what: row.what, ph: row.ph, alt_ph: row.alt_ph, u: row.u, src: row.src, st, lga: row.lga,
+      const town = townName ? locateTown(st, lga, townName) : null;
+      const resolved = lga || (town && town.l) || '';
+      const hit = lookupPlace(st, resolved, e.n, townName);
+      const sameOsm = names.has(norm(resolved) + '|' + norm(e.n));
+      if (hit && Number.isFinite(hit.lat) && Number.isFinite(hit.lng) && inAustralia(hit.lat, hit.lng)) {
+        if (sameOsm) { stats.coveredByOsm += 1; continue; }
+        const cat = rememberCat(e.cat || 'Contact');
+        const alt = e.alt_listed || null;
+        exact.push({
+          lat: hit.lat, lng: hit.lng, geo: hit.src || 'nominatim', osm: '', n: e.n, cat, town: townName,
+          addr: '', what: e.what || '', ph: e.ph || '', alt_ph: (alt && alt.ph) || '',
+          u: e.u || '', src: e.src || e.u || '', st, lga: resolved,
         });
-      });
+        continue;
+      }
+      if (!townName) { stats.skippedNoTown += 1; continue; }
+      if (!town) { stats.skippedUnmatched += 1; continue; }
+      if (sameOsm) { stats.coveredByOsm += 1; continue; }
+      stats.listOnly += 1;
     }
-    const markers = exact.concat(approx).map(makePinMarker);
+    const markers = exact.map(makePinMarker);
     stats.exact = exact.length;
-    stats.approx = approx.length;
     stats.ms = Math.round(performance.now() - t0);
     stats.markers = markers;
     return stats;
@@ -1189,8 +1283,8 @@
       const p = pinCache[st];
       if (!p || !p.markers) continue;
       out[st] = {
-        exact: p.exact, approx: p.approx, skippedNoTown: p.skippedNoTown,
-        skippedUnmatched: p.skippedUnmatched, skippedDedupe: p.skippedDedupe,
+        exact: p.exact, listOnly: p.listOnly, coveredByOsm: p.coveredByOsm,
+        skippedNoTown: p.skippedNoTown, skippedUnmatched: p.skippedUnmatched,
         osm: p.osm, osmWithPhone: p.osmWithPhone, osmWithWeb: p.osmWithWeb, ms: p.ms,
         markers: p.markers.length,
       };
@@ -1199,30 +1293,323 @@
     return out;
   }
 
-  function catCounts() {
+  let legendSig = '';
+  let amenityTileSet = null;
+
+  function groupOpen(id) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(GROUP_STORE) || 'null');
+      if (saved && typeof saved[id] === 'boolean') return saved[id];
+    } catch { /* ignore */ }
+    return id === 'resources' || id === 'essentials';
+  }
+
+  function setGroupOpen(id, open) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(GROUP_STORE) || '{}') || {}; } catch { saved = {}; }
+    saved[id] = !!open;
+    try { localStorage.setItem(GROUP_STORE, JSON.stringify(saved)); } catch { /* ignore */ }
+  }
+
+  function amenityListed(id) {
+    if (!amenityIndex || !Array.isArray(amenityIndex.layers)) return !!AMENITY_STYLE[id];
+    return amenityIndex.layers.includes(id);
+  }
+
+  function tileXY(lat, lng) {
+    const n = 256;
+    const x = Math.min(n - 1, Math.max(0, Math.floor((lng + 180) / 360 * n)));
+    const rad = lat * Math.PI / 180;
+    const y = Math.min(n - 1, Math.max(0, Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n)));
+    return [x, y];
+  }
+
+  function tilesInView() {
+    if (!map || !map._loaded) return [];
+    const b = map.getBounds().pad(0.05);
+    const nw = tileXY(b.getNorth(), b.getWest());
+    const se = tileXY(b.getSouth(), b.getEast());
+    const out = [];
+    for (let x = Math.min(nw[0], se[0]); x <= Math.max(nw[0], se[0]); x++) {
+      for (let y = Math.min(nw[1], se[1]); y <= Math.max(nw[1], se[1]); y++) out.push('8/' + x + '/' + y);
+    }
+    return out;
+  }
+
+  function viewCounts() {
     const counts = {};
+    if (!map || !map._loaded) return counts;
+    const b = map.getBounds();
     for (const st of statesInView()) {
       const pack = pinCache[st];
       if (!pack) continue;
-      for (const m of pack.markers) counts[m.options.cat] = (counts[m.options.cat] || 0) + 1;
+      for (const m of pack.markers) {
+        if (b.contains(m.getLatLng())) counts[m.options.cat] = (counts[m.options.cat] || 0) + 1;
+      }
+    }
+    if (map.getZoom() >= AMENITY_MIN_ZOOM) {
+      const keys = new Set(tilesInView());
+      for (const [key, tile] of Object.entries(amenityTiles)) {
+        if (!keys.has(key)) continue;
+        for (const [layer, rows] of Object.entries(tile)) {
+          for (const row of rows) if (b.contains([row[0], row[1]])) counts[layer] = (counts[layer] || 0) + 1;
+        }
+      }
     }
     return counts;
   }
 
-  function paintPinCats() {
-    const box = $('#pin-cats');
-    if (!box) return;
-    const counts = catCounts();
-    const cats = PIN_CATS.filter((c) => pinCatsOn.has(c) || counts[c] || CAT_STYLE[c]);
-    box.innerHTML = cats.map((c) => {
-      const on = pinCatsOn.has(c);
-      const n = counts[c] || 0;
-      return `<button type="button" class="pin-cat" data-cat="${esc(c)}" aria-pressed="${on ? 'true' : 'false'}" style="--pc:${styleFor(c).color}"><i aria-hidden="true"></i>${esc(n ? `${c} · ${n}` : c)}</button>`;
+  function legendRow(id, label, color, mark, emoji) {
+    const sw = emoji
+      ? `<i class="legend-swatch legend-emoji" style="--pc:${color}" aria-hidden="true">${mark}</i>`
+      : `<i class="legend-swatch" style="--pc:${color}" aria-hidden="true">${esc(mark)}</i>`;
+    return `<label class="legend-row"><input type="checkbox" data-layer="${esc(id)}" ${layerOn(id) ? 'checked' : ''}>${sw}<span class="legend-label">${esc(label)}</span><span class="legend-count" data-count="${esc(id)}"></span></label>`;
+  }
+
+  function legendGroup(id, title, note, rows, open) {
+    return `<div class="legend-group"><div class="legend-group-bar"><button type="button" class="legend-disclosure" data-disclose="${esc(id)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="legend-g-${esc(id)}">${esc(title)}</button><button type="button" class="legend-bulk" data-group="${esc(id)}" data-bulk="on" aria-label="Turn on every layer in ${esc(title)}">All on</button><button type="button" class="legend-bulk" data-group="${esc(id)}" data-bulk="off" aria-label="Turn off every layer in ${esc(title)}">All off</button></div><div id="legend-g-${esc(id)}" class="legend-group-body"${open ? '' : ' hidden'}>${note ? `<p class="legend-note">${esc(note)}</p>` : ''}${rows}</div></div>`;
+  }
+
+  function legendHTML() {
+    const resourceRows = PIN_CATS.map((c) => {
+      const s = styleFor(c);
+      return legendRow(c, c, s.color, s.icon, true);
     }).join('');
+    let html = legendGroup('resources', 'Local resources', 'Pins sit on a mapped address or an OpenStreetMap place.', resourceRows, groupOpen('resources'));
+    for (const group of AMENITY_GROUPS) {
+      const layers = group.layers.filter((layer) => amenityListed(layer.id));
+      if (!layers.length) continue;
+      const rows = layers.map((layer) => legendRow(layer.id, layer.label, layer.color, layer.mark, false)).join('');
+      html += legendGroup(group.id, group.title, group.note, rows, groupOpen(group.id));
+    }
+    return html;
+  }
+
+  function refreshLegendCounts() {
+    const counts = viewCounts();
+    const zoomed = map && map.getZoom() >= AMENITY_MIN_ZOOM;
+    for (const el of document.querySelectorAll('#map-legend [data-count]')) {
+      const id = el.getAttribute('data-count');
+      if (AMENITY_STYLE[id] && !zoomed) { el.textContent = ''; continue; }
+      const n = counts[id] || 0;
+      el.textContent = n ? String(n) : '';
+    }
+    for (const input of document.querySelectorAll('#map-legend input[data-layer]')) {
+      const on = layerOn(input.dataset.layer);
+      if (input.checked !== on) input.checked = on;
+    }
+  }
+
+  function ensureLegend() {
+    const root = document.getElementById('map-legend');
+    if (!root) return;
+    const sig = PIN_CATS.join('|') + '|' + ((amenityIndex && amenityIndex.layers) || []).join('|');
+    if (sig !== legendSig) {
+      legendSig = sig;
+      root.innerHTML = legendHTML();
+    }
+    refreshLegendCounts();
+  }
+
+  function setLayer(id, on) {
+    if (!layerChoice) layerChoice = {};
+    layerChoice[id] = !!on;
+    saveLayers();
+    pinViewKey = '';
+    if (AMENITY_STYLE[id]) showAmenities();
+    else showPins();
+    refreshLegendCounts();
+  }
+
+  function setGroupLayers(groupId, on) {
+    const ids = groupId === 'resources'
+      ? PIN_CATS.slice()
+      : ((AMENITY_GROUPS.find((g) => g.id === groupId) || {}).layers || []).map((l) => l.id).filter(amenityListed);
+    if (!layerChoice) layerChoice = {};
+    for (const id of ids) layerChoice[id] = !!on;
+    saveLayers();
+    pinViewKey = '';
+    showPins();
+    showAmenities();
+    refreshLegendCounts();
+  }
+
+  function setLegendOpen(open, moveFocus) {
+    const panel = document.getElementById('map-legend');
+    const btn = document.getElementById('legend-toggle');
+    if (!panel || !btn) return;
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? 'Hide legend' : 'Legend';
+    try { localStorage.setItem(LEGEND_STORE, open ? 'open' : 'closed'); } catch { /* ignore */ }
+    if (open) ensureLegend();
+    if (moveFocus) (open ? panel : btn).focus();
+  }
+
+  function wireLegend(root) {
+    root.addEventListener('change', (e) => {
+      const input = e.target.closest('input[data-layer]');
+      if (!input) return;
+      setLayer(input.dataset.layer, input.checked);
+    });
+    root.addEventListener('click', (e) => {
+      const bulk = e.target.closest('[data-bulk]');
+      if (bulk) { setGroupLayers(bulk.dataset.group, bulk.dataset.bulk === 'on'); return; }
+      const disc = e.target.closest('[data-disclose]');
+      if (!disc) return;
+      const open = disc.getAttribute('aria-expanded') !== 'true';
+      disc.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const body = document.getElementById(disc.getAttribute('aria-controls'));
+      if (body) body.hidden = !open;
+      setGroupOpen(disc.dataset.disclose, open);
+    });
+  }
+
+  function loadAmenityTile(key) {
+    if (amenityTiles[key]) return Promise.resolve(amenityTiles[key]);
+    if (amenityTileLoads[key]) return amenityTileLoads[key];
+    amenityTileLoads[key] = loadJSON('data/amenities/' + key + '.json').then((data) => {
+      amenityTiles[key] = data || {};
+      return amenityTiles[key];
+    }).catch((err) => {
+      console.error(err);
+      amenityTiles[key] = {};
+      return amenityTiles[key];
+    }).finally(() => { delete amenityTileLoads[key]; });
+    return amenityTileLoads[key];
+  }
+
+  const amenityIcons = {};
+  function amenityIcon(id) {
+    if (amenityIcons[id]) return amenityIcons[id];
+    const s = AMENITY_STYLE[id] || { color: '#667788', mark: '•' };
+    amenityIcons[id] = L.divIcon({
+      className: 'amenity-pin',
+      html: `<span class="amenity-dot" style="--pc:${s.color}">${esc(s.mark)}</span>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9],
+      popupAnchor: [0, -10],
+    });
+    return amenityIcons[id];
+  }
+
+  function amenityPopup(layer, row) {
+    const name = row[3] || '';
+    const op = row[4] || '';
+    const hours = row[5] || '';
+    const wc = row[6] || '';
+    const fee = row[7] || '';
+    const detail = row[8] || '';
+    const label = (AMENITY_STYLE[layer] && AMENITY_STYLE[layer].label) || layer;
+    let html = `<div class="pin-pop amenity-pop"><b>${esc(name || label)}</b><span class="tag">${esc(label)}</span>`;
+    if (op) html += `<small>${esc(op)}</small>`;
+    if (hours) html += `<small>${esc(hours)}</small>`;
+    const bits = [];
+    if (wc === 'y') bits.push('Wheelchair access');
+    else if (wc === 'l') bits.push('Limited wheelchair access');
+    else if (wc === 'n') bits.push('No wheelchair access');
+    if (fee === 'y') bits.push('Fee');
+    else if (fee === 'n') bits.push('No fee');
+    if (detail && layer === 'fuel') bits.push('Fuel: ' + detail);
+    if (detail && layer === 'ev') bits.push(detail);
+    if (bits.length) html += `<small>${esc(bits.join(' · '))}</small>`;
+    const link = osmUrl(row[2]);
+    if (link) html += `<span class="lp-bits"><a class="src" href="${esc(link)}" target="_blank" rel="noopener noreferrer">OpenStreetMap</a></span>`;
+    html += '</div>';
+    return html;
+  }
+
+  function resourceOsmIds() {
+    const set = new Set();
+    for (const st of statesInView()) {
+      const pack = pinCache[st];
+      if (!pack) continue;
+      for (const m of pack.markers) if (m.options.osm && layerOn(m.options.cat)) set.add(m.options.osm);
+    }
+    return set;
+  }
+
+  function showAmenities() {
+    if (!amenityLayer || !map || !map._loaded) return;
+    const seq = ++amenitySeq;
+    if (map.getZoom() < AMENITY_MIN_ZOOM) {
+      amenityLayer.clearLayers();
+      ensureLegend();
+      return;
+    }
+    const keys = tilesInView().filter((key) => !amenityTileSet || amenityTileSet.has(key));
+    Promise.all(keys.map(loadAmenityTile)).then(() => {
+      if (seq !== amenitySeq || !map || !amenityLayer) return;
+      if (map.getZoom() < AMENITY_MIN_ZOOM) { amenityLayer.clearLayers(); ensureLegend(); return; }
+      const bounds = map.getBounds().pad(0.25);
+      const skip = resourceOsmIds();
+      const markers = [];
+      for (const key of keys) {
+        const tile = amenityTiles[key];
+        if (!tile) continue;
+        for (const [layer, rows] of Object.entries(tile)) {
+          if (!layerOn(layer) || !AMENITY_STYLE[layer]) continue;
+          for (const row of rows) {
+            if (skip.has(row[2]) || !bounds.contains([row[0], row[1]])) continue;
+            const label = row[3] || AMENITY_STYLE[layer].label;
+            const marker = L.marker([row[0], row[1]], {
+              icon: amenityIcon(layer),
+              pane: 'amenities',
+              keyboard: true,
+              title: label,
+              alt: label + ', ' + AMENITY_STYLE[layer].label,
+            });
+            marker.bindPopup(amenityPopup(layer, row), { maxWidth: 280, minWidth: 160, autoPan: true, className: 'pin-popup' });
+            markers.push(marker);
+          }
+        }
+      }
+      amenityLayer.clearLayers();
+      if (markers.length) amenityLayer.addLayers(markers);
+      const el = $('#au-map');
+      if (el) el.dataset.amenities = markers.length ? '1' : '0';
+      ensureLegend();
+    }).catch((err) => { console.error(err); });
+  }
+
+  function bindClusterActivate(group) {
+    if (!group) return;
+    const activate = (ev) => {
+      const cluster = ev.layer;
+      if (!cluster || typeof cluster.spiderfy !== 'function') return;
+      if (ev.originalEvent) {
+        const key = ev.originalEvent.key;
+        if (ev.originalEvent.type === 'keydown' && key !== 'Enter' && key !== ' ') return;
+        L.DomEvent.stopPropagation(ev.originalEvent);
+      }
+      const bounds = cluster.getBounds();
+      const meters = bounds.getNorthEast().distanceTo(bounds.getSouthWest());
+      if (meters < 55 || map.getZoom() >= map.getMaxZoom()) cluster.spiderfy();
+      else cluster.zoomToBounds({ padding: [36, 36] });
+    };
+    group.on('clusterclick', activate);
+    group.on('clusterkeypress', activate);
+  }
+
+  function clusterOptions(pane) {
+    return {
+      chunkedLoading: true,
+      chunkInterval: 40,
+      chunkDelay: 12,
+      spiderfyOnMaxZoom: false,
+      spiderfyOnEveryZoom: false,
+      showCoverageOnHover: false,
+      zoomToBoundsOnClick: false,
+      removeOutsideVisibleBounds: true,
+      animate: !reduceMotion(),
+      animateAddingMarkers: false,
+      clusterPane: pane,
+      maxClusterRadius: (z) => (z >= 15 ? 1 : z >= 12 ? 32 : z >= 9 ? 48 : 64),
+    };
   }
 
   function statesInView() {
-    if (!map || !catalog) return [];
+    if (!map || !map._loaded || !catalog) return [];
     if (stateFilter) return [stateFilter];
     if (map.getZoom() < 6) return [];
     const b = map.getBounds();
@@ -1243,19 +1630,19 @@
     const visible = statesInView();
     const loading = visible.some((st) => pinLoading[st]);
     let exact = 0;
-    let approx = 0;
+    let listOnly = 0;
     for (const st of visible) {
       const p = pinCache[st];
       if (!p) continue;
       exact += p.exact;
-      approx += p.approx;
+      listOnly += p.listOnly || 0;
     }
     if (!visible.length) {
       status.textContent = `${base}. Zoom in or choose a state to load community resource pins.`;
       return;
     }
     const where = stateFilter || visible.filter((st) => pinCache[st]).join(', ');
-    const line = `${exact + approx} resource pins (${exact} at a mapped point, ${approx} near a town centre)`;
+    const line = `${exact} resource pins at mapped locations` + (listOnly ? `, ${listOnly} listed without a pin` : '');
     status.textContent = loading
       ? `${base}. Loading pins… ${line} so far${where ? ' for ' + where : ''}.`
       : `${base}. ${line}${where ? ' for ' + where : ''}.`;
@@ -1264,13 +1651,13 @@
   function showPins() {
     if (!pinLayer) return pinShowChain;
     const states = statesInView().filter((st) => pinCache[st]);
-    const cats = [...pinCatsOn].sort().join('\n');
+    const cats = PIN_CATS.filter((c) => layerOn(c)).sort().join('\n');
     const key = states.join(',') + '|' + cats;
     if (key === pinViewKey) return pinShowChain;
     pinViewKey = key;
     const layers = [];
     for (const st of states) {
-      for (const m of pinCache[st].markers) if (pinCatsOn.has(m.options.cat)) layers.push(m);
+      for (const m of pinCache[st].markers) if (layerOn(m.options.cat)) layers.push(m);
     }
     const t0 = performance.now();
     pinShowChain = pinShowChain.then(() => new Promise((resolve) => {
@@ -1278,7 +1665,7 @@
       pinLayer.clearLayers();
       if (!layers.length) {
         updatePinStatus();
-        paintPinCats();
+        ensureLegend();
         resolve();
         return;
       }
@@ -1287,7 +1674,7 @@
         lastPinAddMs = Math.round(performance.now() - t0);
         setTimeout(() => {
           updatePinStatus();
-          paintPinCats();
+          ensureLegend();
           const el = $('#au-map');
           if (el) el.dataset.pins = '1';
           resolve();
@@ -1332,7 +1719,7 @@
       } finally {
         pinPump = null;
         updatePinStatus();
-        paintPinCats();
+        ensureLegend();
         const still = map && statesInView().some((st) => !pinCache[st]);
         if (still) schedulePins();
       }
@@ -1466,11 +1853,20 @@
     }
   }
 
+  function legendOpenPref() {
+    try {
+      const v = localStorage.getItem(LEGEND_STORE);
+      if (v === 'open') return true;
+      if (v === 'closed') return false;
+    } catch { /* ignore */ }
+    return !matchMedia('(max-width: 800px)').matches;
+  }
+
   function hookMap() {
     let timer = 0;
     const redraw = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => { drawTowns(); drawLabels(); drawEventMarkers(); schedulePins(); }, 60);
+      timer = setTimeout(() => { drawTowns(); drawLabels(); drawEventMarkers(); schedulePins(); showAmenities(); }, 60);
     };
     map.on('moveend', redraw);
     map.on('zoomend', redraw);
@@ -1491,6 +1887,25 @@
       },
     });
     map.addControl(new Home());
+    const LegendCtl = L.Control.extend({
+      options: { position: 'topright' },
+      onAdd() {
+        const wrap = L.DomUtil.create('div', 'map-legend-wrap');
+        wrap.innerHTML = '<button type="button" class="map-legend-toggle" id="legend-toggle" aria-expanded="false" aria-controls="map-legend">Legend</button><div id="map-legend" class="map-legend" role="region" aria-label="Map legend and layer filters" tabindex="-1" hidden></div>';
+        L.DomEvent.disableClickPropagation(wrap);
+        L.DomEvent.disableScrollPropagation(wrap);
+        const btn = wrap.querySelector('#legend-toggle');
+        L.DomEvent.on(btn, 'click', (e) => {
+          L.DomEvent.stop(e);
+          const panel = wrap.querySelector('#map-legend');
+          setLegendOpen(panel.hidden, false);
+        });
+        wireLegend(wrap.querySelector('#map-legend'));
+        return wrap;
+      },
+    });
+    map.addControl(new LegendCtl());
+    setLegendOpen(legendOpenPref(), false);
     const zin = document.querySelector('.leaflet-control-zoom-in');
     const zout = document.querySelector('.leaflet-control-zoom-out');
     if (zin) zin.setAttribute('aria-label', 'Zoom in');
@@ -1526,9 +1941,11 @@
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
     }).addTo(map);
     map.attributionControl.addAttribution('Shire outlines: ABS ASGS 2025, CC BY 4.0');
-    map.attributionControl.addAttribution('Towns and places: OpenStreetMap contributors, ODbL');
+    map.attributionControl.addAttribution('Towns, places and amenities: OpenStreetMap contributors, ODbL');
     map.createPane('casing');
     map.getPane('casing').style.zIndex = 350;
+    map.createPane('amenities');
+    map.getPane('amenities').style.zIndex = 455;
     map.createPane('towns');
     map.getPane('towns').style.zIndex = 450;
     map.createPane('resources');
@@ -1547,23 +1964,21 @@
     highlightLayer = L.layerGroup().addTo(map);
     labelLayer = L.layerGroup().addTo(map);
     if (typeof L.markerClusterGroup === 'function') {
-      pinLayer = L.markerClusterGroup({
-        chunkedLoading: true,
-        chunkInterval: 40,
-        chunkDelay: 12,
-        spiderfyOnMaxZoom: true,
-        showCoverageOnHover: false,
-        zoomToBoundsOnClick: true,
-        disableClusteringAtZoom: 14,
-        removeOutsideVisibleBounds: true,
-        animate: !reduceMotion(),
-        animateAddingMarkers: false,
-        clusterPane: 'resources',
-        maxClusterRadius: (z) => (z < 8 ? 72 : z < 11 ? 52 : 34),
+      pinLayer = L.markerClusterGroup(clusterOptions('resources')).addTo(map);
+      bindClusterActivate(pinLayer);
+      amenityLayer = L.markerClusterGroup({
+        ...clusterOptions('amenities'),
+        iconCreateFunction(cluster) {
+          const n = cluster.getChildCount();
+          const size = n < 10 ? 'small' : n < 100 ? 'medium' : 'large';
+          return L.divIcon({
+            html: '<div><span>' + n + '</span></div>',
+            className: 'marker-cluster marker-cluster-' + size + ' amenity-cluster',
+            iconSize: [30, 30],
+          });
+        },
       }).addTo(map);
-      pinLayer.on('clusterclick', (ev) => {
-        if (ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent);
-      });
+      bindClusterActivate(amenityLayer);
     } else {
       const status = $('#map-status');
       if (status) status.textContent = 'Resource pins did not load. Shires, towns and the place list still work.';
@@ -1581,6 +1996,7 @@
     el.dataset.ready = '1';
     if (selected) focusSelection();
     schedulePins();
+    showAmenities();
     window.communityPlaces = {
       map,
       select: selectPlace,
@@ -1645,20 +2061,6 @@
       renderGroups();
       input.focus();
     });
-    const pinCats = $('#pin-cats');
-    if (pinCats) {
-      paintPinCats();
-      pinCats.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-cat]');
-        if (!btn) return;
-        const cat = btn.dataset.cat;
-        if (pinCatsOn.has(cat)) pinCatsOn.delete(cat);
-        else pinCatsOn.add(cat);
-        pinViewKey = '';
-        paintPinCats();
-        showPins();
-      });
-    }
     $('#place-fallback').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-st]');
       if (!btn) return;
@@ -1678,7 +2080,13 @@
       }
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && selected && !$('#place-panel').hidden) closePanel();
+      if (e.key !== 'Escape') return;
+      const legend = document.getElementById('map-legend');
+      if (legend && !legend.hidden && legend.contains(document.activeElement)) {
+        setLegendOpen(false, true);
+        return;
+      }
+      if (selected && !$('#place-panel').hidden) closePanel();
     });
     document.addEventListener('community-data', (e) => ingestEvents(e.detail));
 
@@ -1693,7 +2101,9 @@
       loadJSON('data/council-phones.json'),
       loadJSON('data/council-websites.json'),
       loadJSON('data/act-contacts.json'),
-    ]).then(([cat, townFile, links, councilFile, dirFile, phoneFile, webFile, actFile]) => {
+      loadJSON('data/resource-geo.json').catch(() => ({ osm: {}, places: {} })),
+      loadJSON('data/amenities/index.json').catch(() => ({ layers: [], tiles: [] })),
+    ]).then(([cat, townFile, links, councilFile, dirFile, phoneFile, webFile, actFile, geoFile, amenityFile]) => {
       catalog = cat;
       towns = (townFile && townFile.towns) || [];
       indexTowns();
@@ -1702,6 +2112,9 @@
       directories = (dirFile && dirFile.directories) || {};
       actContacts = actFile || null;
       if (actFile) servicesCache.ACT = actFile;
+      resourceGeo = geoFile || { osm: {}, places: {} };
+      amenityIndex = amenityFile || { layers: [], tiles: [] };
+      amenityTileSet = new Set(amenityIndex.tiles || []);
       const cov = catalog.coverage || {};
       const line = $('#place-coverage');
       if (line) {
