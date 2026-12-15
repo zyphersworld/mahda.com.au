@@ -998,13 +998,13 @@
           if (z === 8 && span < 0.22) continue;
           const area = box ? (box[2] - box[0]) * (box[3] - box[1]) : 0;
           const on = selected && selected.st === st && selected.lga === row.n;
-          candidates.push({ lat: row.lat, lng: row.lng, text: row.n, kind: 'shire', priority: on ? -1e9 : -area });
+          candidates.push({ lat: row.lat, lng: row.lng, text: row.n, kind: 'shire', st, lga: row.n, priority: on ? -1e9 : -area });
         }
       }
     } else if (selected) {
       const row = lgaRow(selected.st, selected.lga);
       if (row && row.lat != null && bounds.contains([row.lat, row.lng])) {
-        candidates.push({ lat: row.lat, lng: row.lng, text: row.n, kind: 'shire', priority: -1e9 });
+        candidates.push({ lat: row.lat, lng: row.lng, text: row.n, kind: 'shire', st: selected.st, lga: row.n, priority: -1e9 });
       }
     }
     const focus = selected && selected.lga;
@@ -1021,7 +1021,7 @@
       const on = selected && selected.town && selected.st === t.s && selected.lga === t.l && norm(selected.town) === norm(t.n);
       const rank = { city: 0, town: 1, village: 2, suburb: 3, neighbourhood: 4 }[t.k] ?? 5;
       candidates.push({
-        lat: t.a, lng: t.g, text: t.n, kind: 'town', k: t.k,
+        lat: t.a, lng: t.g, text: t.n, kind: 'town', k: t.k, st: t.s, lga: t.l, town: t.n,
         priority: on ? -1e8 : rank * 1e7 - (t.p || 0),
       });
     }
@@ -1032,8 +1032,8 @@
     for (const c of candidates) {
       if (placed >= cap && c.priority > -1e8) break;
       const fs = c.kind === 'shire' ? 13 : (c.k === 'village' || c.k === 'suburb' || c.k === 'neighbourhood' ? 11 : 12);
-      const w = Math.ceil(String(c.text).length * fs * 0.56) + 10;
-      const h = fs + 6;
+      const w = Math.ceil(String(c.text).length * fs * 0.62) + 16;
+      const h = fs + 10;
       const pt = map.latLngToContainerPoint([c.lat, c.lng]);
       if (pt.x < -8 || pt.y < -8 || pt.x > size.x + 8 || pt.y > size.y + 8) continue;
       const box = { x: pt.x - w / 2, y: pt.y - h - 1, w, h };
@@ -1043,13 +1043,55 @@
       }
       if (hit) continue;
       boxes.push(box);
+      const kindWord = c.kind === 'shire' ? 'shire' : (KIND_LABEL[c.k] || 'place');
+      const where = c.kind === 'town' ? ` in ${c.lga}` : '';
+      const aria = `${c.text}, ${kindWord}${where}. Zoom to this place`;
       const icon = L.divIcon({
         className: `map-label ${c.kind}-label${c.k ? ' k-' + c.k : ''}`,
         html: `<span>${esc(c.text)}</span>`,
         iconSize: [w, h],
         iconAnchor: [Math.round(w / 2), h],
       });
-      L.marker([c.lat, c.lng], { icon, interactive: false, keyboard: false, pane: 'labels' }).addTo(labelLayer);
+      const place = { kind: c.kind, st: c.st, lga: c.lga, town: c.town || null };
+      const marker = L.marker([c.lat, c.lng], {
+        icon,
+        interactive: true,
+        keyboard: true,
+        autoPanOnFocus: false,
+        bubblingMouseEvents: false,
+        pane: 'labels',
+        title: aria,
+        alt: aria,
+      });
+      let lastOpen = 0;
+      const openLabel = (ev) => {
+        const now = Date.now();
+        if (now - lastOpen < 400) return;
+        lastOpen = now;
+        if (ev) {
+          L.DomEvent.stop(ev);
+          if (ev.originalEvent) L.DomEvent.stop(ev.originalEvent);
+        }
+        if (place.kind === 'town') selectPlace(place.st, place.lga, place.town, null, { zoomTo: true });
+        else selectPlace(place.st, place.lga, null, null, { zoomTo: true });
+      };
+      marker.on('click', openLabel);
+      marker.on('add', () => {
+        const el = marker.getElement();
+        if (!el || el.dataset.keybound) return;
+        el.dataset.keybound = '1';
+        el.dataset.kind = place.kind;
+        el.dataset.name = c.text;
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', aria);
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          openLabel();
+        });
+      });
+      marker.addTo(labelLayer);
       placed += 1;
     }
   }
@@ -1751,14 +1793,23 @@
     map.fitBounds([[b[1], b[0]], [b[3], b[2]]], { animate: !reduceMotion(), padding: [18, 18] });
   }
 
-  function focusSelection() {
+  function focusSelection(opts) {
     if (!map || !selected) return;
     const layer = lgaLayer[selected.st + '|' + selected.lga];
     const town = selected.town ? findTown(selected.st, selected.lga, selected.town) : null;
-    if (town) {
-      map.setView([town.a, town.g], Math.max(map.getZoom(), 12), { animate: !reduceMotion() });
+    const animate = !reduceMotion();
+    if (opts && opts.zoomTo) {
+      if (town) {
+        if (animate) map.flyTo([town.a, town.g], 14, { duration: 0.6 });
+        else map.setView([town.a, town.g], 14, { animate: false });
+      } else if (layer) {
+        if (animate) map.flyToBounds(layer.getBounds(), { padding: [32, 32], duration: 0.6 });
+        else map.fitBounds(layer.getBounds(), { padding: [32, 32], animate: false });
+      } else fitState(selected.st);
+    } else if (town) {
+      map.setView([town.a, town.g], Math.max(map.getZoom(), 12), { animate });
     } else if (layer) {
-      map.fitBounds(layer.getBounds(), { animate: !reduceMotion(), padding: [28, 28], maxZoom: 12 });
+      map.fitBounds(layer.getBounds(), { animate, padding: [28, 28], maxZoom: 12 });
     } else fitState(selected.st);
     highlightTown(selected.st, selected.lga, selected.town);
     restyle();
@@ -1775,7 +1826,7 @@
     history.replaceState(null, '', location.pathname + search + hash);
   }
 
-  function selectPlace(st, lga, town, district) {
+  function selectPlace(st, lga, town, district, opts) {
     if (!st || !lga) return;
     selected = { st, lga, town: town || null, district: district || null };
     stateFilter = st;
@@ -1783,10 +1834,19 @@
     renderGroups();
     const q = $('#place-q');
     if (q && !q.value) renderGroups();
-    focusSelection();
     drawTowns();
     drawEventMarkers();
     renderPanel(selected, { focus: true });
+    if (opts && opts.zoomTo) {
+      const token = selected;
+      setTimeout(() => {
+        if (!map || selected !== token) return;
+        map.invalidateSize({ pan: false, animate: false });
+        focusSelection(opts);
+      }, 70);
+    } else {
+      focusSelection();
+    }
     writeHash(true);
     const stage = $('#places');
     if (stage && matchMedia('(max-width: 800px)').matches) stage.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -1820,6 +1880,8 @@
     lgaLayer[st + '|' + name] = layer;
     layer.bindTooltip(name, { sticky: true });
     layer.on('click', (ev) => {
+      const target = ev.originalEvent && ev.originalEvent.target;
+      if (target && target.closest && target.closest('.map-label')) return;
       L.DomEvent.stopPropagation(ev);
       selectPlace(st, name, null);
     });
@@ -2066,7 +2128,7 @@
       if (!btn) return;
       const lga = btn.dataset.lga;
       if (!lga) return;
-      selectPlace(btn.dataset.st, lga, btn.dataset.town || null, btn.dataset.district || null);
+      selectPlace(btn.dataset.st, lga, btn.dataset.town || null, btn.dataset.district || null, { zoomTo: true });
     });
     $('#place-panel').addEventListener('click', (e) => {
       if (e.target.closest('#place-close')) { closePanel(); return; }
