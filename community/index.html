@@ -10,8 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261215map">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1.9.4">
+<link rel="stylesheet" href="vendor/leaflet.markercluster/MarkerCluster.css?v=1.5.3">
+<link rel="stylesheet" href="vendor/leaflet.markercluster/MarkerCluster.Default.css?v=1.5.3">
+<link rel="stylesheet" href="style.css?v=20261215pins">
 </head>
 <body>
 <a class="skip" href="#incidents">Skip to incidents</a>
@@ -43,7 +45,7 @@
       <p class="coverage mono" id="place-coverage">Loading place data…</p>
       <details>
         <summary>About this map</summary>
-        <p>Outlines are Australian Bureau of Statistics local government areas, simplified so the page stays light. Town positions and many local contacts come from OpenStreetMap. Council websites come from Wikidata, with the gaps filled from each council’s own site. Victoria and South Australia have hand-checked community lists. Western Australia, Tasmania, the Northern Territory and the ACT have hand-checked service lists stored with this map. Council phone numbers are the main switchboard from those sources, each with a source link. Incidents from the list below are marked when a location matches a shire or town. Sources are named on each place. In an emergency call 000.</p>
+        <p>Outlines are Australian Bureau of Statistics local government areas, simplified so the page stays light, with a light outline so the boundary stays visible on the map. Shire and town names are drawn by this page (dark text, white halo) so they stay readable when the base-map labels do not. Town positions and local places come from OpenStreetMap. Council websites come from Wikidata, with the gaps filled from each council’s own site. Victoria and South Australia have hand-checked community lists. Western Australia, Tasmania, the Northern Territory and the ACT have hand-checked service lists stored with this map. A resource is pinned when the record has a mapped point, or when it names a town already in the towns file. A town-only pin sits near that town centre and the popup says the location is approximate. A statewide line with no town is not given a pin. Pins use the same kind of coloured category icons as Cyber Watch, cluster when zoomed out, and can be hidden with the category buttons. Council phone numbers are the main switchboard from those sources, each with a source link. Incidents from the list below are marked when a location matches a shire or town. Sources are named on each place. In an emergency call 000.</p>
       </details>
     </header>
 
@@ -65,6 +67,11 @@
           <button type="button" data-state="NT" aria-label="Northern Territory">NT</button>
           <button type="button" data-state="ACT" aria-label="Australian Capital Territory">ACT</button>
         </div>
+      </fieldset>
+      <fieldset id="pin-filter">
+        <legend>Community resources</legend>
+        <div class="pin-cats" id="pin-cats" role="group" aria-label="Show or hide resource pins by category"></div>
+        <p class="hint">Each colour is a kind of local resource, as on Cyber Watch. Choose a state or zoom in and the pins load. Click a pin for its phone, website and source. Click the shire itself for the full panel.</p>
       </fieldset>
       <div class="filter-actions">
         <button type="button" class="ghost" id="place-clear">Clear search</button>
@@ -142,13 +149,13 @@
   <div class="cards" id="incidents" aria-busy="true"></div>
 </main>
 
-<footer class="foot mono">A community page by <a href="/">Mahda Greene</a>, not a government service · sources are named on each card and place · shire outlines ABS, CC BY 4.0 · towns and tiles © OpenStreetMap contributors · separate from <a href="/cyber/">Cyber Watch</a> · in an emergency call 000</footer>
+<footer class="foot mono">A community page by <a href="/">Mahda Greene</a>, not a government service · sources are named on each card and place · shire outlines ABS, CC BY 4.0 · towns, places and tiles © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · pin clustering Leaflet.markercluster (MIT) · separate from <a href="/cyber/">Cyber Watch</a> · in an emergency call 000</footer>
 
 <noscript>
   <p class="banner noscript">JavaScript is off, so the incident list cannot load. In an emergency call 000.</p>
 </noscript>
 
-<script src="app.js?v=20261215map" defer></script>
-<script src="map.js?v=20261215map" defer></script>
+<script src="app.js?v=20261215pins" defer></script>
+<script src="map.js?v=20261215pins" defer></script>
 </body>
 </html>
