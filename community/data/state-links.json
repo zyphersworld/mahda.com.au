@@ -1,0 +1,85 @@
+{
+  "source": "Copied from the contacts already written in cyber/app.js (STATES police websites, STATE_COUNCILS, the ACT Access Canberra rows, and communityRows). Not newly researched. Do not add numbers or links here.",
+  "national": [
+    {
+      "n": "Be Connected (eSafety)",
+      "u": "https://beconnected.esafety.gov.au/",
+      "d": "Free lessons on staying safe online, and local places that help in person."
+    },
+    {
+      "n": "Community legal centres",
+      "u": "https://clcs.org.au/legal-help",
+      "d": "Free legal help, including if a scam or breach has cost you money."
+    },
+    {
+      "n": "ReportCyber",
+      "u": "https://www.cyber.gov.au/report-and-recover/report",
+      "d": "Report a scam, hack or cybercrime to the Australian Cyber Security Centre."
+    },
+    {
+      "n": "Scamwatch",
+      "u": "https://www.scamwatch.gov.au/report-a-scam",
+      "d": "Report a scam and see what scams are going around."
+    },
+    {
+      "n": "IDCARE",
+      "tel": "1800 595 160",
+      "d": "Free help if your identity or details were stolen."
+    },
+    {
+      "n": "Police Assistance Line",
+      "tel": "131 444",
+      "d": "Non-urgent police help. In an emergency call 000."
+    },
+    {
+      "n": "Crime Stoppers",
+      "tel": "1800 333 000",
+      "d": "Report information about a crime, without giving your name."
+    },
+    {
+      "n": "Lifeline",
+      "tel": "13 11 14",
+      "d": "If you are upset or worried, someone will listen, any time."
+    }
+  ],
+  "states": {
+    "NSW": {
+      "police": { "n": "New South Wales Police", "u": "https://www.police.nsw.gov.au/" },
+      "councils": { "n": "Office of Local Government – find your council", "u": "https://www.olg.nsw.gov.au/public/find-my-council/" }
+    },
+    "VIC": {
+      "police": { "n": "Victoria Police", "u": "https://www.police.vic.gov.au/" },
+      "councils": { "n": "Know Your Council (Victorian Government)", "u": "https://www.vic.gov.au/know-your-council" },
+      "extra": [
+        { "n": "Find a neighbourhood house", "u": "https://www.nhvic.org.au/find-a-neighbourhood-house", "d": "Many run free computer and phone help sessions." }
+      ]
+    },
+    "QLD": {
+      "police": { "n": "Queensland Police", "u": "https://www.police.qld.gov.au/" },
+      "councils": { "n": "Your local council (Queensland Government)", "u": "https://www.qld.gov.au/about/contact-government/contacts/your-local-council" }
+    },
+    "SA": {
+      "police": { "n": "South Australia Police", "u": "https://www.police.sa.gov.au/" },
+      "councils": { "n": "Find your council (SA Local Government)", "u": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council" }
+    },
+    "WA": {
+      "police": { "n": "Western Australia Police", "u": "https://www.police.wa.gov.au/" },
+      "councils": { "n": "My council (WA Government)", "u": "https://www.wa.gov.au/organisation/local-government/my-council" }
+    },
+    "TAS": {
+      "police": { "n": "Tasmania Police", "u": "https://www.police.tas.gov.au/" },
+      "councils": { "n": "Find your local council (Tasmanian Government)", "u": "https://www.dpac.tas.gov.au/divisions/local_government/council_directory" }
+    },
+    "NT": {
+      "police": { "n": "Northern Territory Police, Fire and Emergency Services", "u": "https://pfes.nt.gov.au/" },
+      "councils": { "n": "NT councils (Local Government Association of the NT)", "u": "https://lgant.asn.au/about/membership/" }
+    },
+    "ACT": {
+      "police": { "n": "ACT Policing", "u": "https://www.police.act.gov.au/" },
+      "local": [
+        { "n": "Access Canberra", "u": "https://www.accesscanberra.act.gov.au/", "d": "The ACT Government runs local services in every district." },
+        { "n": "Access Canberra", "tel": "13 22 81", "d": "Rates, bins, roads and local services." }
+      ]
+    }
+  }
+}
