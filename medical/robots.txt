@@ -1,3 +1,0 @@
-# This folder contains personal health information.
-User-agent: *
-Disallow: /medical/
