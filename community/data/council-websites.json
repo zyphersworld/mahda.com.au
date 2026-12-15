@@ -1,0 +1,69 @@
+{
+ "description": "Websites for the 8 council/governing-body areas that have no website in cyber/data/councils.json. Patch keyed by state and the name as shown on the map. u = official site (fetched 15 Dec 2026). ph included because it was on the same official page; see council-phones.json for the rest.",
+ "by": "CRR",
+ "gathered": "2026-12-15",
+ "councils": {
+  "NSW": {
+   "Central Coast": {
+    "u": "https://www.centralcoast.nsw.gov.au/",
+    "body_type": "Local council (Central Coast Council)",
+    "ph": "02 4306 7900",
+    "src": "https://www.centralcoast.nsw.gov.au/"
+   }
+  },
+  "QLD": {
+   "Douglas": {
+    "u": "https://www.douglas.qld.gov.au/",
+    "body_type": "Local council (Douglas Shire Council)",
+    "ph": "(07) 4099 9444",
+    "src": "https://www.douglas.qld.gov.au/",
+    "note": "Homepage also lists 1800 026 318 as an alternate number."
+   }
+  },
+  "SA": {
+   "Berri Barmera": {
+    "u": "https://www.berribarmera.sa.gov.au/",
+    "body_type": "Local council (Berri Barmera Council)",
+    "ph": "08 8582 1922",
+    "src": "https://www.berribarmera.sa.gov.au/"
+   },
+   "Coorong": {
+    "u": "https://www.coorong.sa.gov.au/",
+    "body_type": "Local council (Coorong District Council)",
+    "ph": "1300 785 277",
+    "src": "https://www.coorong.sa.gov.au/"
+   },
+   "Anangu Pitjantjatjara Yankunytjatjara": {
+    "u": "https://anangu.com.au/",
+    "body_type": "Aboriginal land-rights body (established under the Anangu Pitjantjatjara Yankunytjatjara Land Rights Act 1981), not a council under the Local Government Act",
+    "ph": null,
+    "src": "https://www.agd.sa.gov.au/aboriginal-affairs-and-reconciliation/aboriginal-heritage/recognised-aboriginal-representative-bodies/rarb-contact-information",
+    "note": "SA Attorney-General's Department lists www.anangu.com.au for APY. Phone is left null because the organisation's own homepage shows three numbers ((08) 8954 6811, (08) 8954 6810, and (08) 8954 8111 next to officemanager@) without saying which is general enquiries; AGD lists a different number again, (08) 8956 2868 (heritage chairperson contact)."
+   },
+   "Maralinga Tjarutja": {
+    "u": "https://maralingatjarutja.com.au/",
+    "body_type": "Aboriginal land-rights body (Maralinga Tjarutja Inc., under the Maralinga Tjarutja Land Rights Act 1984), not a council under the Local Government Act",
+    "ph": "(08) 8625 2946",
+    "src": "https://maralingatjarutja.com.au/contact/",
+    "src_website": "https://maralingatjarutja.com.au/",
+    "note": "AGD page lists www.maralingatjarutja.com (no .au) with the same phone (08) 8625 2946."
+   }
+  },
+  "NT": {
+   "Darwin Waterfront Precinct": {
+    "u": "https://www.waterfront.nt.gov.au/",
+    "body_type": "Darwin Waterfront Corporation, an NT statutory authority that manages the precinct; separate from City of Darwin",
+    "ph": "(08) 8999 5155",
+    "ph_as_published": "+61 8 8999 5155",
+    "src": "https://www.waterfront.nt.gov.au/contact"
+   },
+   "Groote Archipelago": {
+    "u": "https://groote.nt.gov.au/",
+    "body_type": "Local government (Groote Archipelago Regional Council), an LGANT member",
+    "ph": "(08) 8987 7704",
+    "src": "https://groote.nt.gov.au/contact-us",
+    "note": "Number listed for the Angurugu office."
+   }
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # Community places map data
 
-The community page map does not invent places or contacts. Boundaries and the town index in this folder are derived from files the site already ships. Phones, emails and links are read at page load from those source files and are not copied into a second contact list.
+The community page map does not invent places or contacts. Boundaries and the town index in this folder are derived from files the site already ships. OpenStreetMap phones, emails and links are read at page load from those source files and are not copied into a second contact list. Council switchboard numbers, the eight council websites missing from `cyber/data/councils.json`, and the Western Australia, Tasmania, Northern Territory and ACT hand-checked lists live in this folder. The page merges them at load. `cyber/data/councils.json` is left unchanged because a GitHub Actions workflow regenerates it.
 
 Regenerate the derived files from the repository root:
 
@@ -8,7 +8,7 @@ Regenerate the derived files from the repository root:
 node community/scripts/build-map-data.mjs
 ```
 
-The script does not use the network. It reads `cyber/data/` and writes `catalog.json`, `towns.json` and `geo/*.geojson`.
+The script does not use the network. It reads `cyber/data/` and the hand-checked files in this folder, and writes `catalog.json`, `towns.json` and `geo/*.geojson`. Coverage counts include the council phones and websites and the WA, TAS, NT and ACT lists. The script does not write phone numbers back into `cyber/data/`.
 
 ## What already existed
 
@@ -37,6 +37,10 @@ The LGA files are not latitude/longitude. They use the same local projection as 
 | `catalog.json` | Council names, interior points and bounding boxes, plus the filename of a hand-checked list when one exists. |
 | `towns.json` | Town and suburb names and WGS84 positions converted from `cyber/data/towns/`. Population is copied when the source file has it. Phones and websites are not copied. |
 | `state-links.json` | State and national contacts copied from `cyber/app.js`. See that file's `source` field. |
+| `council-phones.json` | Main switchboard for each council already in `cyber/data/councils.json`. Keyed by state and council name. Each entry has `ph` and `src`. Launceston (TAS) is absent on purpose. |
+| `council-websites.json` | The eight areas that have no website in `cyber/data/councils.json`, with `u`, `body_type`, `ph` and `src`. |
+| `services-wa.json`, `services-tas.json`, `services-nt.json` | Hand-checked services in the same fields as `cyber/data/community/` (`n`, `cat`, `town`, `u`, `ph`, `what`, `src`), plus optional `lga`. |
+| `act-contacts.json` | Territory-wide ACT contacts in that same shape, plus `districts` for the nine ACT districts. |
 
 Approximate sizes after generation: NSW outlines 514 KB, Queensland 336 KB, Western Australia 308 KB, Victoria 232 KB, Tasmania 136 KB, South Australia 110 KB, Northern Territory 70 KB, ACT 1 KB, town index 440 KB, catalog 55 KB.
 
@@ -45,9 +49,10 @@ Approximate sizes after generation: NSW outlines 514 KB, Queensland 336 KB, West
 - **Council outlines:** Australian Bureau of Statistics, ASGS Edition 3 (2025) Local Government Areas, CC BY 4.0, via `cyber/data/lga/`. The Cyber Watch build script fetched them from the ABS ArcGIS service. This map attributes that source on the map.
 - **ACT outline:** the existing state drawing in `cyber/data/map.json`, same projection and ABS-based map.
 - **Towns and local place contacts:** OpenStreetMap contributors (ODbL) and Wikidata (CC0), via `cyber/data/towns/`. Each place on the panel links to its OpenStreetMap object.
-- **Council websites:** Wikidata official website (P856), via `cyber/data/councils.json`. Phone (P1329) is in the schema but no council phone is present in the current file.
+- **Council websites:** Wikidata official website (P856), via `cyber/data/councils.json`. The eight gaps are filled from `council-websites.json`, each with its own `src`. Anangu Pitjantjatjara Yankunytjatjara and Maralinga Tjarutja are labelled Land council. Darwin Waterfront Precinct is labelled Managing authority.
+- **Council phones:** `council-phones.json` for councils already in `councils.json`, and `council-websites.json` for the eight areas that file does not list. The page shows `ph` as a `tel:` link with the entry’s `src`. West Daly (NT) is the exception: the printed number is shown as text, with the note “check number”, and it is not a `tel:` link. APY’s phone is null, so none is shown. Launceston (TAS) has no number in the source file.
 - **Council community directory links:** `cyber/data/directories.json`, taken from council websites.
-- **Hand-checked lists:** `cyber/data/community/<STATE>/<council>.json`. Each entry keeps the `src` URL stored on it.
+- **Hand-checked lists:** `cyber/data/community/<STATE>/<council>.json` for Victoria and South Australia. Western Australia, Tasmania and the Northern Territory use `services-wa.json`, `services-tas.json` and `services-nt.json`. The ACT uses `act-contacts.json`. Each entry keeps the `src` URL stored on it. The category order on the page includes Government services, before Council services.
 - **Groups copied from council sites:** `cyber/data/listings/` (six Victorian councils in the current file).
 - **Postcodes:** ABS ASGS Edition 3 (2021) Postal Area to LGA correspondence, CC BY 4.0, via `cyber/data/postcodes.json`.
 - **Incidents:** `community/events.json`. A marker is drawn only when a location string matches a council or town already in the data.
@@ -56,30 +61,47 @@ Approximate sizes after generation: NSW outlines 514 KB, Queensland 336 KB, West
 
 ## Coverage (generated with the files on this branch)
 
-| | Boundaries | Towns | OSM places | Council websites | Directory links | Hand-checked list | Listing file | Any local contact or directory |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| NSW | 128 | 1,631 | 2,557 | 127 | 50 | 0 | 0 | 125 |
-| VIC | 79 | 951 | 1,943 | 79 | 38 | 79 | 6 | 79 |
-| QLD | 78 | 786 | 1,678 | 77 | 30 | 0 | 0 | 73 |
-| SA | 70 | 618 | 511 | 66 | 3 | 67 | 0 | 68 |
-| WA | 137 | 617 | 778 | 137 | 70 | 0 | 0 | 108 |
-| TAS | 29 | 212 | 246 | 29 | 5 | 0 | 0 | 23 |
-| NT | 19 | 178 | 127 | 17 | 3 | 0 | 0 | 14 |
-| ACT | 1 territory | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **541** | **4,993** | **7,840** | **532** | **199** | **146** | **6** | **490** |
+| | Boundaries | Towns | OSM places | Council websites | Council phones | Directory links | Hand-checked list | Listing file | Any local contact or directory |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| NSW | 128 | 1,631 | 2,557 | 128 | 128 | 50 | 0 | 0 | 125 |
+| VIC | 79 | 951 | 1,943 | 79 | 79 | 38 | 79 | 6 | 79 |
+| QLD | 78 | 786 | 1,678 | 78 | 78 | 30 | 0 | 0 | 73 |
+| SA | 70 | 618 | 511 | 70 | 69 | 3 | 67 | 0 | 68 |
+| WA | 137 | 617 | 778 | 137 | 137 | 70 | 137 | 0 | 137 |
+| TAS | 29 | 212 | 246 | 29 | 28 | 5 | 29 | 0 | 29 |
+| NT | 19 | 178 | 127 | 19 | 19 | 3 | 19 | 0 | 19 |
+| ACT | 1 territory | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
+| **Total** | **541** | **4,993** | **7,840** | **540** | **538** | **199** | **332** | **6** | **531** |
 
-Towns by kind: 65 cities, 977 towns, 1,878 villages, 2,072 suburbs, 1 neighbourhood. Of the 7,840 OpenStreetMap places, 995 have a phone, 1,704 a website and 235 an email. The 146 hand-checked files hold 3,350 entries; 3,063 of those have a phone and all 3,350 have a URL. The six listing councils (Moyne, Glenelg, Corangamite, Colac Otway, Southern Grampians, Warrnambool) hold 453 organisation entries, 3 with a phone on the copied record (other phones stay on the council page, which is how that dataset is built). Postcode lookup covers 2,625 postcodes.
+Towns by kind: 65 cities, 977 towns, 1,878 villages, 2,072 suburbs, 1 neighbourhood. Of the 7,840 OpenStreetMap places, 995 have a phone, 1,704 a website and 235 an email. The 146 Victorian and South Australian hand-checked files hold 3,350 entries; 3,063 of those have a phone and all 3,350 have a URL. Added hand-checked entries: Western Australia 266 (130 councils have a place-specific entry; 17 services have no town and are shown for every council; 16 libraries have a town but no council), Tasmania 48 (25 councils with a place-specific entry; 19 statewide; 1 centre with a town and no council), Northern Territory 28 (5 councils with a place-specific entry; 13 statewide; 2 with a town and no council), ACT 22 territory-wide entries. Entries with a town and no `lga` are not assigned to a shire. They stay in a collapsed “not matched to a shire” note on panels in that state. The six listing councils (Moyne, Glenelg, Corangamite, Colac Otway, Southern Grampians, Warrnambool) hold 453 organisation entries, 3 with a phone on the copied record (other phones stay on the council page, which is how that dataset is built). Postcode lookup covers 2,625 postcodes.
+
+Hand-checked list counts for WA, TAS and NT are every council, because the statewide services are shown on each of those panels. The ACT count is the territory list. Six districts have a community council or a library assigned to them: Belconnen, Canberra Central, Gungahlin, Tuggeranong, Weston Creek and Woden Valley. Molonglo Valley, Jerrabomberra and Majura have no district entry; their panels say no local contacts are listed yet and still show the territory-wide contacts. North Canberra Hospital is stored with two official numbers and both are shown.
 
 `lgas.json` lists 544 council and district names. Nine of those are ACT districts with no polygon. Three South Australian outlines (Anangu Pitjantjatjara Yankunytjatjara, Maralinga Tjarutja, Coorong) and two Northern Territory outlines (Darwin Waterfront Precinct, Groote Archipelago) are in the boundary file but not in `lgas.json`; they are still drawn.
 
 ## Known gaps
 
-- **ACT.** No local government area polygons and no `cyber/data/towns/ACT.json`. The map draws the territory and lists the nine districts from `lgas.json` (Belconnen, Canberra Central, Gungahlin, Molonglo Valley, Tuggeranong, Weston Creek, Woden Valley, Jerrabomberra, Majura) without boundaries. Local services shown for the territory are the Access Canberra link and phone already recorded in `cyber/app.js`.
-- **No council switchboard numbers** in `cyber/data/councils.json` (0 of 532). The panel does not fill that in. Phones appear only when a hand-checked entry, a listing or an OpenStreetMap place already has one.
-- **No website in `councils.json`** for Central Coast (NSW), Douglas (QLD), Berri Barmera, Anangu Pitjantjatjara Yankunytjatjara, Coorong, Maralinga Tjarutja (SA), Darwin Waterfront Precinct and Groote Archipelago (NT). Berri Barmera still has a hand-checked South Australian list.
-- **Hand-checked lists** cover Victoria and South Australia only. Other states rely on OpenStreetMap places and council directory links, which are uneven (Western Australia 108 of 137 councils, Tasmania 23 of 29, Northern Territory 14 of 19).
+- **ACT.** No local government area polygons and no `cyber/data/towns/ACT.json`. The map draws the territory and lists the nine districts from `lgas.json` (Belconnen, Canberra Central, Gungahlin, Molonglo Valley, Tuggeranong, Weston Creek, Woden Valley, Jerrabomberra, Majura) without boundaries. Territory-wide contacts and district details are in `act-contacts.json`. Access Canberra remains the local-services link already recorded in `cyber/app.js`. Library-to-district assignments in that file are by address and are marked indicative, because this repo has no ACT district boundaries.
+- **Council switchboard numbers** are in `council-phones.json` (531 of the 532 councils in `councils.json`) and on seven of the eight areas added in `council-websites.json`. Not shown: Launceston (TAS), which is absent from the phone file, and Anangu Pitjantjatjara Yankunytjatjara, whose phone is null. West Daly (NT) is shown as text with “check number”, not as a `tel:` link. `cyber/data/councils.json` still has no phone field; the page merges the number at load.
+- **Websites** now cover all 540 non-ACT areas. The eight that are still missing inside `councils.json` are supplied by `council-websites.json`.
+- **Hand-checked lists** now cover Victoria, South Australia, Western Australia, Tasmania, the Northern Territory and the ACT. New South Wales and Queensland still rely on OpenStreetMap places and council directory links.
 - **Council listing scrapes** cover six Victorian councils only.
 - **Street maps** under `cyber/data/streets/` are a separate, heavy dataset for a few Victorian councils and are not drawn on this map.
 - **Unincorporated areas** were dropped when the outlines were built, and external territories are not in the state list.
 - **Incidents** whose locations are only a state, a weather district or a road that is not itself a town (for example Darraweit Guim, which is not in the towns file, Bodallin, and the ACT suburb Hume) are not given a made-up point. Darraweit Guim still opens with Macedon Ranges, because that shire is named on the event. Statewide events stay on the incident list only.
 - OpenStreetMap details can be out of date. The panel links each of those places back to the map object so it can be checked.
+
+## Known issues to review
+
+`cyber/data/councils.json` has eight website URLs whose host differs from the host on the state council directory. They were matched by council name. The URLs below are unchanged.
+
+| State | Council | URL in councils.json | Host on the state directory |
+| --- | --- | --- | --- |
+| VIC | Gannawarra | https://www.gannawarra.vic.gov.au | gsc.vic.gov.au |
+| VIC | Greater Geelong | https://www.geelongcity.vic.gov.au/ | geelongaustralia.com.au |
+| NSW | Armidale Regional | https://www.armidaleregional.nsw.gov.au/ | armidale.nsw.gov.au |
+| NSW | Gwydir | https://www.gwydir.nsw.gov.au/Home | gwydirshire.com |
+| QLD | Barcaldine | https://www.barcaldine.qld.gov.au/ | barcaldinerc.qld.gov.au |
+| SA | Flinders Ranges | https://www.flindersrangescouncil.sa.gov.au/ | frc.sa.gov.au |
+| SA | Loxton Waikerie | https://www.loxtonwaikerie.sa.gov.au/ | lwdc.sa.gov.au |
+| WA | Nungarin | https://www.nungarin.wa.gov.au/ | nungarin.com.au |
