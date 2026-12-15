@@ -172,7 +172,8 @@
       return `<li><abbr title="${esc(name)}">${esc(code)}</abbr></li>`;
     }).join('') + (e.national ? '<li>National</li>' : '');
 
-    return `<article class="card sev-${esc(sev)}${resolved ? ' is-resolved' : ''}">
+    const idAttr = e.id ? ` id="${esc(e.id)}"` : '';
+    return `<article class="card sev-${esc(sev)}${resolved ? ' is-resolved' : ''}"${idAttr}>
       <div class="card-kicker">
         <span class="badge type-${esc(type)}">${esc(TYPE_LABEL[type] || type)}</span>
         ${e.subcategory ? `<span class="subcat">${esc(e.subcategory)}</span>` : ''}
@@ -279,6 +280,8 @@
       const data = await res.json();
       if (!data || !Array.isArray(data.events)) throw new Error('events.json has no events list');
       DATA = data;
+      window.__COMMUNITY_DATA = data;
+      document.dispatchEvent(new CustomEvent('community-data', { detail: data }));
       $('#error').hidden = true;
       $('#incidents').setAttribute('aria-busy', 'false');
       renderMeta(data, eventsOf(data));
