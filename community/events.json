@@ -1,0 +1,1810 @@
+{
+  "schema_version": "crr-1.1",
+  "dataset": "Community Resources - community-impact incidents (CRR)",
+  "tag": "CRR",
+  "separate_from": "Cyber Watch tracker (no cyber events included)",
+  "publication_status": "DRAFT - not for publication until Christopher GO",
+  "generated_at": "2026-12-15T16:53:26+11:00",
+  "timezone": "Australia/Melbourne",
+  "coverage_window": {
+    "type": "rolling",
+    "days": 7,
+    "from": "2026-12-08",
+    "to": "2026-12-15",
+    "inclusion_rule": "Keep an event if its date falls in the window OR it is still active/monitoring now. Drop events that both started and resolved before the window start. Resolved events inside the window are kept and labelled status 'resolved'. Housing waiting-list snapshots are kept even if older and flagged with data_as_of."
+  },
+  "total_events": 41,
+  "counts_by_state": {
+    "VIC": 6,
+    "NSW": 9,
+    "QLD": 6,
+    "SA": 4,
+    "WA": 6,
+    "TAS": 6,
+    "ACT": 3,
+    "NT": 5
+  },
+  "counts_by_state_note": "Each event is counted once for every state in its states array. The multi-state south-east heatwave is counted in five states, so these counts sum to more than total_events.",
+  "counts_by_category": {
+    "power": 2,
+    "fire": 17,
+    "flood": 3,
+    "service": 5,
+    "housing": 11,
+    "heat": 3,
+    "other": 0
+  },
+  "counts_by_status": {
+    "active": 26,
+    "monitoring": 9,
+    "resolved": 6
+  },
+  "dropped_in_v2": [
+    {
+      "id_v1": "CRR-2026-12-0019",
+      "title": "Eyre Peninsula electricity supply emergency after storm destroys transmission towers",
+      "states": [
+        "SA"
+      ],
+      "date": "2026-11-19",
+      "end_date": "2026-12-07",
+      "reason": "started and resolved before 8 Dec 2026"
+    },
+    {
+      "id_v1": "CRR-2026-12-0036",
+      "title": "Bushfire on Simpsons Hill, Chisholm - under control",
+      "states": [
+        "ACT"
+      ],
+      "date": "2026-12-06",
+      "end_date": null,
+      "reason": "started and resolved before 8 Dec 2026"
+    },
+    {
+      "id_v1": "CRR-2026-12-0037",
+      "title": "Structure fire at Industry House, Akuna Street, City",
+      "states": [
+        "ACT"
+      ],
+      "date": "2026-11-24",
+      "end_date": null,
+      "reason": "started and resolved before 8 Dec 2026"
+    }
+  ],
+  "previous_version": "archive/events-2026-12-15-v1.json",
+  "events": [
+    {
+      "id": "CRR-2026-12-0001",
+      "title": "Grassfire at Bolinda-Darraweit Rd, Darraweit Guim (Advice)",
+      "type": "fire",
+      "date": "2026-12-15T16:00:35+11:00",
+      "states": [
+        "VIC"
+      ],
+      "national": false,
+      "summary": "The CFA issued an Advice message for Darraweit Guim for a grassfire at Bolinda Darraweit Rd that was not yet under control. The message said there was currently no threat to the community but people should stay informed and monitor conditions.",
+      "sources": [
+        {
+          "name": "VicEmergency public feed (CFA Advice, source id 44019)",
+          "url": "https://emergency.vic.gov.au/public/osom-geojson.json",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "VicEmergency warnings & incidents",
+          "url": "https://emergency.vic.gov.au/"
+        }
+      ],
+      "subcategory": "grassfire",
+      "locations": [
+        "Darraweit Guim",
+        "Macedon Ranges Shire"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "official_warning_level": "Advice",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0001",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0002",
+      "title": "Grassfire at Brim West Rd, Brim - threat reduced after Watch and Act",
+      "type": "fire",
+      "date": "2026-12-15T12:18:00+11:00",
+      "states": [
+        "VIC"
+      ],
+      "national": false,
+      "summary": "A Watch and Act was issued for a grassfire at Brim West Rd, Brim at 12:18pm on 15 December. At 1:07pm it was replaced by an Advice - Threat is Reduced message, stating firefighters had stopped the spread and people in Brim could resume normal activities.",
+      "sources": [
+        {
+          "name": "VicEmergency public feed (CFA Advice, source id 44018)",
+          "url": "https://emergency.vic.gov.au/public/osom-geojson.json",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "VicEmergency warnings & incidents",
+          "url": "https://emergency.vic.gov.au/"
+        }
+      ],
+      "subcategory": "grassfire",
+      "locations": [
+        "Brim",
+        "Yarriambiack Shire"
+      ],
+      "status": "resolved",
+      "severity": "advisory",
+      "official_warning_level": "Advice - Threat is Reduced (downgraded from Watch and Act)",
+      "end_date": "2026-12-15T13:07:55+11:00",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0002",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0003",
+      "title": "Operation Shield: patrols targeting deliberately lit fires in Moorabool, Hepburn and Golden Plains",
+      "type": "fire",
+      "date": "2026-12-07",
+      "states": [
+        "VIC"
+      ],
+      "national": false,
+      "summary": "Victoria Police launched Operation Shield on 7 December, a zero-tolerance operation with the CFA and other agencies increasing patrols in the Moorabool, Hepburn and Golden Plains shires over deliberately lit and unlawful fires. The shires are in a fire danger period until May 2027.",
+      "sources": [
+        {
+          "name": "ABC News - After deliberately lit fires in Victoria, police are cracking down with patrols (14 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-14/fire-danger-period-crackdown-on-offenders-victoria/107495752",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "VicEmergency warnings & incidents",
+          "url": "https://emergency.vic.gov.au/"
+        }
+      ],
+      "subcategory": "fire prevention / fire danger period",
+      "locations": [
+        "Moorabool Shire",
+        "Hepburn Shire",
+        "Golden Plains Shire",
+        "Grampians region"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "verification": "single-source",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0003",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0004",
+      "title": "High Court finds Victorian government breached duty to consult public housing tower residents on demolition plan",
+      "type": "housing",
+      "date": "2026-12-10",
+      "states": [
+        "VIC"
+      ],
+      "national": false,
+      "summary": "On 10 December the High Court found Homes Victoria breached its statutory duty to consult tenants when the plan to demolish and redevelop Melbourne's 44 high-rise public housing towers was announced. The court also found the decision was not invalid, so there is no legal hurdle to the program proceeding; the new state government has said it will review the program.",
+      "sources": [
+        {
+          "name": "ABC News - High Court finds Melbourne tower demolition plan breached duty to residents (10 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-10/high-court-rules-on-melbourne-public-housing-tower-lawsuit/107484632",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Homes Victoria",
+          "url": "https://www.homes.vic.gov.au/"
+        },
+        {
+          "name": "Victoria Legal Aid",
+          "url": "https://www.legalaid.vic.gov.au/"
+        }
+      ],
+      "subcategory": "public housing redevelopment / relocation",
+      "locations": [
+        "Flemington",
+        "North Melbourne",
+        "Richmond",
+        "Melbourne inner-city public housing towers (44 towers)"
+      ],
+      "status": "monitoring",
+      "severity": "info",
+      "verification": "single-source",
+      "id_v1": "CRR-2026-12-0004",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0005",
+      "title": "Victorian Housing Register: 57,604 new applications waiting for social housing (as at 30 Sep 2026)",
+      "type": "housing",
+      "date": "2026-09-30",
+      "states": [
+        "VIC"
+      ],
+      "national": false,
+      "summary": "Homes Victoria's published Victorian Housing Register data shows 57,604 new applications as at September 2026, of which 32,947 were priority access applications. The snapshot predates the 7-day window but is the latest official figure; it is included because waiting-list issues are in scope for housing. [Waiting-list snapshot - data as of 2026-09-30.]",
+      "sources": [
+        {
+          "name": "Homes Victoria - Applications on the Victorian Housing Register (VHR)",
+          "url": "https://www.homes.vic.gov.au/applications-victorian-housing-register-vhr",
+          "type": "government",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Victorian Housing Register data",
+          "url": "https://www.homes.vic.gov.au/applications-victorian-housing-register-vhr"
+        }
+      ],
+      "subcategory": "waiting list",
+      "locations": [
+        "Victoria (statewide)"
+      ],
+      "status": "active",
+      "severity": "info",
+      "impact": "57,604 new applications (32,947 priority access) as at Sep 2026; transfer applications listed separately",
+      "verification": "official",
+      "waiting_list_snapshot": true,
+      "data_as_of": "2026-09-30",
+      "outside_window_snapshot": true,
+      "id_v1": "CRR-2026-12-0005",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0006",
+      "title": "Little River Rd fire, Little River (Snowy Valleys) - Emergency Warning",
+      "type": "fire",
+      "date": "2026-12-15",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "summary": "The NSW RFS issued an Emergency Warning for the Little River Road and Little River Lodge area, saying it was too late to leave and people should seek shelter. The fire was burning quickly northwards, had jumped the Goobarragandra River and was throwing embers ahead of the front; the RFS listed it as not yet controlled.",
+      "sources": [
+        {
+          "name": "NSW RFS Major Fire Update - Little River Rd Fire (posted 15/12/2026 16:15)",
+          "url": "https://www.rfs.nsw.gov.au/fire-information/major-fire-updates/mfu?id=20025",
+          "type": "official",
+          "accessed": "2026-12-15"
+        },
+        {
+          "name": "NSW RFS major incidents feed",
+          "url": "https://www.rfs.nsw.gov.au/feeds/majorIncidents.json",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "NSW RFS Fires Near Me",
+          "url": "https://www.rfs.nsw.gov.au/fire-information/fires-near-me"
+        }
+      ],
+      "subcategory": "grass/bush fire",
+      "locations": [
+        "Little River",
+        "Little River Road",
+        "Little River Lodge",
+        "Snowy Valleys LGA"
+      ],
+      "status": "active",
+      "severity": "emergency",
+      "official_warning_level": "Emergency Warning",
+      "impact": "RFS incidents feed listed the fire at 209 ha (updated 15 Dec 2026 16:30), up from 33 ha earlier in the day",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0006",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0007",
+      "title": "Goan Creek Rd fire, Ballimore (Dubbo Regional) - Watch and Act",
+      "type": "fire",
+      "date": "2026-12-15",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "summary": "The NSW RFS issued a Watch and Act for the Goan Creek Rd fire at Ballimore, asking people in the Elong Elong area and north of the Golden Highway and south of Freemans Road to prepare now. The fire was burning south-east towards isolated rural properties and was being controlled.",
+      "sources": [
+        {
+          "name": "NSW RFS Major Fire Update - Goan Creek Rd Fire (posted 15/12/2026 16:20)",
+          "url": "https://www.rfs.nsw.gov.au/fire-information/major-fire-updates/mfu?id=20024",
+          "type": "official",
+          "accessed": "2026-12-15"
+        },
+        {
+          "name": "NSW RFS major incidents feed",
+          "url": "https://www.rfs.nsw.gov.au/feeds/majorIncidents.json",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "NSW RFS Fires Near Me",
+          "url": "https://www.rfs.nsw.gov.au/fire-information/fires-near-me"
+        }
+      ],
+      "subcategory": "bushfire",
+      "locations": [
+        "Ballimore",
+        "Elong Elong",
+        "Dubbo Regional LGA"
+      ],
+      "status": "active",
+      "severity": "watch",
+      "official_warning_level": "Watch and Act",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0007",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0008",
+      "title": "Wedderburn Rd fire, St Helens Park (Campbelltown) - Advice, more than 916 ha",
+      "type": "fire",
+      "date": "2026-12-15T08:30:00+11:00",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "summary": "An RFS Advice for the Wedderburn Rd fire east of St Helens Park said the fire was more than 916 hectares and being controlled, with crews patrolling and strengthening containment lines. Wedderburn Road was closed between Rangers Road and Minerva Road except to local residents and emergency services.",
+      "sources": [
+        {
+          "name": "NSW RFS Major Fire Update - Wedderburn Rd Fire (posted 15/12/2026 08:30)",
+          "url": "https://www.rfs.nsw.gov.au/fire-information/major-fire-updates/mfu?id=20017",
+          "type": "official",
+          "accessed": "2026-12-15"
+        },
+        {
+          "name": "NSW RFS major incidents feed",
+          "url": "https://www.rfs.nsw.gov.au/feeds/majorIncidents.json",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "NSW RFS Fires Near Me",
+          "url": "https://www.rfs.nsw.gov.au/fire-information/fires-near-me"
+        }
+      ],
+      "subcategory": "bushfire",
+      "locations": [
+        "St Helens Park",
+        "Wedderburn",
+        "Airds",
+        "Campbelltown LGA"
+      ],
+      "status": "monitoring",
+      "severity": "advisory",
+      "official_warning_level": "Advice",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0008",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0009",
+      "title": "Fire Weather Warning - Southern Slopes, Extreme fire danger (Total Fire Ban day)",
+      "type": "fire",
+      "date": "2026-12-15",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "summary": "The Bureau of Meteorology issued a Fire Weather Warning for the Southern Slopes fire weather district for Tuesday 15 December, forecasting Extreme Fire Danger from warm, dry and windy conditions, and relayed NSW RFS advice to action bushfire survival plans.",
+      "sources": [
+        {
+          "name": "Bureau of Meteorology - Fire Weather Warning, Southern Slopes (issued 4:35am 15 Dec 2026)",
+          "url": "https://www.bom.gov.au/warning/fire-weather-warning/IDN22000",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "NSW RFS Fires Near Me",
+          "url": "https://www.rfs.nsw.gov.au/fire-information/fires-near-me"
+        },
+        {
+          "name": "Bureau of Meteorology warnings",
+          "url": "https://www.bom.gov.au/australia/warnings/"
+        }
+      ],
+      "subcategory": "fire weather / total fire ban",
+      "locations": [
+        "Southern Slopes fire weather district"
+      ],
+      "status": "active",
+      "severity": "warning",
+      "official_warning_level": "Fire Weather Warning - Extreme Fire Danger",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0009",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0010",
+      "title": "Storm leaves hundreds of properties without power around Orange",
+      "type": "power",
+      "date": "2026-12-15",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "summary": "A storm across Orange and district on the afternoon of 15 December brought down trees and cut power, with almost 800 properties initially reported without power. Essential Energy's outage map showed more than 700 customers still affected by unplanned outages, with Lidster and Borenore among the hardest hit, and restorations in progress.",
+      "sources": [
+        {
+          "name": "Central Western Daily - Tree struck by lightning, hundreds remain without power after monster storm in Orange region (15 Dec 2026)",
+          "url": "https://www.centralwesterndaily.com.au/story/9409587/storm-leaves-almost-800-properties-without-power-around-orange/",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "NSW SES",
+          "url": "https://www.ses.nsw.gov.au/"
+        },
+        {
+          "name": "Essential Energy outages & faults",
+          "url": "https://www.essentialenergy.com.au/outages-and-faults"
+        }
+      ],
+      "subcategory": "storm-related outage",
+      "locations": [
+        "Orange",
+        "Lidster",
+        "Borenore",
+        "Nashdale",
+        "Canobolas",
+        "Clergate"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "impact": "Almost 800 properties initially without power; more than 700 customers still affected at time of reporting",
+      "verification": "single-source",
+      "id_v1": "CRR-2026-12-0010",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0011",
+      "title": "Sydney Metro M1 services halted by storm power failure at Chatswood",
+      "type": "service",
+      "date": "2026-12-14T16:50:00+11:00",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "summary": "A power outage caused by a fast-moving storm at about 4:50pm on 14 December stopped Metro trains between Barangaroo and Tallawong and briefly affected other sections of the line. Sydney Metro said two trains were halted in a tunnel, some passengers were stuck for more than 40 minutes, and services resumed shortly after power was restored after 5:30pm.",
+      "sources": [
+        {
+          "name": "Sydney Morning Herald - Passengers stuck in tunnel as Sydney metro brought to sudden halt (14 Dec 2026)",
+          "url": "https://www.smh.com.au/national/nsw/passengers-stuck-in-tunnel-sydney-metro-brought-to-sudden-halt-20261214-p61me4.html",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Transport for NSW - transportnsw.info",
+          "url": "https://www.transportnsw.info/"
+        }
+      ],
+      "subcategory": "public transport",
+      "locations": [
+        "Chatswood",
+        "Crows Nest",
+        "North Sydney",
+        "Barangaroo",
+        "Tallawong",
+        "Sydenham",
+        "Bankstown"
+      ],
+      "status": "resolved",
+      "severity": "advisory",
+      "end_date": "2026-12-14T17:35:00+11:00",
+      "verification": "single-source",
+      "id_v1": "CRR-2026-12-0011",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0012",
+      "title": "Coonamble drinking water supply strained by bore failures; council carting water",
+      "type": "service",
+      "date": "2026-12-15",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "summary": "Coonamble Shire Council began carting water from Gulargambone and Quambone to Coonamble after a second bore went offline for reconstruction, leaving the town operating from one bore. The council said the aging water treatment plant was offline and could not keep up with demand in hot weather, and it is working to bring the affected bore back online.",
+      "sources": [
+        {
+          "name": "ABC News - Country town in NSW trucks in water as aging system fails to keep up (15 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-15/coonamble-trucks-in-water-from-neighbouring-village-reserves/107495298",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [],
+      "subcategory": "water supply",
+      "locations": [
+        "Coonamble",
+        "Gulargambone",
+        "Quambone",
+        "Coonamble Shire"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "verification": "single-source",
+      "id_v1": "CRR-2026-12-0012",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0013",
+      "title": "NSW social housing waiting list reaches record 73,121 households",
+      "type": "housing",
+      "date": "2026-12-05",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "summary": "ABC reported that the NSW social housing register reached a record 73,121 households in October, as demand continued to outpace new social housing supply. The report highlighted a Dubbo tenant who became homeless after her community housing rental had to be vacated for repairs. [Waiting-list snapshot - data as of 2026-10.]",
+      "sources": [
+        {
+          "name": "ABC News - Record number of households on NSW social housing waiting list (5 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-05/social-housing-waiting-list-record-nsw/107443872",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Homes NSW",
+          "url": "https://www.housing.nsw.gov.au/"
+        },
+        {
+          "name": "NSW temporary accommodation",
+          "url": "https://www.facs.nsw.gov.au/housing/help/ways/temporary-accommodation"
+        },
+        {
+          "name": "NSW DCJ social housing waiting list data",
+          "url": "https://www.dcj.nsw.gov.au/about-us/families-and-communities-statistics/social-housing-waiting-list-data.html"
+        }
+      ],
+      "subcategory": "waiting list",
+      "locations": [
+        "NSW (statewide)",
+        "Dubbo"
+      ],
+      "status": "active",
+      "severity": "info",
+      "impact": "73,121 households on the NSW social housing register (October 2026)",
+      "verification": "single-source",
+      "waiting_list_snapshot": true,
+      "data_as_of": "2026-10",
+      "data_as_of_note": "Figures are for October 2026 (reported by ABC on 5 Dec 2026).",
+      "id_v1": "CRR-2026-12-0013",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0014",
+      "title": "Avoid Smoke advice - large fire near Oaky Creek Rd, Cooktown",
+      "type": "fire",
+      "date": "2026-12-15T14:18:11+10:00",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "summary": "Queensland fire authorities issued an Avoid Smoke advice as thick smoke affected Oaky Creek Road and surrounds from a large fire burning between Roberts Street and Percy Road. Crews were on scene and the fire could burn for days.",
+      "sources": [
+        {
+          "name": "Queensland Fire Department current warnings feed",
+          "url": "https://publiccontent-gis-psba-qld-gov-au.s3.amazonaws.com/content/Feeds/BushfireCurrentIncidents/bushfireAlert.json",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Queensland Fire Department",
+          "url": "https://www.fire.qld.gov.au/"
+        }
+      ],
+      "subcategory": "vegetation fire / smoke",
+      "locations": [
+        "Cooktown",
+        "Oaky Creek Road",
+        "Cook Shire"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "official_warning_level": "Advice - Avoid Smoke",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0014",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0015",
+      "title": "Avoid Smoke advice - fire in the Razorback Range near Baree (Mount Morgan)",
+      "type": "fire",
+      "date": "2026-12-15T14:26:57+10:00",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "summary": "An Avoid Smoke advice said thick smoke was affecting Baree and surrounding areas from a fire burning in the Razorback Range, which could burn for days.",
+      "sources": [
+        {
+          "name": "Queensland Fire Department current warnings feed",
+          "url": "https://publiccontent-gis-psba-qld-gov-au.s3.amazonaws.com/content/Feeds/BushfireCurrentIncidents/bushfireAlert.json",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Queensland Fire Department",
+          "url": "https://www.fire.qld.gov.au/"
+        }
+      ],
+      "subcategory": "vegetation fire / smoke",
+      "locations": [
+        "Baree",
+        "Mount Morgan",
+        "Razorback Range"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "official_warning_level": "Advice - Avoid Smoke",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0015",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0016",
+      "title": "Warehouse fire at Seventeen Mile Rocks triggers emergency declaration and exclusion zone",
+      "type": "fire",
+      "date": "2026-12-10T04:16:00+10:00",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "summary": "An electrical warehouse on Hasp Street caught fire early on 10 December and police declared an emergency under the Public Safety Preservation Act at 5:08am, creating an exclusion zone. Residents were told to avoid the area and stay indoors with windows closed because of smoke; the declaration was revoked shortly before 8am.",
+      "sources": [
+        {
+          "name": "Queensland Police News - PSPA revoked, Seventeen Mile Rocks (10 Dec 2026)",
+          "url": "https://mypolice.qld.gov.au/news/2026/12/10/pspa-declaration-seventeen-mile-rocks-2/",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Queensland Fire Department",
+          "url": "https://www.fire.qld.gov.au/"
+        }
+      ],
+      "subcategory": "structure / industrial fire",
+      "locations": [
+        "Seventeen Mile Rocks",
+        "Hasp Street",
+        "Brisbane"
+      ],
+      "status": "resolved",
+      "severity": "warning",
+      "official_warning_level": "PSPA emergency declaration (exclusion zone)",
+      "end_date": "2026-12-10T08:00:00+10:00",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0016",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0017",
+      "title": "Severe heatwave continuing across parts of Queensland",
+      "type": "heat",
+      "date": "2026-12-14",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "summary": "ABC reported that a severe heatwave warning remained in place for the south-east coast, Peninsula, Channel Country, Darling Downs and Granite Belt, with heatwave conditions expected to continue until a cool change from Wednesday. Birdsville reached 47.4C on Sunday 13 December.",
+      "sources": [
+        {
+          "name": "ABC News - Sweltering days ahead for Queensland as heatwave conditions continue (14 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-14/queensland-heatwave-conditions-continue-until-wednesday/107493886",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Bureau of Meteorology warnings",
+          "url": "https://www.bom.gov.au/australia/warnings/"
+        }
+      ],
+      "subcategory": "heatwave",
+      "locations": [
+        "South-east coast",
+        "Peninsula",
+        "Channel Country",
+        "Darling Downs and Granite Belt",
+        "Brisbane",
+        "Birdsville"
+      ],
+      "status": "active",
+      "severity": "warning",
+      "official_warning_level": "Severe heatwave warning",
+      "verification": "single-source",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0017",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0018",
+      "title": "Queensland Social Housing Register: 27,352 applications (as at 30 Sep 2026)",
+      "type": "housing",
+      "date": "2026-09-30",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "summary": "The Queensland Government's open data file for the Social Housing Register at 30 September 2026 contains 27,352 application records (25,175 active, 2,177 inactive), up from 26,961 at 30 June 2026. 15,334 records were flagged as homeless or at risk of homelessness at application. Counts were calculated from the official data file; the snapshot predates the 7-day window but is the latest published. [Waiting-list snapshot - data as of 2026-09-30.]",
+      "sources": [
+        {
+          "name": "Queensland Government Open Data - Social Housing Register",
+          "url": "https://www.data.qld.gov.au/dataset/social-housing-register",
+          "type": "government",
+          "accessed": "2026-12-15"
+        },
+        {
+          "name": "Social housing register at 30 September 2026 - data file (CSV)",
+          "url": "https://www.data.qld.gov.au/dataset/963c1f5e-3819-4b02-af0c-8695739ca4cf/resource/a8adf2cd-922f-48f0-95c3-f9c37bb8030d/download/social-housing-register-at-30-september-2026.csv",
+          "type": "government",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Queensland public and community housing",
+          "url": "https://www.qld.gov.au/housing/public-community-housing"
+        }
+      ],
+      "subcategory": "waiting list",
+      "locations": [
+        "Queensland (statewide)"
+      ],
+      "status": "active",
+      "severity": "info",
+      "impact": "27,352 applications on register (30 Sep 2026); 15,334 flagged homeless or at risk of homelessness",
+      "verification": "official",
+      "waiting_list_snapshot": true,
+      "data_as_of": "2026-09-30",
+      "outside_window_snapshot": true,
+      "id_v1": "CRR-2026-12-0018",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0019",
+      "title": "SA Housing Trust tenants displaced after fire in adjoining Semaphore Park unit",
+      "type": "housing",
+      "date": "2026-11-23",
+      "states": [
+        "SA"
+      ],
+      "national": false,
+      "summary": "A 23 November fire destroyed an SA Housing Trust unit in Semaphore Park and damaged two neighbouring units, and tenants said they were told their homes would be bulldozed and they needed to find their own accommodation. The housing minister said the Trust could have communicated better; the story was reported by ABC on 10 December.",
+      "sources": [
+        {
+          "name": "ABC News - SA Housing Trust under fire as tenants receive emergency accommodation (10 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-10/housing-trust-fire-uninhabitable-dwellings-housing-minister/107480512",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "SA Housing Trust",
+          "url": "https://www.housing.sa.gov.au/"
+        },
+        {
+          "name": "SA Housing Trust emergency accommodation policy",
+          "url": "https://www.housing.sa.gov.au/about/policies/emergency-accommodation-policy"
+        }
+      ],
+      "subcategory": "public housing displacement / emergency accommodation",
+      "locations": [
+        "Semaphore Park",
+        "Adelaide"
+      ],
+      "status": "monitoring",
+      "severity": "info",
+      "verification": "single-source",
+      "id_v1": "CRR-2026-12-0020",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0020",
+      "title": "Adelaide homelessness service reports surge in first-time help seekers",
+      "type": "housing",
+      "date": "2026-12-15",
+      "states": [
+        "SA"
+      ],
+      "national": false,
+      "summary": "Hutt St Centre said more than 120 people had contacted it for support for the first time since September, with record demand for food and essentials ahead of Christmas. The centre linked the rise to cost-of-living pressure and the housing crisis.",
+      "sources": [
+        {
+          "name": "ABC News - Homelessness service sees spike in people seeking help for the first time (15 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-15/sa-hutt-street-homelessness-christmas-demand-surge/107497356",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "SA Housing Trust",
+          "url": "https://www.housing.sa.gov.au/"
+        }
+      ],
+      "subcategory": "homelessness",
+      "locations": [
+        "Adelaide CBD"
+      ],
+      "status": "active",
+      "severity": "info",
+      "verification": "single-source",
+      "id_v1": "CRR-2026-12-0021",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0021",
+      "title": "Severe heatwave advice for SA West Coast, Flinders and pastoral districts (16 Dec)",
+      "type": "heat",
+      "date": "2026-12-15",
+      "states": [
+        "SA"
+      ],
+      "national": false,
+      "summary": "Alert SA carried Advice messages for Severe Heatwave conditions forecast on 16 December 2026 in the West Coast, Flinders, North West Pastoral, North East Pastoral and Mid North forecast districts, urging people to monitor conditions and take care.",
+      "sources": [
+        {
+          "name": "Alert SA combined incidents/warnings feed",
+          "url": "https://combined-feed.alert.sa.gov.au/majorIncidentsCAP.xml",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Alert SA",
+          "url": "https://alert.sa.gov.au/"
+        },
+        {
+          "name": "Bureau of Meteorology warnings",
+          "url": "https://www.bom.gov.au/australia/warnings/"
+        }
+      ],
+      "subcategory": "heatwave",
+      "locations": [
+        "West Coast",
+        "Flinders",
+        "North West Pastoral",
+        "North East Pastoral",
+        "Mid North"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "official_warning_level": "Advice - Severe Heatwave",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0022",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0022",
+      "title": "Bodallin bushfire (eastern Wheatbelt) burns about 11,000 ha and destroys two buildings",
+      "type": "fire",
+      "date": "2026-12-04",
+      "states": [
+        "WA"
+      ],
+      "national": false,
+      "summary": "A lightning-sparked bushfire near Bodallin, 370km east of Perth, prompted an emergency-level warning and burned about 11,000 hectares of farmland and bushland, destroying two buildings described as workers' accommodation. It generated a fire-formed storm cloud and was contained and downgraded on the morning of 8 December.",
+      "sources": [
+        {
+          "name": "ABC News - Intense WA Wheatbelt bushfire generated its own storm cloud (8 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-08/bushfire-cloud-forms-after-intense-western-australia-blaze/107474986",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Emergency WA warnings",
+          "url": "https://www.emergency.wa.gov.au/"
+        }
+      ],
+      "subcategory": "bushfire",
+      "locations": [
+        "Bodallin",
+        "eastern Wheatbelt"
+      ],
+      "status": "resolved",
+      "severity": "emergency",
+      "official_warning_level": "Emergency-level warning (as reported by ABC)",
+      "end_date": "2026-12-08",
+      "verification": "single-source",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0023",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0023",
+      "title": "Gnowangerup storm rips off roofs, brings down powerlines and blocks roads",
+      "type": "flood",
+      "date": "2026-12-09T17:00:00+08:00",
+      "states": [
+        "WA"
+      ],
+      "national": false,
+      "summary": "A freak storm hit Gnowangerup just after 5pm on 9 December, tearing roofs from buildings, knocking over power lines and flattening trees. So many trees fell between Broomehill and Gnowangerup that 5 to 10 km of road was cut off until shire crews cleared it; the local SES said everyone was OK.",
+      "sources": [
+        {
+          "name": "Farm Weekly - Freak storm rips roofs from buildings, knocks powerlines and flattens trees (11 Dec 2026)",
+          "url": "https://www.farmweekly.com.au/story/9407060/gnowangerup-storm-tears-off-roofs-and-brings-down-powerlines/",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Emergency WA warnings",
+          "url": "https://www.emergency.wa.gov.au/"
+        },
+        {
+          "name": "Western Power",
+          "url": "https://www.westernpower.com.au/"
+        }
+      ],
+      "subcategory": "storm",
+      "locations": [
+        "Gnowangerup",
+        "Broomehill",
+        "Borden",
+        "Great Southern"
+      ],
+      "status": "resolved",
+      "severity": "advisory",
+      "verification": "single-source",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0024",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0024",
+      "title": "Flood Advice - Warmun (Turkey Creek catchment) - threat reduced",
+      "type": "flood",
+      "date": "2026-12-15T08:22:52+08:00",
+      "states": [
+        "WA"
+      ],
+      "national": false,
+      "summary": "Emergency WA listed a Flood Advice for people in Warmun in the Turkey Creek catchment, stating the immediate danger had passed and the threat to lives and homes was reduced.",
+      "sources": [
+        {
+          "name": "Emergency WA warnings data, Flood Advice id 6b20187cc6e62a2a5fbfaa4f",
+          "url": "https://api.emergency.wa.gov.au/v1/warnings",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Emergency WA warnings",
+          "url": "https://www.emergency.wa.gov.au/"
+        }
+      ],
+      "subcategory": "flood",
+      "locations": [
+        "Warmun",
+        "Shire of Halls Creek",
+        "Kimberley"
+      ],
+      "status": "monitoring",
+      "severity": "advisory",
+      "official_warning_level": "Flood Advice - Threat is Reduced",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0025",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0025",
+      "title": "Bushfire Advice - Scott River and Scott River East (Augusta Margaret River / Nannup)",
+      "type": "fire",
+      "date": "2026-12-10T20:58:09+08:00",
+      "states": [
+        "WA"
+      ],
+      "national": false,
+      "summary": "Emergency WA listed a Bushfire Advice telling people in parts of Scott River and Scott River East to avoid the area, and to watch for smoke, falling trees and damaged infrastructure.",
+      "sources": [
+        {
+          "name": "Emergency WA warnings data, id 6b1a61661a116751044794f1",
+          "url": "https://api.emergency.wa.gov.au/v1/warnings",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Emergency WA warnings",
+          "url": "https://www.emergency.wa.gov.au/"
+        }
+      ],
+      "subcategory": "bushfire",
+      "locations": [
+        "Scott River",
+        "Scott River East",
+        "Shire of Augusta Margaret River",
+        "Shire of Nannup"
+      ],
+      "status": "monitoring",
+      "severity": "advisory",
+      "official_warning_level": "Bushfire Advice - Avoid the area",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0026",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0026",
+      "title": "Kimberley prepaid power disconnections during heat; leaders call for ban on 40C days",
+      "type": "power",
+      "date": "2026-12-14",
+      "states": [
+        "WA"
+      ],
+      "national": false,
+      "summary": "ABC reported Kimberley community leaders calling for a ban on automatic power cuts from prepaid meters on very hot days, as households lose air conditioning and refrigeration when credit runs out. A WA government spokesperson said most prepaid customers were satisfied with current arrangements and a pilot with additional protections would be trialled in two communities next year.",
+      "sources": [
+        {
+          "name": "ABC News - WA families call for ban to stop power disconnections on 40C days (14 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-14/kimberley-power-cuts-prepaid-systems-rising-temepratures/107470550",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Western Power",
+          "url": "https://www.westernpower.com.au/"
+        }
+      ],
+      "subcategory": "prepaid meter disconnections",
+      "locations": [
+        "Fitzroy Crossing",
+        "Pandanus Park",
+        "Kimberley"
+      ],
+      "status": "active",
+      "severity": "info",
+      "verification": "single-source",
+      "id_v1": "CRR-2026-12-0027",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0027",
+      "title": "WA social housing waitlist reform; statewide implementation planned for 2028",
+      "type": "housing",
+      "date": "2026-11-20",
+      "states": [
+        "WA"
+      ],
+      "national": false,
+      "summary": "The WA Department of Housing and Works page (updated 20 November 2026) describes reform of the social housing waitlist, replacing the general and priority categories with four priority classifications based on a needs assessment plus a separate Register of Interest. Implementation planning is under way ahead of statewide rollout in 2028.",
+      "sources": [
+        {
+          "name": "WA Government - WA social housing waitlist reform",
+          "url": "https://www.wa.gov.au/organisation/department-of-housing-and-works/wa-social-housing-waitlist-reform",
+          "type": "government",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "WA Department of Housing and Works",
+          "url": "https://www.wa.gov.au/organisation/department-of-housing-and-works"
+        }
+      ],
+      "subcategory": "waiting list policy",
+      "locations": [
+        "Western Australia (statewide)"
+      ],
+      "status": "monitoring",
+      "severity": "info",
+      "verification": "official",
+      "id_v1": "CRR-2026-12-0028",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0028",
+      "title": "Red Hill bushfire west of Triabunna - Watch and Act, about 7,300 ha, not under control",
+      "type": "fire",
+      "date": "2026-12-03",
+      "states": [
+        "TAS"
+      ],
+      "national": false,
+      "summary": "TasALERT listed the Red Hill bushfire near Buckland/Triabunna as not under control, with a Watch and Act for Salmon Tier, Red Hills, Sandy Flats Hill and the area west of Triabunna and an Advice for Triabunna and surrounds, showing a size of about 7,318 ha. On 14 December the Tasmania Fire Service said the fire was contained to around 6,000 hectares but could flare up in forecast weather.",
+      "sources": [
+        {
+          "name": "TasALERT incidents and alerts feed",
+          "url": "https://alert.tas.gov.au/data/incidents-and-alerts.xml",
+          "type": "official",
+          "accessed": "2026-12-15"
+        },
+        {
+          "name": "TasALERT - Bushfire Watch and Act, Salmon Tier, Red Hills, Sandy Flats Hill - Triabunna",
+          "url": "https://alert.tas.gov.au/?id=61f8a046-05c6-408a-9590-8ed14830a7ec",
+          "type": "official",
+          "accessed": "2026-12-15"
+        },
+        {
+          "name": "Pulse Tasmania - Firefighters work to keep 6,000-hectare Triabunna bushfire contained (14 Dec 2026)",
+          "url": "https://pulsetasmania.com.au/news/firefighters-work-to-keep-triabunna-bushfire-contained/",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "TasALERT incidents & warnings",
+          "url": "https://alert.tas.gov.au/"
+        },
+        {
+          "name": "Disaster Assist",
+          "url": "https://www.disasterassist.gov.au/"
+        }
+      ],
+      "subcategory": "bushfire",
+      "locations": [
+        "Triabunna",
+        "Salmon Tier",
+        "Red Hills",
+        "Sandy Flats Hill",
+        "Buckland",
+        "Glamorgan-Spring Bay"
+      ],
+      "status": "active",
+      "severity": "watch",
+      "official_warning_level": "Watch and Act (Salmon Tier, Red Hills, Sandy Flats Hill); Advice (Triabunna and surrounds)",
+      "verification": "corroborated",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0029",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0029",
+      "title": "Flinders Island bushfire (November 2026) recovery - Emergency Assistance Grants and disaster funding",
+      "type": "fire",
+      "date": "2026-11-19",
+      "states": [
+        "TAS"
+      ],
+      "national": false,
+      "summary": "The Flinders Island bushfire, which started on 19 November, burned more than 16,500 hectares and prompted evacuations; Commonwealth-State disaster recovery funding was activated on 2 December. TasALERT shows the fire as under control with Advice messages for several Flinders Island localities, and Emergency Assistance Grants remain open until 1 January 2027.",
+      "sources": [
+        {
+          "name": "TasALERT - Flinders Island Bushfire November 2026 (recovery page)",
+          "url": "https://alert.tas.gov.au/recovery/incidents/flinders-island-bushfire-november-2026",
+          "type": "government",
+          "accessed": "2026-12-15"
+        },
+        {
+          "name": "Federal Minister for Emergency Management - Disaster assistance activated for Flinders Island communities (2 Dec 2026)",
+          "url": "https://minister.homeaffairs.gov.au/KristyMcBain/Pages/disaster-assistance-activated-for-flinders-island-communities.aspx",
+          "type": "government",
+          "accessed": "2026-12-15"
+        },
+        {
+          "name": "TasALERT incidents and alerts feed",
+          "url": "https://alert.tas.gov.au/data/incidents-and-alerts.xml",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Flinders Island Bushfire November 2026 - TasALERT recovery",
+          "url": "https://alert.tas.gov.au/recovery/incidents/flinders-island-bushfire-november-2026"
+        },
+        {
+          "name": "Service Tasmania community grants",
+          "url": "https://www.service.tas.gov.au/community-grants"
+        },
+        {
+          "name": "Disaster Assist",
+          "url": "https://www.disasterassist.gov.au/"
+        }
+      ],
+      "subcategory": "bushfire recovery",
+      "locations": [
+        "Flinders Island",
+        "Palana",
+        "Killiecrankie",
+        "Leeka",
+        "Wingaroo",
+        "Foochow Conservation Area"
+      ],
+      "status": "monitoring",
+      "severity": "advisory",
+      "official_warning_level": "Bushfire Advice (multiple localities)",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0030",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0030",
+      "title": "Bushfire south of Davenports Flat, Mathinna - not under control (Advice)",
+      "type": "fire",
+      "date": "2026-12-15",
+      "states": [
+        "TAS"
+      ],
+      "national": false,
+      "summary": "TasALERT listed a bushfire south of Davenports Flat and Oliver Road, Mathinna as not under control, at Advice level with a size of about 149 ha, managed by Sustainable Timber Tasmania.",
+      "sources": [
+        {
+          "name": "TasALERT incidents and alerts feed",
+          "url": "https://alert.tas.gov.au/data/incidents-and-alerts.xml",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "TasALERT incidents & warnings",
+          "url": "https://alert.tas.gov.au/"
+        }
+      ],
+      "subcategory": "bushfire",
+      "locations": [
+        "Mathinna",
+        "Davenports Flat",
+        "Oliver Road"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "official_warning_level": "Advice",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0031",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0031",
+      "title": "Stage 1 water restrictions in Orford, Triabunna, Scamander, Coles Bay and Lady Barron",
+      "type": "service",
+      "date": "2026-12-09",
+      "states": [
+        "TAS"
+      ],
+      "national": false,
+      "summary": "TasWater introduced Stage 1 water restrictions from 9 December in five east coast and Flinders Island communities because of prolonged dry conditions and low river flows. Residents and visitors are asked to cut non-essential water use by 20 per cent; restrictions remain until further notice.",
+      "sources": [
+        {
+          "name": "TasWater - Water restrictions to be introduced across five Tasmanian communities (2 Dec 2026)",
+          "url": "https://www.taswater.com.au/news/newsroom/news-articles/water-restrictions-to-be-introduced-across-five-tasmanian-communities-as-dry-conditions-and-el-nino-converge",
+          "type": "utility",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [],
+      "subcategory": "water restrictions",
+      "locations": [
+        "Orford",
+        "Triabunna",
+        "Scamander",
+        "Coles Bay",
+        "Lady Barron (Flinders Island)"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "verification": "official",
+      "id_v1": "CRR-2026-12-0032",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0032",
+      "title": "Tasmania social housing waitlist at 5,564 applicants as delivery lags target",
+      "type": "housing",
+      "date": "2026-12-07",
+      "states": [
+        "TAS"
+      ],
+      "national": false,
+      "summary": "ABC reported a Homes Tasmania report showing the social housing waitlist at 5,564 applicants, with most in temporary accommodation and more than 700 homeless. The report said 836 of a 2,000-home sub-target due by mid-2027 had been built. [Waiting-list snapshot - data as of date not stated.]",
+      "sources": [
+        {
+          "name": "ABC News - Tasmanian government way behind on ambitious 10,000 social and affordable homes target (7 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-07/tasmania-progress-on-social-affordable-housing-target-slows/107469584",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [],
+      "subcategory": "waiting list",
+      "locations": [
+        "Tasmania (statewide)"
+      ],
+      "status": "active",
+      "severity": "info",
+      "impact": "5,564 applicants on the housing register; more than 700 homeless",
+      "verification": "single-source",
+      "waiting_list_snapshot": true,
+      "data_as_of": null,
+      "data_as_of_note": "ABC report of 7 Dec 2026 citing a Homes Tasmania report; the exact as-at date of the 5,564 figure was not stated in the article.",
+      "id_v1": "CRR-2026-12-0033",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0033",
+      "title": "Tasmanian emergency department admission delays",
+      "type": "service",
+      "date": "2026-12-15",
+      "states": [
+        "TAS"
+      ],
+      "national": false,
+      "summary": "ABC reported an internal health department report showing about one in three patients needing admission at Launceston General Hospital waited more than 24 hours in ED over the three months from July. In September, fewer than 8 per cent of patients across the four major public hospitals were admitted from ED within four hours, against a 60 per cent target.",
+      "sources": [
+        {
+          "name": "ABC News - Patients needing hospital admission regularly waiting more than a day in emergency departments (15 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-15/emergency-department-wait-times-tasmanian-hospitals/107486200",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [],
+      "subcategory": "health services",
+      "locations": [
+        "Launceston General Hospital",
+        "Mersey Community Hospital",
+        "North West Regional Hospital",
+        "Royal Hobart Hospital"
+      ],
+      "status": "active",
+      "severity": "info",
+      "verification": "single-source",
+      "id_v1": "CRR-2026-12-0034",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0034",
+      "title": "Grass and bushfire at Hume along the Monaro Highway (Advice)",
+      "type": "fire",
+      "date": "2026-12-15T13:56:00+11:00",
+      "states": [
+        "ACT"
+      ],
+      "national": false,
+      "summary": "ACT ESA issued an Advice that a grass and bushfire was burning in Hume along the Monaro Highway, with ACT Fire & Rescue, ACT RFS and ACT Parks crews on scene. It said there was no immediate threat to life or property.",
+      "sources": [
+        {
+          "name": "ACT ESA - ADVICE: Grass and Bushfire - Hume - Monaro Highway - Avoid The Area (15 Dec 2026)",
+          "url": "https://www.esa.act.gov.au/advice-grass-and-bushfire-hume-monaro-highway-avoid-area",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "ACT Emergency Services Agency",
+          "url": "https://www.esa.act.gov.au/"
+        }
+      ],
+      "subcategory": "grass/bush fire",
+      "locations": [
+        "Hume",
+        "Monaro Highway"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "official_warning_level": "Advice",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0035",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0035",
+      "title": "ACT public housing waiting list: 3,642 approved applications (as at 30 Sep 2026)",
+      "type": "housing",
+      "date": "2026-09-30",
+      "states": [
+        "ACT"
+      ],
+      "national": false,
+      "summary": "The ACT Government's waiting list page shows 3,642 approved applications on the housing waiting list as at 30 September 2026 (167 priority, 1,940 high needs, 1,535 standard), plus 1,102 transfer applications. The snapshot predates the 7-day window but is the latest published. [Waiting-list snapshot - data as of 2026-09-30.]",
+      "sources": [
+        {
+          "name": "ACT Government - Waiting lists for public housing",
+          "url": "https://www.act.gov.au/housing-planning-and-property/public-housing/waiting-lists-for-public-housing",
+          "type": "government",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "ACT public housing waiting lists",
+          "url": "https://www.act.gov.au/housing-planning-and-property/public-housing/waiting-lists-for-public-housing"
+        }
+      ],
+      "subcategory": "waiting list",
+      "locations": [
+        "ACT (territory-wide)"
+      ],
+      "status": "active",
+      "severity": "info",
+      "impact": "3,642 approved applications; average waits 207 days (priority) to 1,882 days (standard)",
+      "verification": "official",
+      "waiting_list_snapshot": true,
+      "data_as_of": "2026-09-30",
+      "outside_window_snapshot": true,
+      "id_v1": "CRR-2026-12-0038",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0036",
+      "title": "Fire Danger Period declared for Central Australia and Barkly (14 Dec 2026 - 31 Mar 2027)",
+      "type": "fire",
+      "date": "2026-12-14",
+      "states": [
+        "NT"
+      ],
+      "national": false,
+      "summary": "Bushfires NT and NT Fire and Rescue Service declared a Fire Danger Period from 14 December 2026 to 31 March 2027 for districts across the Central Australia and Barkly fire management zones. Above-average temperatures, high grass fuel loads and long-unburnt vegetation were cited.",
+      "sources": [
+        {
+          "name": "NT Government media release via The National Tribune - Fire Ban Declaration for Barkly and Central Australia regions",
+          "url": "https://www.nationaltribune.com.au/fire-ban-declaration-for-barkly-and-central-australia-regions/",
+          "type": "government",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "NT Police, Fire & Emergency Services incident map",
+          "url": "https://pfes.nt.gov.au/incidentmap"
+        }
+      ],
+      "subcategory": "fire danger period",
+      "locations": [
+        "Tanami North",
+        "Barkly North",
+        "Barkly South",
+        "Lassiter East",
+        "Lassiter West",
+        "Alice Springs Fire Protection Zone",
+        "Simpson East",
+        "Simpson West",
+        "Elliott",
+        "Tennant Creek",
+        "Alice Springs",
+        "Yulara"
+      ],
+      "status": "active",
+      "severity": "advisory",
+      "end_date": "2027-03-31",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0039",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0037",
+      "title": "Storm advice - severe thunderstorms near Katherine and the Gregory (11 Dec)",
+      "type": "flood",
+      "date": "2026-12-11",
+      "states": [
+        "NT"
+      ],
+      "national": false,
+      "summary": "An NT Emergency Service storm advice on 11 December warned that severe thunderstorms were likely to produce damaging winds near Katherine and into the Gregory, with a 90 km/h gust recorded at Tindal RAAF.",
+      "sources": [
+        {
+          "name": "NT Government emergency message via The National Tribune - NT Emergency Service Message - Storm Advice 11 December",
+          "url": "https://www.nationaltribune.com.au/nt-emergency-service-message-storm-advice-11-december/",
+          "type": "government",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "NT Police, Fire & Emergency Services incident map",
+          "url": "https://pfes.nt.gov.au/incidentmap"
+        }
+      ],
+      "subcategory": "storm",
+      "locations": [
+        "Katherine",
+        "Nauiyu",
+        "Adelaide River",
+        "Pine Creek",
+        "Yarralin",
+        "Dorisvale"
+      ],
+      "status": "resolved",
+      "severity": "advisory",
+      "official_warning_level": "Storm Advice",
+      "verification": "official",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0040",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0038",
+      "title": "NT nurses and midwives strike disrupts hospitals across the Territory",
+      "type": "service",
+      "date": "2026-12-14",
+      "states": [
+        "NT"
+      ],
+      "national": false,
+      "summary": "Hundreds of nurses and midwives walked out of hospitals across the NT on 14 December for 30 to 40 minutes as part of enterprise agreement negotiations. The union said further industrial action was planned for next month and was expected to disrupt the health system.",
+      "sources": [
+        {
+          "name": "ABC News - NT nurses and midwives strike over pay negotiations as union warns of further industrial action (14 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-14/nurse-midwife-health-union-rally-nt-government-pay-negotiations/107498800",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [],
+      "subcategory": "health services / industrial action",
+      "locations": [
+        "Darwin",
+        "Palmerston",
+        "Katherine",
+        "Tennant Creek",
+        "Nhulunbuy"
+      ],
+      "status": "monitoring",
+      "severity": "advisory",
+      "verification": "single-source",
+      "id_v1": "CRR-2026-12-0041",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0039",
+      "title": "Blackmore family of nine still displaced months after September bushfire destroyed home",
+      "type": "housing",
+      "date": "2026-12-04",
+      "states": [
+        "NT"
+      ],
+      "national": false,
+      "summary": "ABC reported that a family of nine in Blackmore, near Darwin, was still living in three borrowed caravans and under tarps after a 16 September bushfire destroyed their home. The family was uninsured and relied on donated goods; police said the fire remained under investigation.",
+      "sources": [
+        {
+          "name": "ABC News - NT family of nine living in caravans months after fire destroys Blackmore home (4 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-04/blackmore-fire-nt-family-of-nine-living-in-caravan-under-tarps/107452646",
+          "type": "news",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [],
+      "subcategory": "displacement after fire",
+      "locations": [
+        "Blackmore",
+        "Greater Darwin"
+      ],
+      "status": "active",
+      "severity": "info",
+      "verification": "single-source",
+      "id_v1": "CRR-2026-12-0042",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0040",
+      "title": "NT urban social housing wait times of up to 10+ years (as at 30 Jun 2026)",
+      "type": "housing",
+      "date": "2026-06-30",
+      "states": [
+        "NT"
+      ],
+      "national": false,
+      "summary": "The NT Government's social housing wait times page shows estimated urban wait times as at 30 June 2026 ranging up to 10+ years, for example 10+ years for general one-bedroom applicants in Darwin/Casuarina, Palmerston and Katherine. The data is well outside the 7-day window but is the latest published official figure. [Waiting-list snapshot - data as of 2026-06-30.]",
+      "sources": [
+        {
+          "name": "NT Government - Social housing wait times",
+          "url": "https://nt.gov.au/property/public-housing/apply-for-public-housing/waiting-list",
+          "type": "government",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "NT social housing wait times",
+          "url": "https://nt.gov.au/property/public-housing/apply-for-public-housing/waiting-list"
+        }
+      ],
+      "subcategory": "waiting list",
+      "locations": [
+        "Darwin/Casuarina",
+        "Palmerston",
+        "Katherine",
+        "Nhulunbuy",
+        "Tennant Creek",
+        "Alice Springs"
+      ],
+      "status": "active",
+      "severity": "info",
+      "verification": "official",
+      "waiting_list_snapshot": true,
+      "data_as_of": "2026-06-30",
+      "outside_window_snapshot": true,
+      "id_v1": "CRR-2026-12-0043",
+      "tags": [
+        "CRR"
+      ]
+    },
+    {
+      "id": "CRR-2026-12-0041",
+      "title": "Heatwave spreading back across south-eastern Australia",
+      "type": "heat",
+      "date": "2026-12-11",
+      "states": [
+        "NSW",
+        "ACT",
+        "QLD",
+        "VIC",
+        "SA"
+      ],
+      "national": false,
+      "summary": "ABC reported the Bureau of Meteorology forecast severe heatwave conditions for the weekend for Sydney, Canberra and parts of Brisbane, and low-intensity heatwave for Adelaide and Melbourne, with a rare extreme heatwave for parts of north-east NSW. ACT ESA had issued a heatwave Advice on 10 December for severe heat expected in the ACT between 10 and 13 December.",
+      "sources": [
+        {
+          "name": "ABC News - Intense heatwave returning to Australia's south-east this weekend (11 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-11/nsw-heatwave-to-hit-south-east-states-this-weekend/107485608",
+          "type": "news",
+          "accessed": "2026-12-15"
+        },
+        {
+          "name": "ACT ESA - ADVICE: Heatwave - ACT - Stay Informed (10 Dec 2026)",
+          "url": "https://data.esa.act.gov.au/advice-heatwave-act-stay-informed",
+          "type": "official",
+          "accessed": "2026-12-15"
+        }
+      ],
+      "help_links": [
+        {
+          "name": "Bureau of Meteorology warnings",
+          "url": "https://www.bom.gov.au/australia/warnings/"
+        },
+        {
+          "name": "ACT Emergency Services Agency",
+          "url": "https://www.esa.act.gov.au/"
+        }
+      ],
+      "subcategory": "heatwave",
+      "locations": [
+        "Sydney",
+        "Canberra",
+        "Brisbane",
+        "Adelaide",
+        "Melbourne",
+        "north-east NSW"
+      ],
+      "status": "monitoring",
+      "severity": "warning",
+      "verification": "corroborated",
+      "status_checked_at": "2026-12-15T16:51:00+11:00",
+      "id_v1": "CRR-2026-12-0044",
+      "tags": [
+        "CRR"
+      ]
+    }
+  ]
+}
