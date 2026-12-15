@@ -293,6 +293,7 @@ export async function mountMap(container, opts) {
       resourceMarkers.push({ id: f.id, cat: p.cat, st: p.st, marker });
     }
     syncResources();
+    if (opts.onCounts) opts.onCounts();
   }
 
   const seenPins = new Set();
@@ -403,6 +404,32 @@ export async function mountMap(container, opts) {
     }
     amCluster.clearLayers();
     if (markers.length) amCluster.addLayers(markers);
+    if (opts.onCounts) opts.onCounts();
+  }
+
+  function countsInView() {
+    const counts = {};
+    if (!map._loaded) return counts;
+    const b = map.getBounds();
+    const bump = (cat) => { counts[cat] = (counts[cat] || 0) + 1; };
+    for (const row of resourceMarkers) {
+      if (b.contains(row.marker.getLatLng())) bump(row.cat);
+    }
+    if (map.getZoom() >= AMENITY_Z) {
+      const nw = tileXY(b.getNorth(), b.getWest());
+      const se = tileXY(b.getSouth(), b.getEast());
+      for (let x = Math.min(nw[0], se[0]); x <= Math.max(nw[0], se[0]); x++) {
+        for (let y = Math.min(nw[1], se[1]); y <= Math.max(nw[1], se[1]); y++) {
+          const tile = amenityTiles[`8/${x}/${y}`];
+          if (!tile) continue;
+          for (const [layer, rows] of Object.entries(tile)) {
+            if (!AMENITY_STYLE[layer]) continue;
+            for (const row of rows) if (b.contains([row[0], row[1]])) bump(layer);
+          }
+        }
+      }
+    }
+    return counts;
   }
 
   function statesTouching(b) {
@@ -512,5 +539,5 @@ export async function mountMap(container, opts) {
 
   container.dataset.ready = '1';
   loadAllOutlines();
-  return { map, setTheme, go, padding, zoomBy, australia, flyToPin, setLayers, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect };
+  return { map, setTheme, go, padding, zoomBy, australia, flyToPin, setLayers, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect, countsInView };
 }
