@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Community impact — Australian incidents | mahda.com.au</title>
-<meta name="description" content="Fire, heat, flood, power, service disruptions and housing pressure affecting Australian communities. A community page, not a government warning service. In an emergency call 000.">
+<title>Community impact — incidents and local resources | mahda.com.au</title>
+<meta name="description" content="Fire, heat, flood, power, service disruptions and housing pressure affecting Australian communities, plus a zoomable map of shires and towns with the local links and contacts this site already holds. Not a government warning service. In an emergency call 000.">
 <meta name="theme-color" content="#070b10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2333e1c9'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261215">
+<link rel="stylesheet" href="style.css?v=20261215map">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1.9.4">
 </head>
 <body>
 <a class="skip" href="#incidents">Skip to incidents</a>
@@ -24,7 +25,7 @@
   <header class="intro">
     <p class="eyebrow mono">Australia · community resources</p>
     <h1>What is affecting communities right now?</h1>
-    <p class="lede">A rolling list of community-impact incidents: fire, heat, flood, power cuts, service disruptions and housing pressure. Each card names the public sources it was drawn from. Online threats are listed separately on <a href="/cyber/">Cyber Watch</a>. This page is not a government warning service.</p>
+    <p class="lede">A rolling list of community-impact incidents: fire, heat, flood, power cuts, service disruptions and housing pressure. Each card names the public sources it was drawn from. The <a href="#places">map of shires and towns</a> opens the local links and contacts this site already holds for each place. Online threats are listed separately on <a href="/cyber/">Cyber Watch</a>. This page is not a government warning service.</p>
     <p class="emergency" role="note"><span>In an emergency call <strong>000</strong>.</span></p>
     <p class="coverage mono" id="coverage">Loading the incident list…</p>
     <ul class="stats" id="stats" hidden></ul>
@@ -33,6 +34,57 @@
       <p></p>
     </details>
   </header>
+
+  <section id="places" aria-labelledby="places-title">
+    <header class="places-head">
+      <p class="eyebrow mono">Australia · shires and towns</p>
+      <h2 id="places-title">Local resources map</h2>
+      <p class="lede">Zoom and pan the map, or search a place or postcode. Choosing a shire or town opens its council link and whatever local contacts are already on file. If a place has none, the panel says so.</p>
+      <p class="coverage mono" id="place-coverage">Loading place data…</p>
+      <details>
+        <summary>About this map</summary>
+        <p>Outlines are Australian Bureau of Statistics local government areas, simplified so the page stays light. Town positions and many local contacts come from OpenStreetMap. Council websites come from Wikidata. Victoria and South Australia also have hand-checked community lists. Council phone numbers are not in the council file, so they are shown only when another source already recorded them. Incidents from the list below are marked when a location matches a shire or town. Sources are named on each place. In an emergency call 000.</p>
+      </details>
+    </header>
+
+    <form class="filters" id="place-form" role="search" aria-label="Find a place">
+      <div class="filter-search place-search">
+        <label for="place-q">Place or postcode</label>
+        <input id="place-q" class="search" type="search" placeholder="Town, shire or postcode" autocomplete="off" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-controls="place-results" aria-expanded="false">
+      </div>
+      <fieldset>
+        <legend>State or territory</legend>
+        <div class="chips" id="place-states">
+          <button type="button" data-state="" aria-pressed="true">All</button>
+          <button type="button" data-state="NSW" aria-label="New South Wales">NSW</button>
+          <button type="button" data-state="VIC" aria-label="Victoria">VIC</button>
+          <button type="button" data-state="QLD" aria-label="Queensland">QLD</button>
+          <button type="button" data-state="SA" aria-label="South Australia">SA</button>
+          <button type="button" data-state="WA" aria-label="Western Australia">WA</button>
+          <button type="button" data-state="TAS" aria-label="Tasmania">TAS</button>
+          <button type="button" data-state="NT" aria-label="Northern Territory">NT</button>
+          <button type="button" data-state="ACT" aria-label="Australian Capital Territory">ACT</button>
+        </div>
+      </fieldset>
+      <div class="filter-actions">
+        <button type="button" class="ghost" id="place-clear">Clear search</button>
+        <p class="hint">If you cannot use the map, use the search or the list of places under it. Plus and minus on the map zoom. Arrow keys pan when the map is focused.</p>
+      </div>
+    </form>
+
+    <div class="map-stage" id="map-stage">
+      <div id="au-map" class="au-map" role="region" aria-label="Map of Australian shires and towns. Use the place list under the map if you cannot use it."></div>
+      <aside id="place-panel" class="place-panel" hidden aria-live="polite"></aside>
+    </div>
+    <p class="coverage mono" id="map-status">The map has not loaded yet.</p>
+
+    <div id="place-fallback">
+      <h3 class="results-h">Places, as a list</h3>
+      <p class="small hint">Every shire is listed here. Search above to jump to a town or a postcode.</p>
+      <div id="place-results" hidden></div>
+      <div id="place-groups"></div>
+    </div>
+  </section>
 
   <form class="filters" id="filters" role="search" aria-label="Filter incidents">
     <div class="filter-search">
@@ -90,12 +142,13 @@
   <div class="cards" id="incidents" aria-busy="true"></div>
 </main>
 
-<footer class="foot mono">A community page by <a href="/">Mahda Greene</a>, not a government service · sources are named on each card · separate from <a href="/cyber/">Cyber Watch</a> · in an emergency call 000</footer>
+<footer class="foot mono">A community page by <a href="/">Mahda Greene</a>, not a government service · sources are named on each card and place · shire outlines ABS, CC BY 4.0 · towns and tiles © OpenStreetMap contributors · separate from <a href="/cyber/">Cyber Watch</a> · in an emergency call 000</footer>
 
 <noscript>
   <p class="banner noscript">JavaScript is off, so the incident list cannot load. In an emergency call 000.</p>
 </noscript>
 
-<script src="app.js?v=20261215" defer></script>
+<script src="app.js?v=20261215map" defer></script>
+<script src="map.js?v=20261215map" defer></script>
 </body>
 </html>
