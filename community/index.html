@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community impact — Australian incidents | mahda.com.au</title>
+<meta name="description" content="Fire, heat, flood, power, service disruptions and housing pressure affecting Australian communities. A community page, not a government warning service. In an emergency call 000.">
+<meta name="theme-color" content="#070b10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2333e1c9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261215">
+</head>
+<body>
+<a class="skip" href="#incidents">Skip to incidents</a>
+
+<header class="bar">
+  <a class="home" href="/">mahda.com.au</a>
+  <p class="bar-title">Community impact</p>
+</header>
+
+<main>
+  <header class="intro">
+    <p class="eyebrow mono">Australia · community resources</p>
+    <h1>What is affecting communities right now?</h1>
+    <p class="lede">A rolling list of community-impact incidents: fire, heat, flood, power cuts, service disruptions and housing pressure. Each card names the public sources it was drawn from. Online threats are listed separately on <a href="/cyber/">Cyber Watch</a>. This page is not a government warning service.</p>
+    <p class="emergency" role="note"><span>In an emergency call <strong>000</strong>.</span></p>
+    <p class="coverage mono" id="coverage">Loading the incident list…</p>
+    <ul class="stats" id="stats" hidden></ul>
+    <details id="rule" hidden>
+      <summary>What this list includes</summary>
+      <p></p>
+    </details>
+  </header>
+
+  <form class="filters" id="filters" role="search" aria-label="Filter incidents">
+    <div class="filter-search">
+      <label for="q">Search</label>
+      <input id="q" class="search" type="search" name="q" placeholder="Place, summary, warning…" autocomplete="off" enterkeyhint="search">
+    </div>
+
+    <fieldset>
+      <legend>State or territory</legend>
+      <div class="chips" id="state-chips">
+        <button type="button" data-filter="state" data-value="" data-label="All states" aria-pressed="true">All</button>
+        <button type="button" data-filter="state" data-value="NSW" data-label="NSW" aria-label="New South Wales">NSW</button>
+        <button type="button" data-filter="state" data-value="VIC" data-label="VIC" aria-label="Victoria">VIC</button>
+        <button type="button" data-filter="state" data-value="QLD" data-label="QLD" aria-label="Queensland">QLD</button>
+        <button type="button" data-filter="state" data-value="SA" data-label="SA" aria-label="South Australia">SA</button>
+        <button type="button" data-filter="state" data-value="WA" data-label="WA" aria-label="Western Australia">WA</button>
+        <button type="button" data-filter="state" data-value="TAS" data-label="TAS" aria-label="Tasmania">TAS</button>
+        <button type="button" data-filter="state" data-value="NT" data-label="NT" aria-label="Northern Territory">NT</button>
+        <button type="button" data-filter="state" data-value="ACT" data-label="ACT" aria-label="Australian Capital Territory">ACT</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Type</legend>
+      <div class="chips" id="type-chips">
+        <button type="button" data-filter="type" data-value="" data-label="All types" aria-pressed="true">All</button>
+        <button type="button" data-filter="type" data-value="fire" data-label="Fire">Fire</button>
+        <button type="button" data-filter="type" data-value="heat" data-label="Heat">Heat</button>
+        <button type="button" data-filter="type" data-value="flood" data-label="Flood">Flood</button>
+        <button type="button" data-filter="type" data-value="power" data-label="Power">Power</button>
+        <button type="button" data-filter="type" data-value="service" data-label="Service">Service</button>
+        <button type="button" data-filter="type" data-value="housing" data-label="Housing">Housing</button>
+        <button type="button" data-filter="type" data-value="other" data-label="Other">Other</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Status</legend>
+      <div class="chips" id="status-chips">
+        <button type="button" data-filter="status" data-value="" data-label="All statuses" aria-pressed="true">All</button>
+        <button type="button" data-filter="status" data-value="active" data-label="Active">Active</button>
+        <button type="button" data-filter="status" data-value="monitoring" data-label="Monitoring">Monitoring</button>
+        <button type="button" data-filter="status" data-value="resolved" data-label="Resolved">Resolved</button>
+      </div>
+    </fieldset>
+
+    <div class="filter-actions">
+      <button type="button" class="ghost" id="clear" disabled>Clear filters</button>
+      <p class="hint">An incident that covers more than one state is listed under each of them.</p>
+    </div>
+  </form>
+
+  <h2 id="count" class="results-h" aria-live="polite" aria-atomic="true">Loading incidents…</h2>
+  <p id="error" class="banner" role="alert" hidden></p>
+  <div class="cards" id="incidents" aria-busy="true"></div>
+</main>
+
+<footer class="foot mono">A community page by <a href="/">Mahda Greene</a>, not a government service · sources are named on each card · separate from <a href="/cyber/">Cyber Watch</a> · in an emergency call 000</footer>
+
+<noscript>
+  <p class="banner noscript">JavaScript is off, so the incident list cannot load. In an emergency call 000.</p>
+</noscript>
+
+<script src="app.js?v=20261215" defer></script>
+</body>
+</html>
