@@ -13,7 +13,7 @@
     city: 'City', town: 'Town', village: 'Village', suburb: 'Suburb', neighbourhood: 'Neighbourhood',
     lga: 'Local government area', district: 'District', territory: 'Territory', alias: 'Territory',
   };
-  const CAT_ORDER = ['Emergency', 'Support lines', 'Housing', 'Health', 'Mental health', 'Libraries & learning', 'Community houses', 'Council services'];
+  const CAT_ORDER = ['Emergency', 'Support lines', 'Housing', 'Health', 'Mental health', 'Libraries & learning', 'Community houses', 'Government services', 'Council services'];
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -63,6 +63,14 @@
   const fullTowns = {};
   const communityCache = {};
   const listingsCache = {};
+  const servicesCache = {};
+  let actContacts = null;
+  const SERVICE_FILES = {
+    WA: 'data/services-wa.json',
+    TAS: 'data/services-tas.json',
+    NT: 'data/services-nt.json',
+    ACT: 'data/act-contacts.json',
+  };
 
   function cssColor(name, fallback) {
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -213,14 +221,23 @@
   }
 
   /* ---------- panel ---------- */
+  function srcAnchor(src) {
+    const s = safeUrl(src);
+    if (!s) return '';
+    return `<a class="src" href="${esc(s)}" target="_blank" rel="noopener noreferrer">source</a>`;
+  }
+
   function linkRows(items) {
     return items.map((r) => {
       const url = safeUrl(r.u);
       const bits = esc(r.n);
       const sub = r.d ? `<small>${esc(r.d)}</small>` : '';
-      if (r.tel) return `<li><a href="${esc(telHref(r.tel))}">${bits} · ${esc(r.tel)}</a>${sub}</li>`;
-      if (url) return `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${bits}<span class="vh"> (opens in a new tab)</span></a>${sub}</li>`;
-      return `<li>${bits}${sub}</li>`;
+      const src = safeUrl(r.src);
+      const srcA = src && src !== url ? ` ${srcAnchor(src)}` : '';
+      if (r.phText) return `<li><span>${bits} · ${esc(r.phText)}</span>${sub}${srcA}</li>`;
+      if (r.tel) return `<li><a href="${esc(telHref(r.tel))}">${bits} · ${esc(r.tel)}</a>${sub}${srcA}</li>`;
+      if (url) return `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${bits}<span class="vh"> (opens in a new tab)</span></a>${sub}${srcA}</li>`;
+      return `<li>${bits}${sub}${srcA}</li>`;
     }).join('');
   }
 
@@ -230,12 +247,17 @@
       ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(e.n)}<span class="vh"> (opens in a new tab)</span></a>`
       : esc(e.n);
     const bits = [];
-    if (e.ph) bits.push(`<a href="${esc(telHref(e.ph))}">${esc(e.ph)}</a>`);
+    if (e.ph && e.alt_ph) {
+      bits.push(`<a href="${esc(telHref(e.ph))}">${esc(e.ph)}</a>${srcAnchor(e.src) ? ' ' + srcAnchor(e.src) : ''}`);
+      bits.push(`<a href="${esc(telHref(e.alt_ph))}">${esc(e.alt_ph)}</a>${srcAnchor(e.alt_src) ? ' ' + srcAnchor(e.alt_src) : ''}`);
+    } else if (e.ph) {
+      bits.push(`<a href="${esc(telHref(e.ph))}">${esc(e.ph)}</a>`);
+    }
     if (e.em) bits.push(`<a href="mailto:${esc(e.em)}">${esc(e.em)}</a>`);
     if (safeUrl(e.fb)) bits.push(`<a href="${esc(safeUrl(e.fb))}" target="_blank" rel="noopener noreferrer">Facebook</a>`);
     if (safeUrl(e.ig)) bits.push(`<a href="${esc(safeUrl(e.ig))}" target="_blank" rel="noopener noreferrer">Instagram</a>`);
     const src = safeUrl(e.src);
-    if (src && src !== url) bits.push(`<a class="src" href="${esc(src)}" target="_blank" rel="noopener noreferrer">source</a>`);
+    if (!e.alt_ph && src && src !== url) bits.push(srcAnchor(src));
     const where = [e.town || '', e.what || ''].filter(Boolean).join(' · ');
     return `<li class="contact"><span class="lp-name">${name}</span><span class="tag">${esc(e.cat || 'Contact')}</span>${where ? `<small>${esc(where)}</small>` : ''}${bits.length ? `<span class="lp-bits">${bits.join(' · ')}</span>` : ''}</li>`;
   }
@@ -256,6 +278,7 @@
       const prev = seen.get(key);
       if (prev) {
         if (!prev.ph && row.ph) { prev.ph = row.ph; if (row.src) prev.src = row.src; }
+        if (!prev.alt_ph && row.alt_ph) { prev.alt_ph = row.alt_ph; if (row.alt_src) prev.alt_src = row.alt_src; }
         if (!prev.u && row.u) prev.u = row.u;
         if (!prev.em && row.em) prev.em = row.em;
         if (!prev.what && row.what) prev.what = row.what;
@@ -349,6 +372,70 @@
     return listingsCache[st];
   }
 
+  async function loadServices(st) {
+    if (!SERVICE_FILES[st]) return null;
+    if (servicesCache[st]) return servicesCache[st];
+    try {
+      servicesCache[st] = await loadJSON(SERVICE_FILES[st]);
+    } catch (err) {
+      console.error(err);
+      servicesCache[st] = { entries: [] };
+    }
+    return servicesCache[st];
+  }
+
+  function organisationKind(council) {
+    const t = (council && council.body_type) || '';
+    if (/land-rights/i.test(t)) return 'land';
+    if (/statutory authority/i.test(t)) return 'authority';
+    return 'council';
+  }
+
+  function entryFromChecked(e) {
+    const alt = e.alt_listed || null;
+    return {
+      n: e.n, cat: e.cat || 'Contact', town: e.town || '', what: e.what || '',
+      ph: e.ph || '', em: e.em || '', u: safeUrl(e.u), src: safeUrl(e.src || e.u),
+      alt_ph: (alt && alt.ph) || '', alt_src: safeUrl(alt && alt.src), kind: 'checked',
+    };
+  }
+
+  function mergeCouncilRecord(st, name, base, phonePatch, webPatch) {
+    const row = { ...(base || {}) };
+    if (webPatch) {
+      if (!row.u && webPatch.u) row.u = webPatch.u;
+      if (webPatch.body_type) row.body_type = webPatch.body_type;
+      if (webPatch.src) row.u_src = webPatch.src;
+      if (typeof webPatch.ph === 'string' && webPatch.ph) {
+        row.ph = webPatch.ph;
+        row.ph_src = webPatch.src || '';
+        if (webPatch.ph_as_published) row.ph_as_published = webPatch.ph_as_published;
+      }
+    }
+    if (phonePatch && phonePatch.ph) {
+      row.ph = phonePatch.ph;
+      row.ph_src = phonePatch.src || '';
+      if (phonePatch.ph_as_published) row.ph_as_published = phonePatch.ph_as_published;
+      if (phonePatch.note) row.ph_note = phonePatch.note;
+    }
+    // Printed number and the page's tel: link disagree. Show the printed number only.
+    if (st === 'NT' && name === 'West Daly') row.ph_notel = true;
+    return row;
+  }
+
+  function mergeCouncilExtras(base, phones, websites) {
+    const out = {};
+    for (const st of STATES) {
+      const b = (base && base[st]) || {};
+      const p = (phones && phones.councils && phones.councils[st]) || {};
+      const w = (websites && websites.councils && websites.councils[st]) || {};
+      const names = new Set([...Object.keys(b), ...Object.keys(p), ...Object.keys(w)]);
+      out[st] = {};
+      for (const name of names) out[st][name] = mergeCouncilRecord(st, name, b[name], p[name], w[name]);
+    }
+    return out;
+  }
+
   function statewideBlock(st) {
     const pack = (stateLinks.states && stateLinks.states[st]) || {};
     const rows = [];
@@ -393,10 +480,11 @@
     const council = (councils[sel.st] || {})[sel.lga] || null;
     const directory = (directories[sel.st] || {})[sel.lga] || null;
     const checkedFile = row && row.checked;
-    const [full, checked, listed] = await Promise.all([
+    const [full, checked, listed, services] = await Promise.all([
       sel.st === 'ACT' ? null : loadFull(sel.st),
       checkedFile ? loadCommunity(sel.st, checkedFile) : null,
       loadListings(sel.st),
+      loadServices(sel.st),
     ]);
     if (my !== panelSeq) return;
 
@@ -407,11 +495,29 @@
     if (district) facts.push('No separate boundary is on this map. The ACT Government runs local services for every district.');
 
     const councilRows = [];
+    const orgKind = organisationKind(council);
+    const LINK_LABEL = { land: 'Land council', authority: 'Managing authority' };
+    const CALL_LABEL = { land: 'Call the land council', authority: 'Call the managing authority', council: 'Call the council' };
     if (sel.st === 'ACT') {
       for (const r of ((stateLinks.states.ACT && stateLinks.states.ACT.local) || [])) councilRows.push(r);
     } else if (council && safeUrl(council.u)) {
-      councilRows.push({ n: `${sel.lga} council website`, u: council.u, d: `${hostOf(council.u)} · from Wikidata, via the site council list` });
-      if (council.ph) councilRows.push({ n: 'Call the council', tel: council.ph, d: 'Main switchboard recorded in the council list.' });
+      const label = LINK_LABEL[orgKind] || `${sel.lga} council website`;
+      const host = hostOf(council.u);
+      const d = orgKind === 'council'
+        ? (council.u_src ? `${host} · from the council's own site` : `${host} · from Wikidata, via the site council list`)
+        : (council.body_type || host);
+      councilRows.push({ n: label, u: council.u, d, src: council.u_src || '' });
+    }
+    if (council && council.ph && sel.st !== 'ACT') {
+      const phoneRow = { n: CALL_LABEL[orgKind], src: council.ph_src || '' };
+      if (council.ph_notel) {
+        phoneRow.phText = council.ph;
+        phoneRow.d = 'check number';
+      } else {
+        phoneRow.tel = council.ph;
+        phoneRow.d = 'Main switchboard.';
+      }
+      councilRows.push(phoneRow);
     }
     if (directory && safeUrl(directory.u)) {
       councilRows.push({ n: directory.t || `${sel.lga} community directory`, u: directory.u, d: "The council's own list of local groups." });
@@ -423,9 +529,9 @@
     const shireWide = [];
     const pushSplit = (rows) => {
       for (const r of rows) {
-        if (sel.town && r.town && norm(r.town) === norm(sel.town)) specific.push(r);
+        if (!sel.town) { specific.push(r); continue; }
+        if (r.town && norm(r.town) === norm(sel.town)) specific.push(r);
         else if (!r.town) shireWide.push(r);
-        else if (!sel.town) specific.push(r);
       }
     };
     pushSplit(rowsFromCommunity(checked, sel.town));
@@ -436,9 +542,44 @@
     } else {
       specific.push(...rowsFromOsm(full, sel.lga, null));
     }
+    const unplaced = [];
+    const actTerritory = [];
+    const actDistrict = [];
+    if (services && sel.st === 'ACT') {
+      for (const e of services.entries || []) {
+        const row = entryFromChecked(e);
+        if (e.districts && e.districts.length) {
+          if (district && e.districts.includes(district)) actDistrict.push(row);
+          else if (!district) actTerritory.push(row);
+        } else actTerritory.push(row);
+      }
+      if (district) {
+        const d = (services.districts || {})[district];
+        if (d && d.community_council && (safeUrl(d.u) || d.ph)) {
+          actDistrict.push({
+            n: d.community_council,
+            cat: 'Community houses',
+            town: district,
+            what: d.note || '',
+            ph: d.ph || '',
+            u: safeUrl(d.u),
+            src: safeUrl(d.src),
+            kind: 'checked',
+          });
+        }
+      } else {
+        specific.push(...actTerritory);
+      }
+    } else if (services) {
+      for (const e of services.entries || []) {
+        if (e.lga === sel.lga || (!e.lga && !e.town)) pushSplit([entryFromChecked(e)]);
+        else if (!e.lga && e.town) unplaced.push(entryFromChecked(e));
+      }
+    }
     const localSpecific = mergeContacts(specific);
     const localShire = mergeContacts(shireWide);
-    const anyLocal = localSpecific.length || localShire.length || (directory && safeUrl(directory.u));
+    let anyLocal = localSpecific.length || localShire.length || (directory && safeUrl(directory.u));
+    if (sel.st === 'ACT' && district) anyLocal = true;
 
     const evs = eventsFor(sel.st, sel.lga, sel.town);
     const shownSpecific = localSpecific.slice(0, contactLimit);
@@ -451,7 +592,11 @@
       <h4>Council and links</h4>`;
     if (councilRows.length) html += `<ul class="link-list">${linkRows(councilRows)}</ul>`;
     else html += '<p class="small">No council website listed yet.</p>';
-    if (!anyLocal) html += '<p class="gap-note">No local contacts listed yet.</p>';
+    if (sel.st === 'ACT' && district) {
+      if (actDistrict.length) html += `<h4>This district · ${actDistrict.length}</h4><ul class="local-list">${sortContacts(actDistrict).map(contactLi).join('')}</ul>`;
+      else html += '<p class="gap-note">No local contacts listed yet.</p>';
+      if (actTerritory.length) html += `<h4>Territory-wide contacts · ${actTerritory.length}</h4><ul class="local-list">${sortContacts(actTerritory).map(contactLi).join('')}</ul>`;
+    } else if (!anyLocal) html += '<p class="gap-note">No local contacts listed yet.</p>';
     else if (sel.town && !localSpecific.length) html += '<p class="gap-note">No contacts listed for this town yet.</p>';
 
     if (shownSpecific.length) {
@@ -462,11 +607,17 @@
       html += `<h4>Also listed for all of ${esc(sel.lga)}</h4><ul class="local-list">${localShire.slice(0, 8).map(contactLi).join('')}</ul>`;
       if (localShire.length > 8) html += `<p class="small">${localShire.length - 8} more shire-wide contacts are on the shire panel.</p><button type="button" class="ghost" id="place-shire">Show all of ${esc(sel.lga)}</button>`;
     }
+    if (unplaced.length) {
+      html += `<details class="statewide"><summary>Recorded for this state, not matched to a shire · ${unplaced.length}</summary><p class="small">The source list left these without a council, so they are not shown as this shire’s own services.</p><ul class="local-list">${sortContacts(unplaced).map(contactLi).join('')}</ul></details>`;
+    }
     html += eventBlock(evs);
     html += statewideBlock(sel.st);
     const sources = ['Council websites: Wikidata, via cyber/data/councils.json.'];
+    if (council && council.u_src) sources.push('Council website added from community/data/council-websites.json.');
+    if (council && council.ph_src) sources.push('Council phone: community/data/council-phones.json or council-websites.json. The source link is on the number.');
     if (directory) sources.push('Directory link: the council’s own site, via cyber/data/directories.json.');
     if (checked && (checked.entries || []).length) sources.push('Hand-checked list: cyber/data/community.');
+    if (services && ((services.entries || []).length || (sel.st === 'ACT' && services.districts))) sources.push('Hand-checked list: community/data.');
     if (listed && listed.councils && listed.councils[sel.lga]) sources.push('Council directory copy: cyber/data/listings.');
     if (full && full.councils && full.councils[sel.lga] && (full.councils[sel.lga].places || []).length) sources.push('Places: OpenStreetMap contributors and Wikidata, via cyber/data/towns.');
     html += `<p class="src-note">${sources.map(esc).join(' ')} Details can change, so check before you rely on them.</p>`;
@@ -512,8 +663,16 @@
     box.innerHTML = STATES.filter((st) => !stateFilter || st === stateFilter).map((st) => {
       const rows = lgasOf(st);
       const districts = (catalog.states[st] && catalog.states[st].districts) || [];
-      const buttons = rows.map((r) => `<button type="button" class="place-btn" data-st="${esc(st)}" data-lga="${esc(r.n)}">${esc(r.n)}</button>`).join('');
-      const dButtons = districts.map((d) => `<button type="button" class="place-btn" data-st="ACT" data-lga="Australian Capital Territory" data-district="${esc(d)}">${esc(d)}</button>`).join('');
+      const phoneOf = (state, name) => {
+        const c = (councils[state] || {})[name];
+        return c && c.ph ? `<small>${esc(c.ph)}</small>` : '';
+      };
+      const buttons = rows.map((r) => `<button type="button" class="place-btn" data-st="${esc(st)}" data-lga="${esc(r.n)}">${esc(r.n)}${phoneOf(st, r.n)}</button>`).join('');
+      const dButtons = districts.map((d) => {
+        const rec = actContacts && actContacts.districts && actContacts.districts[d];
+        const ph = rec && rec.ph ? `<small>${esc(rec.ph)}</small>` : '';
+        return `<button type="button" class="place-btn" data-st="ACT" data-lga="Australian Capital Territory" data-district="${esc(d)}">${esc(d)}${ph}</button>`;
+      }).join('');
       const open = stateFilter === st ? ' open' : '';
       return `<details class="place-state"${open}><summary>${esc(STATE_NAMES[st])} · ${rows.length} ${st === 'ACT' ? 'territory' : 'areas'}${districts.length ? ` · ${districts.length} districts` : ''}</summary><div class="place-buttons">${buttons}${dButtons}</div></details>`;
     }).join('');
@@ -802,7 +961,7 @@
     if (status) {
       const n = Object.keys(geoByState).length;
       status.textContent = n >= STATES.length
-        ? `Map ready · ${catalog.coverage.lgasWithBoundary} areas with boundaries.`
+        ? `Map ready · ${catalog.coverage.lgasWithBoundary} areas with boundaries · ${catalog.coverage.councilsWithPhone || 0} council phones · ${catalog.coverage.councilsWithWebsite || 0} council websites.`
         : `Loading outlines… ${n} of ${STATES.length} states.`;
     }
   }
@@ -964,16 +1123,21 @@
       loadJSON('data/state-links.json'),
       loadJSON('../cyber/data/councils.json'),
       loadJSON('../cyber/data/directories.json'),
-    ]).then(([cat, townFile, links, councilFile, dirFile]) => {
+      loadJSON('data/council-phones.json'),
+      loadJSON('data/council-websites.json'),
+      loadJSON('data/act-contacts.json'),
+    ]).then(([cat, townFile, links, councilFile, dirFile, phoneFile, webFile, actFile]) => {
       catalog = cat;
       towns = (townFile && townFile.towns) || [];
       stateLinks = links || stateLinks;
-      councils = (councilFile && councilFile.councils) || {};
+      councils = mergeCouncilExtras((councilFile && councilFile.councils) || {}, phoneFile, webFile);
       directories = (dirFile && dirFile.directories) || {};
+      actContacts = actFile || null;
+      if (actFile) servicesCache.ACT = actFile;
       const cov = catalog.coverage || {};
       const line = $('#place-coverage');
       if (line) {
-        line.textContent = `${cov.lgasWithBoundary || 0} areas with boundaries · ${cov.towns || 0} towns and suburbs · ${cov.councilsWithWebsite || 0} council websites · ${cov.councilsWithCheckedList || 0} hand-checked lists · ${cov.lgasWithAnyLocalContact || 0} areas with a local contact or directory link.`;
+        line.textContent = `${cov.lgasWithBoundary || 0} areas with boundaries · ${cov.towns || 0} towns and suburbs · ${cov.councilsWithWebsite || 0} council websites · ${cov.councilsWithPhone || 0} council phones · ${cov.councilsWithCheckedList || 0} hand-checked lists · ${cov.lgasWithAnyLocalContact || 0} areas with a local contact or directory link.`;
       }
       buildPlaceIndex();
       renderGroups();

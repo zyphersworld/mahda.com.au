@@ -1,0 +1,2316 @@
+{
+ "description": "Main (general enquiries) phone numbers for councils in cyber/data/councils.json. Patch format: councils.<STATE>.<council name as in councils.json> = {ph, src, ph_as_published?, note?}. Merge into councils.json by adding the ph field to each existing entry (other fields untouched).",
+ "gathered": "2026-12-15",
+ "by": "CRR",
+ "councils": {
+  "VIC": {
+   "Alpine": {
+    "ph": "03 5755 0555",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5755 0555"
+   },
+   "Ararat": {
+    "ph": "03 5355 0200",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5355 0200"
+   },
+   "Ballarat": {
+    "ph": "03 5320 5500",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5320 5500"
+   },
+   "Banyule": {
+    "ph": "03 9490 4222",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9490 4222"
+   },
+   "Bass Coast": {
+    "ph": "1300 226 278",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "note": "Published as 1300 BCOAST (226278)"
+   },
+   "Baw Baw": {
+    "ph": "03 5624 2411",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5624 2411"
+   },
+   "Bayside": {
+    "ph": "03 9599 4444",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9599 4444"
+   },
+   "Benalla": {
+    "ph": "03 5760 2600",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5760 2600"
+   },
+   "Boroondara": {
+    "ph": "03 9278 4444",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9278 4444"
+   },
+   "Brimbank": {
+    "ph": "03 9249 4000",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9249 4000"
+   },
+   "Buloke": {
+    "ph": "1300 520 520",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Campaspe": {
+    "ph": "03 5481 2200",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5481 2200"
+   },
+   "Cardinia": {
+    "ph": "1300 787 624",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Casey": {
+    "ph": "03 9705 5200",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9705 5200"
+   },
+   "Central Goldfields": {
+    "ph": "03 5461 0610",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5461 0610"
+   },
+   "Colac Otway": {
+    "ph": "03 5232 9400",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5232 9400"
+   },
+   "Corangamite": {
+    "ph": "03 5593 7100",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5593 7100"
+   },
+   "Darebin": {
+    "ph": "03 8470 8888",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "8470 8888"
+   },
+   "East Gippsland": {
+    "ph": "03 5153 9500",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5153 9500"
+   },
+   "Frankston": {
+    "ph": "1300 322 322",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Gannawarra": {
+    "ph": "03 5450 9333",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5450 9333",
+    "note": "Council site differs from councils.json URL; matched by council name on the directory"
+   },
+   "Glen Eira": {
+    "ph": "03 9524 3333",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9524 3333"
+   },
+   "Glenelg": {
+    "ph": "1300 453 635",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Golden Plains": {
+    "ph": "03 5220 7111",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5220 7111"
+   },
+   "Greater Bendigo": {
+    "ph": "1300 002 642",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Greater Dandenong": {
+    "ph": "03 8571 1000",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "8571 1000"
+   },
+   "Greater Geelong": {
+    "ph": "03 5272 5272",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5272 5272",
+    "note": "Council site differs from councils.json URL; matched by council name on the directory"
+   },
+   "Greater Shepparton": {
+    "ph": "03 5832 9700",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5832 9700"
+   },
+   "Hepburn": {
+    "ph": "03 5348 2306",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5348 2306"
+   },
+   "Hindmarsh": {
+    "ph": "03 5391 4444",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5391 4444"
+   },
+   "Hobsons Bay": {
+    "ph": "03 9932 1000",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9932 1000"
+   },
+   "Horsham": {
+    "ph": "03 5382 9777",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5382 9777"
+   },
+   "Hume": {
+    "ph": "03 9205 2200",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9205 2200"
+   },
+   "Indigo": {
+    "ph": "03 5728 8000",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5728 8000"
+   },
+   "Kingston": {
+    "ph": "1300 653 356",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Knox": {
+    "ph": "03 9298 8000",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9298 8000"
+   },
+   "Latrobe": {
+    "ph": "1300 367 700",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Loddon": {
+    "ph": "03 5494 1200",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5494 1200"
+   },
+   "Macedon Ranges": {
+    "ph": "03 5422 0333",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5422 0333"
+   },
+   "Manningham": {
+    "ph": "03 9840 9333",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9840 9333"
+   },
+   "Mansfield": {
+    "ph": "03 5775 8555",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5775 8555"
+   },
+   "Maribyrnong": {
+    "ph": "03 9688 0200",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9688 0200"
+   },
+   "Maroondah": {
+    "ph": "1300 882 233",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Melbourne": {
+    "ph": "03 9658 9658",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9658 9658"
+   },
+   "Melton": {
+    "ph": "03 9747 7200",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9747 7200"
+   },
+   "Merri-bek": {
+    "ph": "03 9240 1111",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9240 1111"
+   },
+   "Mildura": {
+    "ph": "03 5018 8100",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5018 8100"
+   },
+   "Mitchell": {
+    "ph": "03 5734 6200",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5734 6200"
+   },
+   "Moira": {
+    "ph": "03 5871 9222",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5871 9222"
+   },
+   "Monash": {
+    "ph": "03 9518 3555",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9518 3555"
+   },
+   "Moonee Valley": {
+    "ph": "03 9243 8888",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9243 8888"
+   },
+   "Moorabool": {
+    "ph": "03 5366 7100",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5366 7100"
+   },
+   "Mornington Peninsula": {
+    "ph": "1300 850 600",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Mount Alexander": {
+    "ph": "03 5471 1700",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5471 1700"
+   },
+   "Moyne": {
+    "ph": "03 5568 0555",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5568 0555"
+   },
+   "Murrindindi": {
+    "ph": "03 5772 0333",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5772 0333"
+   },
+   "Nillumbik": {
+    "ph": "03 9433 3111",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9433 3111"
+   },
+   "Northern Grampians": {
+    "ph": "03 5358 8700",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5358 8700"
+   },
+   "Port Phillip": {
+    "ph": "03 9209 6777",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9209 6777"
+   },
+   "Pyrenees": {
+    "ph": "03 5349 1100",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5349 1100"
+   },
+   "Queenscliffe": {
+    "ph": "03 5258 1377",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5258 1377"
+   },
+   "South Gippsland": {
+    "ph": "03 5662 9200",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5662 9200"
+   },
+   "Southern Grampians": {
+    "ph": "03 5573 0444",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5573 0444"
+   },
+   "Stonnington": {
+    "ph": "03 8290 1333",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "8290 1333"
+   },
+   "Strathbogie": {
+    "ph": "03 5795 0000",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5795 0000"
+   },
+   "Surf Coast": {
+    "ph": "03 5261 0600",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5261 0600"
+   },
+   "Swan Hill": {
+    "ph": "03 5036 2333",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5036 2333"
+   },
+   "Towong": {
+    "ph": "02 6071 5100",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Wangaratta": {
+    "ph": "03 5722 0888",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5722 0888"
+   },
+   "Warrnambool": {
+    "ph": "03 5559 4800",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5559 4800"
+   },
+   "Wellington": {
+    "ph": "1300 366 244",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "West Wimmera": {
+    "ph": "03 5585 9900",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "13 99 72 / 5585 9900",
+    "note": "Source lists two numbers: 13 99 72 / 5585 9900"
+   },
+   "Whitehorse": {
+    "ph": "03 9262 6333",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9262 6333"
+   },
+   "Whittlesea": {
+    "ph": "03 9217 2170",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9217 2170"
+   },
+   "Wodonga": {
+    "ph": "02 6022 9300",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Wyndham": {
+    "ph": "1300 023 411",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Yarra": {
+    "ph": "03 9205 5555",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "9205 5555"
+   },
+   "Yarra Ranges": {
+    "ph": "1300 368 333",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information"
+   },
+   "Yarriambiack": {
+    "ph": "03 5398 0100",
+    "src": "https://www.vic.gov.au/local-government-contacts-and-information",
+    "ph_as_published": "5398 0100"
+   }
+  },
+  "NSW": {
+   "Albury": {
+    "ph": "02 6023 8111",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Armidale Regional": {
+    "ph": "1300 136 833",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council",
+    "note": "Council site differs from councils.json URL; matched by council name on the directory"
+   },
+   "Ballina": {
+    "ph": "1300 864 444",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Balranald": {
+    "ph": "03 5020 1300",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Bathurst Regional": {
+    "ph": "02 6333 6111",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Bayside": {
+    "ph": "1300 581 299",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Bega Valley": {
+    "ph": "02 6499 2222",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Bellingen": {
+    "ph": "02 6655 7300",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Berrigan": {
+    "ph": "03 5888 5100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Blacktown": {
+    "ph": "02 9839 6000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Bland": {
+    "ph": "02 6972 2266",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Blayney": {
+    "ph": "02 6368 2104",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Blue Mountains": {
+    "ph": "02 4780 5000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Bogan": {
+    "ph": "02 6835 9000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Bourke": {
+    "ph": "02 6830 8000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Brewarrina": {
+    "ph": "02 6830 5100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Broken Hill": {
+    "ph": "08 8080 3300",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Burwood": {
+    "ph": "02 9911 9911",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Byron": {
+    "ph": "02 6626 7000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Cabonne": {
+    "ph": "02 6392 3200",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Camden": {
+    "ph": "13 22 63",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Campbelltown": {
+    "ph": "02 4645 4000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Canada Bay": {
+    "ph": "02 9911 6555",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Canterbury-Bankstown": {
+    "ph": "02 9707 9000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Carrathool": {
+    "ph": "02 6965 1900",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Central Darling": {
+    "ph": "08 8083 8900",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Cessnock": {
+    "ph": "02 4993 4100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Clarence Valley": {
+    "ph": "02 6643 0200",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Cobar": {
+    "ph": "02 6836 5888",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Coffs Harbour": {
+    "ph": "02 6648 4000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Coolamon": {
+    "ph": "02 6930 1800",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Coonamble": {
+    "ph": "02 6827 1900",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Cootamundra-Gundagai": {
+    "ph": "1300 459 689",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Cowra": {
+    "ph": "02 6340 2000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Cumberland": {
+    "ph": "02 8757 9000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Dubbo Regional": {
+    "ph": "02 6801 4000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Dungog": {
+    "ph": "02 4995 7777",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Edward River": {
+    "ph": "03 5898 3000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Eurobodalla": {
+    "ph": "02 4474 1000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Fairfield": {
+    "ph": "02 9725 0222",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Federation": {
+    "ph": "02 6033 8999",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Forbes": {
+    "ph": "02 6850 2300",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Georges River": {
+    "ph": "02 9330 6400",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Gilgandra": {
+    "ph": "02 6817 8800",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Glen Innes Severn": {
+    "ph": "02 6730 2300",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Goulburn Mulwaree": {
+    "ph": "02 4823 4444",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Greater Hume": {
+    "ph": "02 6036 0100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Griffith": {
+    "ph": "1300 176 077",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Gunnedah": {
+    "ph": "02 6740 2100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Gwydir": {
+    "ph": "02 6724 2000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council",
+    "note": "Council site differs from councils.json URL; matched by council name on the directory"
+   },
+   "Hawkesbury": {
+    "ph": "02 4560 4444",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Hay": {
+    "ph": "02 6990 1100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Hilltops": {
+    "ph": "1300 445 586",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Hornsby": {
+    "ph": "02 9847 6666",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Hunters Hill": {
+    "ph": "02 9879 9400",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Inner West": {
+    "ph": "02 9392 5000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Inverell": {
+    "ph": "02 6728 8288",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Junee": {
+    "ph": "02 6924 8100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Kempsey": {
+    "ph": "02 6566 3200",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Kiama": {
+    "ph": "02 4232 0444",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Ku-ring-gai": {
+    "ph": "02 9424 0000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Kyogle": {
+    "ph": "02 6632 1611",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Lachlan": {
+    "ph": "02 6895 1900",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Lake Macquarie": {
+    "ph": "02 4921 0333",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Lane Cove": {
+    "ph": "02 9911 3555",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Leeton": {
+    "ph": "02 6953 0911",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Lismore": {
+    "ph": "02 6625 0500",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Lithgow": {
+    "ph": "02 6354 9999",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Liverpool": {
+    "ph": "1300 362 170",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Liverpool Plains": {
+    "ph": "02 6746 1755",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Lockhart": {
+    "ph": "02 6920 5305",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Maitland": {
+    "ph": "02 4934 9700",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Mid-Coast": {
+    "ph": "02 7955 7777",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Mid-Western Regional": {
+    "ph": "1300 765 002",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Moree Plains": {
+    "ph": "02 6757 3222",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Mosman": {
+    "ph": "02 9978 4000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Murray River": {
+    "ph": "1300 087 004",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Murrumbidgee": {
+    "ph": "1300 676 243",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Muswellbrook": {
+    "ph": "02 6549 3700",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Nambucca Valley": {
+    "ph": "02 6568 2555",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Narrabri": {
+    "ph": "02 6799 6866",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Narrandera": {
+    "ph": "02 6959 5510",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Narromine": {
+    "ph": "02 6889 9999",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Newcastle": {
+    "ph": "02 4974 2000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "North Sydney": {
+    "ph": "02 9936 8100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Northern Beaches": {
+    "ph": "1300 434 434",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Oberon": {
+    "ph": "02 6329 8100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Orange": {
+    "ph": "02 6393 8000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Parkes": {
+    "ph": "02 6861 2333",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Parramatta": {
+    "ph": "1300 617 058",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Penrith": {
+    "ph": "02 4732 7777",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Port Macquarie-Hastings": {
+    "ph": "02 6581 8111",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Port Stephens": {
+    "ph": "02 4988 0255",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Queanbeyan-Palerang Regional": {
+    "ph": "1300 735 025",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Randwick": {
+    "ph": "1300 722 542",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Richmond Valley": {
+    "ph": "02 6660 0300",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Ryde": {
+    "ph": "02 9952 8222",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Shellharbour": {
+    "ph": "02 4221 6111",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Shoalhaven": {
+    "ph": "02 4429 3111",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Singleton": {
+    "ph": "02 6578 7290",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Snowy Monaro Regional": {
+    "ph": "1300 345 345",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Snowy Valleys": {
+    "ph": "1300 275 782",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Strathfield": {
+    "ph": "02 9748 9999",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Sutherland": {
+    "ph": "02 9710 0333",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Sydney": {
+    "ph": "02 9265 9333",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Tamworth Regional": {
+    "ph": "02 6767 5555",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Temora": {
+    "ph": "02 6980 1100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Tenterfield": {
+    "ph": "02 6736 6000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "The Hills": {
+    "ph": "02 9843 0555",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Tweed": {
+    "ph": "02 6670 2400",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Upper Hunter": {
+    "ph": "02 6540 1100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Upper Lachlan": {
+    "ph": "02 4830 1000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Uralla": {
+    "ph": "02 6778 6300",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Wagga Wagga": {
+    "ph": "1300 292 442",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Walcha": {
+    "ph": "02 6774 2500",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Walgett": {
+    "ph": "02 6828 1399",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Warren": {
+    "ph": "02 6847 6600",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Warrumbungle": {
+    "ph": "02 6849 2000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Waverley": {
+    "ph": "02 9083 8000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Weddin": {
+    "ph": "02 6343 1212",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Wentworth": {
+    "ph": "03 5027 5027",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Willoughby": {
+    "ph": "02 9777 1000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Wingecarribee": {
+    "ph": "02 4868 0888",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Wollondilly": {
+    "ph": "02 4677 1100",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Wollongong": {
+    "ph": "02 4227 7111",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Woollahra": {
+    "ph": "02 9391 7000",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   },
+   "Yass Valley": {
+    "ph": "02 6226 1477",
+    "src": "https://www.olg.nsw.gov.au/public/find-your-local-council"
+   }
+  },
+  "QLD": {
+   "Aurukun": {
+    "ph": "07 4060 6800",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=250"
+   },
+   "Balonne": {
+    "ph": "07 4620 8888",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=300"
+   },
+   "Banana": {
+    "ph": "07 4992 9500",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=370"
+   },
+   "Barcaldine": {
+    "ph": "07 4651 5600",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=410",
+    "note": "Council site differs from councils.json URL; matched by council name on the directory"
+   },
+   "Barcoo": {
+    "ph": "07 4658 6900",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=450"
+   },
+   "Blackall-Tambo": {
+    "ph": "07 4621 6600",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=760"
+   },
+   "Boulia": {
+    "ph": "07 4746 3188",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=900"
+   },
+   "Brisbane": {
+    "ph": "07 3403 8888",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=1000"
+   },
+   "Bulloo": {
+    "ph": "07 4621 8000",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=1750"
+   },
+   "Bundaberg": {
+    "ph": "1300 883 699",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=1820"
+   },
+   "Burdekin": {
+    "ph": "07 4783 9800",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=1900"
+   },
+   "Burke": {
+    "ph": "07 4745 5100",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=1950"
+   },
+   "Cairns": {
+    "ph": "07 4044 3044",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2080"
+   },
+   "Carpentaria": {
+    "ph": "07 4745 2200",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2250"
+   },
+   "Cassowary Coast": {
+    "ph": "07 4030 2222",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2260"
+   },
+   "Central Highlands": {
+    "ph": "1300 242 686",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2270"
+   },
+   "Charters Towers": {
+    "ph": "07 4761 5300",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2310"
+   },
+   "Cherbourg": {
+    "ph": "07 4168 1866",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2330"
+   },
+   "Cloncurry": {
+    "ph": "07 4742 4100",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2450"
+   },
+   "Cook": {
+    "ph": "07 4069 5444",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2500"
+   },
+   "Croydon": {
+    "ph": "07 4748 7100",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2600"
+   },
+   "Diamantina": {
+    "ph": "07 4746 1202",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2750"
+   },
+   "Doomadgee": {
+    "ph": "07 4745 8351",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=2770"
+   },
+   "Etheridge": {
+    "ph": "07 4079 9090",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=3100"
+   },
+   "Flinders": {
+    "ph": "07 4741 2900",
+    "src": "https://www.flinders.qld.gov.au/",
+    "note": "Council homepage footer \"Ph. (07) 4741 2900\", Hughenden office. The Qld Local Government Directory lists 0428 411 684 (a mobile), not used."
+   },
+   "Fraser Coast": {
+    "ph": "1300 794 929",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=3220"
+   },
+   "Gladstone": {
+    "ph": "07 4970 0700",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=3360"
+   },
+   "Gold Coast": {
+    "ph": "07 5629 5629",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=3430"
+   },
+   "Goondiwindi": {
+    "ph": "07 4671 7400",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=3610"
+   },
+   "Gympie": {
+    "ph": "1300 307 800",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=3620"
+   },
+   "Hinchinbrook": {
+    "ph": "07 4776 4600",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=3800"
+   },
+   "Hope Vale": {
+    "ph": "07 4083 8000",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=3830"
+   },
+   "Ipswich": {
+    "ph": "07 3810 6666",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=3960"
+   },
+   "Isaac": {
+    "ph": "1300 472 227",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=3980"
+   },
+   "Kowanyama": {
+    "ph": "07 4083 7100",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4420"
+   },
+   "Livingstone": {
+    "ph": "1300 790 919",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4530"
+   },
+   "Lockhart River": {
+    "ph": "07 4060 7144",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4570"
+   },
+   "Lockyer Valley": {
+    "ph": "1300 005 872",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4580"
+   },
+   "Logan": {
+    "ph": "07 3412 3412",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4590"
+   },
+   "Longreach": {
+    "ph": "07 4658 4111",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4710"
+   },
+   "Mackay": {
+    "ph": "1300 622 529",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4770"
+   },
+   "Mapoon": {
+    "ph": "07 4082 5200",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4830"
+   },
+   "Maranoa": {
+    "ph": "1300 007 662",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4860"
+   },
+   "Mareeba": {
+    "ph": "1300 308 461",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4880"
+   },
+   "McKinlay": {
+    "ph": "07 4746 7166",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=4800"
+   },
+   "Moreton Bay": {
+    "ph": "07 3205 0555",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=5010"
+   },
+   "Mornington": {
+    "ph": "07 4745 7800",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=5250"
+   },
+   "Mount Isa": {
+    "ph": "07 4747 3200",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=5300"
+   },
+   "Murweh": {
+    "ph": "07 4656 8355",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=5600"
+   },
+   "Napranum": {
+    "ph": "07 4090 5600",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=5670"
+   },
+   "Noosa": {
+    "ph": "07 5329 6500",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=5740"
+   },
+   "North Burnett": {
+    "ph": "1300 696 272",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=5760"
+   },
+   "Northern Peninsula Area": {
+    "ph": "07 4090 4100",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=5780"
+   },
+   "Palm Island": {
+    "ph": "07 4770 1177",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=5790"
+   },
+   "Paroo": {
+    "ph": "07 4655 8400",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=5800"
+   },
+   "Pormpuraaw": {
+    "ph": "07 4060 4600",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6070"
+   },
+   "Quilpie": {
+    "ph": "07 4656 0500",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6150"
+   },
+   "Redland": {
+    "ph": "07 3829 8999",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6250"
+   },
+   "Richmond": {
+    "ph": "07 4741 3277",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6300"
+   },
+   "Rockhampton": {
+    "ph": "1300 225 577",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6370"
+   },
+   "Scenic Rim": {
+    "ph": "07 5540 5111",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6510"
+   },
+   "Somerset": {
+    "ph": "07 5424 4000",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6580"
+   },
+   "South Burnett": {
+    "ph": "07 4189 9100",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6630"
+   },
+   "Southern Downs": {
+    "ph": "1300 697 372",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6660"
+   },
+   "Sunshine Coast": {
+    "ph": "07 5475 7272",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6720"
+   },
+   "Tablelands": {
+    "ph": "1300 362 242",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6820"
+   },
+   "Toowoomba": {
+    "ph": "07 4688 6611",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6910"
+   },
+   "Torres": {
+    "ph": "07 4069 1336",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6950"
+   },
+   "Torres Strait Island": {
+    "ph": "07 4048 6200",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=6960"
+   },
+   "Townsville": {
+    "ph": "13 48 10",
+    "src": "https://www.townsville.qld.gov.au/",
+    "note": "Council homepage \"Contact us - Phone: 13 48 10\". The Qld Local Government Directory lists 0456 448 828 (a mobile), not used."
+   },
+   "Weipa": {
+    "ph": "07 4030 9400",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=7300"
+   },
+   "Western Downs": {
+    "ph": "1300 268 624",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=7310"
+   },
+   "Whitsunday": {
+    "ph": "07 4945 0200",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=7340"
+   },
+   "Winton": {
+    "ph": "07 4657 2666",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=7400"
+   },
+   "Woorabinda": {
+    "ph": "07 4925 9800",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=7550"
+   },
+   "Wujal Wujal": {
+    "ph": "07 4083 9101",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=7570"
+   },
+   "Yarrabah": {
+    "ph": "07 4056 9120",
+    "src": "https://www.localgovernment.qld.gov.au/for-the-community/local-government-directory/lg-directory-config/get-lga-json?lgacode=7600"
+   }
+  },
+  "SA": {
+   "Adelaide": {
+    "ph": "08 8203 7203",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-adelaide",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Adelaide Hills": {
+    "ph": "08 8408 0400",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/adelaide-hills-council",
+    "ph_as_published": "8408 0400",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Adelaide Plains": {
+    "ph": "08 8527 0200",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/adelaide-plains-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Alexandrina": {
+    "ph": "08 8555 7000",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/alexandrina-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Barossa": {
+    "ph": "08 8563 8444",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/the-barossa-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Barunga West": {
+    "ph": "08 8635 2107",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/barunga-west-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Burnside": {
+    "ph": "08 8366 4200",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-burnside",
+    "ph_as_published": "8366 4200",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Campbelltown": {
+    "ph": "08 8366 9222",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/campbelltown-city-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Ceduna": {
+    "ph": "08 8625 3407",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-ceduna",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Charles Sturt": {
+    "ph": "08 8408 1111",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-charles-sturt",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Clare and Gilbert Valleys": {
+    "ph": "08 8842 6400",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/clare-and-gilbert-valleys-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Cleve": {
+    "ph": "08 8628 2004",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-cleve",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Coober Pedy": {
+    "ph": "08 8672 4600",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-coober-pedy",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Copper Coast": {
+    "ph": "08 8828 1200",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/copper-coast-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Elliston": {
+    "ph": "08 8687 9177",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-elliston",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Flinders Ranges": {
+    "ph": "08 8620 0500",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/the-flinders-ranges-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403); Council site differs from councils.json URL; matched by council name on the directory"
+   },
+   "Franklin Harbour": {
+    "ph": "08 8629 2019",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-franklin-harbour",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Gawler": {
+    "ph": "08 8522 9211",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/town-of-gawler",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Goyder": {
+    "ph": "08 8892 0100",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/regional-council-of-goyder",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Grant": {
+    "ph": "08 8721 0444",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-grant",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Holdfast Bay": {
+    "ph": "08 8229 9999",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-holdfast-bay",
+    "ph_as_published": "8229 9999",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Kangaroo Island": {
+    "ph": "08 8553 4500",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/kangaroo-island-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Karoonda East Murray": {
+    "ph": "08 8578 1004",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-karoonda-east-murray",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Kimba": {
+    "ph": "08 8627 2026",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-kimba",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Kingston": {
+    "ph": "08 8767 2033",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/kingston-district-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Light": {
+    "ph": "08 8525 3200",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/light-regional-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Lower Eyre Peninsula": {
+    "ph": "08 8676 0400",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/lower-eyre-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Loxton Waikerie": {
+    "ph": "08 8584 8000",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-loxton-waikerie",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403); Council site differs from councils.json URL; matched by council name on the directory"
+   },
+   "Marion": {
+    "ph": "08 8375 6600",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-marion",
+    "ph_as_published": "8375 6600",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Mid Murray": {
+    "ph": "08 8569 0100",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/mid-murray-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Mitcham": {
+    "ph": "1300 133 466",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-mitcham",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Mount Barker": {
+    "ph": "08 8391 7200",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/mount-barker-district-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Mount Gambier": {
+    "ph": "08 8721 2555",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-mount-gambier",
+    "ph_as_published": "8721 2555",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Mount Remarkable": {
+    "ph": "08 8666 2014",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-mount-remarkable",
+    "ph_as_published": "(+61) 8 8666 2014",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Murray Bridge": {
+    "ph": "08 8539 1100",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/rural-city-of-murray-bridge",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Naracoorte Lucindale": {
+    "ph": "08 8760 1100",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/naracoorte-lucindale-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Northern Areas": {
+    "ph": "08 8664 1139",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/northern-areas-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Norwood Payneham & St Peters": {
+    "ph": "08 8366 4555",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-norwood-payneham-and-st-peters",
+    "ph_as_published": "8366 4555",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Onkaparinga": {
+    "ph": "08 8384 0666",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-onkaparinga",
+    "ph_as_published": "8384 0666",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Orroroo Carrieton": {
+    "ph": "08 8658 1260",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-orroroo-carrieton",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Peterborough": {
+    "ph": "08 8651 3566",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-peterborough",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Playford": {
+    "ph": "08 8256 0333",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-playford",
+    "ph_as_published": "8256 0333",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Port Augusta": {
+    "ph": "08 8641 9100",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/port-augusta-city-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Port Lincoln": {
+    "ph": "08 8621 2300",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-port-lincoln",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Port Pirie": {
+    "ph": "08 8633 9777",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/port-pirie-regional-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Prospect": {
+    "ph": "08 8269 5355",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-prospect",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Renmark Paringa": {
+    "ph": "08 8580 3000",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/renmark-paringa-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Robe": {
+    "ph": "08 8768 2003",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-robe",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Roxby Downs": {
+    "ph": "08 8671 0010",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/municipal-council-of-roxby-downs",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Salisbury": {
+    "ph": "08 8406 8222",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-salisbury",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Southern Mallee": {
+    "ph": "08 8577 8002",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/southern-mallee-district-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Streaky Bay": {
+    "ph": "08 8626 1001",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-streaky-bay",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Tatiara": {
+    "ph": "08 8752 1044",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/tatiara-district-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Tea Tree Gully": {
+    "ph": "08 8397 7444",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-tea-tree-gully",
+    "ph_as_published": "8397 7444",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Tumby Bay": {
+    "ph": "08 8688 2101",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-tumby-bay",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Unley": {
+    "ph": "08 8372 5111",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-unley",
+    "ph_as_published": "8372 5111",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Victor Harbor": {
+    "ph": "08 8551 0500",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-victor-harbor",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Wakefield": {
+    "ph": "08 8862 0800",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/wakefield-regional-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Walkerville": {
+    "ph": "08 8342 7100",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/town-of-walkerville",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Wattle Range": {
+    "ph": "08 8733 0900",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/wattle-range-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "West Torrens": {
+    "ph": "08 8416 6333",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-west-torrens",
+    "ph_as_published": "8416 6333",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Whyalla": {
+    "ph": "08 8640 3444",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/city-of-whyalla",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Wudinna": {
+    "ph": "08 8680 2002",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/wudinna-district-council",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Yankalilla": {
+    "ph": "08 8558 0200",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/district-council-of-yankalilla",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Yorke Peninsula": {
+    "ph": "08 8832 0000",
+    "src": "https://www.localcouncils.sa.gov.au/get-involved/find-your-council/yorke-peninsula-council",
+    "ph_as_published": "8832 0000",
+    "note": "Taken from an archived (Wayback) copy of the page; live page blocked automated fetch (Cloudflare 403)"
+   },
+   "Port Adelaide Enfield": {
+    "ph": "08 8405 6600",
+    "src": "https://www.cityofpae.sa.gov.au/",
+    "ph_as_published": "8405 6600",
+    "note": "From an archived (Wayback, 15 Oct 2026) copy of the council homepage footer \"Main Council Office ... P: 8405 6600\"; live fetch returned no number"
+   }
+  },
+  "WA": {
+   "Albany": {
+    "ph": "08 6820 3000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/1"
+   },
+   "Armadale": {
+    "ph": "08 9394 5000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/2"
+   },
+   "Ashburton": {
+    "ph": "08 9188 4444",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/3"
+   },
+   "Augusta-Margaret River": {
+    "ph": "08 9780 5255",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/4"
+   },
+   "Bassendean": {
+    "ph": "08 9377 8000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/5"
+   },
+   "Bayswater": {
+    "ph": "08 9272 0622",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/6"
+   },
+   "Belmont": {
+    "ph": "08 9477 7222",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/7"
+   },
+   "Beverley": {
+    "ph": "08 9646 1200",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/8"
+   },
+   "Boddington": {
+    "ph": "08 9883 4999",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/9"
+   },
+   "Boyup Brook": {
+    "ph": "08 9765 1200",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/10"
+   },
+   "Bridgetown-Greenbushes": {
+    "ph": "08 9761 1555",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/11"
+   },
+   "Brookton": {
+    "ph": "08 9642 1106",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/12"
+   },
+   "Broome": {
+    "ph": "08 9191 3456",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/13"
+   },
+   "Broomehill-Tambellup": {
+    "ph": "08 9825 3555",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/160"
+   },
+   "Bruce Rock": {
+    "ph": "08 9061 1377",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/15"
+   },
+   "Bunbury": {
+    "ph": "08 9792 7000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/16"
+   },
+   "Busselton": {
+    "ph": "08 9781 0444",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/17"
+   },
+   "Cambridge": {
+    "ph": "08 9347 6000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/20"
+   },
+   "Canning": {
+    "ph": "1300 422 664",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/18"
+   },
+   "Capel": {
+    "ph": "08 9727 0222",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/19"
+   },
+   "Carnamah": {
+    "ph": "08 9951 7000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/21"
+   },
+   "Carnarvon": {
+    "ph": "08 9941 0000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/22"
+   },
+   "Chapman Valley": {
+    "ph": "08 9920 5011",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/23"
+   },
+   "Chittering": {
+    "ph": "08 9576 4600",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/24"
+   },
+   "Claremont": {
+    "ph": "08 9285 4300",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/26"
+   },
+   "Cockburn": {
+    "ph": "08 9411 3444",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/27"
+   },
+   "Collie": {
+    "ph": "08 9734 9000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/29"
+   },
+   "Coolgardie": {
+    "ph": "08 9080 2111",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/30"
+   },
+   "Coorow": {
+    "ph": "08 9952 0100",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/31"
+   },
+   "Corrigin": {
+    "ph": "08 9063 2203",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/32"
+   },
+   "Cottesloe": {
+    "ph": "08 9285 5000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/33"
+   },
+   "Cranbrook": {
+    "ph": "08 9826 1008",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/34"
+   },
+   "Cuballing": {
+    "ph": "08 9883 6031",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/35"
+   },
+   "Cue": {
+    "ph": "08 9963 8600",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/36"
+   },
+   "Cunderdin": {
+    "ph": "08 9635 2700",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/37"
+   },
+   "Dalwallinu": {
+    "ph": "08 9661 0500",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/38"
+   },
+   "Dandaragan": {
+    "ph": "08 9652 0800",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/39"
+   },
+   "Dardanup": {
+    "ph": "08 9724 0000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/40"
+   },
+   "Denmark": {
+    "ph": "08 9848 0300",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/41"
+   },
+   "Derby-West Kimberley": {
+    "ph": "08 9191 0999",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/42"
+   },
+   "Donnybrook-Balingup": {
+    "ph": "08 9780 4200",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/43"
+   },
+   "Dowerin": {
+    "ph": "08 9631 1202",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/44"
+   },
+   "Dumbleyung": {
+    "ph": "08 9863 4012",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/45"
+   },
+   "Dundas": {
+    "ph": "08 9039 1205",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/46"
+   },
+   "East Fremantle": {
+    "ph": "08 9339 9339",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/47"
+   },
+   "East Pilbara": {
+    "ph": "08 9175 8000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/48"
+   },
+   "Esperance": {
+    "ph": "08 9071 0666",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/49"
+   },
+   "Exmouth": {
+    "ph": "08 9949 3000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/50"
+   },
+   "Fremantle": {
+    "ph": "08 9432 9999",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/51"
+   },
+   "Gingin": {
+    "ph": "08 9575 5100",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/53"
+   },
+   "Gnowangerup": {
+    "ph": "08 9827 1007",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/54"
+   },
+   "Goomalling": {
+    "ph": "08 9629 1101",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/55"
+   },
+   "Gosnells": {
+    "ph": "08 9397 3000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/56"
+   },
+   "Greater Geraldton": {
+    "ph": "08 9956 6600",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/166"
+   },
+   "Halls Creek": {
+    "ph": "08 9168 6007",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/58"
+   },
+   "Harvey": {
+    "ph": "08 9729 0300",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/59"
+   },
+   "Irwin": {
+    "ph": "08 9927 0000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/60"
+   },
+   "Jerramungup": {
+    "ph": "08 9835 1022",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/61"
+   },
+   "Joondalup": {
+    "ph": "08 9400 4000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/62"
+   },
+   "Kalamunda": {
+    "ph": "08 9257 9999",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/63"
+   },
+   "Kalgoorlie-Boulder": {
+    "ph": "08 9021 9600",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/64"
+   },
+   "Karratha": {
+    "ph": "08 9186 8555",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/112"
+   },
+   "Katanning": {
+    "ph": "08 9821 9999",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/65"
+   },
+   "Kellerberrin": {
+    "ph": "08 9045 4006",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/66"
+   },
+   "Kent": {
+    "ph": "08 9829 1051",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/67"
+   },
+   "Kojonup": {
+    "ph": "08 9831 2400",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/68"
+   },
+   "Kondinin": {
+    "ph": "08 9889 1006",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/69"
+   },
+   "Koorda": {
+    "ph": "08 9684 1219",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/70"
+   },
+   "Kulin": {
+    "ph": "08 9880 1204",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/71"
+   },
+   "Kwinana": {
+    "ph": "08 9439 0200",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/72"
+   },
+   "Lake Grace": {
+    "ph": "08 9890 2500",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/73"
+   },
+   "Laverton": {
+    "ph": "08 9031 1202",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/74"
+   },
+   "Leonora": {
+    "ph": "08 9037 6044",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/75"
+   },
+   "Mandurah": {
+    "ph": "08 9550 3777",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/76"
+   },
+   "Manjimup": {
+    "ph": "08 9771 7777",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/77"
+   },
+   "Meekatharra": {
+    "ph": "08 9981 1002",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/78"
+   },
+   "Melville": {
+    "ph": "1300 635 845",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/79"
+   },
+   "Menzies": {
+    "ph": "08 9024 2041",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/80"
+   },
+   "Merredin": {
+    "ph": "08 9041 1611",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/81"
+   },
+   "Mingenew": {
+    "ph": "08 9928 1102",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/82"
+   },
+   "Moora": {
+    "ph": "08 9651 1401",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/83"
+   },
+   "Morawa": {
+    "ph": "08 9971 1204",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/84"
+   },
+   "Mosman Park": {
+    "ph": "08 9384 1633",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/85"
+   },
+   "Mount Magnet": {
+    "ph": "08 9963 3000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/86"
+   },
+   "Mount Marshall": {
+    "ph": "08 9685 1202",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/87"
+   },
+   "Mukinbudin": {
+    "ph": "08 9047 1102",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/88"
+   },
+   "Mundaring": {
+    "ph": "08 9290 6666",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/90"
+   },
+   "Murchison": {
+    "ph": "08 9963 7999",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/91"
+   },
+   "Murray": {
+    "ph": "08 9531 7777",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/92"
+   },
+   "Nannup": {
+    "ph": "08 9756 1018",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/93"
+   },
+   "Narembeen": {
+    "ph": "08 9064 7308",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/94"
+   },
+   "Narrogin": {
+    "ph": "08 9890 0900",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/176"
+   },
+   "Nedlands": {
+    "ph": "08 9273 3500",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/97"
+   },
+   "Ngaanyatjarraku": {
+    "ph": "08 8956 7966",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/98"
+   },
+   "Northam": {
+    "ph": "08 9622 6100",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/157"
+   },
+   "Northampton": {
+    "ph": "08 9934 1202",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/101"
+   },
+   "Nungarin": {
+    "ph": "08 9046 5006",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/102",
+    "note": "Council site differs from councils.json URL; matched by council name on the directory"
+   },
+   "Peppermint Grove": {
+    "ph": "08 9286 8600",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/105"
+   },
+   "Perenjori": {
+    "ph": "08 9973 1002",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/103"
+   },
+   "Perth": {
+    "ph": "08 9461 3333",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/104"
+   },
+   "Pingelly": {
+    "ph": "08 9887 1066",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/106"
+   },
+   "Plantagenet": {
+    "ph": "08 9892 1111",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/107"
+   },
+   "Port Hedland": {
+    "ph": "08 9158 9300",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/108"
+   },
+   "Quairading": {
+    "ph": "08 9645 2400",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/109"
+   },
+   "Ravensthorpe": {
+    "ph": "08 9839 0000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/110"
+   },
+   "Rockingham": {
+    "ph": "08 9528 0333",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/111"
+   },
+   "Sandstone": {
+    "ph": "08 9963 5802",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/113"
+   },
+   "Serpentine-Jarrahdale": {
+    "ph": "08 9526 1111",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/114"
+   },
+   "Shark Bay": {
+    "ph": "08 9948 1218",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/115"
+   },
+   "South Perth": {
+    "ph": "08 9474 0777",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/116"
+   },
+   "Stirling": {
+    "ph": "08 9205 8555",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/117"
+   },
+   "Subiaco": {
+    "ph": "08 9237 9222",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/118"
+   },
+   "Swan": {
+    "ph": "08 9267 9267",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/119"
+   },
+   "Tammin": {
+    "ph": "08 9637 0300",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/121"
+   },
+   "Three Springs": {
+    "ph": "08 9954 1001",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/122"
+   },
+   "Toodyay": {
+    "ph": "08 9574 2258",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/123"
+   },
+   "Trayning": {
+    "ph": "08 9683 1001",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/124"
+   },
+   "Upper Gascoyne": {
+    "ph": "08 9943 0988",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/125"
+   },
+   "Victoria Park": {
+    "ph": "08 9311 8111",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/126"
+   },
+   "Victoria Plains": {
+    "ph": "08 9628 7004",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/127"
+   },
+   "Vincent": {
+    "ph": "08 9273 6000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/128"
+   },
+   "Wagin": {
+    "ph": "08 9861 1177",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/129"
+   },
+   "Wandering": {
+    "ph": "08 9884 1056",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/130"
+   },
+   "Wanneroo": {
+    "ph": "08 9405 5000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/131"
+   },
+   "Waroona": {
+    "ph": "08 9733 7800",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/132"
+   },
+   "West Arthur": {
+    "ph": "08 9736 2222",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/133"
+   },
+   "Westonia": {
+    "ph": "08 9046 7063",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/134"
+   },
+   "Wickepin": {
+    "ph": "08 9888 1005",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/135"
+   },
+   "Williams": {
+    "ph": "08 9885 1005",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/136"
+   },
+   "Wiluna": {
+    "ph": "08 9981 8000",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/137"
+   },
+   "Wongan-Ballidu": {
+    "ph": "08 9671 1011",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/139"
+   },
+   "Woodanilling": {
+    "ph": "08 9823 1506",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/138"
+   },
+   "Wyalkatchem": {
+    "ph": "08 9681 1166",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/140"
+   },
+   "Wyndham-East Kimberley": {
+    "ph": "08 9168 4100",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/141"
+   },
+   "Yalgoo": {
+    "ph": "08 9962 8042",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/142"
+   },
+   "Yilgarn": {
+    "ph": "08 9049 1001",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/143"
+   },
+   "York": {
+    "ph": "08 9641 2233",
+    "src": "https://www.mycouncil.wa.gov.au/Council/ViewCouncil/144"
+   }
+  },
+  "TAS": {
+   "Break O'Day": {
+    "ph": "03 6376 7900",
+    "src": "https://www.bodc.tas.gov.au/"
+   },
+   "Brighton": {
+    "ph": "03 6268 7000",
+    "src": "https://www.brighton.tas.gov.au/"
+   },
+   "Burnie": {
+    "ph": "03 6430 5700",
+    "src": "https://www.burnie.tas.gov.au/Contact-Us"
+   },
+   "Central Coast": {
+    "ph": "03 6429 8900",
+    "src": "https://www.centralcoast.tas.gov.au/",
+    "note": "From the tel: link in the page header; number not printed in the fetched text"
+   },
+   "Central Highlands": {
+    "ph": "03 6286 3202",
+    "src": "https://www.centralhighlands.tas.gov.au/"
+   },
+   "Circular Head": {
+    "ph": "03 6452 4800",
+    "src": "https://www.circularhead.tas.gov.au/contact-us"
+   },
+   "Clarence": {
+    "ph": "03 6217 9500",
+    "src": "https://www.ccc.tas.gov.au/"
+   },
+   "Derwent Valley": {
+    "ph": "03 6261 8500",
+    "src": "https://www.derwentvalley.tas.gov.au/"
+   },
+   "Devonport": {
+    "ph": "03 6424 0511",
+    "src": "https://www.devonport.tas.gov.au/"
+   },
+   "Dorset": {
+    "ph": "03 6352 6500",
+    "src": "https://www.dorset.tas.gov.au/"
+   },
+   "Flinders": {
+    "ph": "03 6359 5001",
+    "src": "https://www.flinders.tas.gov.au/"
+   },
+   "George Town": {
+    "ph": "03 6382 8800",
+    "src": "https://www.georgetown.tas.gov.au/"
+   },
+   "Glamorgan-Spring Bay": {
+    "ph": "03 6256 4777",
+    "src": "https://www.gsbc.tas.gov.au/"
+   },
+   "Glenorchy": {
+    "ph": "03 6216 6800",
+    "src": "https://www.gcc.tas.gov.au/"
+   },
+   "Hobart": {
+    "ph": "03 6238 2711",
+    "src": "https://www.hobartcity.com.au/Contact-us"
+   },
+   "Huon Valley": {
+    "ph": "03 6264 0300",
+    "src": "https://www.huonvalley.tas.gov.au/"
+   },
+   "Kentish": {
+    "ph": "03 6491 0200",
+    "src": "https://www.kentish.tas.gov.au/"
+   },
+   "King Island": {
+    "ph": "03 6462 9000",
+    "src": "https://www.kingisland.tas.gov.au/contact-us"
+   },
+   "Kingborough": {
+    "ph": "03 6211 8200",
+    "src": "https://www.kingborough.tas.gov.au/"
+   },
+   "Latrobe": {
+    "ph": "03 6426 4444",
+    "src": "https://www.latrobe.tas.gov.au/"
+   },
+   "Meander Valley": {
+    "ph": "03 6393 5300",
+    "src": "https://www.meander.tas.gov.au/"
+   },
+   "Northern Midlands": {
+    "ph": "03 6397 7303",
+    "src": "https://www.northernmidlands.tas.gov.au/",
+    "note": "Footer lists this number with the Longford office address"
+   },
+   "Sorell": {
+    "ph": "03 6269 0000",
+    "src": "https://www.sorell.tas.gov.au/"
+   },
+   "Southern Midlands": {
+    "ph": "03 6254 5000",
+    "src": "https://www.southernmidlands.tas.gov.au/"
+   },
+   "Tasman": {
+    "ph": "03 6250 9200",
+    "src": "https://www.tasman.tas.gov.au/",
+    "note": "From the tel: link in the page header; number not printed in the fetched text"
+   },
+   "Waratah-Wynyard": {
+    "ph": "03 6443 8333",
+    "src": "https://www.warwyn.tas.gov.au/"
+   },
+   "West Coast": {
+    "ph": "03 6471 4700",
+    "src": "https://www.westcoast.tas.gov.au/",
+    "note": "From the tel: link in the page header; number not printed in the fetched text"
+   },
+   "West Tamar": {
+    "ph": "03 6323 9300",
+    "src": "https://www.wtc.tas.gov.au/"
+   }
+  },
+  "NT": {
+   "Alice Springs": {
+    "ph": "08 8950 0500",
+    "src": "https://www.alicesprings.nt.gov.au"
+   },
+   "Barkly": {
+    "ph": "08 8962 0000",
+    "src": "https://www.barkly.nt.gov.au/",
+    "note": "Reception number"
+   },
+   "Belyuen": {
+    "ph": "08 8978 5071",
+    "src": "https://www.belyuen.nt.gov.au/",
+    "note": "Footer \"Main Office\""
+   },
+   "Central Desert": {
+    "ph": "08 8958 9500",
+    "src": "https://www.centraldesert.nt.gov.au"
+   },
+   "Coomalie": {
+    "ph": "08 8976 0058",
+    "src": "https://www.coomalie.nt.gov.au"
+   },
+   "Darwin": {
+    "ph": "08 8930 0300",
+    "src": "https://www.darwin.nt.gov.au/",
+    "note": "Page shows PH (business hours) 08 8930 0300 and AH (after hours) 08 8930 0900"
+   },
+   "East Arnhem": {
+    "ph": "08 8986 8986",
+    "src": "https://eastarnhem.nt.gov.au"
+   },
+   "Katherine": {
+    "ph": "08 8972 5500",
+    "src": "https://www.katherine.nt.gov.au"
+   },
+   "Litchfield": {
+    "ph": "08 8983 0600",
+    "src": "https://www.litchfield.nt.gov.au"
+   },
+   "MacDonnell": {
+    "ph": "08 8958 9600",
+    "src": "https://www.macdonnell.nt.gov.au"
+   },
+   "Palmerston": {
+    "ph": "08 8935 9922",
+    "src": "https://palmerston.nt.gov.au/",
+    "note": "Listed against the Civic Plaza council office"
+   },
+   "Roper Gulf": {
+    "ph": "08 8972 9000",
+    "src": "https://ropergulf.nt.gov.au"
+   },
+   "Tiwi Islands": {
+    "ph": "08 8970 9500",
+    "src": "https://www.tiwiislands.nt.gov.au"
+   },
+   "Victoria Daly": {
+    "ph": "08 8972 0777",
+    "src": "https://www.victoriadaly.nt.gov.au"
+   },
+   "Wagait": {
+    "ph": "08 8978 5185",
+    "src": "https://wagait.nt.gov.au"
+   },
+   "West Arnhem": {
+    "ph": "08 8979 9444",
+    "src": "https://westarnhem.nt.gov.au/contact-us",
+    "note": "Jabiru main office. The page also lists toll-free 1800 886 911"
+   },
+   "West Daly": {
+    "ph": "08 8977 8708",
+    "src": "https://www.westdaly.nt.gov.au/",
+    "note": "Darwin office number printed on the page; the page tel: link points to 08 7922 6403, so please re-check before relying on it"
+   }
+  }
+ },
+ "not_found": [
+  {
+   "state": "TAS",
+   "council": "Launceston",
+   "reason": "No official page fetched that shows a general enquiries number (official site timed out or blocked automated fetch; no archived copy)"
+  }
+ ]
+}

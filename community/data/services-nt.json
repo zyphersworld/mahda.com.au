@@ -1,0 +1,266 @@
+{
+ "state": "NT",
+ "updated": "2026-12-15",
+ "note": "Statewide and local services for the Northern Territory, same fields as the VIC/SA lists plus optional \"lga\". Organisations only. Source pages fetched 15 Dec 2026.",
+ "entries": [
+  {
+   "n": "NT Emergency Service: flood, storm and cyclone help",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://pfes.nt.gov.au/emergency-service",
+   "ph": "132 500",
+   "what": "24 hours. Life-threatening: 000",
+   "src": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service"
+  },
+  {
+   "n": "NT Emergency Service, northern region",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://pfes.nt.gov.au/emergency-service",
+   "ph": "(08) 8922 3630",
+   "what": "General enquiries",
+   "src": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service"
+  },
+  {
+   "n": "NT Emergency Service, southern region",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://pfes.nt.gov.au/emergency-service",
+   "ph": "(08) 8951 9300",
+   "what": "General enquiries",
+   "src": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service"
+  },
+  {
+   "n": "Power and Water emergencies",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service",
+   "ph": "1800 245 090",
+   "what": "Electricity, water or sewerage emergency only",
+   "src": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service"
+  },
+  {
+   "n": "Police assistance line",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service",
+   "ph": "131 444",
+   "what": "Non-urgent police help",
+   "src": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service"
+  },
+  {
+   "n": "NT Fire and Rescue Service enquiries (north)",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service",
+   "ph": "(08) 8946 4107",
+   "what": "General enquiries, northern NT",
+   "src": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service"
+  },
+  {
+   "n": "NT Fire and Rescue Service enquiries (south)",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service",
+   "ph": "(08) 8951 6688",
+   "what": "General enquiries, southern NT",
+   "src": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service"
+  },
+  {
+   "n": "Arnhem housing office",
+   "cat": "Housing",
+   "town": "Nhulunbuy",
+   "u": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "ph": "(08) 8987 0533",
+   "what": "57 Chesterfield Circuit. Mon to Fri 8am to 4pm",
+   "src": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office"
+  },
+  {
+   "n": "Barkly housing office",
+   "cat": "Housing",
+   "town": "Tennant Creek",
+   "u": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "ph": "(08) 8962 4497",
+   "what": "172 Patterson Street. Mon to Fri 8am to 4pm",
+   "src": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "lga": "Barkly"
+  },
+  {
+   "n": "Big Rivers housing office",
+   "cat": "Housing",
+   "town": "Katherine",
+   "u": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "ph": "(08) 8973 8513",
+   "what": "5 First Street. Mon to Fri 8am to 4pm",
+   "src": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "lga": "Katherine"
+  },
+  {
+   "n": "Central Australia housing office",
+   "cat": "Housing",
+   "town": "Alice Springs",
+   "u": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "ph": "(08) 8951 5344",
+   "what": "60-64 Hartley Street. Mon to Fri 8am to 4pm",
+   "src": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "lga": "Alice Springs"
+  },
+  {
+   "n": "Greater Darwin housing office",
+   "cat": "Housing",
+   "town": "Casuarina",
+   "u": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "ph": "(08) 8999 8814",
+   "what": "13-17 Scaturchio Street. Mon to Fri 8am to 4pm",
+   "src": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "lga": "Darwin"
+  },
+  {
+   "n": "Palmerston housing office",
+   "cat": "Housing",
+   "town": "Palmerston",
+   "u": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "ph": "(08) 8999 8814",
+   "what": "Unit 5, 14 Palmerston Circuit. Mon to Fri 8am to 4pm",
+   "src": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "lga": "Palmerston"
+  },
+  {
+   "n": "Top End housing office",
+   "cat": "Housing",
+   "town": "Casuarina",
+   "u": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "ph": "(08) 8995 5122",
+   "what": "13-17 Scaturchio Street. Mon to Fri 8am to 4pm",
+   "src": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "lga": "Darwin"
+  },
+  {
+   "n": "Remote housing repairs hotline",
+   "cat": "Housing",
+   "town": null,
+   "u": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office",
+   "ph": "1800 104 076",
+   "what": "Repairs and maintenance requests, public housing",
+   "src": "https://nt.gov.au/property/social-housing/contacts-and-support-services/contact-your-local-housing-office"
+  },
+  {
+   "n": "Royal Darwin Hospital",
+   "cat": "Health",
+   "town": "Darwin",
+   "u": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "what": "Main NT hospital. Phone not on the source page",
+   "src": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "lga": "Darwin"
+  },
+  {
+   "n": "Palmerston Regional Hospital",
+   "cat": "Health",
+   "town": "Palmerston",
+   "u": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "what": "Emergency department open 24 hours. Phone not on the source page",
+   "src": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "lga": "Palmerston"
+  },
+  {
+   "n": "Alice Springs Hospital",
+   "cat": "Health",
+   "town": "Alice Springs",
+   "u": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "what": "Central Australia. Emergency department open 24 hours. Phone not on the source page",
+   "src": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "lga": "Alice Springs"
+  },
+  {
+   "n": "Katherine Hospital",
+   "cat": "Health",
+   "town": "Katherine",
+   "u": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "what": "Katherine and surrounding region. Phone not on the source page",
+   "src": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "lga": "Katherine"
+  },
+  {
+   "n": "Tennant Creek Hospital",
+   "cat": "Health",
+   "town": "Tennant Creek",
+   "u": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "what": "Barkly region. Phone not on the source page",
+   "src": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "lga": "Barkly"
+  },
+  {
+   "n": "Gove District Hospital",
+   "cat": "Health",
+   "town": "Nhulunbuy",
+   "u": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals",
+   "what": "East Arnhem region. Phone not on the source page",
+   "src": "https://jointheterritory.nt.gov.au/live/healthcare/hospitals"
+  },
+  {
+   "n": "NT ambulance general enquiries",
+   "cat": "Health",
+   "town": null,
+   "u": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service",
+   "ph": "1300 360 455",
+   "what": "Non-emergency. Emergency: 000",
+   "src": "https://nt.gov.au/emergency/emergencies/contact-an-emergency-service"
+  },
+  {
+   "n": "Northern Territory Library",
+   "cat": "Libraries & learning",
+   "town": "Darwin",
+   "u": "https://web.archive.org.au/awa/20240617043401oe_/https://lant.nt.gov.au/visit-us",
+   "ph": "(08) 8999 7177",
+   "what": "Parliament House, Bennett St, Darwin (page notes a planned relocation). Toll free 1800 019 155",
+   "src": "https://web.archive.org.au/awa/20240617043401oe_/https://lant.nt.gov.au/visit-us",
+   "lga": "Darwin",
+   "src_note": "Archived copy (Wayback-style AWA, 17 Jun 2024); live page not fetched"
+  },
+  {
+   "n": "Central Australian Archives",
+   "cat": "Libraries & learning",
+   "town": "Alice Springs",
+   "u": "https://web.archive.org.au/awa/20240617043401oe_/https://lant.nt.gov.au/visit-us",
+   "ph": "(08) 8951 5669",
+   "what": "Minerals House, 58 Hartley St, Alice Springs. By appointment",
+   "src": "https://web.archive.org.au/awa/20240617043401oe_/https://lant.nt.gov.au/visit-us",
+   "lga": "Alice Springs",
+   "src_note": "Archived copy (AWA, 17 Jun 2024); live page not fetched"
+  },
+  {
+   "n": "NTcommunity services directory",
+   "cat": "Community houses",
+   "town": null,
+   "u": "https://www.ntcommunity.org.au/what-is-ntcommunity/",
+   "what": "Free NT-wide directory by NTCOSS of community services",
+   "src": "https://www.ntcommunity.org.au/what-is-ntcommunity/"
+  },
+  {
+   "n": "Services Australia: find a service centre",
+   "cat": "Government services",
+   "town": null,
+   "u": "https://www.servicesaustralia.gov.au/find-us",
+   "what": "Centrelink, Medicare and Child Support service centres, agents and mobile centres. Use the office finder",
+   "src": "https://www.servicesaustralia.gov.au/find-us"
+  },
+  {
+   "n": "Centrelink (JobSeeker, Youth Allowance and general payments line)",
+   "cat": "Government services",
+   "town": null,
+   "u": "https://www.servicesaustralia.gov.au/phone-us",
+   "ph": "132 850",
+   "what": "Employment services line, Mon to Fri 8am to 5pm",
+   "src": "https://www.servicesaustralia.gov.au/phone-us"
+  },
+  {
+   "n": "Medicare",
+   "cat": "Government services",
+   "town": null,
+   "u": "https://www.servicesaustralia.gov.au/phone-us",
+   "ph": "132 011",
+   "what": "Claims, enrolments, cards. Mon to Fri 7am to 10pm",
+   "src": "https://www.servicesaustralia.gov.au/phone-us"
+  }
+ ]
+}

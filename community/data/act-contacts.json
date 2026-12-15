@@ -1,0 +1,322 @@
+{
+ "state": "ACT",
+ "updated": "2026-12-15",
+ "note": "ACT has no local councils. Territory-wide contacts are in entries (same fields as the VIC/SA hand-checked lists: n, cat, town, u, ph, what, src). districts holds per-district community council contacts keyed by the district names in cyber/data/lgas.json. Community councils are volunteer advocacy groups, not councils.",
+ "entries": [
+  {
+   "n": "Access Canberra",
+   "cat": "Council services",
+   "town": null,
+   "u": "https://www.accesscanberra.act.gov.au/",
+   "ph": "13 22 81",
+   "what": "ACT Government gateway for rates, bins, roads and local services in every district. Mon to Fri 8am to 6pm; weekends 9am to 5pm urgent issues only",
+   "src": "https://www.accesscanberra.act.gov.au/contact-us/call-us"
+  },
+  {
+   "n": "ACT SES: flood and storm help",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://esa.act.gov.au/about-esa-emergency-services/state-emergency-service",
+   "ph": "132 500",
+   "what": "Help in floods and storms. Life-threatening: 000",
+   "src": "https://esa.act.gov.au/about-esa-emergency-services/state-emergency-service/contact-ses"
+  },
+  {
+   "n": "ACT SES general enquiries",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://esa.act.gov.au/about-esa-emergency-services/state-emergency-service",
+   "ph": "132 281",
+   "what": "General enquiries",
+   "src": "https://esa.act.gov.au/about-esa-emergency-services/state-emergency-service/contact-ses"
+  },
+  {
+   "n": "Housing ACT customer service",
+   "cat": "Housing",
+   "town": null,
+   "u": "https://www.act.gov.au/housing-planning-and-property/public-housing/contact-housing-act",
+   "ph": "1800 950 255",
+   "what": "Public housing enquiries and rental rebates. Mon to Fri 9am to 5pm",
+   "src": "https://www.act.gov.au/housing-planning-and-property/public-housing/contact-housing-act"
+  },
+  {
+   "n": "Housing ACT maintenance and repairs",
+   "cat": "Housing",
+   "town": null,
+   "u": "https://www.act.gov.au/housing-planning-and-property/public-housing/contact-housing-act",
+   "ph": "02 6207 1500",
+   "what": "Maintenance requests",
+   "src": "https://www.act.gov.au/housing-planning-and-property/public-housing/contact-housing-act"
+  },
+  {
+   "n": "Canberra Health Services switchboard",
+   "cat": "Health",
+   "town": null,
+   "u": "https://www.canberrahealthservices.act.gov.au/",
+   "ph": "(02) 5124 0000",
+   "what": "All calls to Canberra Health Services, 24 hours. Mental health: 1800 629 354",
+   "src": "https://www.canberrahealthservices.act.gov.au/contact-us"
+  },
+  {
+   "n": "North Canberra Hospital switchboard",
+   "cat": "Health",
+   "town": null,
+   "u": "https://www.canberrahealthservices.act.gov.au/",
+   "ph": "(02) 5103 6111",
+   "what": "North Canberra Hospital only",
+   "src": "https://www.canberrahealthservices.act.gov.au/contact-us",
+   "note": "The ACT Government emergency contacts page lists 02 6201 6111 for the North Canberra Hospital switchboard; the two official pages disagree, so both are recorded.",
+   "alt_listed": {
+    "ph": "02 6201 6111",
+    "src": "https://www.act.gov.au/health/find-a-health-service-or-short-term-support/emergency-contacts"
+   }
+  },
+  {
+   "n": "Mental health triage",
+   "cat": "Health",
+   "town": null,
+   "u": "https://www.canberrahealthservices.act.gov.au/",
+   "ph": "1800 629 354",
+   "what": "24 hours",
+   "src": "https://www.canberrahealthservices.act.gov.au/contact-us"
+  },
+  {
+   "n": "Walk-in Centres (Canberra Health Services)",
+   "cat": "Health",
+   "town": null,
+   "u": "https://health.act.gov.au/hospitals-and-health-centres/walk-centres",
+   "what": "Free care for non-life-threatening illness and injury, 7 days, 7:30am to 10pm. Locations named on the page: Belconnen, Tuggeranong, Inner North (Dickson), Weston and Gungahlin",
+   "src": "https://health.act.gov.au/hospitals-and-health-centres/walk-centres"
+  },
+  {
+   "n": "Libraries ACT",
+   "cat": "Libraries & learning",
+   "town": null,
+   "u": "https://www.library.act.gov.au/",
+   "ph": "02 6205 9000",
+   "what": "Library contact line",
+   "src": "https://www.library.act.gov.au/contact-us"
+  },
+  {
+   "n": "Services Australia: find a service centre",
+   "cat": "Government services",
+   "town": null,
+   "u": "https://www.servicesaustralia.gov.au/find-us",
+   "what": "Centrelink, Medicare and Child Support offices. Use the office finder",
+   "src": "https://www.servicesaustralia.gov.au/find-us"
+  },
+  {
+   "n": "Centrelink (JobSeeker, Youth Allowance and general payments line)",
+   "cat": "Government services",
+   "town": null,
+   "u": "https://www.servicesaustralia.gov.au/phone-us",
+   "ph": "132 850",
+   "what": "Employment services line, Mon to Fri 8am to 5pm",
+   "src": "https://www.servicesaustralia.gov.au/phone-us"
+  },
+  {
+   "n": "Medicare",
+   "cat": "Government services",
+   "town": null,
+   "u": "https://www.servicesaustralia.gov.au/phone-us",
+   "ph": "132 011",
+   "what": "Claims, enrolments, cards",
+   "src": "https://www.servicesaustralia.gov.au/phone-us"
+  },
+  {
+   "n": "Belconnen Library",
+   "cat": "Libraries & learning",
+   "town": "Belconnen",
+   "u": "https://www.library.act.gov.au/find-us/_nocache",
+   "ph": "02 6205 9000",
+   "what": "12 Chandler Street, Belconnen",
+   "src": "https://www.library.act.gov.au/find-us/_nocache",
+   "districts": [
+    "Belconnen"
+   ],
+   "district_note": "District assigned by the library address; ACT district boundaries are not in the repo, so treat as indicative"
+  },
+  {
+   "n": "Civic Library",
+   "cat": "Libraries & learning",
+   "town": "Civic",
+   "u": "https://www.library.act.gov.au/find-us/_nocache",
+   "ph": "02 6205 9000",
+   "what": "Civic Square, London Circuit, Canberra City",
+   "src": "https://www.library.act.gov.au/find-us/_nocache",
+   "districts": [
+    "Canberra Central"
+   ],
+   "district_note": "District assigned by the library address; ACT district boundaries are not in the repo, so treat as indicative"
+  },
+  {
+   "n": "Dickson Library",
+   "cat": "Libraries & learning",
+   "town": "Dickson",
+   "u": "https://www.library.act.gov.au/find-us/_nocache",
+   "ph": "02 6205 9000",
+   "what": "Dickson shops, off Antill Street, Dickson",
+   "src": "https://www.library.act.gov.au/find-us/_nocache",
+   "districts": [
+    "Canberra Central"
+   ],
+   "district_note": "District assigned by the library address; ACT district boundaries are not in the repo, so treat as indicative"
+  },
+  {
+   "n": "Erindale Library",
+   "cat": "Libraries & learning",
+   "town": "Wanniassa",
+   "u": "https://www.library.act.gov.au/find-us/_nocache",
+   "ph": "02 6205 9000",
+   "what": "McBryde Crescent, Wanniassa",
+   "src": "https://www.library.act.gov.au/find-us/_nocache",
+   "districts": [
+    "Tuggeranong"
+   ],
+   "district_note": "District assigned by the library address; ACT district boundaries are not in the repo, so treat as indicative"
+  },
+  {
+   "n": "Gungahlin Library",
+   "cat": "Libraries & learning",
+   "town": "Gungahlin",
+   "u": "https://www.library.act.gov.au/find-us/_nocache",
+   "ph": "02 6205 9000",
+   "what": "Corner Hibberson Street and Gozzard Street, Gungahlin",
+   "src": "https://www.library.act.gov.au/find-us/_nocache",
+   "districts": [
+    "Gungahlin"
+   ],
+   "district_note": "District assigned by the library address; ACT district boundaries are not in the repo, so treat as indicative"
+  },
+  {
+   "n": "Kingston Library",
+   "cat": "Libraries & learning",
+   "town": "Kingston",
+   "u": "https://www.library.act.gov.au/find-us/_nocache",
+   "ph": "02 6205 9000",
+   "what": "54 Giles Street, Kingston",
+   "src": "https://www.library.act.gov.au/find-us/_nocache",
+   "districts": [
+    "Canberra Central"
+   ],
+   "district_note": "District assigned by the library address; ACT district boundaries are not in the repo, so treat as indicative"
+  },
+  {
+   "n": "Kippax Library",
+   "cat": "Libraries & learning",
+   "town": "Holt",
+   "u": "https://www.library.act.gov.au/find-us/_nocache",
+   "ph": "02 6205 9000",
+   "what": "Hardwick Crescent, Holt",
+   "src": "https://www.library.act.gov.au/find-us/_nocache",
+   "districts": [
+    "Belconnen"
+   ],
+   "district_note": "District assigned by the library address; ACT district boundaries are not in the repo, so treat as indicative"
+  },
+  {
+   "n": "Tuggeranong Library",
+   "cat": "Libraries & learning",
+   "town": "Tuggeranong",
+   "u": "https://www.library.act.gov.au/find-us/_nocache",
+   "ph": "02 6205 9000",
+   "what": "Cowlishaw Street, Tuggeranong",
+   "src": "https://www.library.act.gov.au/find-us/_nocache",
+   "districts": [
+    "Tuggeranong"
+   ],
+   "district_note": "District assigned by the library address; ACT district boundaries are not in the repo, so treat as indicative"
+  },
+  {
+   "n": "Woden Library",
+   "cat": "Libraries & learning",
+   "town": "Phillip",
+   "u": "https://www.library.act.gov.au/find-us/_nocache",
+   "ph": "02 6205 9000",
+   "what": "Corinna Street, Phillip",
+   "src": "https://www.library.act.gov.au/find-us/_nocache",
+   "districts": [
+    "Woden Valley"
+   ],
+   "district_note": "District assigned by the library address; ACT district boundaries are not in the repo, so treat as indicative"
+  }
+ ],
+ "districts": {
+  "Belconnen": {
+   "community_council": "Belconnen Community Council",
+   "u": "https://belconnen.org.au/",
+   "contact": "https://belconnen.org.au/contact/",
+   "ph": "0438 458 220",
+   "src": "https://belconnen.org.au/contact/",
+   "note": "The council page says it is a voluntary community group, not a local government council.",
+   "territory_services": "ACT Government services for this district are reached through Access Canberra (13 22 81)"
+  },
+  "Gungahlin": {
+   "community_council": "Gungahlin Community Council",
+   "u": "https://gcc.asn.au/",
+   "contact": "https://gcc.asn.au/contact/",
+   "ph": null,
+   "src": "https://gcc.asn.au/contact/",
+   "note": "Volunteer organisation; its page directs government matters to Access Canberra 13 22 81. No phone shown on the contact page.",
+   "territory_services": "ACT Government services for this district are reached through Access Canberra (13 22 81)"
+  },
+  "Tuggeranong": {
+   "community_council": "Tuggeranong Community Council",
+   "u": "https://www.tuggeranong.org.au/",
+   "contact": "https://www.tuggeranong.org.au/contacting-us",
+   "ph": "0431 235 970",
+   "src": "https://www.tuggeranong.org.au/contacting-us",
+   "note": "Page says it is not a local government body and points government matters to Access Canberra 13 22 81.",
+   "territory_services": "ACT Government services for this district are reached through Access Canberra (13 22 81)"
+  },
+  "Woden Valley": {
+   "community_council": "Woden Valley Community Council",
+   "u": "https://wvcc.org.au/",
+   "ph": null,
+   "src": "https://wvcc.org.au/",
+   "note": "Homepage fetched; no contact details visible in the fetched text.",
+   "territory_services": "ACT Government services for this district are reached through Access Canberra (13 22 81)"
+  },
+  "Weston Creek": {
+   "community_council": "Weston Creek Community Council",
+   "u": "https://westoncreek.org.au/",
+   "contact": "https://westoncreek.org.au/about-us/",
+   "ph": null,
+   "src": "https://westoncreek.org.au/about-us/",
+   "note": "Only an email address (secretary) visible; no phone.",
+   "territory_services": "ACT Government services for this district are reached through Access Canberra (13 22 81)"
+  },
+  "Canberra Central": {
+   "community_council": null,
+   "u": null,
+   "ph": null,
+   "src": null,
+   "note": "Not researched within the time budget. Search results mention an Inner South Canberra Community Council (isccc.org.au), but its page was not fetched and which district it covers was not verified.",
+   "territory_services": "ACT Government services for this district are reached through Access Canberra (13 22 81)"
+  },
+  "Molonglo Valley": {
+   "community_council": null,
+   "u": null,
+   "ph": null,
+   "src": null,
+   "note": "Not researched.",
+   "territory_services": "ACT Government services for this district are reached through Access Canberra (13 22 81)"
+  },
+  "Jerrabomberra": {
+   "community_council": null,
+   "u": null,
+   "ph": null,
+   "src": null,
+   "note": "Not researched. District listed in lgas.json.",
+   "territory_services": "ACT Government services for this district are reached through Access Canberra (13 22 81)"
+  },
+  "Majura": {
+   "community_council": null,
+   "u": null,
+   "ph": null,
+   "src": null,
+   "note": "Not researched. District listed in lgas.json.",
+   "territory_services": "ACT Government services for this district are reached through Access Canberra (13 22 81)"
+  }
+ }
+}
