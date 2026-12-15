@@ -1,5 +1,7 @@
 # Community places map data
 
+The community page is a map of shires, towns and local resources. It does not show incident monitoring. `community/events.json` stays in the repository and the page does not load it.
+
 The community page map does not invent places or contacts. Boundaries and the town index in this folder are derived from files the site already ships. OpenStreetMap phones, emails and links are read at page load from those source files and are not copied into a second contact list. Council switchboard numbers, the eight council websites missing from `cyber/data/councils.json`, and the Western Australia, Tasmania, Northern Territory and ACT hand-checked lists live in this folder. The page merges them at load. `cyber/data/councils.json` is left unchanged because a GitHub Actions workflow regenerates it.
 
 Regenerate the derived files from the repository root:
