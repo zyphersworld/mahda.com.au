@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1.9.4">
 <link rel="stylesheet" href="vendor/leaflet.markercluster/MarkerCluster.css?v=1.5.3">
 <link rel="stylesheet" href="vendor/leaflet.markercluster/MarkerCluster.Default.css?v=1.5.3">
-<link rel="stylesheet" href="style.css?v=20261215pins">
+<link rel="stylesheet" href="style.css?v=20261215geo">
 </head>
 <body>
 <a class="skip" href="#incidents">Skip to incidents</a>
@@ -45,7 +45,7 @@
       <p class="coverage mono" id="place-coverage">Loading place data…</p>
       <details>
         <summary>About this map</summary>
-        <p>Outlines are Australian Bureau of Statistics local government areas, simplified so the page stays light, with a light outline so the boundary stays visible on the map. Shire and town names are drawn by this page (dark text, white halo) so they stay readable when the base-map labels do not. Town positions and local places come from OpenStreetMap. Council websites come from Wikidata, with the gaps filled from each council’s own site. Victoria and South Australia have hand-checked community lists. Western Australia, Tasmania, the Northern Territory and the ACT have hand-checked service lists stored with this map. A resource is pinned when the record has a mapped point, or when it names a town already in the towns file. A town-only pin sits near that town centre and the popup says the location is approximate. A statewide line with no town is not given a pin. Pins use the same kind of coloured category icons as Cyber Watch, cluster when zoomed out, and can be hidden with the category buttons. Council phone numbers are the main switchboard from those sources, each with a source link. Incidents from the list below are marked when a location matches a shire or town. Sources are named on each place. In an emergency call 000.</p>
+        <p>Outlines are Australian Bureau of Statistics local government areas, simplified so the page stays light, with a light outline so the boundary stays visible on the map. Shire and town names are drawn by this page (dark text, white halo) so they stay readable when the base-map labels do not. Town positions and local places come from OpenStreetMap. Council websites come from Wikidata, with the gaps filled from each council’s own site. Victoria and South Australia have hand-checked community lists. Western Australia, Tasmania, the Northern Territory and the ACT have hand-checked service lists stored with this map. A resource is pinned only when its OpenStreetMap object has a real coordinate, or when its street address was geocoded ahead of time. A place with no reliable location stays in the side panel and is marked “location not mapped”. It is not dropped onto the town centre. The legend on the map filters those pins and the extra amenity layers (toilets, defibrillators and others). Amenity layers appear from zoom 11. Council phone numbers are the main switchboard from those sources, each with a source link. Incidents from the list below are marked when a location matches a shire or town. Sources are named on each place. In an emergency call 000.</p>
       </details>
     </header>
 
@@ -67,11 +67,6 @@
           <button type="button" data-state="NT" aria-label="Northern Territory">NT</button>
           <button type="button" data-state="ACT" aria-label="Australian Capital Territory">ACT</button>
         </div>
-      </fieldset>
-      <fieldset id="pin-filter">
-        <legend>Community resources</legend>
-        <div class="pin-cats" id="pin-cats" role="group" aria-label="Show or hide resource pins by category"></div>
-        <p class="hint">Each colour is a kind of local resource, as on Cyber Watch. Choose a state or zoom in and the pins load. Click a pin for its phone, website and source. Click the shire itself for the full panel.</p>
       </fieldset>
       <div class="filter-actions">
         <button type="button" class="ghost" id="place-clear">Clear search</button>
@@ -155,7 +150,7 @@
   <p class="banner noscript">JavaScript is off, so the incident list cannot load. In an emergency call 000.</p>
 </noscript>
 
-<script src="app.js?v=20261215pins" defer></script>
-<script src="map.js?v=20261215pins" defer></script>
+<script src="app.js?v=20261215geo" defer></script>
+<script src="map.js?v=20261215geo" defer></script>
 </body>
 </html>
