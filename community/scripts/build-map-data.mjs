@@ -9,6 +9,8 @@
 //   cyber/data/community/**         hand-checked lists (filenames recorded, not copied)
 //   cyber/data/listings/<STATE>.json
 //   cyber/data/councils.json, directories.json, postcodes.json  (stats only)
+//   community/data/council-phones.json, council-websites.json  (phones and the 8 missing sites; not written back to cyber/data)
+//   community/data/services-wa.json, services-tas.json, services-nt.json, act-contacts.json  (hand-checked lists)
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -255,6 +257,26 @@ const mapJson = await readJSON('cyber/data/map.json');
 const councils = await readJSON('cyber/data/councils.json');
 const directories = await readJSON('cyber/data/directories.json');
 const postcodes = await readJSON('cyber/data/postcodes.json');
+const extraPhones = await readJSON('community/data/council-phones.json');
+const extraWebs = await readJSON('community/data/council-websites.json');
+const serviceByState = {
+  WA: await readJSON('community/data/services-wa.json'),
+  TAS: await readJSON('community/data/services-tas.json'),
+  NT: await readJSON('community/data/services-nt.json'),
+};
+const actContacts = await readJSON('community/data/act-contacts.json');
+
+function extraPhone(st, name) {
+  const fromList = extraPhones.councils?.[st]?.[name]?.ph;
+  if (typeof fromList === 'string' && fromList) return fromList;
+  const fromWeb = extraWebs.councils?.[st]?.[name]?.ph;
+  if (typeof fromWeb === 'string' && fromWeb) return fromWeb;
+  return '';
+}
+function extraSite(st, name) {
+  const u = extraWebs.councils?.[st]?.[name]?.u;
+  return typeof u === 'string' ? u : '';
+}
 
 const communityFiles = {};
 for (const st of ['VIC', 'SA']) {
@@ -417,14 +439,17 @@ for (const st of STATES) {
   const dset = directories.directories?.[st] || {};
   for (const row of lgaRows) {
     if (row.territory) continue;
-    const web = cset[row.n]?.u;
-    const ph = cset[row.n]?.ph;
+    const web = cset[row.n]?.u || extraSite(st, row.n);
+    const ph = cset[row.n]?.ph || extraPhone(st, row.n);
     const dir = dset[row.n]?.u;
     const listedEntries = listingCouncils[st]?.has(row.n);
+    const svc = serviceByState[st];
+    const hasLocalService = !!(svc && (svc.entries || []).some((e) => e.lga === row.n));
+    const hasStatewideService = !!(svc && (svc.entries || []).some((e) => !e.lga && !e.town));
     if (web) byState.websites += 1;
     if (ph) byState.phones += 1;
     if (dir) byState.directories += 1;
-    if (row.checked) byState.checked += 1;
+    if (row.checked || hasLocalService || hasStatewideService) byState.checked += 1;
     if (listedEntries) byState.listings += 1;
     const local = !!(dir || row.checked || listedEntries);
     // OSM contact presence is counted per place above; flag the LGA if any place exists.
@@ -437,7 +462,9 @@ for (const st of STATES) {
     for (const row of lgaRows) {
       const places = towns?.councils?.[row.n]?.places || [];
       const hasOsm = places.some((p) => p.ph || p.web || p.em || p.fb || p.addr);
-      if (hasOsm || row.checked || listingCouncils[st]?.has(row.n) || directories.directories?.[st]?.[row.n]) {
+      const svc = serviceByState[st];
+      const hasService = !!(svc && (svc.entries || []).some((e) => e.lga === row.n || (!e.lga && !e.town)));
+      if (hasOsm || row.checked || hasService || listingCouncils[st]?.has(row.n) || directories.directories?.[st]?.[row.n]) {
         byState.withLocalContact += 1;
       }
       delete row._hasDir;
@@ -455,7 +482,15 @@ for (const st of STATES) {
   coverage.councilsWithCheckedList += byState.checked;
   coverage.councilsWithListings += byState.listings;
   coverage.lgasWithAnyLocalContact += byState.withLocalContact;
-  if (st === 'ACT') coverage.districtsWithoutBoundary = listed.length;
+  if (st === 'ACT') {
+    coverage.districtsWithoutBoundary = listed.length;
+    if ((actContacts.entries || []).length) {
+      byState.checked = 1;
+      byState.withLocalContact = 1;
+      coverage.councilsWithCheckedList += 1;
+      coverage.lgasWithAnyLocalContact += 1;
+    }
+  }
 
   const kb = Buffer.byteLength(JSON.stringify(fc)) / 1024;
   console.log(`${st}: ${features.length} polygons, ${byState.towns} towns, ${byState.osmPlaces} osm places, geo ${kb.toFixed(0)} KB`);

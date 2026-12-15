@@ -1,0 +1,451 @@
+{
+ "state": "TAS",
+ "updated": "2026-12-15",
+ "note": "Statewide and local services for Tasmania, same fields as the VIC/SA lists plus optional \"lga\" (resolved from towns.json; null = statewide or unresolved). Organisations only. Source pages fetched 15 Dec 2026.",
+ "entries": [
+  {
+   "n": "SES flood and storm help",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://www.ses.tas.gov.au/",
+   "ph": "132 500",
+   "what": "Flood, storm and tsunami help. Life-threatening: 000",
+   "src": "https://www.ses.tas.gov.au/about/contact-us/"
+  },
+  {
+   "n": "Tasmania SES general enquiries",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://www.ses.tas.gov.au/",
+   "ph": "(03) 6173 2700",
+   "what": "24/7 general enquiries",
+   "src": "https://www.ses.tas.gov.au/about/contact-us/"
+  },
+  {
+   "n": "TasALERT warnings and incidents",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://alert.tas.gov.au/",
+   "what": "Emergency warnings across Tasmania",
+   "src": "https://alert.tas.gov.au/emergency-contacts"
+  },
+  {
+   "n": "Tasmania Fire Service (non-emergency)",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://alert.tas.gov.au/",
+   "ph": "1800 000 699",
+   "what": "Non-emergency fire enquiries. Fires: 000",
+   "src": "https://alert.tas.gov.au/emergency-contacts"
+  },
+  {
+   "n": "TasNetworks power outages and fallen powerlines",
+   "cat": "Emergency",
+   "town": null,
+   "u": "https://alert.tas.gov.au/",
+   "ph": "132 004",
+   "what": "Report a power outage or fallen powerline",
+   "src": "https://alert.tas.gov.au/emergency-contacts"
+  },
+  {
+   "n": "Housing Connect",
+   "cat": "Housing",
+   "town": null,
+   "u": "https://www.homestasmania.com.au/housing-and-homelessness/housing-connect",
+   "ph": "1800 800 588",
+   "what": "Homes Tasmania. Homelessness: 24 hours. Housing assistance: business hours",
+   "src": "https://www.homestasmania.com.au/about-us/contact-us"
+  },
+  {
+   "n": "Homes Tasmania tenancy and maintenance",
+   "cat": "Housing",
+   "town": null,
+   "u": "https://www.homestasmania.com.au/",
+   "ph": "1300 665 663",
+   "what": "Tenancy or maintenance question",
+   "src": "https://www.homestasmania.com.au/about-us/contact-us"
+  },
+  {
+   "n": "Family Violence Response and Referral Line",
+   "cat": "Housing",
+   "town": null,
+   "u": "https://www.homestasmania.com.au/",
+   "ph": "1800 633 937",
+   "what": "Escaping family violence. Emergency: 000",
+   "src": "https://www.homestasmania.com.au/about-us/contact-us"
+  },
+  {
+   "n": "healthdirect",
+   "cat": "Health",
+   "town": null,
+   "u": "https://alert.tas.gov.au/",
+   "ph": "1800 022 222",
+   "what": "After hours medical advice",
+   "src": "https://alert.tas.gov.au/emergency-contacts"
+  },
+  {
+   "n": "Poisons Information Centre",
+   "cat": "Health",
+   "town": null,
+   "u": "https://alert.tas.gov.au/",
+   "ph": "13 11 26",
+   "what": "Poisoning advice",
+   "src": "https://alert.tas.gov.au/emergency-contacts"
+  },
+  {
+   "n": "Ambulance Tasmania (non-urgent)",
+   "cat": "Health",
+   "town": null,
+   "u": "https://alert.tas.gov.au/",
+   "ph": "1800 008 008",
+   "what": "Non-urgent ambulance assistance. Emergency: 000",
+   "src": "https://alert.tas.gov.au/emergency-contacts"
+  },
+  {
+   "n": "Hospitals and health services in Tasmania",
+   "cat": "Health",
+   "town": null,
+   "u": "https://www.service.tas.gov.au/services/health/hospitals-and-ambulance-services/find-a-hospital-or-health-service/",
+   "ph": "1300 13 55 13",
+   "what": "Service Tasmania: 4 major hospitals (Royal Hobart, Launceston General, North West Regional, Mersey Community) and district hospitals",
+   "src": "https://www.service.tas.gov.au/services/health/hospitals-and-ambulance-services/find-a-hospital-or-health-service/"
+  },
+  {
+   "n": "Royal Hobart Hospital",
+   "cat": "Health",
+   "town": "Hobart",
+   "u": "https://www.service.tas.gov.au/services/health/hospitals-and-ambulance-services/find-a-hospital-or-health-service/",
+   "what": "Major hospital. Phone not fetched",
+   "src": "https://www.service.tas.gov.au/services/health/hospitals-and-ambulance-services/find-a-hospital-or-health-service/",
+   "lga": "Hobart"
+  },
+  {
+   "n": "Launceston General Hospital",
+   "cat": "Health",
+   "town": "Launceston",
+   "u": "https://www.service.tas.gov.au/services/health/hospitals-and-ambulance-services/find-a-hospital-or-health-service/",
+   "what": "Major hospital. Phone not fetched",
+   "src": "https://www.service.tas.gov.au/services/health/hospitals-and-ambulance-services/find-a-hospital-or-health-service/",
+   "lga": "Launceston"
+  },
+  {
+   "n": "North West Regional Hospital",
+   "cat": "Health",
+   "town": null,
+   "u": "https://www.service.tas.gov.au/services/health/hospitals-and-ambulance-services/find-a-hospital-or-health-service/",
+   "what": "Major hospital. Town not stated on the source page",
+   "src": "https://www.service.tas.gov.au/services/health/hospitals-and-ambulance-services/find-a-hospital-or-health-service/"
+  },
+  {
+   "n": "Mersey Community Hospital",
+   "cat": "Health",
+   "town": null,
+   "u": "https://www.service.tas.gov.au/services/health/hospitals-and-ambulance-services/find-a-hospital-or-health-service/",
+   "what": "Major hospital. Town not stated on the source page",
+   "src": "https://www.service.tas.gov.au/services/health/hospitals-and-ambulance-services/find-a-hospital-or-health-service/"
+  },
+  {
+   "n": "Libraries Tasmania public libraries",
+   "cat": "Libraries & learning",
+   "town": null,
+   "u": "https://libraries.tas.gov.au/",
+   "what": "46 public libraries across Tasmania. Branch phones not fetched",
+   "src": "https://libraries.tas.gov.au/"
+  },
+  {
+   "n": "Neighbourhood Houses Tasmania",
+   "cat": "Community houses",
+   "town": null,
+   "u": "https://www.nht.org.au/neighbourhood-houses-tasmania",
+   "ph": "(03) 6228 6515",
+   "what": "Peak body. 35 neighbourhood houses. Find one near you",
+   "src": "https://www.nht.org.au/neighbourhood-houses-tasmania"
+  },
+  {
+   "n": "Services Australia: find a service centre",
+   "cat": "Government services",
+   "town": null,
+   "u": "https://www.servicesaustralia.gov.au/find-us",
+   "what": "Centrelink, Medicare and Child Support service centres, agents and mobile centres. Use the office finder",
+   "src": "https://www.servicesaustralia.gov.au/find-us"
+  },
+  {
+   "n": "Centrelink (JobSeeker, Youth Allowance and general payments line)",
+   "cat": "Government services",
+   "town": null,
+   "u": "https://www.servicesaustralia.gov.au/phone-us",
+   "ph": "132 850",
+   "what": "Employment services line, Mon to Fri 8am to 5pm",
+   "src": "https://www.servicesaustralia.gov.au/phone-us"
+  },
+  {
+   "n": "Medicare",
+   "cat": "Government services",
+   "town": null,
+   "u": "https://www.servicesaustralia.gov.au/phone-us",
+   "ph": "132 011",
+   "what": "Claims, enrolments, cards. Mon to Fri 7am to 10pm",
+   "src": "https://www.servicesaustralia.gov.au/phone-us"
+  },
+  {
+   "n": "Service Tasmania: Burnie",
+   "cat": "Council services",
+   "town": "Burnie",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Burnie"
+  },
+  {
+   "n": "Service Tasmania: Currie",
+   "cat": "Council services",
+   "town": "Currie",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "King Island"
+  },
+  {
+   "n": "Service Tasmania: Deloraine",
+   "cat": "Council services",
+   "town": "Deloraine",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Meander Valley"
+  },
+  {
+   "n": "Service Tasmania: Devonport",
+   "cat": "Council services",
+   "town": "Devonport",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Devonport"
+  },
+  {
+   "n": "Service Tasmania: Queenstown",
+   "cat": "Council services",
+   "town": "Queenstown",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "West Coast"
+  },
+  {
+   "n": "Service Tasmania: Sheffield",
+   "cat": "Council services",
+   "town": "Sheffield",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Kentish"
+  },
+  {
+   "n": "Service Tasmania: Smithton",
+   "cat": "Council services",
+   "town": "Smithton",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Circular Head"
+  },
+  {
+   "n": "Service Tasmania: Ulverstone",
+   "cat": "Council services",
+   "town": "Ulverstone",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Central Coast"
+  },
+  {
+   "n": "Service Tasmania: Wynyard",
+   "cat": "Council services",
+   "town": "Wynyard",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Waratah-Wynyard"
+  },
+  {
+   "n": "Service Tasmania: Beaconsfield",
+   "cat": "Council services",
+   "town": "Beaconsfield",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "West Tamar"
+  },
+  {
+   "n": "Service Tasmania: Campbell Town",
+   "cat": "Council services",
+   "town": "Campbell Town",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Northern Midlands"
+  },
+  {
+   "n": "Service Tasmania: George Town",
+   "cat": "Council services",
+   "town": "George Town",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "George Town"
+  },
+  {
+   "n": "Service Tasmania: Launceston",
+   "cat": "Council services",
+   "town": "Launceston",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Launceston"
+  },
+  {
+   "n": "Service Tasmania: Longford",
+   "cat": "Council services",
+   "town": "Longford",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Northern Midlands"
+  },
+  {
+   "n": "Service Tasmania: Scottsdale",
+   "cat": "Council services",
+   "town": "Scottsdale",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Dorset"
+  },
+  {
+   "n": "Service Tasmania: St Helens",
+   "cat": "Council services",
+   "town": "St Helens",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Break O'Day"
+  },
+  {
+   "n": "Service Tasmania: Whitemark",
+   "cat": "Council services",
+   "town": "Whitemark",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Flinders"
+  },
+  {
+   "n": "Service Tasmania: Bridgewater",
+   "cat": "Council services",
+   "town": "Bridgewater",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Brighton"
+  },
+  {
+   "n": "Service Tasmania: Glenorchy",
+   "cat": "Council services",
+   "town": "Glenorchy",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Glenorchy"
+  },
+  {
+   "n": "Service Tasmania: Hobart",
+   "cat": "Council services",
+   "town": "Hobart",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Hobart"
+  },
+  {
+   "n": "Service Tasmania: Huonville",
+   "cat": "Council services",
+   "town": "Huonville",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Huon Valley"
+  },
+  {
+   "n": "Service Tasmania: Kingston",
+   "cat": "Council services",
+   "town": "Kingston",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Kingborough"
+  },
+  {
+   "n": "Service Tasmania: New Norfolk",
+   "cat": "Council services",
+   "town": "New Norfolk",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Derwent Valley"
+  },
+  {
+   "n": "Service Tasmania: Oatlands",
+   "cat": "Council services",
+   "town": "Oatlands",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Southern Midlands"
+  },
+  {
+   "n": "Service Tasmania: Rosny",
+   "cat": "Council services",
+   "town": "Rosny",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre"
+  },
+  {
+   "n": "Service Tasmania: Sorell",
+   "cat": "Council services",
+   "town": "Sorell",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Sorell"
+  },
+  {
+   "n": "Service Tasmania: Triabunna",
+   "cat": "Council services",
+   "town": "Triabunna",
+   "u": "https://www.service.tas.gov.au/find-a-service-centre",
+   "ph": "1300 13 55 13",
+   "what": ". Also a Services Australia agent",
+   "src": "https://www.service.tas.gov.au/find-a-service-centre",
+   "lga": "Glamorgan-Spring Bay"
+  }
+ ]
+}
