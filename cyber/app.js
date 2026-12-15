@@ -95,6 +95,27 @@
     } catch (e) { $('#updated').textContent = 'could not load data'; console.error(e); }
   }
 
+
+  /* ---------- incidents: old schema {items:[{org,date,sev,states,what,src,k}]} or v2 {incidents:[{organisation,date_disclosed,status,...}]} ---------- */
+  const incStatus = i => {
+    if (i.status == null && i.organisation == null) return 'confirmed';           // old schema: curated confirmed list
+    return ['confirmed', 'claimed', 'media'].includes(i.status) ? i.status : 'unconfirmed';
+  };
+  const incAll = () => (Array.isArray(INC.incidents) ? INC.incidents : (INC.items || [])).map(i => {
+    const states = Array.isArray(i.states) ? i.states : [];
+    const sources = Array.isArray(i.sources) ? i.sources.filter(x => x && x.url).map(x => ({ name: x.name || host(x.url), url: x.url }))
+      : (i.src ? [{ name: host(i.src), url: i.src }] : []);
+    return {
+      id: i.id || '', org: i.organisation ?? i.org ?? '', date: i.date_disclosed ?? i.date ?? '', status: incStatus(i),
+      sev: i.severity ?? i.sev ?? '', states, national: i.national === true || states.includes('ALL'),
+      what: i.summary ?? i.what ?? '', sources, k: i.legacy_key ?? i.k ?? [], data: i.data_exposed || [], scale: i.scale || ''
+    };
+  });
+  const incInScope = i => !view.state || i.national || i.states.includes(view.state);
+  const incScoped = () => incAll().filter(incInScope).sort((a, b) => b.date.localeCompare(a.date) || a.org.localeCompare(b.org));
+  const incIsConfirmed = i => i.status === 'confirmed';
+  const STATUS_LABEL = { confirmed: 'Confirmed', claimed: 'Claimed \u2013 unverified', media: 'Reported by media', unconfirmed: 'Unconfirmed' };
+
   /* ---------- scope helpers ---------- */
   const inState = (x, s) => (x.states || []).includes(s);
   const inLga = (x, s, l) => (x.councils || []).some(c => c.n === l && c.s === s);
@@ -108,7 +129,7 @@
   }
   function topOrgs(items, n) {
     const c = new Map();
-    for (const i of INC.items || []) if (within({ ts: Date.parse(i.date) }, 10)) c.set(i.org.replace(/\s*\(.*\)$/, ''), 5);
+    for (const i of incAll().filter(incIsConfirmed)) if (within({ ts: Date.parse(i.date) }, 10)) c.set(i.org.replace(/\s*\(.*\)$/, ''), 5);
     for (const x of items.filter(x => within(x, 7))) for (const o of x.orgs || []) {
       const k = short(o); if (/ReportCyber|Scamwatch|IDCARE|OAIC|Pwned|Equifax|Experian|illion|myGov|IDMatch/.test(k)) continue;
       c.set(k, (c.get(k) || 0) + 1);
@@ -119,7 +140,7 @@
   /* ---------- render all ---------- */
   function render() {
     $('#updated').textContent = FEED.updated ? 'updated ' + ago(Date.parse(FEED.updated)) : '—';
-    const inc = (INC.items || []).filter(i => !view.state || i.states.includes('ALL') || i.states.includes(view.state));
+    const inc = incScoped().filter(incIsConfirmed);
     $('#b-incidents').textContent = inc.length || '';
     $('#b-feed').textContent = scoped(FEED.items || []).filter(x => within(x, 1)).length || '';
     const pill = $('#place-pill'); pill.hidden = !view.state; pill.textContent = view.town ? view.town.n : view.lga || (view.state ? STATES[view.state].n : '');
@@ -649,16 +670,24 @@
 
   function renderIncidents() {
     const D = view.depth;
-    const items = (INC.items || []).filter(i => !view.state || i.states.includes('ALL') || i.states.includes(view.state)).sort((a, b) => b.date.localeCompare(a.date));
-    $('#incidents').innerHTML = items.map(i => {
+    const items = incScoped();
+    const card = i => {
       const first = i.what.split(/(?<=\.)\s/)[0];
       const news = (FEED.items || []).filter(x => (x.orgs || []).some(o => (i.k || []).some(k => o.toLowerCase().includes(k)))).length;
-      return `<article class="card ${esc(i.sev)}"><span class="sev">${esc(i.sev)}</span>
-        <h3>${esc(i.org)}</h3><div class="meta">${esc(new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))} · ${i.states.includes('ALL') ? 'National' : esc(i.states.join(', '))}${news ? ` · ${news} reports` : ''}</div>
-        <p>${esc(D >= 2 ? i.what : first)}</p><a class="small" href="${esc(safe(i.src))}" target="_blank" rel="noopener">Source: ${esc(host(i.src))} ↗</a></article>`;
-    }).join('') || '<p class="empty">No confirmed incidents for this area.</p>';
+      const srcs = i.sources.map(s => `<a class="small" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${i.sources.length > 1 || s.name !== host(s.url) ? `Source: ${esc(s.name)}` : `Source: ${esc(host(s.url))}`} ↗</a>`).join(' ');
+      const extra = D >= 2 ? [i.data.length ? `Data involved: ${i.data.join(', ')}` : '', i.scale ? `Scale: ${i.scale}` : ''].filter(Boolean) : [];
+      return `<article class="card ${esc(i.sev)} st-${esc(i.status)}"${i.id ? ` id="inc-${esc(i.id)}"` : ''}><div class="card-top"><span class="sev">${esc(i.sev)}</span><span class="st-badge st-${esc(i.status)}">${esc(STATUS_LABEL[i.status])}</span></div>
+        <h3>${esc(i.org)}</h3><div class="meta">${esc(new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))} · ${i.national ? 'National' : esc(i.states.join(', '))}${news ? ` · ${news} reports` : ''}</div>
+        <p>${esc(D >= 2 ? i.what : first)}</p>${extra.length ? `<p class="small inc-extra">${extra.map(esc).join(' · ')}</p>` : ''}<span class="inc-srcs">${srcs}</span></article>`;
+    };
+    const conf = items.filter(incIsConfirmed), claimed = items.filter(i => i.status === 'claimed'), other = items.filter(i => !incIsConfirmed(i) && i.status !== 'claimed');
+    let html = conf.map(card).join('') || '<p class="empty">No confirmed incidents for this area.</p>';
+    if (claimed.length) html += `<div class="inc-sec"><h3>Claimed incidents · unverified</h3><p class="small muted">These are allegations, usually from a ransomware or extortion group's leak site, that the organisation has not confirmed. They are listed for awareness and should not be read as confirmed breaches.</p></div>` + claimed.map(card).join('');
+    if (other.length) html += `<div class="inc-sec"><h3>Other reported incidents · not yet confirmed</h3><p class="small muted">Reported by media or other sources but not yet confirmed by the organisation or a regulator.</p></div>` + other.map(card).join('');
+    $('#incidents').innerHTML = html;
     const claims = (FEED.items || []).filter(x => kindOf(x) === 'claim' && within(x, 14) && (!view.state || inState(x, view.state) || !(x.states || []).length)).slice(0, D >= 2 ? 20 : 8);
-    $('#incidents').innerHTML += `<div class="inc-foot"><p class="small muted">Each card above is checked by hand against the organisation's statement or major news, and the list was last checked ${INC.updated ? esc(ago(Date.parse(INC.updated))) : 'recently'}. New reports land in the live feed first, about every 2 minutes.</p>` +
+    const checked = INC.updated || INC.generated;
+    $('#incidents').innerHTML += `<div class="inc-foot"><p class="small muted">Each confirmed card is checked by hand against the organisation's statement or major news, and the list was last checked ${checked ? esc(ago(Date.parse(checked))) : 'recently'}. ${claimed.length ? 'Cards marked "Claimed – unverified" are allegations the organisation has not confirmed. ' : ''}New reports land in the live feed first, about every 2 minutes.</p>` +
       (claims.length ? `<h4>Claimed by ransomware groups · last 14 days</h4><p class="small muted">Criminal groups post these on leak sites to pressure victims. They are tracked automatically and are not confirmed by the organisations.</p><ul class="claims">${claims.map(x => `<li><a href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a> <span class="muted small">· ${esc(ago(x.ts))}</span></li>`).join('')}</ul>` : '') + '</div>';
   }
 
@@ -1011,10 +1040,16 @@
       [['Change that password', ', and anywhere you used the same one.'], ['Turn on the extra sign-in code', ' (an app or passkey beats SMS).'], ['Expect fake messages', ' that use your real name and address.'], ['ID documents exposed?', ' Ask Equifax, Experian and illion for a free credit ban.'], ['Get free help:', ' call IDCARE on 1800 595 160, or report at ReportCyber.']]
         .forEach(([a, b], i) => B.push({ li: a + b, num: i + 1 }));
       B.push({ p: 'Lost money? Call your bank straight away on the number on your card. Then report it at ReportCyber.' });
-      const incs = (INC.items || []).filter(i => !st || i.states.includes('ALL') || i.states.includes(st)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+      const incsAll = incAll().filter(i => !st || i.national || i.states.includes(st)).sort((a, b) => b.date.localeCompare(a.date));
+      const incs = incsAll.filter(incIsConfirmed).slice(0, 8), incsClaimed = incsAll.filter(i => !incIsConfirmed(i)).slice(0, 5);
       if (incs.length) {
         B.push({ h2: `Recent hacks and breaches${st ? ` affecting ${S.n}` : ''}` });
-        incs.forEach(i => B.push({ link: `${i.org} (${new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}, ${i.sev})`, url: i.src, d: i.what, showUrl: false }));
+        incs.forEach(i => B.push({ link: `${i.org} (${new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}${i.sev ? ', ' + i.sev : ''})`, url: (i.sources[0] || {}).url, d: i.what, showUrl: false }));
+      }
+      if (incsClaimed.length) {
+        B.push({ h2: `Claimed incidents${st ? ` affecting ${S.n}` : ''}: unverified` });
+        B.push({ small: 'These are allegations, usually from a ransomware or extortion group\'s leak site, that the organisation has not confirmed.' });
+        incsClaimed.forEach(i => B.push({ link: `${i.org} (${new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}, ${STATUS_LABEL[i.status].toLowerCase()})`, url: (i.sources[0] || {}).url, d: i.what, showUrl: false }));
       }
       const local2 = (lga ? all.filter(x => inLga(x, st, lga)) : st ? all.filter(x => inState(x, st)) : all.slice().sort((a, b) => (b.sev - a.sev) || (b.ts - a.ts))).filter(x => kindOf(x) !== 'social').slice(0, 8);
       B.push({ h2: lga ? `News naming ${lga}` : st ? `Latest news in ${S.n}` : 'Most serious news this week' });
