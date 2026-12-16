@@ -28,7 +28,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="mahda.css">
 <!-- start fetching the page data straight away -->
-<script>window.__pagesP=fetch('pages.json',{cache:'no-cache'}).catch(function(){return null;});</script>
+<script>
+window.__getPages=async function(){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
+  try{
+    const response=await fetch('pages.json',{cache:'no-cache',signal:controller.signal});
+    if(!response.ok) throw new Error('status '+response.status);
+    return await response.json();
+  }finally{
+    clearTimeout(timer);
+  }
+};
+window.__pagesP=window.__getPages().catch(()=>null);
+</script>
 <link rel="modulepreload" href="js/widgets.js">
 <script type="module" src="js/widgets.js"></script>
 <!-- Share previews (link cards on Facebook, Messenger, X, Signal and the like) -->
@@ -407,17 +420,27 @@ function route(scroll){
 window.addEventListener('hashchange',()=>route(true));
 
 /* ---------- LOAD pages.json (the fetch starts in <head>) ---------- */
+const directSectionLinks=document.createElement('template');
+directSectionLinks.innerHTML=$('#plaques noscript').textContent;
+const backupSectionList=directSectionLinks.content.querySelector('ul');
 async function loadPages(){
   try{
-    const res=await (window.__pagesP||fetch('pages.json',{cache:'no-cache'}));
-    if(!res||!res.ok)throw new Error('status '+(res&&res.status));
-    const data=await res.json();
-    PAGES=Array.isArray(data)?data:(data.pages||[]);
-    if(!PAGES.length)throw new Error('empty');
+    const data=await (window.__pagesP||window.__getPages());
+    const pages=Array.isArray(data)?data:data?.pages;
+    if(!Array.isArray(pages)||!pages.length)throw new Error('empty or invalid pages');
+    PAGES=pages;
   }catch(e){
     window.__pagesP=null;
-    $('#plaques').innerHTML=`<div class="status">The pages didn&rsquo;t load. <button type="button" class="retry" id="retryPages">Try again</button></div>`;
-    $('#retryPages').addEventListener('click',()=>{$('#plaques').innerHTML='<div class="status"><div class="skel" style="width:60%"></div></div>';loadPages();});
+    const host=$('#plaques');
+    host.innerHTML=`<div class="leaf"><div class="leaf-body">
+      <p role="status">The project cards didn&rsquo;t load. You can still open sections directly.</p>
+      <button type="button" class="retry" id="retryPages">Try again</button>
+    </div></div>`;
+    if(backupSectionList) host.querySelector('.leaf-body').append(backupSectionList.cloneNode(true));
+    $('#retryPages').addEventListener('click',()=>{
+      host.innerHTML='<div class="status" role="status">Trying again…</div>';
+      loadPages();
+    });
     return;
   }
   renderPlaques();
