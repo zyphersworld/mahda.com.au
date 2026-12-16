@@ -469,7 +469,13 @@ function renderSuggest(items) {
   const input = $('#q');
   suggest = items;
   suggestI = items.length ? 0 : -1;
-  if (!items.length) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+  if (!items.length) {
+    list.hidden = true;
+    list.innerHTML = '';
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    return;
+  }
   list.hidden = false;
   input.setAttribute('aria-expanded', 'true');
   list.innerHTML = items.map((it, i) => `<li role="presentation"><button type="button" role="option" id="opt-${i}" aria-selected="${i === suggestI ? 'true' : 'false'}" data-i="${i}"><b>${esc(it.label)}</b><small>${esc(it.sub)}</small></button></li>`).join('');
@@ -477,8 +483,7 @@ function renderSuggest(items) {
 }
 
 function chooseSuggest(it) {
-  $('#suggest').hidden = true;
-  $('#q').setAttribute('aria-expanded', 'false');
+  renderSuggest([]);
   $('#q').value = it.label;
   returnFocus = $('#q');
   showPlace({ st: it.st, lga: it.lga, town: it.town || '', district: it.district || '' });
@@ -596,11 +601,22 @@ function wire() {
   const form = $('#search-form');
   const input = $('#q');
   let timer = 0;
+  let searchTicket = 0;
+  const cancelSearch = () => { clearTimeout(timer); searchTicket++; };
+  const updateSuggestions = async (pickFirst = false) => {
+    const ticket = ++searchTicket;
+    const query = input.value;
+    const items = await searchPlaces(query).catch(() => []);
+    if (ticket !== searchTicket || query !== input.value) return;
+    if (pickFirst && items.length) chooseSuggest(items[0]);
+    else renderSuggest(items);
+  };
   form.addEventListener('submit', (e) => e.preventDefault());
   input.addEventListener('input', () => {
     ensureTowns(true);
-    clearTimeout(timer);
-    timer = setTimeout(async () => renderSuggest(await searchPlaces(input.value)), 120);
+    cancelSearch();
+    renderSuggest([]);
+    timer = setTimeout(updateSuggestions, 120);
   });
   input.addEventListener('keydown', (e) => {
     const buttons = [...document.querySelectorAll('#suggest [role="option"]')];
@@ -613,16 +629,20 @@ function wire() {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       const it = suggest[suggestI] || suggest[0];
+      cancelSearch();
       if (it) chooseSuggest(it);
+      else if (input.value.trim()) updateSuggestions(true);
     } else if (e.key === 'Escape') {
-      $('#suggest').hidden = true;
-      input.setAttribute('aria-expanded', 'false');
+      cancelSearch();
+      renderSuggest([]);
       e.stopPropagation();
     }
   });
   $('#suggest').addEventListener('click', (e) => {
     const b = e.target.closest('[data-i]');
-    if (b) chooseSuggest(suggest[+b.dataset.i]);
+    if (!b || !suggest[+b.dataset.i]) return;
+    cancelSearch();
+    chooseSuggest(suggest[+b.dataset.i]);
   });
   $('#list-open').onclick = () => { $('#place-list').hidden = false; $('#list-title').focus(); };
   $('#list-close').onclick = () => { $('#place-list').hidden = true; $('#list-open').focus(); };
