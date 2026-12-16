@@ -1,0 +1,40 @@
+name: PR checks
+
+# Runs on every pull request into main and shows a tick, or a list of problems,
+# before Mahda merges. Read-only: no secrets, no network calls, no pushes.
+# Each check is a script anyone can run locally from the repo root.
+
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: JSON files parse
+        if: always()
+        run: python3 _dev/check-json.py
+
+      - name: Same-site links on the home page, sitemap and 404 page
+        if: always()
+        run: |
+          if [ -f _dev/check-site-links.py ]; then python3 _dev/check-site-links.py; else echo "Skipped: _dev/check-site-links.py not in this branch"; fi
+
+      - name: Community Map contact formatting
+        if: always()
+        run: |
+          if [ -f community/scripts/check-local-contacts.mjs ]; then node community/scripts/check-local-contacts.mjs; else echo "Skipped: community/scripts/check-local-contacts.mjs not in this branch"; fi
