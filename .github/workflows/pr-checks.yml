@@ -54,3 +54,7 @@ jobs:
       - name: Sitemap pages have descriptions, share tags and a matching canonical
         if: always()
         run: python3 _dev/check-share-tags.py
+
+      - name: Share-tag checker self-test
+        if: always()
+        run: python3 _dev/test-check-share-tags.py

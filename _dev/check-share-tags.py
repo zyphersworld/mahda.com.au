@@ -9,7 +9,8 @@ the game). Exits 1 on any problem so PR checks flag it.
 import os, re, sys
 import xml.etree.ElementTree as ET
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else \
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://mahda.com.au"
 SKIP = ("/s2/",)
 IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
