@@ -1528,20 +1528,20 @@
           </div>
 
           <div class="seed-body" id="seedBody-tarot" style="display:none;">
-            <select id="tarotArcanaType">
+            <select id="tarotArcanaType" aria-label="Arcana">
               <option value="major">Major Arcana</option>
               <option value="minor">Minor Arcana</option>
             </select>
-            <select id="tarotMajorSelect"></select>
-            <select id="tarotSuitSelect" style="display:none;"></select>
-            <select id="tarotRankSelect" style="display:none;"></select>
+            <select id="tarotMajorSelect" aria-label="Major Arcana card"></select>
+            <select id="tarotSuitSelect" aria-label="Tarot suit" style="display:none;"></select>
+            <select id="tarotRankSelect" aria-label="Tarot rank" style="display:none;"></select>
             <button id="tarotRandomBtn">🎴 Draw random</button>
             <button id="tarotSetBtn">Set as seed</button>
           </div>
 
           <div class="seed-body" id="seedBody-cards" style="display:none;">
-            <select id="cardSuitSelect"></select>
-            <select id="cardRankSelect"></select>
+            <select id="cardSuitSelect" aria-label="Card suit"></select>
+            <select id="cardRankSelect" aria-label="Card rank"></select>
             <button id="cardRandomBtn">🂠 Draw random</button>
             <button id="cardSetBtn">Set as seed</button>
           </div>
@@ -4576,7 +4576,7 @@ function renderLog() {
       <td>${e.sunSign}</td>
       <td>${e.moonPhase} (${e.moonIllum}%)</td>
       <td class="status-cell">${statusText}</td>
-      <td><button class="del-entry" data-id="${e.id}">✕</button></td>
+      <td><button class="del-entry" data-id="${e.id}" aria-label="Delete this entry">✕</button></td>
     </tr>`;
   }).join('');
 
