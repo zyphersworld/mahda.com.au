@@ -216,10 +216,11 @@ function linkItem(r) {
 function resourceItem(r) {
   const dist = r.dist != null ? (r.dist < 1000 ? `${Math.round(r.dist)} m` : `${(r.dist / 1000).toFixed(1)} km`) : '';
   const bits = [];
-  if (r.ph) bits.push(`<a href="${esc(telHref(r.ph))}">${esc(r.ph)}</a>`);
-  if (safeUrl(r.u)) bits.push(`<a href="${esc(safeUrl(r.u))}" target="_blank" rel="noopener noreferrer">Website</a>`);
-  if (safeUrl(r.src)) bits.push(`<a href="${esc(safeUrl(r.src))}" target="_blank" rel="noopener noreferrer">Source</a>`);
-  const show = r.lat != null ? `<button type="button" class="row-btn" data-lng="${r.lng}" data-lat="${r.lat}">Show on map</button>` : '';
+  const label = esc(r.n);
+  if (r.ph) bits.push(`<a href="${esc(telHref(r.ph))}" aria-label="Call ${label} at ${esc(r.ph)}">${esc(r.ph)}</a>`);
+  if (safeUrl(r.u)) bits.push(`<a href="${esc(safeUrl(r.u))}" target="_blank" rel="noopener noreferrer" aria-label="Website for ${label}">Website</a>`);
+  if (safeUrl(r.src)) bits.push(`<a href="${esc(safeUrl(r.src))}" target="_blank" rel="noopener noreferrer" aria-label="Source for ${label}">Source</a>`);
+  const show = r.lat != null ? `<button type="button" class="row-btn" data-lng="${r.lng}" data-lat="${r.lat}" aria-label="Show on map: ${label}">Show on map</button>` : '';
   const icon = styleOf(r.cat).icon ? `<span class="row-ico" style="--c:${styleOf(r.cat).color}"><svg aria-hidden="true"><use href="#i-${esc(styleOf(r.cat).icon)}"></use></svg></span>` : '';
   return `<li class="card">${icon}<strong>${esc(r.n)}</strong><small class="meta">${esc([r.town, dist].filter(Boolean).join(' · '))}</small>${r.what ? `<small class="meta">${esc(r.what)}</small>` : ''}${r.unmapped ? '<small class="meta unmapped">Location not mapped</small>' : ''}${bits.length ? `<span class="meta">${bits.join(' · ')}</span>` : ''}${show}</li>`;
 }
