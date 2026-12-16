@@ -23,8 +23,9 @@ export async function loadBase() {
     loadJSON('data/catalog.json'),
     loadJSON('data/council-phones.json'),
     loadJSON('data/council-websites.json'),
-    loadJSON('../cyber/data/councils.json'),
-    loadJSON('../cyber/data/directories.json'),
+    // These cross-project feeds add detail; they are not required to open the map.
+    loadJSON('../cyber/data/councils.json').catch(() => null),
+    loadJSON('../cyber/data/directories.json').catch(() => null),
     loadJSON('data/state-links.json'),
     loadJSON('data/act-contacts.json'),
   ]);
