@@ -26,6 +26,9 @@ for dirpath, dirnames, filenames in os.walk(ROOT):
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8", errors="replace") as fh:
             text = fh.read()
+        # Tags inside <!-- comments --> are invisible to browsers, so a
+        # commented-out viewport or title must not count as present.
+        text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
         tag = re.search(r"<html\b[^>]*>", text, re.I)
         if not tag:
             continue
