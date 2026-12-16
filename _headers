@@ -1,0 +1,4 @@
+# Read by Cloudflare Pages only; GitHub Pages ignores this file.
+# Keeps preview.mahda.com.au out of search results.
+https://preview.mahda.com.au/*
+  X-Robots-Tag: noindex, nofollow
