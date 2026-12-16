@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Run: python3 _dev/check-site-links.py (Python 3, no network or dependencies).
 
-Check sitemap URLs, the robots.txt sitemap pointer, and same-site links in the
-home page, its card data, and the 404 page. This is not a crawler: generated
-feeds, third-party URLs, and links inside destination pages are out of scope.
+Check sitemap URLs, the robots.txt sitemap pointer, and local links and assets
+on the main entry points, including the race guide and archive. The checker
+does not crawl the site or make requests to third-party services.
 """
 
 import json
@@ -24,6 +24,7 @@ class PageMarkup(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.links = []
+        self.assets = []
         self.anchors = set()
         self.feed(html)
         self.close()
@@ -37,6 +38,12 @@ class PageMarkup(HTMLParser):
                 self.anchors.add(attrs["name"])
             if attrs.get("href"):
                 self.links.append(attrs["href"])
+        if tag in {"img", "script", "iframe"} and attrs.get("src"):
+            self.assets.append(attrs["src"])
+        if tag == "link" and "stylesheet" in (attrs.get("rel") or "").split() and attrs.get("href"):
+            self.assets.append(attrs["href"])
+        if attrs.get("data-game"):
+            self.assets.append(attrs["data-game"])
 
 
 @lru_cache(maxsize=None)
@@ -50,9 +57,19 @@ def main():
     pages = json.loads((ROOT / "pages.json").read_text(encoding="utf-8"))["pages"]
     card_ids = {page["id"] for page in pages}
 
-    def check(source, href, sitemap=False):
+    @lru_cache(maxsize=1)
+    def map_places():
+        data = ROOT / "community/data"
+        catalog = json.loads((data / "catalog.json").read_text(encoding="utf-8"))
+        towns = json.loads((data / "towns.json").read_text(encoding="utf-8"))
+        shires = {(state, row["n"]) for state, entry in catalog["states"].items()
+                  for row in entry["lgas"]}
+        names = {(row["s"], row["l"], row["n"]) for row in towns["towns"]}
+        return shires, names
+
+    def check(source, href, sitemap=False, base=ORIGIN):
         nonlocal checked
-        url = urlsplit(urljoin(ORIGIN, href))
+        url = urlsplit(urljoin(base, href))
         here = url.hostname == urlsplit(ORIGIN).hostname and url.scheme in {"http", "https"}
         if sitemap and (not here or not href.startswith(ORIGIN)
                         or url.query or url.fragment):
@@ -75,6 +92,15 @@ def main():
             return
         if target == ROOT / "index.html" and fragment.startswith("/"):
             exists = fragment[1:] in card_ids
+        elif target == ROOT / "community/index.html" and url.fragment.startswith("places/"):
+            segments = tuple(unquote(part) for part in url.fragment.split("/")[1:])
+            shires, towns = map_places()
+            # Check stable place links used in editorial pages, not saved map viewports.
+            if ((len(segments) == 2 and segments in shires) or
+                    (len(segments) == 3 and segments in towns)):
+                return
+            errors.append(f"{source}: {href!r} has no matching shire or town link")
+            return
         else:
             exists = fragment in page_markup(target).anchors
         if not exists:
@@ -98,11 +124,13 @@ def main():
     if ORIGIN + "sitemap.xml" not in pointers:
         errors.append("robots.txt: missing the public sitemap.xml URL")
 
-    for filename in ["index.html", "404.html"]:
-        for href in page_markup(ROOT / filename).links:
-            if filename == "404.html" and not href.startswith(("/", "https:", "http:")):
+    for filename in ["index.html", "404.html", "gasc/index.html", "speedway.html", "scream.html"]:
+        page = page_markup(ROOT / filename)
+        route = filename.removesuffix("index.html") if filename.endswith("/index.html") else filename
+        for href in page.links + page.assets:
+            if filename == "404.html" and not href.startswith(("/", "https:", "http:", "data:")):
                 errors.append(f"{filename}: {href!r} must work at any missing URL")
-            check(filename, href)
+            check(filename, href, base=urljoin(ORIGIN, route))
 
     for page in pages:
         source = f"pages.json ({page['id']})"
@@ -110,7 +138,8 @@ def main():
             check(source, page["ext"])
         for link in page.get("links", []):
             check(source, link["url"])
-        for href in PageMarkup(page.get("body", "")).links:
+        markup = PageMarkup(page.get("body", ""))
+        for href in markup.links + markup.assets:
             check(source, href)
 
     if errors:
