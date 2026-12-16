@@ -422,6 +422,10 @@ h1.title .sub{
 .standfirst{font-size:16px;color:var(--ink-soft);max-width:76ch;margin:16px 0 0;line-height:1.55;font-weight:500}
 .standfirst b{color:var(--ink);font-weight:700}
 
+.race-jump{position:relative;display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px}
+.race-jump a{padding:5px 0;font-weight:700}
+#race-schedule,#tickets-and-streaming{scroll-margin-top:12px}
+
 /* ============================== STAGING CLOCK ============================== */
 .clockbar{
   position:relative;z-index:1;
