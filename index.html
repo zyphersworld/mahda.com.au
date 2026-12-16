@@ -411,14 +411,14 @@ let lastLeafId='';
 function goto(id){
   const target=id?('#/'+id):'#/';
   if(location.hash!==target){location.hash=target;return;} // hashchange will re-render
-  route(true);
+  route();
 }
 const plaqueFor=id=>{
   if(!id)return null;
   const safeId=(window.CSS&&CSS.escape)?CSS.escape(id):id.replace(/[^\w-]/g,'');
   return document.querySelector('.plaque[data-goto="'+safeId+'"]');
 };
-function route(scroll){
+function route({initial=false}={}){
   if(galTimer){clearInterval(galTimer);galTimer=null;}
   const id=(location.hash.replace(/^#\/?/,'')||'').trim();
   const p=id&&PAGES.find(x=>x.id===id);
@@ -427,7 +427,7 @@ function route(scroll){
     const plaque=plaqueFor(back);
     const doIt=()=>{
       introLeaf();document.title='Mahda Christopher Greene';
-      if(scroll){
+      if(!initial){
         if(plaque){
           plaque.scrollIntoView({behavior:'instant',block:'center'});
           plaque.classList.add('just-back');setTimeout(()=>plaque.classList.remove('just-back'),1200);
@@ -435,17 +435,17 @@ function route(scroll){
         }else window.scrollTo({top:0,behavior:'instant'});
       }
     };
-    return scroll?turn(doIt,null):doIt();
+    return initial?doIt():turn(doIt,null);
   }
   const from=plaqueFor(id);
   const doIt=()=>{
     lastLeafId=id;renderLeaf(p);
-    if(scroll)$('#leaf').scrollIntoView({behavior:'instant',block:'start'});
+    $('#leaf').scrollIntoView({behavior:'instant',block:'start'});
     try{dataLayer.push({event:'leaf_open',leaf:id});}catch(e){}
   };
-  return scroll?turn(doIt,from):doIt();
+  return initial?doIt():turn(doIt,from);
 }
-window.addEventListener('hashchange',()=>route(true));
+window.addEventListener('hashchange',()=>route());
 
 /* ---------- LOAD pages.json (the fetch starts in <head>) ---------- */
 const directSectionLinks=document.createElement('template');
@@ -472,7 +472,7 @@ async function loadPages(){
     return;
   }
   renderPlaques();
-  route(false);
+  route({initial:true});
 }
 loadPages();
 </script>
