@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-AU" data-theme="iron">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Shown by GitHub Pages for any address that doesn't exist. Paths are absolute because the address bar keeps the missing URL. -->
+<script>(function(){try{var t=localStorage.getItem('mahda-theme');if(['vellum','brass','iron','emerald','sanctum','sigil'].indexOf(t)>-1)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NL6F28VS');</script>
+<!-- End Google Tag Manager -->
+<meta name="theme-color" content="#0f1113">
+<title>Page not found &middot; Mahda Christopher Greene</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mahda.css">
+<style>
+  .nf-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:6px 0 0;padding:0;list-style:none}
+  .nf-links a{font-family:var(--display);letter-spacing:.04em}
+  .nf-path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.85em;word-break:break-all;color:var(--ink-faint)}
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NL6F28VS"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap">
+
+<header class="masthead">
+  <div class="band"></div>
+  <h1 class="title">A leaf <span class="rubric">gone</span> missing</h1>
+  <p class="subtitle">There is no page at this address. It may have moved, or the link may have a typo.</p>
+</header>
+
+<div class="knot"></div>
+
+<main class="leaf" aria-labelledby="nf-h">
+  <div class="leaf-body">
+    <h3 id="nf-h">Where to from here</h3>
+    <p>You asked for <span class="nf-path" id="nf-path"></span>, which isn't in the book.</p>
+    <p id="nf-near" hidden>The nearest section is <a id="nf-near-link" href="/"></a>.</p>
+    <ul class="nf-links">
+      <li><a href="/">The home page</a></li>
+      <li><a href="/s2/">Play SCREAM 2</a></li>
+      <li><a href="/cyber/">Cyber Watch</a></li>
+      <li><a href="/community/">Community</a></li>
+      <li><a href="/support/">Support the work</a></li>
+    </ul>
+  </div>
+</main>
+
+</div>
+<script>
+(function(){
+  var path=location.pathname;
+  document.getElementById('nf-path').textContent=path;
+  // Point to the section the missing page would have lived in, if it is one of these.
+  var sections={'cyber':'Cyber Watch','community':'Community','s2':'SCREAM 2','support':'Support','gasc':'The Pitstop','reckoning-desk':'The Reckoning Desk','waiting-list':'The Waiting List','family':'The family tree','living-tree':'The Living Tree','bio':'The memoir'};
+  var first=path.split('/').filter(Boolean)[0];
+  if(first&&sections.hasOwnProperty(first)&&path.replace(/\/+$/,'')!=='/'+first){
+    var a=document.getElementById('nf-near-link');
+    a.href=first==='bio'?'/#/memoir':'/'+first+'/';
+    a.textContent=sections[first];
+    document.getElementById('nf-near').hidden=false;
+  }
+  try{dataLayer.push({event:'page_not_found',page_path:path});}catch(e){}
+})();
+</script>
+</body>
+</html>
