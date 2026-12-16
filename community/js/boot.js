@@ -69,7 +69,13 @@ function ensureAmenities() {
 }
 
 function parseHash() {
-  const parts = (location.hash || '').replace(/^#/, '').split('/').map(decodeURIComponent);
+  let parts;
+  try {
+    parts = (location.hash || '').replace(/^#/, '').split('/').map(decodeURIComponent);
+  } catch {
+    // A cut-off or malformed shared URL should still open the default map.
+    return {};
+  }
   if (!parts[0]) return {};
   if (parts[0] === 'map') {
     return { zoom: +parts[1], lat: +parts[2], lng: +parts[3], layers: (parts[4] || '').split('|').filter(Boolean) };
@@ -87,19 +93,41 @@ function parseHash() {
   return out;
 }
 
+function placeHash(sel) {
+  let path = `places/${sel.st}/${encodeURIComponent(sel.lga)}`;
+  if (sel.district) path += '/district/' + encodeURIComponent(sel.district);
+  else if (sel.town) path += '/' + encodeURIComponent(sel.town);
+  return path;
+}
+
 function writeHash() {
   if (!mapApi) return;
   const v = mapApi.view();
   const layers = enabledList().join('|');
-  let h = `map/${v.zoom.toFixed(2)}/${v.lat.toFixed(4)}/${v.lng.toFixed(4)}`;
-  if (selected) {
-    h = `places/${selected.st}/${encodeURIComponent(selected.lga)}`;
-    if (selected.district) h += '/district/' + encodeURIComponent(selected.district);
-    else if (selected.town) h += '/' + encodeURIComponent(selected.town);
-    h += `/${v.zoom.toFixed(2)}/${v.lat.toFixed(4)}/${v.lng.toFixed(4)}`;
+  const center = `${v.zoom.toFixed(2)}/${v.lat.toFixed(4)}/${v.lng.toFixed(4)}`;
+  const path = selected ? placeHash(selected) : 'map';
+  history.replaceState(null, '', `${location.pathname}#${path}/${center}/${layers}`);
+}
+
+function wirePlaceLink(panel) {
+  const button = panel.querySelector('[data-copy-place]');
+  const link = panel.querySelector('[data-place-link]');
+  if (!navigator.clipboard?.writeText) {
+    button.hidden = true;
+    link.hidden = false;
+    return;
   }
-  h += '/' + layers;
-  history.replaceState(null, '', location.pathname + '#' + h);
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(link.href);
+      button.textContent = 'Place link copied';
+      say('Place link copied.');
+    } catch {
+      link.hidden = false;
+      say('Clipboard unavailable. Use the place link instead.');
+      if (document.activeElement === button) link.focus();
+    }
+  });
 }
 
 function applyHashLayers(list) {
@@ -399,7 +427,10 @@ async function showPlace(sel, opts = {}) {
   for (const r of place.resources) if (r.cat) placeCounts[r.cat] = (placeCounts[r.cat] || 0) + 1;
   paintContent(() => {
     if (token !== placeToken) return;
-    $('#panel-overview').innerHTML = `<div class="reveal"><div class="stat-chips">${chips.join('')}</div>${pop}<h3 class="cat-h">Council and contacts</h3><ul class="links">${place.links.map(linkItem).join('') || '<li>No council website listed yet.</li>'}</ul></div>`;
+    const overview = $('#panel-overview');
+    const share = esc(location.pathname + '#' + placeHash(sel));
+    overview.innerHTML = `<div class="reveal"><div class="stat-chips">${chips.join('')}</div>${pop}<button type="button" class="row-btn" data-copy-place>Copy place link</button> <a data-place-link href="${share}" target="_blank" rel="noopener" hidden>Place link (opens in a new tab)</a><h3 class="cat-h">Council and contacts</h3><ul class="links">${place.links.map(linkItem).join('') || '<li>No council website listed yet.</li>'}</ul></div>`;
+    wirePlaceLink(overview);
     $('#panel-nearby').innerHTML = place.resources.length
       ? `<ul class="res-list reveal">${place.resources.map(resourceItem).join('')}</ul>`
       : '<p>No local resources listed for this place yet.</p>';
