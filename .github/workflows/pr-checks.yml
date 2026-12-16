@@ -46,3 +46,7 @@ jobs:
         if: always()
         run: |
           if [ -f community/scripts/check-local-contacts.mjs ]; then node community/scripts/check-local-contacts.mjs; else echo "Skipped: community/scripts/check-local-contacts.mjs not in this branch"; fi
+
+      - name: Sitemap pages have descriptions, share tags and a matching canonical
+        if: always()
+        run: python3 _dev/check-share-tags.py
