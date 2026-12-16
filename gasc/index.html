@@ -271,18 +271,23 @@ const NIGHTS=[
   {n:3, label:'Final night', when:'2027-01-24T17:30:00+11:00',
    t:'The 40-lap final', d:'Pole shuffle, then the big one \u2014 $75,000 and the Classic on the line.'},
 ];
-const firstNight=new Date(NIGHTS[0].when).getTime();
-
-function nextNight(){
-  const t=Date.now();
-  for(const g of NIGHTS){ if(new Date(g.when).getTime()>t) return g; }
-  return null;
+const RACE_WINDOW_MS=8*3600*1000; // Display window only; not a live timing source.
+function nightState(t){
+  let recent=null;
+  for(const night of NIGHTS){
+    const start=Date.parse(night.when);
+    if(t<start) return {next:night, recent};
+    if(t<start+RACE_WINDOW_MS) recent=night;
+  }
+  return {next:null, recent};
 }
-function renderCard(){
-  const t=Date.now();
+let lastCardNight;
+function renderCard(recent){
+  const cardNight=recent?.n ?? 0;
+  if(lastCardNight===cardNight) return;
+  lastCardNight=cardNight;
   $('#cardList').innerHTML=NIGHTS.map(g=>{
-    const start=new Date(g.when).getTime();
-    const isTonight=t>=start && t<start+8*3600*1000; // ~8h race window
+    const isTonight=g.n===cardNight;
     const gate=new Date(g.when).toLocaleDateString('en-AU',{weekday:'short',day:'2-digit',month:'short',timeZone:'Australia/Melbourne'}).toUpperCase();
     const timeStr=new Date(g.when).toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',timeZone:'Australia/Melbourne'});
     return `<li class="${isTonight?'now':''}">
@@ -292,21 +297,20 @@ function renderCard(){
     </li>`;
   }).join('');
 }
-renderCard();
 
 /* ---------- STAGING TREE ----------
-   As Night 1 approaches, the three ambers light in sequence, then the green
-   drops when the racing is on. Mirrors a start-light staging sequence:
+   As each scheduled race night approaches, the three ambers light in sequence, then the green
+   marks the scheduled start, not live race status. Mirrors a start-light staging sequence:
    >7 days  -> none lit
    <=7 days -> amber 1
    <=3 days -> amber 2
    <=24 hrs -> amber 3 (fully staged)
    racing   -> green    */
 const bulbs=$$('#tree .bulb');
-function setTree(diffMs, racing){
+function setTree(diffMs, started){
   const days=diffMs/86400000;
   let lit=0;                       // how many ambers
-  if(racing) lit=3;
+  if(started) lit=3;
   else if(days<=1) lit=3;
   else if(days<=3) lit=2;
   else if(days<=7) lit=1;
@@ -314,33 +318,41 @@ function setTree(diffMs, racing){
     b.classList.remove('on');
     const s=+b.dataset.stage;
     if(b.classList.contains('amber') && s<lit) b.classList.add('on');
-    if(b.classList.contains('green') && racing) b.classList.add('on');
+    if(b.classList.contains('green') && started) b.classList.add('on');
   });
 }
 
 /* ---------- MASTER COUNTDOWN ---------- */
+let lastClockKey;
+function setClockMessage(key,label,details){
+  if(key===lastClockKey) return;
+  lastClockKey=key;
+  $('#clockLbl').textContent=label;
+  $('#nextEvent').innerHTML=details;
+}
 function tick(){
-  const g=nextNight();
-  const racing=!g;
-  if(racing){
-    $('#clockLbl').textContent='The Classic is racing \u2014 or done for another year';
-    $('#nextEvent').innerHTML='See you trackside next January. <em>Results on the wire.</em>';
+  const now=Date.now();
+  const {next,recent}=nightState(now);
+  renderCard(recent);
+  if(recent||!next){
+    setClockMessage(recent ? 'started-'+recent.n : 'past',
+      recent ? recent.label+' scheduled start has passed' : '2027 Classic: scheduled starts have passed',
+      'Check <a href="#newswire">The Wire</a> or the <a href="#tickets-and-streaming">broadcaster links</a> for updates.');
     $('#cD').textContent=$('#cH').textContent=$('#cM').textContent=$('#cS').textContent='--';
-    setTree(0,true);
+    setTree(Infinity,!!recent);
     return;
   }
-  $('#clockLbl').textContent='Countdown to scheduled racing \u2014 '+g.label;
-  $('#nextEvent').innerHTML=`Racing starts for <em>${esc(g.t)}</em>`;
-  const diff=new Date(g.when).getTime()-Date.now();
+  setClockMessage('next-'+next.n,'Countdown to scheduled racing \u2014 '+next.label,
+    `Racing starts for <em>${esc(next.t)}</em>`);
+  const diff=Date.parse(next.when)-now;
   const s=Math.max(0,Math.floor(diff/1000));
   $('#cD').textContent=String(Math.floor(s/86400)).padStart(2,'0');
   $('#cH').textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');
   $('#cM').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');
   $('#cS').textContent=String(s%60).padStart(2,'0');
-  // Tree arms against the FIRST night (the "green flag" of the weekend).
-  setTree(firstNight-Date.now(), false);
+  setTree(diff,false);
 }
-tick();setInterval(()=>{tick();renderCard();},1000);
+tick();setInterval(tick,1000);
 
 /* ---------- THE INFIELD (chatter) ---------- */
 const VOICES=[
