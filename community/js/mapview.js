@@ -1,4 +1,4 @@
-import { STATES, STATE_NAMES, PIN_CATS, AMENITY_STYLE, styleOf, reduceMotion, esc } from './config.js';
+import { STATES, STATE_NAMES, AMENITY_STYLE, styleOf, reduceMotion, esc, SHIRE_ZOOM } from './config.js';
 import { loadAmenityIndex, pinsForState } from './data.js';
 
 const AMENITY_Z = 11;
@@ -85,15 +85,36 @@ export async function mountMap(container, opts) {
   }).addTo(map);
   const shireLayer = L.layerGroup().addTo(map);
   const townLayer = L.layerGroup().addTo(map);
+  function dotIcon(cluster, amenity) {
+    const n = cluster.getChildCount();
+    const z = map.getZoom();
+    const far = z < SHIRE_ZOOM + 1;
+    const mag = Math.log2(Math.max(2, n));
+    const size = Math.round(far ? 8 + Math.min(8, mag * 1.35) : 11 + Math.min(10, mag * 1.7));
+    return L.divIcon({
+      className: 'cluster-wrap' + (amenity ? ' am' : ''),
+      html: `<span class="cluster-dot${amenity ? ' am' : ''}" style="--s:${size}px" role="img" aria-label="Group of places. Zoom in to separate them."></span>`,
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
+    });
+  }
+  const clusterBase = {
+    spiderfyOnMaxZoom: true,
+    showCoverageOnHover: false,
+    chunkedLoading: true,
+    animate: !reduce,
+    animateAddingMarkers: false,
+    zoomToBoundsOnClick: true,
+    maxClusterRadius: (z) => (z < 10 ? 72 : z < 12 ? 48 : 34),
+    disableClusteringAtZoom: 14,
+  };
   const resCluster = L.markerClusterGroup({
-    maxClusterRadius: 42, disableClusteringAtZoom: 16, spiderfyOnMaxZoom: true,
-    showCoverageOnHover: false, chunkedLoading: true,
-    iconCreateFunction: (c) => L.divIcon({ className: 'cluster-wrap', html: `<span class="cluster">${c.getChildCount()}</span>`, iconSize: [36, 36] }),
+    ...clusterBase,
+    iconCreateFunction: (c) => dotIcon(c, false),
   }).addTo(map);
   const amCluster = L.markerClusterGroup({
-    maxClusterRadius: 36, disableClusteringAtZoom: 16, spiderfyOnMaxZoom: true,
-    showCoverageOnHover: false, chunkedLoading: true,
-    iconCreateFunction: (c) => L.divIcon({ className: 'cluster-wrap am', html: `<span class="cluster">${c.getChildCount()}</span>`, iconSize: [32, 32] }),
+    ...clusterBase,
+    iconCreateFunction: (c) => dotIcon(c, true),
   });
 
   const loadedStates = new Set();
@@ -109,6 +130,11 @@ export async function mountMap(container, opts) {
   let resourcesOnMap = false;
   let mask = null;
   let strokeZoom = -1;
+  const featureByKey = new Map();
+  let selectSource = null;
+  let skipAuto = 0;
+  let autoTimer = 0;
+  let userHold = false;
 
   function duration() { return reduce ? 0 : 0.85; }
   function styleFor(p, on) {
@@ -172,6 +198,116 @@ export async function mountMap(container, opts) {
       className: 'shire-mask',
       pane: 'dim',
     }).addTo(map);
+  }
+
+  function publishShire() {
+    container.dataset.shire = selected && selected.lga ? `${selected.st}:${selected.lga}` : '';
+    container.dataset.selectSource = selectSource || '';
+    container.dataset.shireZoom = String(SHIRE_ZOOM);
+  }
+
+  function markSelected(target, source) {
+    if (!target) {
+      selected = null;
+      selectSource = null;
+    } else {
+      selected = {
+        st: target.st,
+        lga: target.lga,
+        town: target.town || '',
+        district: target.district || '',
+      };
+      selectSource = source;
+    }
+    publishShire();
+    paintLgas();
+  }
+
+  function ringHas(lat, lng, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0];
+      const yi = ring[i][1];
+      const xj = ring[j][0];
+      const yj = ring[j][1];
+      if ((yi > lat) !== (yj > lat)) {
+        const x = ((xj - xi) * (lat - yi)) / ((yj - yi) || 1e-12) + xi;
+        if (lng < x) inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  function polyHas(lat, lng, rings) {
+    if (!rings || !rings.length || !ringHas(lat, lng, rings[0])) return false;
+    for (let i = 1; i < rings.length; i++) if (ringHas(lat, lng, rings[i])) return false;
+    return true;
+  }
+
+  function geomHas(lat, lng, geom) {
+    if (!geom) return false;
+    if (geom.type === 'Polygon') return polyHas(lat, lng, geom.coordinates);
+    if (geom.type === 'MultiPolygon') {
+      for (const poly of geom.coordinates) if (polyHas(lat, lng, poly)) return true;
+    }
+    return false;
+  }
+
+  function lgaAt(lat, lng) {
+    const cat = opts.catalog;
+    if (!cat) return { pending: true };
+    const hits = [];
+    let pending = false;
+    for (const st of Object.keys(cat.states || {})) {
+      const sb = cat.states[st].bbox;
+      if (sb && (lng < sb[0] || lng > sb[2] || lat < sb[1] || lat > sb[3])) continue;
+      if (!loadedStates.has(st)) { pending = true; continue; }
+      for (const row of cat.states[st].lgas || []) {
+        const b = row.bbox;
+        if (!b || lng < b[0] || lng > b[2] || lat < b[1] || lat > b[3]) continue;
+        const feature = featureByKey.get(`${st}|${row.n}`);
+        if (!feature) { pending = true; continue; }
+        if (!geomHas(lat, lng, feature.geometry)) continue;
+        const area = (b[2] - b[0]) * (b[3] - b[1]);
+        hits.push({ st, lga: row.n, area });
+      }
+    }
+    if (hits.length) {
+      hits.sort((a, c) => a.area - c.area);
+      return { hit: hits[0] };
+    }
+    return pending ? { pending: true } : { hit: null };
+  }
+
+  function applyAutoShire() {
+    if (userHold) return;
+    const z = map.getZoom();
+    if (z < SHIRE_ZOOM) {
+      if (selectSource === 'auto') {
+        markSelected(null, null);
+        opts.onShire && opts.onShire(null);
+      }
+      return;
+    }
+    const c = map.getCenter();
+    const found = lgaAt(c.lat, c.lng);
+    if (found.pending) return;
+    const hit = found.hit;
+    if (!hit) {
+      if (selectSource !== 'user' && selected) {
+        markSelected(null, null);
+        opts.onShire && opts.onShire(null);
+      }
+      return;
+    }
+    if (selected && selected.st === hit.st && selected.lga === hit.lga && (selectSource === 'user' || (!selected.town && !selected.district))) return;
+    markSelected({ st: hit.st, lga: hit.lga }, 'auto');
+    opts.onShire && opts.onShire({ st: hit.st, lga: hit.lga });
+  }
+
+  function scheduleAuto() {
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(applyAutoShire, 200);
   }
 
   function paintLgas() {
@@ -316,10 +452,15 @@ export async function mountMap(container, opts) {
     loadedStates.add(st);
     try {
       const gj = await fetch(`data/geo/${st}.geojson`, { priority: 'low' }).then((r) => { if (!r.ok) throw new Error(st); return r.json(); });
-      for (const f of gj.features || []) lgaFeatures.push(f);
+      for (const f of gj.features || []) {
+        lgaFeatures.push(f);
+        const p = f.properties || {};
+        if (p.st && p.n) featureByKey.set(`${p.st}|${p.n}`, f);
+      }
       lgaLayer.addData(gj);
       paintLgas();
       container.dataset.outlines = String(lgaLayer.getLayers().length);
+      scheduleAuto();
     } catch { loadedStates.delete(st); }
   }
 
@@ -461,7 +602,13 @@ export async function mountMap(container, opts) {
     else if (map.hasLayer(amCluster)) map.removeLayer(amCluster);
   }
 
-  map.on('moveend', () => { opts.onMove && opts.onMove(view()); refreshView(); });
+  map.on('moveend', () => {
+    opts.onMove && opts.onMove(view());
+    refreshView();
+    if (skipAuto > 0) { skipAuto -= 1; return; }
+    userHold = false;
+    scheduleAuto();
+  });
   map.on('click', () => opts.onPin && opts.onPin(null));
 
   function view() {
@@ -477,10 +624,12 @@ export async function mountMap(container, opts) {
   }
 
   function go(target) {
-    selected = { st: target.st, lga: target.lga, n: target.lga };
-    paintLgas();
+    clearTimeout(autoTimer);
+    userHold = true;
+    markSelected(target, 'user');
     const d = duration();
     if (target.bbox) {
+      skipAuto += 1;
       const bounds = L.latLngBounds([target.bbox[1], target.bbox[0]], [target.bbox[3], target.bbox[2]]);
       map.flyToBounds(bounds, {
         paddingTopLeft: [pad.left + 24, pad.top + 16],
@@ -488,6 +637,7 @@ export async function mountMap(container, opts) {
         duration: d, animate: d > 0,
       });
     } else if (target.lat != null) {
+      skipAuto += 1;
       const zoom = target.town ? 14 : Math.max(map.getZoom(), 11);
       const center = shifted(target.lat, target.lng, zoom);
       map.flyTo(center, zoom, { duration: d, animate: d > 0 });
@@ -499,13 +649,17 @@ export async function mountMap(container, opts) {
   }
 
   function clearSelect() {
-    selected = null;
-    paintLgas();
+    markSelected(null, null);
   }
 
   function padding(next) { pad = next; }
   function zoomBy(delta) { map.setZoom(map.getZoom() + delta, { animate: duration() > 0 }); }
-  function australia() { map.flyTo([-25.7, 134.2], 4.15, { duration: duration(), animate: duration() > 0 }); }
+  function australia() {
+    clearTimeout(autoTimer);
+    userHold = true;
+    skipAuto += 1;
+    map.flyTo([-25.7, 134.2], 4.15, { duration: duration(), animate: duration() > 0 });
+  }
   function flyToPin(lng, lat) {
     const zoom = Math.max(map.getZoom(), 16);
     map.flyTo(shifted(lat, lng, zoom), zoom, { duration: duration(), animate: duration() > 0 });
@@ -538,6 +692,7 @@ export async function mountMap(container, opts) {
   }
 
   container.dataset.ready = '1';
+  publishShire();
   loadAllOutlines();
   return { map, setTheme, go, padding, zoomBy, australia, flyToPin, setLayers, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect, countsInView };
 }

@@ -1,8 +1,8 @@
 import {
   STATES, STATE_NAMES, PIN_CATS, AMENITY_GROUPS, AMENITY_STYLE, CAT_STYLE,
-  LAYER_STORE, THEME_STORE, GROUP_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
+  LAYER_STORE, THEME_STORE, GROUP_STORE, DRAWER_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
 } from './config.js';
-import { loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js';
+import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js';
 import { mountMap } from './mapview.js';
 
 const $ = (s) => document.querySelector(s);
@@ -19,12 +19,24 @@ let suggestI = -1;
 let returnFocus = null;
 let placeCounts = {};
 let railMore = false;
+let drawerWanted = readFlag(DRAWER_STORE, true);
+let mode = 'national';
+let placeToken = 0;
+let paintTimer = 0;
 
 function readJSON(key) {
   try {
     const v = JSON.parse(localStorage.getItem(key) || 'null');
     return v && typeof v === 'object' ? v : null;
   } catch { return null; }
+}
+function readFlag(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    if (v === null || v === '') return fallback;
+    const p = JSON.parse(v);
+    return typeof p === 'boolean' ? p : fallback;
+  } catch { return fallback; }
 }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 const layerOn = (id) => (Object.prototype.hasOwnProperty.call(layerChoice, id) ? !!layerChoice[id] : defaultOn(id));
@@ -212,27 +224,72 @@ function resourceItem(r) {
   return `<li class="card">${icon}<strong>${esc(r.n)}</strong><small class="meta">${esc([r.town, dist].filter(Boolean).join(' · '))}</small>${r.what ? `<small class="meta">${esc(r.what)}</small>` : ''}${r.unmapped ? '<small class="meta unmapped">Location not mapped</small>' : ''}${bits.length ? `<span class="meta">${bits.join(' · ')}</span>` : ''}${show}</li>`;
 }
 
-function openDrawer() {
+function placeKey(sel) {
+  if (!sel) return '';
+  return `${sel.st}|${sel.lga}|${sel.town || ''}|${sel.district || ''}`;
+}
+
+function paintContent(render, animate) {
+  const body = $('.drawer-body');
+  if (!body || !animate || reduce) { render(); return; }
+  body.classList.add('is-out');
+  clearTimeout(paintTimer);
+  paintTimer = setTimeout(() => {
+    render();
+    requestAnimationFrame(() => body.classList.remove('is-out'));
+  }, 140);
+}
+
+function syncDrawerButton(open) {
+  const btn = $('#drawer-toggle');
+  if (!btn) return;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.setAttribute('aria-label', open ? 'Hide the info panel' : 'Show the info panel');
+}
+
+function applyDrawer(open, animate) {
   const d = $('#drawer');
-  d.hidden = false;
-  document.querySelector('.stage').classList.add('place-open');
-  requestAnimationFrame(() => {
-    d.classList.add('open');
-    if (matchMedia('(max-width: 800px)').matches) d.classList.add('snap-half');
-  });
+  syncDrawerButton(open);
+  if (open) {
+    d.hidden = false;
+    document.querySelector('.stage').classList.add('place-open');
+    const show = () => {
+      d.classList.add('open');
+      if (matchMedia('(max-width: 800px)').matches && !d.classList.contains('snap-peek') && !d.classList.contains('snap-full')) d.classList.add('snap-half');
+    };
+    if (!animate || reduce) show();
+    else requestAnimationFrame(show);
+  } else {
+    d.classList.remove('open', 'snap-peek', 'snap-half', 'snap-full');
+    d.style.transform = '';
+    document.querySelector('.stage').classList.remove('place-open');
+    const hide = () => { if (!d.classList.contains('open')) d.hidden = true; };
+    if (!animate || reduce) hide();
+    else setTimeout(hide, 400);
+  }
+  drawerWanted = open;
   syncPad();
 }
-function closeDrawer() {
-  const d = $('#drawer');
-  d.classList.remove('open', 'snap-peek', 'snap-half', 'snap-full');
-  d.style.transform = '';
-  document.querySelector('.stage').classList.remove('place-open');
-  if (mapApi) mapApi.clearSelect();
-  setTimeout(() => { if (!d.classList.contains('open')) d.hidden = true; }, reduce ? 0 : 400);
-  if (!selected) placeCounts = {};
-  syncPad();
+
+function setDrawer(open, opts = {}) {
+  applyDrawer(open, opts.animate !== false);
+  save(DRAWER_STORE, open);
   renderRail();
-  if (returnFocus) returnFocus.focus();
+  if (!open && opts.focusToggle) {
+    const btn = $('#drawer-toggle');
+    if (btn) btn.focus();
+  } else if (!open && returnFocus && opts.restoreFocus) {
+    returnFocus.focus();
+  }
+}
+
+function clearPinCard() {
+  const card = $('#pin-card');
+  if (!card) return;
+  card.hidden = true;
+  card.classList.remove('show');
+  const slot = $('#pin-slot');
+  if (slot) { slot.hidden = true; slot.innerHTML = ''; }
 }
 
 function syncPad() {
@@ -244,27 +301,92 @@ function syncPad() {
   else mapApi.padding({ top: 84, left: 64, right: 430, bottom: 48 });
 }
 
-async function showPlace(sel) {
+function nationalList() {
+  // National scope is the `national` array in data/state-links.json.
+  // Entries have no scope field. State contacts live under `states` and are not included here.
+  const base = getBase();
+  return (base && base.links && base.links.national) || [];
+}
+
+function renderNational(animate) {
+  const token = ++placeToken;
+  selected = null;
+  mode = 'national';
+  placeCounts = {};
+  const drawer = $('#drawer');
+  if (drawer) {
+    drawer.dataset.mode = 'national';
+    drawer.style.setProperty('--tint', '#0e6a58');
+  }
+  $('#drawer-kicker').textContent = 'Australia';
+  $('#drawer-title').textContent = 'National resources';
+  $('#drawer-lead').textContent = 'Contacts that apply across Australia. Zoom in, or choose a shire, for local ones.';
+  const items = nationalList();
+  const list = `<ul class="links">${items.map(linkItem).join('') || '<li>No national contacts are listed.</li>'}</ul>`;
+  paintContent(() => {
+    if (token !== placeToken) return;
+    clearPinCard();
+    $('#panel-overview').innerHTML = `<div class="reveal"><p class="fact">No shire is selected, so this list is national only.</p>${list}</div>`;
+    $('#panel-nearby').innerHTML = '<div class="reveal"><p class="hint">Local resources show here once a shire is selected.</p></div>';
+    $('#panel-services').innerHTML = `<div class="reveal"><p class="hint">National contacts only. State services are left out at this view.</p>${list}</div>`;
+  }, animate);
+  renderRail();
+  writeHash();
+}
+
+async function flyToSelection(sel) {
+  const list = await loadTowns().catch(() => []);
+  const town = sel.town ? list.find((t) => t.s === sel.st && t.l === sel.lga && t.n === sel.town) : null;
+  const base = (await loadBase()).catalog;
+  const lga = (base.states[sel.st].lgas || []).find((r) => r.n === sel.lga);
+  if (!mapApi) return;
+  mapApi.go({
+    st: sel.st, lga: sel.lga, town: sel.town || '',
+    lat: town ? town.a : (lga && lga.lat),
+    lng: town ? town.g : (lga && lga.lng),
+    bbox: town ? null : (lga && lga.bbox),
+  });
+}
+
+async function showPlace(sel, opts = {}) {
+  const fly = opts.fly !== false;
+  const user = opts.user !== false;
+  const focus = opts.focus !== false;
+  if (user) returnFocus = returnFocus || document.activeElement;
+  if (mode === 'place' && placeKey(selected) === placeKey(sel)) {
+    if (user) setDrawer(true);
+    if (fly) await flyToSelection(sel);
+    if (user && focus) $('#drawer-title').focus();
+    writeHash();
+    return;
+  }
+  const token = ++placeToken;
+  selected = sel;
+  mode = 'place';
+  clearPinCard();
   ensureTowns(true);
   ensureAmenities();
-  selected = sel;
-  returnFocus = returnFocus || document.activeElement;
+  if (user) setDrawer(true);
+  const drawer = $('#drawer');
+  if (drawer) drawer.dataset.mode = 'place';
   $('#drawer-kicker').textContent = `${sel.st} · loading`;
   $('#drawer-title').textContent = sel.district || sel.town || sel.lga;
   $('#drawer-lead').textContent = '';
-  $('#panel-overview').innerHTML = skeleton();
-  $('#panel-nearby').innerHTML = '';
-  $('#panel-services').innerHTML = '';
-  openDrawer();
-  say(`Opening ${sel.district || sel.town || sel.lga}`);
+  if (user) {
+    $('#panel-overview').innerHTML = skeleton();
+    $('#panel-nearby').innerHTML = '';
+    $('#panel-services').innerHTML = '';
+    say(`Opening ${sel.district || sel.town || sel.lga}`);
+  }
   let place;
   try { place = await loadPlace(sel); }
   catch (err) {
+    if (token !== placeToken) return;
     $('#panel-overview').innerHTML = '<p>This place could not be loaded. The map is still usable.</p>';
     return;
   }
-  if (selected !== sel) return;
-  $('#drawer').style.setProperty('--tint', STATE_TINT[sel.st] || '#0e6a58');
+  if (token !== placeToken) return;
+  if (drawer) drawer.style.setProperty('--tint', STATE_TINT[sel.st] || '#0e6a58');
   $('#drawer-kicker').textContent = `${sel.st} · ${place.kind}`;
   $('#drawer-title').textContent = place.title;
   $('#drawer-lead').textContent = place.lead;
@@ -272,37 +394,26 @@ async function showPlace(sel) {
   if (place.pop) chips.push(`<span>${Number(place.pop).toLocaleString('en-AU')} people</span>`);
   chips.push(`<span>${esc(sel.st)}</span>`);
   const pop = place.pop ? `<p class="fact">About ${Number(place.pop).toLocaleString('en-AU')} people${place.popSrc ? ` (${esc(place.popSrc)})` : ''}.</p>` : '';
-  $('#panel-overview').innerHTML = `<div class="reveal"><div class="stat-chips">${chips.join('')}</div>${pop}<h3 class="cat-h">Council and contacts</h3><ul class="links">${place.links.map(linkItem).join('') || '<li>No council website listed yet.</li>'}</ul></div>`;
   placeCounts = {};
   for (const r of place.resources) if (r.cat) placeCounts[r.cat] = (placeCounts[r.cat] || 0) + 1;
-  $('#panel-nearby').innerHTML = place.resources.length
-    ? `<ul class="res-list reveal">${place.resources.map(resourceItem).join('')}</ul>`
-    : '<p>No local resources listed for this place yet.</p>';
+  paintContent(() => {
+    if (token !== placeToken) return;
+    $('#panel-overview').innerHTML = `<div class="reveal"><div class="stat-chips">${chips.join('')}</div>${pop}<h3 class="cat-h">Council and contacts</h3><ul class="links">${place.links.map(linkItem).join('') || '<li>No council website listed yet.</li>'}</ul></div>`;
+    $('#panel-nearby').innerHTML = place.resources.length
+      ? `<ul class="res-list reveal">${place.resources.map(resourceItem).join('')}</ul>`
+      : '<p>No local resources listed for this place yet.</p>';
+    $('#panel-services').innerHTML = `<div class="reveal"><p class="hint">These are statewide and national contacts, not specific to this place.</p><ul class="links">${place.services.map(linkItem).join('')}</ul></div>`;
+  }, true);
   renderRail();
-  $('#panel-services').innerHTML = `<div class="reveal"><p class="hint">These are statewide and national contacts, not specific to this place.</p><ul class="links">${place.services.map(linkItem).join('')}</ul></div>`;
-  $('#q').value = place.title;
-  $('#drawer-title').focus();
+  if (user) $('#q').value = place.title;
+  if (user && focus) $('#drawer-title').focus();
   say(`${place.title}, ${place.lead}`);
-  const towns = await loadTowns().catch(() => []);
-  const town = sel.town ? towns.find((t) => t.s === sel.st && t.l === sel.lga && t.n === sel.town) : null;
-  const base = (await loadBase()).catalog;
-  const lga = (base.states[sel.st].lgas || []).find((r) => r.n === sel.lga);
-  if (mapApi) mapApi.go({
-    st: sel.st, lga: sel.lga, town: sel.town || '',
-    lat: town ? town.a : (lga && lga.lat),
-    lng: town ? town.g : (lga && lga.lng),
-    bbox: town ? null : (lga && lga.bbox),
-  });
+  if (fly) await flyToSelection(sel);
+  if (token !== placeToken) return;
   writeHash();
 }
 
-function showPin(p) {
-  if (!p) { $('#pin-card').hidden = true; $('#pin-card').classList.remove('show'); return; }
-  const card = $('#pin-card');
-  card.hidden = false;
-  requestAnimationFrame(() => card.classList.add('show'));
-  $('#pin-kicker').textContent = AMENITY_STYLE[p.cat] ? AMENITY_STYLE[p.cat].label : (p.cat || 'Place');
-  $('#pin-title').textContent = p.name || 'Place';
+function pinDetails(p) {
   const bits = [];
   if (p.op) bits.push(p.op);
   if (p.hours) bits.push(p.hours);
@@ -313,16 +424,35 @@ function showPin(p) {
   else if (p.fee === 'n') bits.push('No fee');
   if (p.detail) bits.push(p.detail);
   if (p.town) bits.push(p.town);
+  return bits;
+}
+
+function showPin(p) {
+  if (!p) { clearPinCard(); return; }
+  const card = $('#pin-card');
+  card.hidden = false;
+  requestAnimationFrame(() => card.classList.add('show'));
+  const label = AMENITY_STYLE[p.cat] ? AMENITY_STYLE[p.cat].label : (p.cat || 'Place');
+  $('#pin-kicker').textContent = label;
+  $('#pin-title').textContent = p.name || 'Place';
+  const bits = pinDetails(p);
   $('#pin-meta').textContent = bits.join(' · ');
   const actions = [];
   if (p.ph) actions.push(`<a href="${esc(telHref(p.ph))}">${esc(p.ph)}</a>`);
   if (safeUrl(p.u)) actions.push(`<a href="${esc(safeUrl(p.u))}" target="_blank" rel="noopener noreferrer">Website</a>`);
   const src = p.osm ? osmUrl(p.osm) : safeUrl(p.src);
   if (src) actions.push(`<a href="${esc(src)}" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>`);
-  if (p.st && p.lga) actions.push(`<button type="button" class="row-btn" id="pin-place">Open ${esc(p.town || p.lga)}</button>`);
+  if (p.st && p.lga) actions.push(`<button type="button" class="row-btn pin-place">Open ${esc(p.town || p.lga)}</button>`);
   $('#pin-actions').innerHTML = actions.join(' ');
-  const btn = $('#pin-place');
-  if (btn) btn.onclick = () => showPlace({ st: p.st, lga: p.lga, town: p.town || '' });
+  const slot = $('#pin-slot');
+  if (slot) {
+    slot.hidden = false;
+    const icon = styleOf(p.cat).icon ? `<span class="row-ico" style="--c:${styleOf(p.cat).color}"><svg aria-hidden="true"><use href="#i-${esc(styleOf(p.cat).icon)}"></use></svg></span>` : '';
+    slot.innerHTML = `<div class="reveal card">${icon}<p class="pin-kicker">${esc(label)}</p><strong>${esc(p.name || 'Place')}</strong>${bits.length ? `<small class="meta">${esc(bits.join(' · '))}</small>` : ''}${actions.length ? `<span class="meta">${actions.join(' · ')}</span>` : ''}</div>`;
+  }
+  if (!drawerWanted) setDrawer(true);
+  const openPlace = () => showPlace({ st: p.st, lga: p.lga, town: p.town || '' });
+  document.querySelectorAll('.pin-place').forEach((b) => { b.onclick = openPlace; });
 }
 
 function renderSuggest(items) {
@@ -348,6 +478,7 @@ function chooseSuggest(it) {
 function wire() {
   paintThemeBtn();
   renderLayers();
+  applyDrawer(drawerWanted, false);
   $('#theme-btn').addEventListener('click', async () => {
     theme = theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
@@ -390,7 +521,15 @@ function wire() {
   });
   $('#zoom-in').onclick = () => mapApi && mapApi.zoomBy(1);
   $('#zoom-out').onclick = () => mapApi && mapApi.zoomBy(-1);
-  $('#au').onclick = () => { selected = null; placeCounts = {}; closeDrawer(); mapApi && mapApi.australia(); renderRail(); };
+  $('#drawer-toggle').addEventListener('click', () => setDrawer(!drawerWanted));
+  $('#au').onclick = () => {
+    placeCounts = {};
+    if (mapApi) {
+      mapApi.clearSelect();
+      mapApi.australia();
+    }
+    renderNational(true);
+  };
   $('#layer-rail').addEventListener('click', (e) => {
     const more = e.target.closest('#rail-more');
     if (more) {
@@ -422,14 +561,15 @@ function wire() {
       }
     }, () => say('Location was not shared. You can search for a place instead.'), { enableHighAccuracy: false, timeout: 8000 });
   };
-  $('#drawer-close').onclick = () => { selected = null; closeDrawer(); writeHash(); };
+  $('#drawer-close').onclick = () => setDrawer(false, { focusToggle: true });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (!$('#place-list').hidden) { $('#place-list').hidden = true; $('#list-open').focus(); return; }
-      if (!$('#pin-card').hidden) { showPin(null); return; }
-      if (!$('#layers').hidden) { $('#layers').hidden = true; $('#layers-btn').setAttribute('aria-expanded', 'false'); $('#layers-btn').focus(); return; }
-      if ($('#drawer').classList.contains('open')) { selected = null; closeDrawer(); writeHash(); }
-    }
+    if (e.key !== 'Escape') return;
+    if (!$('#place-list').hidden) { $('#place-list').hidden = true; $('#list-open').focus(); return; }
+    if (!$('#suggest').hidden) return;
+    if (!$('#pin-card').hidden) { showPin(null); return; }
+    if (!$('#layers').hidden) { $('#layers').hidden = true; $('#layers-btn').setAttribute('aria-expanded', 'false'); $('#layers-btn').focus(); return; }
+    if (e.target && e.target.closest && e.target.closest('input, textarea')) return;
+    if ($('#drawer').classList.contains('open')) setDrawer(false, { focusToggle: true });
   });
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   tabs.forEach((tab, i) => tab.addEventListener('click', () => selectTab(i)));
@@ -468,6 +608,7 @@ function wire() {
     } else if (e.key === 'Escape') {
       $('#suggest').hidden = true;
       input.setAttribute('aria-expanded', 'false');
+      e.stopPropagation();
     }
   });
   $('#suggest').addEventListener('click', (e) => {
@@ -508,7 +649,7 @@ function wire() {
     d.style.transform = '';
     const h = d.offsetHeight || 1;
     d.classList.remove('snap-peek', 'snap-half', 'snap-full');
-    if (y > h * 0.72) { selected = null; closeDrawer(); writeHash(); return; }
+    if (y > h * 0.72) { setDrawer(false); return; }
     d.classList.add(y < h * 0.22 ? 'snap-full' : y > h * 0.5 ? 'snap-peek' : 'snap-half');
   });
   handle.addEventListener('pointercancel', () => { drag = null; const d = $('#drawer'); d.style.transition = ''; d.style.transform = ''; });
@@ -536,6 +677,7 @@ async function main() {
   renderLayers();
   const base = await loadBase();
   renderList(base.catalog);
+  if (!(hash.st && hash.lga) && !hash.q) renderNational(false);
   $('#map-status').textContent = 'Loading the map…';
   mapApi = await mountMap($('#map'), {
     theme,
@@ -543,8 +685,12 @@ async function main() {
     zoom: hash.zoom || 4.15,
     catalog: base.catalog,
     layersOn: layerOn,
-    onPlace: (p) => { returnFocus = document.activeElement; showPlace(p); },
+    onPlace: (p) => { returnFocus = document.activeElement; showPlace(p, { user: true, focus: true }); },
     onPin: showPin,
+    onShire: (sel) => {
+      if (!sel) { renderNational(true); return; }
+      showPlace({ st: sel.st, lga: sel.lga, town: '', district: '' }, { fly: false, user: false, focus: false });
+    },
     onCluster: (leaves) => {
       if (!leaves.length) return;
       showPin(leaves[0]);
@@ -559,6 +705,7 @@ async function main() {
   if (mapApi.view().zoom >= 10) ensureAmenities();
   $('#map-status').textContent = 'Map ready. Search for a place, or choose one from the list.';
   say('Community map ready.');
+  syncPad();
   if (hash.st && hash.lga) showPlace({ st: hash.st, lga: hash.lga, town: hash.town || '', district: hash.district || '' });
   else if (hash.q) openQuery(hash.q);
   else mapApi.refreshView();
@@ -573,6 +720,7 @@ async function openQuery(q) {
     const row = lgasOf(st).find((r) => r.n.toLowerCase() === name);
     if (row) { showPlace({ st, lga: row.n, town: '' }); return; }
   }
+  renderNational(false);
   mapApi.refreshView();
 }
 
