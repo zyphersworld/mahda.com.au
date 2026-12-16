@@ -108,7 +108,7 @@ function mergeCouncilRecord(st, name, row, phone, web) {
     out.ph_src = phone.src || '';
     if (phone.note) out.ph_note = phone.note;
   }
-  if (st === 'NT' && name === 'West Daly') out.ph_notel = true;
+  if (phone?.notel === true) out.ph_notel = true;
   return out;
 }
 
