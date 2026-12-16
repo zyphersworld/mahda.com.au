@@ -58,7 +58,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <h1 class="title">The <span class="flag">Pitstop</span>
     <span class="sub">Every bit of guff on the Grand Annual Sprintcar Classic &mdash; the countdown, the card, and the weekend's racing at Sungold Stadium.</span>
   </h1>
-  <p class="standfirst">The <b>54th Grand Annual Sprintcar Classic</b> rolls into Premier Speedway over the Australia Day long weekend &mdash; three nights of the biggest car count in sprintcar racing, chasing a <b>$75,000</b> winner's cheque. This is the fan's pit board: when the gates open, who's turning laps, where to watch, and everything moving on the wire. Kept by a speedway tragic, for speedway tragics.</p>
+  <p class="standfirst">The <b>54th Grand Annual Sprintcar Classic</b> rolls into Premier Speedway on 22&ndash;24 January 2027 &mdash; three nights of the biggest car count in sprintcar racing, chasing a <b>$75,000</b> winner's cheque. This is the fan's pit board: when the gates open, who's turning laps, where to watch, and everything moving on the wire. Kept by a speedway tragic, for speedway tragics.</p>
 
   <div class="clockbar" id="clockbar">
     <!-- staging tree: 3 amber, 1 green — the signature element -->
@@ -70,8 +70,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div class="clock-main">
       <div class="clock-head">
-        <p class="lbl" id="clockLbl">Countdown to cars on track &mdash; Night 1</p>
-        <p class="ev" id="nextEvent">Gates open for <em>Night 1 of the 54th Classic</em></p>
+        <p class="lbl" id="clockLbl">Countdown to scheduled racing &mdash; Night 1</p>
+        <p class="ev" id="nextEvent">Racing starts for <em>Night 1 of the 54th Classic</em></p>
       </div>
       <div class="counter" id="counter" aria-label="Time until the Classic">
         <div class="unit"><span class="n" id="cD">--</span><span class="u">Days</span></div>
@@ -144,7 +144,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="w-body">
         <ul class="card" id="cardList"><!-- filled by JS so "tonight" can highlight live --></ul>
       </div>
-      <div class="w-foot"><span>Gates 3pm &middot; cars ~5pm</span><span>Times provisional</span></div>
+      <div class="w-foot"><span>Gates 2pm &middot; racing 5:30pm AEDT</span><a href="https://whatson.warrnambool.vic.gov.au/premier-speedway-grand-annual-sprintcar-classic">Event listing</a></div>
     </section>
 
     <section class="widget">
@@ -165,7 +165,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <span class="meta">Tickets, streaming, gates</span>
       </div>
       <div class="w-body"><ul class="res" id="resList"></ul></div>
-      <div class="w-foot"><span>Confirm details with the club</span><span>Dates provisional</span></div>
+      <div class="w-foot"><span>Confirm details with the club before travelling</span></div>
     </section>
   </div>
 </main>
@@ -236,15 +236,15 @@ $('#todayStamp').textContent=now.toLocaleDateString('en-AU',{day:'2-digit',month
 $('#buildStamp').textContent='RENDERED '+now.toLocaleString('en-AU',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).toUpperCase();
 
 /* ---------- THE CARD (three nights) ----------
-   One place to edit dates/times. Each night has a cars-on-track datetime used
+   One place to edit dates/times. Each night uses the organiser’s scheduled racing start
    for the schedule highlight, the master countdown, AND the staging tree.
-   If the club announces official dates/times, change ONLY this array. */
+   Update NIGHTS and the visible gates note if the organiser changes the timetable. */
 const NIGHTS=[
-  {n:1, label:'Night 1', when:'2027-01-22T17:00:00+11:00',
+  {n:1, label:'Night 1', when:'2027-01-22T17:30:00+11:00',
    t:'Preliminary night one', d:'Time trials, heats and the first prelim feature. Track record watch early.'},
-  {n:2, label:'Night 2', when:'2027-01-23T17:00:00+11:00',
+  {n:2, label:'Night 2', when:'2027-01-23T17:30:00+11:00',
    t:'Preliminary night two', d:'Second round of qualifying; the points picture for Sunday takes shape.'},
-  {n:3, label:'Final night', when:'2027-01-24T17:00:00+11:00',
+  {n:3, label:'Final night', when:'2027-01-24T17:30:00+11:00',
    t:'The 40-lap final', d:'Pole shuffle, then the big one \u2014 $75,000 and the Classic on the line.'},
 ];
 const firstNight=new Date(NIGHTS[0].when).getTime();
@@ -259,12 +259,12 @@ function renderCard(){
   $('#cardList').innerHTML=NIGHTS.map(g=>{
     const start=new Date(g.when).getTime();
     const isTonight=t>=start && t<start+8*3600*1000; // ~8h race window
-    const gate=new Date(g.when).toLocaleDateString('en-AU',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase();
-    const timeStr=new Date(g.when).toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
+    const gate=new Date(g.when).toLocaleDateString('en-AU',{weekday:'short',day:'2-digit',month:'short',timeZone:'Australia/Melbourne'}).toUpperCase();
+    const timeStr=new Date(g.when).toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',timeZone:'Australia/Melbourne'});
     return `<li class="${isTonight?'now':''}">
       <div class="night">${esc(g.label)}<b>${esc(gate)}</b></div>
       <div class="prog"><div class="t">${esc(g.t)}</div><div class="d">${esc(g.d)}</div></div>
-      <div class="gate">~${esc(timeStr)}</div>
+      <div class="gate">${esc(timeStr)}</div>
     </li>`;
   }).join('');
 }
@@ -305,8 +305,8 @@ function tick(){
     setTree(0,true);
     return;
   }
-  $('#clockLbl').textContent='Countdown to cars on track \u2014 '+g.label;
-  $('#nextEvent').innerHTML=`Gates open for <em>${esc(g.t)}</em>`;
+  $('#clockLbl').textContent='Countdown to scheduled racing \u2014 '+g.label;
+  $('#nextEvent').innerHTML=`Racing starts for <em>${esc(g.t)}</em>`;
   const diff=new Date(g.when).getTime()-Date.now();
   const s=Math.max(0,Math.floor(diff/1000));
   $('#cD').textContent=String(Math.floor(s/86400)).padStart(2,'0');
@@ -329,10 +329,10 @@ $('#voicesList').innerHTML=VOICES.map(v=>`<div class="voice"><div class="who"><d
 
 /* ---------- WHERE TO WATCH ---------- */
 const RES=[
-  ['tickets','Premier Speedway','Tickets, camping, gate times and the official Classic timetable \u2014 the first place to check.','https://premierspeedway.com.au/'],
+  ['tickets','2027 Classic tickets','Premier Speedway’s booking page for 22–24 January, including gates and racing times.','https://www.trybooking.com/au/event/1613370'],
   ['watch','Clay-Per-View','Australia\u2019s speedway broadcaster \u2014 live and on-demand streaming of the Classic within AU/NZ.','https://www.clayperview.com/grand-annual-sprintcar-classic'],
   ['watch','FloRacing','Streams the Classic to viewers outside Australia and New Zealand, with replays after each night.','https://www.floracing.com/'],
-  ['info','What\u2019s On Warrnambool','Local event listing with the visitor rundown \u2014 handy if you\u2019re travelling in for the weekend.','https://whatson.warrnambool.vic.gov.au/'],
+  ['info','What\u2019s On Warrnambool','Local event listing with the visitor rundown \u2014 handy if you\u2019re travelling in for the weekend.','https://whatson.warrnambool.vic.gov.au/premier-speedway-grand-annual-sprintcar-classic'],
   ['info','GASC on Wikipedia','History, past winners and the record book for the biggest car count in sprintcar racing.','https://en.wikipedia.org/wiki/Grand_Annual_Sprintcar_Classic'],
 ];
 $('#resList').innerHTML=RES.map(([b,t,d,u])=>`<li><span class="badge ${b}">${esc(b)}</span><div><a class="t" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><div class="d">${d}</div></div></li>`).join('');
@@ -345,7 +345,7 @@ $('#resList').innerHTML=RES.map(([b,t,d,u])=>`<li><span class="badge ${b}">${esc
    before the Action has run, or if the file is ever missing). */
 const FEED_FILE='headlines.json';
 const FALLBACK=[
-  {src:'Premier Speedway',t:'The home of the Grand Annual Sprintcar Classic',d:'Gates open at 3pm, cars on track from 5pm across three nights of racing at Sungold Stadium.',date:'',url:'https://premierspeedway.com.au/'},
+  {src:'What’s On Warrnambool',t:'Published gate and race times for the 2027 Classic',d:'Gates open at 2pm and racing is scheduled from 5:30pm AEDT.',date:'',url:'https://whatson.warrnambool.vic.gov.au/premier-speedway-grand-annual-sprintcar-classic'},
   {src:'Speedcafe',t:'Reutzel wins the 2026 Grand Annual Classic',d:'Texan drove from 12th to beat McHugh and Hallett before a sold-out Sunday crowd near 13,000.',date:'2026-01-25',url:'https://speedcafe.com/speedway-news-aaron-reutzel-wins-grand-annual-classic-premier-speedway-warrnambool/'},
   {src:'Premier Speedway',t:'Classic winner\u2019s share climbing to $75k, then $100k',d:'Extended Flying Horse deal bumps the 2027 top prize to $75,000 and 2028 to a six-figure payday.',date:'2026-01-25',url:'https://premierspeedway.com.au/'},
 ];
@@ -399,12 +399,12 @@ const POSTS_FALLBACK=[{
   dateLabel:'Race week',
   title:'Three nights, one big Sunday. Here\u2019s the shape of it.',
   know:[
-    'The Classic runs over the Australia Day long weekend \u2014 two preliminary nights then the 40-lap final on Sunday.',
-    'Gates open around 3pm each day with cars on track from about 5pm; get in early for the good grandstand seats.',
+    'The Classic runs 22–24 January 2027: two preliminary nights then the 40-lap final on Sunday.',
+    'Gates open at 2pm and racing is scheduled from 5:30pm AEDT each day.',
     'The 2027 final pays $75,000 to win \u2014 expect a full international and interstate field of 100+ cars.',
     'Camping and reserved seating book out ahead of time \u2014 sort tickets through the club before you travel.'
   ],
-  body:['Dates and times here are provisional until Premier Speedway posts the official Classic timetable. When they do, this page follows.'],
+  body:['Times follow the published event listing. Check Premier Speedway before travelling in case they change.'],
   byline:'\u2014 Kept by a fan'
 }];
 function renderPosts(posts){
