@@ -22,14 +22,15 @@ node community/scripts/check-local-contacts.mjs
 
 The link checker covers the home page, sitemap and 404 page, plus The Pitstop, the 2024 race archive and the legacy SCREAM address. In those pages it also checks local assets, the calendar download and direct Community Map place links. The second checks Community Map contact formatting; it does not confirm that a phone number or opening time is current.
 
-Two more checks cover the whole site:
+Three more checks cover the whole site:
 
 ```sh
 python3 _dev/check-json.py
 python3 _dev/check-html-basics.py
+python3 _dev/check-share-tags.py
 ```
 
-The first confirms every JSON file parses. The second confirms every page has a `lang` attribute, a title and a viewport tag (the `s2/` Godot export is skipped). All four checks run automatically on every pull request, under **PR checks** in the Checks tab.
+The first confirms every JSON file parses. The second confirms every page has a `lang` attribute, a title and a viewport tag (the `s2/` Godot export is skipped). The third confirms every page in `sitemap.xml` has a description, link-preview tags and a canonical link matching its sitemap address. All of these run automatically on every pull request, under **PR checks** in the Checks tab.
 
 ## Contributing
 
