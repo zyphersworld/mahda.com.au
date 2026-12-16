@@ -33,6 +33,10 @@ jobs:
         if: always()
         run: python3 _dev/check-html-basics.py
 
+      - name: Sitemap pages have descriptions, share tags and a matching canonical
+        if: always()
+        run: python3 _dev/check-share-tags.py
+
       - name: Same-site links on the home page, sitemap and 404 page
         if: always()
         run: |
