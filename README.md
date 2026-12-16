@@ -22,6 +22,15 @@ node community/scripts/check-local-contacts.mjs
 
 The first checks local destinations in the home page, sitemap and 404 page. The second checks Community Map contact formatting; it does not confirm that a phone number or opening time is current.
 
+Two more checks cover the whole site:
+
+```sh
+python3 _dev/check-json.py
+python3 _dev/check-html-basics.py
+```
+
+The first confirms every JSON file parses. The second confirms every page has a `lang` attribute, a title and a viewport tag (the `s2/` Godot export is skipped). All four checks run automatically on every pull request, under **PR checks** in the Checks tab.
+
 ## Contributing
 
 Read [AGENTS.md](AGENTS.md) and the [Zyphersworld Agent Protocol](docs/protocol/zyphersworld-agent-protocol.md). Use a work branch and a pull request. Only Mahda merges changes into the publishing branch.
