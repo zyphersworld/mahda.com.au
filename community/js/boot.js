@@ -68,6 +68,14 @@ function ensureAmenities() {
   return amenitiesP;
 }
 
+function hashViewport(parts) {
+  if (parts.length !== 3 || parts.some((part) => !part || !part.trim())) return {};
+  const [zoom, lat, lng] = parts.map(Number);
+  if (![zoom, lat, lng].every(Number.isFinite) || zoom < 3 || zoom > 18 ||
+      Math.abs(lat) > 90 || Math.abs(lng) > 180) return {};
+  return { zoom, lat, lng };
+}
+
 function parseHash() {
   let parts;
   try {
@@ -78,16 +86,16 @@ function parseHash() {
   }
   if (!parts[0]) return {};
   if (parts[0] === 'map') {
-    return { zoom: +parts[1], lat: +parts[2], lng: +parts[3], layers: (parts[4] || '').split('|').filter(Boolean) };
+    return { ...hashViewport(parts.slice(1, 4)), layers: (parts[4] || '').split('|').filter(Boolean) };
   }
   if (parts.length === 1 && parts[0] && parts[0] !== 'places') return { q: parts[0] };
-  if (parts[0] !== 'places' || !parts[1] || !parts[2]) return {};
+  if (parts[0] !== 'places' || !STATES.includes(parts[1]) || !parts[2]) return {};
   const out = { st: parts[1], lga: parts[2], town: '', district: '', layers: [] };
   let i = 3;
   if (parts[i] === 'district') { out.district = parts[i + 1] || ''; i += 2; }
   else if (parts[i] && Number.isNaN(Number(parts[i]))) { out.town = parts[i]; i += 1; }
   if (parts[i] && !Number.isNaN(Number(parts[i])) && parts[i + 1]) {
-    out.zoom = +parts[i]; out.lat = +parts[i + 1]; out.lng = +parts[i + 2]; i += 3;
+    Object.assign(out, hashViewport(parts.slice(i, i + 3))); i += 3;
   }
   if (parts[i]) out.layers = parts[i].split('|').filter(Boolean);
   return out;
@@ -737,13 +745,14 @@ async function main() {
   }
   renderLayers();
   const base = await loadBase();
+  const knownPlace = Boolean(hash.st && lgasOf(hash.st).some((row) => row.n === hash.lga));
   renderList(base.catalog);
-  if (!(hash.st && hash.lga) && !hash.q) renderNational(false);
+  if (!knownPlace && !hash.q) renderNational(false);
   $('#map-status').textContent = 'Loading the map…';
   mapApi = await mountMap($('#map'), {
     theme,
-    center: hash.lng ? [hash.lng, hash.lat] : [134.2, -25.7],
-    zoom: hash.zoom || 4.15,
+    center: hash.lng !== undefined ? [hash.lng, hash.lat] : [134.2, -25.7],
+    zoom: hash.zoom ?? 4.15,
     catalog: base.catalog,
     layersOn: layerOn,
     onPlace: (p) => { returnFocus = document.activeElement; showPlace(p, { user: true, focus: true }); },
@@ -767,7 +776,7 @@ async function main() {
   $('#map-status').textContent = 'Map ready. Search for a place, or choose one from the list.';
   say('Community map ready.');
   syncPad();
-  if (hash.st && hash.lga) showPlace({ st: hash.st, lga: hash.lga, town: hash.town || '', district: hash.district || '' });
+  if (knownPlace) showPlace({ st: hash.st, lga: hash.lga, town: hash.town || '', district: hash.district || '' });
   else if (hash.q) openQuery(hash.q);
   else mapApi.refreshView();
 }
