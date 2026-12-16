@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Public pages that are linked from the site. Add a <url> here when a new section goes live. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://mahda.com.au/</loc></url>
+  <url><loc>https://mahda.com.au/s2/</loc></url>
+  <url><loc>https://mahda.com.au/gasc/</loc></url>
+  <url><loc>https://mahda.com.au/cyber/</loc></url>
+  <url><loc>https://mahda.com.au/reckoning-desk/</loc></url>
+  <url><loc>https://mahda.com.au/community/</loc></url>
+  <url><loc>https://mahda.com.au/waiting-list/</loc></url>
+  <url><loc>https://mahda.com.au/support/</loc></url>
+  <url><loc>https://mahda.com.au/bio/A_Life_Gathered_excerpt.html</loc></url>
+</urlset>
