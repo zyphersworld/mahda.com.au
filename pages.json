@@ -70,6 +70,20 @@
       ]
     },
     {
+      "id": "community",
+      "rune": "⌖",
+      "kicker": "Local resources by place",
+      "title": "Community Map",
+      "desc": "Find libraries, council contacts and public amenities by town or shire.",
+      "body": "<p>Search for a town, suburb or shire to find local services, council contacts, libraries and public amenities. Use Places as a list if you prefer not to use the map.</p>",
+      "links": [
+        {
+          "label": "Open the Community Map",
+          "url": "/community/"
+        }
+      ]
+    },
+    {
       "id": "housing",
       "rune": "☷",
       "kicker": "An open matter",
