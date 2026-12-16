@@ -43,7 +43,7 @@ There was no Leaflet, MapLibre, GeoJSON or TopoJSON map in this repository, incl
 | `.github/workflows/cyber-listings.yml` | `cyber/scripts/build-listings.mjs` | `cyber/data/listings/<STATE>.json` |
 | `.github/workflows/cyber-streets.yml` | `cyber/scripts/build-streets.mjs` | `cyber/data/streets/` — street drawings for a few Victorian councils |
 
-Hand-checked community lists live in `cyber/data/community/` (Victoria and South Australia only). Incident locations come from `community/events.json`, which this map only reads.
+Hand-checked community lists for Victoria and South Australia live in `cyber/data/community/`. The map loads the relevant council file when a place is opened.
 
 The LGA files are not latitude/longitude. They use the same local projection as `cyber/data/map.json` (`x = (lon − 112.5) × cos(26°) × 20`, `y = (−9.5 − lat) × 20`). This folder converts that projection back to WGS84 so Leaflet can draw it on OpenStreetMap tiles.
 
@@ -78,7 +78,6 @@ Approximate sizes after generation: NSW outlines 514 KB, Queensland 336 KB, West
 - **Hand-checked lists:** `cyber/data/community/<STATE>/<council>.json` for Victoria and South Australia. Western Australia, Tasmania and the Northern Territory use `services-wa.json`, `services-tas.json` and `services-nt.json`. The ACT uses `act-contacts.json`. Each entry keeps the `src` URL stored on it. The category order on the page includes Government services, before Council services.
 - **Groups copied from council sites:** `cyber/data/listings/` (six Victorian councils in the current file).
 - **Postcodes:** ABS ASGS Edition 3 (2021) Postal Area to LGA correspondence, CC BY 4.0, via `cyber/data/postcodes.json`.
-- **Incidents:** `community/events.json`. A marker is drawn only when a location string matches a council or town already in the data.
 - **Tiles:** OpenStreetMap standard raster tiles, © OpenStreetMap contributors (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`). CARTO Positron and Voyager were considered for crisper labels. As of 25 September 2026 those raster tiles are served only with a CARTO API key; a request without one returns a watermark image, not the map (`https://carto.com/legal/basemap-terms/`). This page has no key, so it stays on OSM standard. The layer sets `detectRetina` (on a high-density screen Leaflet requests the next zoom and draws it at half the CSS size, which keeps labels sharper) and `maxNativeZoom: 19` so a zoom past the last real OSM tile is not scaled up into a blur. Shire names (mid zoom) and town names (higher zoom) are drawn by the page: dark text, white halo, dropped when they would overlap.
 - **Libraries:** Leaflet 1.9.4 (BSD 2-Clause) in `community/vendor/leaflet/`. Leaflet.markercluster 1.5.3 (MIT) in `community/vendor/leaflet.markercluster/`, used to cluster resource pins when zoomed out.
 - **Resource pins:** Hand-checked lists (`cyber/data/community` for Victoria and South Australia, `services-wa.json`, `services-tas.json`, `services-nt.json`, `act-contacts.json`) and OpenStreetMap places in `cyber/data/towns/<STATE>.json`. An OpenStreetMap place is pinned at the centre stored in `resource-geo.json` when that file has the object, otherwise at the latitude and longitude converted from its stored `x`/`y` (those values were produced with Overpass `out center`). A hand-checked entry is pinned only when `resource-geo.json` has a Nominatim hit for its street address. An entry that only names a town is not given a pin. The side panel says `Location not mapped`. Pins that share a point stay clustered so markercluster can spiderfy them. Pins load one state at a time, the first time that state is in view at zoom 6 or closer. The legend on the map is the category filter.
@@ -113,7 +112,6 @@ Hand-checked list counts for WA, TAS and NT are every council, because the state
 - **Council listing scrapes** cover six Victorian councils only.
 - **Street maps** under `cyber/data/streets/` are a separate, heavy dataset for a few Victorian councils and are not drawn on this map.
 - **Unincorporated areas** were dropped when the outlines were built, and external territories are not in the state list.
-- **Incidents** whose locations are only a state, a weather district or a road that is not itself a town (for example Darraweit Guim, which is not in the towns file, Bodallin, and the ACT suburb Hume) are not given a made-up point. Darraweit Guim still opens with Macedon Ranges, because that shire is named on the event. Statewide events stay on the incident list only.
 - OpenStreetMap details can be out of date. The panel links each of those places back to the map object so it can be checked.
 
 ## Known issues to review
