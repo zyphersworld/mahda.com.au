@@ -29,6 +29,10 @@ jobs:
         if: always()
         run: python3 _dev/check-json.py
 
+      - name: Every page has lang, title and viewport
+        if: always()
+        run: python3 _dev/check-html-basics.py
+
       - name: Same-site links on the home page, sitemap and 404 page
         if: always()
         run: |
