@@ -24,9 +24,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment: feeds   # gives this job the feed deploy key; secret only reaches runs on main
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.FEED_DEPLOY_KEY }}   # pushes to main through the ruleset bypass
 
       - name: Use Node.js
         uses: actions/setup-node@v4
