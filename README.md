@@ -1,0 +1,27 @@
+# mahda.com.au
+
+Source for [Mahda’s workshop](https://mahda.com.au/), a static site for his games, music, writing and public projects. The home page builds its project cards from [`pages.json`](pages.json).
+
+| Project | Live page | In this repo |
+| --- | --- | --- |
+| Community Map | [Find local resources](https://mahda.com.au/community/) | [Map and data documentation](community/data/README.md) |
+| The Pitstop | [Grand Annual Sprintcar Classic guide](https://mahda.com.au/gasc/) | [Race hub](gasc/) and [2024 archive](speedway.html) |
+| SCREAM 2 | [Play in your browser](https://mahda.com.au/s2/) | [Hosted browser build](s2/); the [Godot source](https://github.com/zyphersworld/SCREAM2) is a separate repository |
+| Australian Cyber Watch | [Public dashboard](https://mahda.com.au/cyber/) | [Dashboard files](cyber/) |
+
+## Preview and check locally
+
+From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1`, then open <http://127.0.0.1:8000/>. A local preview uses the files in your checkout; it does not deploy the site or refresh the generated feeds.
+
+Before changing navigation or Community Map contacts, run the relevant offline check:
+
+```sh
+python3 _dev/check-site-links.py
+node community/scripts/check-local-contacts.mjs
+```
+
+The first checks local destinations in the home page, sitemap and 404 page. The second checks Community Map contact formatting; it does not confirm that a phone number or opening time is current.
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md) and the [Zyphersworld Agent Protocol](docs/protocol/zyphersworld-agent-protocol.md). Use a work branch and a pull request. Only Mahda merges changes into the publishing branch.
