@@ -2189,6 +2189,10 @@
     "ph": "03 6211 8200",
     "src": "https://www.kingborough.tas.gov.au/"
    },
+   "Launceston": {
+    "ph": "03 6323 3000",
+    "src": "https://www.launceston.tas.gov.au/Contact"
+   },
    "Latrobe": {
     "ph": "03 6426 4444",
     "src": "https://www.latrobe.tas.gov.au/"
@@ -2300,17 +2304,10 @@
     "note": "Jabiru main office. The page also lists toll-free 1800 886 911"
    },
    "West Daly": {
-    "ph": "08 8977 8708",
-    "src": "https://www.westdaly.nt.gov.au/",
-    "note": "Darwin office number printed on the page; the page tel: link points to 08 7922 6403, so please re-check before relying on it"
+    "ph": "08 7922 6403",
+    "src": "https://infocomm.nt.gov.au/contact/public-sector-organisations"
    }
   }
  },
- "not_found": [
-  {
-   "state": "TAS",
-   "council": "Launceston",
-   "reason": "No official page fetched that shows a general enquiries number (official site timed out or blocked automated fetch; no archived copy)"
-  }
- ]
+ "not_found": []
 }
