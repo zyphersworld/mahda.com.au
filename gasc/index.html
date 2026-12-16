@@ -69,6 +69,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </h1>
   <p class="standfirst">The <b>54th Grand Annual Sprintcar Classic</b> rolls into Premier Speedway on 22&ndash;24 January 2027 &mdash; three nights of the biggest car count in sprintcar racing, chasing a <b>$75,000</b> winner's cheque. This is the fan's pit board: when the gates open, who's turning laps, where to watch, and everything moving on the wire. Kept by a speedway tragic, for speedway tragics.</p>
 
+  <nav class="race-jump" aria-label="Race information">
+    <a href="#race-schedule">Race schedule</a>
+    <a href="#tickets-and-streaming">Tickets and streaming</a>
+  </nav>
+
   <div class="clockbar" id="clockbar">
     <!-- staging tree: 3 amber, 1 green — the signature element -->
     <div class="tree" id="tree" aria-hidden="true">
@@ -145,13 +150,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 
   <div class="col">
-    <section class="widget">
+    <section class="widget" id="race-schedule">
       <div class="w-head">
         <h2><span class="gly">&#9654;</span>The Card</h2>
         <span class="meta">Three-night running order</span>
       </div>
       <div class="w-body">
         <ul class="card" id="cardList"><!-- filled by JS so "tonight" can highlight live --></ul>
+        <noscript><p>Preliminaries: Friday 22 and Saturday 23 January. Finals: Sunday 24 January 2027.</p></noscript>
       </div>
       <div class="w-foot"><span>Gates 2pm &middot; racing 5:30pm AEDT</span><a href="https://whatson.warrnambool.vic.gov.au/premier-speedway-grand-annual-sprintcar-classic">Event listing</a></div>
     </section>
@@ -168,12 +174,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
     </section>
 
-    <section class="widget">
+    <section class="widget" id="tickets-and-streaming">
       <div class="w-head">
         <h2><span class="gly">&#9678;</span>Where to Watch</h2>
         <span class="meta">Tickets, streaming, gates</span>
       </div>
-      <div class="w-body"><ul class="res" id="resList"></ul></div>
+      <div class="w-body">
+        <ul class="res">
+          <li><span class="badge tickets">tickets</span><div><a class="t" href="https://www.trybooking.com/au/event/1613370" target="_blank" rel="noopener">2027 Classic tickets</a><div class="d">Premier Speedway’s booking page for 22–24 January, including gates and racing times.</div></div></li>
+          <li><span class="badge watch">watch</span><div><a class="t" href="https://www.clayperview.com/grand-annual-sprintcar-classic" target="_blank" rel="noopener">Clay-Per-View</a><div class="d">Australia’s speedway broadcaster &mdash; live and on-demand streaming of the Classic within AU/NZ.</div></div></li>
+          <li><span class="badge watch">watch</span><div><a class="t" href="https://www.floracing.com/" target="_blank" rel="noopener">FloRacing</a><div class="d">Streams the Classic to viewers outside Australia and New Zealand, with replays after each night.</div></div></li>
+          <li><span class="badge info">info</span><div><a class="t" href="https://whatson.warrnambool.vic.gov.au/premier-speedway-grand-annual-sprintcar-classic" target="_blank" rel="noopener">What’s On Warrnambool</a><div class="d">Local event listing with the visitor rundown &mdash; handy if you’re travelling in for the weekend.</div></div></li>
+          <li><span class="badge info">info</span><div><a class="t" href="https://en.wikipedia.org/wiki/Grand_Annual_Sprintcar_Classic" target="_blank" rel="noopener">GASC on Wikipedia</a><div class="d">History, past winners and the record book for the biggest car count in sprintcar racing.</div></div></li>
+        </ul>
+      </div>
       <div class="w-foot"><span>Confirm details with the club before travelling</span></div>
     </section>
   </div>
@@ -335,16 +349,6 @@ const VOICES=[
   {who:'The travellers',handle:'US & interstate tour',av:'US',text:'Mid-summer timing brings the American stars across before their season starts \u2014 the Classic and Knoxville are the two both sides circle on the calendar.',url:'https://en.wikipedia.org/wiki/Grand_Annual_Sprintcar_Classic'},
 ];
 $('#voicesList').innerHTML=VOICES.map(v=>`<div class="voice"><div class="who"><div class="av">${esc(v.av)}</div><div><div class="nm">${esc(v.who)}</div><div class="hd">${esc(v.handle)}</div></div></div><div class="tx"><q>${esc(v.text)}</q></div><a class="lk" href="${esc(v.url)}" target="_blank" rel="noopener">Source &rarr;</a></div>`).join('');
-
-/* ---------- WHERE TO WATCH ---------- */
-const RES=[
-  ['tickets','2027 Classic tickets','Premier Speedway’s booking page for 22–24 January, including gates and racing times.','https://www.trybooking.com/au/event/1613370'],
-  ['watch','Clay-Per-View','Australia\u2019s speedway broadcaster \u2014 live and on-demand streaming of the Classic within AU/NZ.','https://www.clayperview.com/grand-annual-sprintcar-classic'],
-  ['watch','FloRacing','Streams the Classic to viewers outside Australia and New Zealand, with replays after each night.','https://www.floracing.com/'],
-  ['info','What\u2019s On Warrnambool','Local event listing with the visitor rundown \u2014 handy if you\u2019re travelling in for the weekend.','https://whatson.warrnambool.vic.gov.au/premier-speedway-grand-annual-sprintcar-classic'],
-  ['info','GASC on Wikipedia','History, past winners and the record book for the biggest car count in sprintcar racing.','https://en.wikipedia.org/wiki/Grand_Annual_Sprintcar_Classic'],
-];
-$('#resList').innerHTML=RES.map(([b,t,d,u])=>`<li><span class="badge ${b}">${esc(b)}</span><div><a class="t" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><div class="d">${d}</div></div></li>`).join('');
 
 /* ---------- LIVE WIRE ----------
    Same-origin fetch of headlines.json, built server-side by a
