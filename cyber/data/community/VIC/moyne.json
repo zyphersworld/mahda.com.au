@@ -269,16 +269,18 @@
 "n": "Koroit Library",
 "cat": "Libraries & learning",
 "town": "Koroit",
-"u": "https://www.cmlibraries.com.au/Branches",
+"u": "https://www.cmlibraries.com.au/Branches/KoroitLibrary",
 "ph": "(03) 5565 8230",
+"what": "102 High Street",
 "src": "https://www.moyne.vic.gov.au/Our-services/Libraries"
 },
 {
 "n": "Mortlake Library",
 "cat": "Libraries & learning",
 "town": "Mortlake",
-"u": "https://www.cmlibraries.com.au/Branches",
+"u": "https://www.cmlibraries.com.au/Branches/MortlakeLibrary",
 "ph": "(03) 5599 2410",
+"what": "101 Dunlop Street",
 "src": "https://www.moyne.vic.gov.au/Our-services/Libraries"
 },
 {
@@ -287,6 +289,7 @@
 "town": "Port Fairy",
 "u": "https://www.cmlibraries.com.au/Branches/PortFairyLibrary",
 "ph": "(03) 5568 2248",
+"what": "65 Sackville Street",
 "src": "https://www.moyne.vic.gov.au/Our-services/Libraries"
 },
 {
