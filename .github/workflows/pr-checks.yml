@@ -33,6 +33,10 @@ jobs:
         if: always()
         run: python3 _dev/check-html-basics.py
 
+      - name: Page-basics checker self-test
+        if: always()
+        run: python3 _dev/test-check-html-basics.py
+
       - name: Same-site links on the home page, sitemap and 404 page
         if: always()
         run: |

@@ -7,7 +7,8 @@ no network. Exits 1 if any page is missing something, so PR checks flag it.
 """
 import os, re, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else \
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {".git", "node_modules"}
 # s2/ is a Godot web export: it is rebuilt from the game, so edits there
 # would be lost on the next export. Fix lang in the Godot HTML shell instead.
@@ -36,7 +37,7 @@ for dirpath, dirnames, filenames in os.walk(ROOT):
         missing = []
         if not re.search(r"\blang\s*=\s*[\"']?[A-Za-z]", tag.group(0)):
             missing.append("lang attribute on <html>")
-        if not re.search(r"<title\b[^>]*>\s*\S", text, re.I):
+        if not re.search(r"<title\b[^>]*>\s*[^<\s]", text, re.I):
             missing.append("<title>")
         if not re.search(r"<meta\b[^>]*name\s*=\s*[\"']viewport[\"']", text, re.I):
             missing.append("viewport meta tag")
