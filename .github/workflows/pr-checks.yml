@@ -33,10 +33,6 @@ jobs:
         if: always()
         run: python3 _dev/check-html-basics.py
 
-      - name: Sitemap pages have descriptions, share tags and a matching canonical
-        if: always()
-        run: python3 _dev/check-share-tags.py
-
       - name: Same-site links on the home page, sitemap and 404 page
         if: always()
         run: |
@@ -46,3 +42,7 @@ jobs:
         if: always()
         run: |
           if [ -f community/scripts/check-local-contacts.mjs ]; then node community/scripts/check-local-contacts.mjs; else echo "Skipped: community/scripts/check-local-contacts.mjs not in this branch"; fi
+
+      - name: Sitemap pages have descriptions, share tags and a matching canonical
+        if: always()
+        run: python3 _dev/check-share-tags.py
