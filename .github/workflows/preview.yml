@@ -1,0 +1,35 @@
+name: Show a branch at preview.mahda.com.au
+
+# Mahda runs this from the Actions tab (Run workflow, type the branch name).
+# It copies that branch to the `preview` branch, which Cloudflare Pages serves
+# at preview.mahda.com.au. Agents do not run this workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to show at preview.mahda.com.au'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+jobs:
+  point:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Point preview at the branch
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          case "$BRANCH" in main|cyber-live|preview) echo "Not allowed: $BRANCH"; exit 1;; esac
+          git fetch origin "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+          git push --force origin "refs/remotes/origin/$BRANCH:refs/heads/preview"
+          echo "preview.mahda.com.au will show $BRANCH in a minute or two."
