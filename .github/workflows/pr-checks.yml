@@ -29,6 +29,10 @@ jobs:
         if: always()
         run: python3 _dev/check-json.py
 
+      - name: JSON checker self-test
+        if: always()
+        run: python3 _dev/test-check-json.py
+
       - name: Every page has lang, title and viewport
         if: always()
         run: python3 _dev/check-html-basics.py
