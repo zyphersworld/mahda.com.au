@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Schism Explorer — Branching Traditions</title>
+<meta name="description" content="A branching-tree tool for exploring how real religious and mystic traditions have split, historically, each node sourced to actual events and documented causes.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
@@ -1247,7 +1248,7 @@ function renderDetail(node) {
   if (lensOn) {
     const seedUrl = `resonating-singularity.html?seed=${encodeURIComponent(node.name)}`;
     const commentary = node.lens ? `<p>${node.lens}</p>` : `<p style="opacity:0.6;">No structural commentary written for this node yet — the seed link works regardless.</p>`;
-    backContent += `<h4>Structural Lens — descriptive, not a ranking</h4><div class="tarot-lens">${commentary}<a class="seed-link" href="${seedUrl}" target="_blank">⚡ Recreate "${node.name}" as a seed in the Singularity Simulator</a></div>`;
+    backContent += `<h4>Structural Lens — descriptive, not a ranking</h4><div class="tarot-lens">${commentary}<a class="seed-link" href="${seedUrl}" target="_blank" rel="noopener">⚡ Recreate "${node.name}" as a seed in the Singularity Simulator</a></div>`;
   }
 
   const html = `
