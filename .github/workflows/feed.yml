@@ -12,6 +12,7 @@ on:
     branches: [ main ]        # rebuild on deploy
     paths:
       - 'reckoning-desk/**'        # only when the project changes
+      - '!reckoning-desk/headlines.json'   # the feed's own output; pushing it must not start another run
       - '.github/workflows/feed.yml'
 
 permissions:
