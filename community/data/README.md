@@ -4,6 +4,14 @@ The community page is a map of shires, towns and local resources. It does not sh
 
 The community page map does not invent places or contacts. Boundaries and the town index in this folder are derived from files the site already ships. OpenStreetMap phones, emails and links are read at page load from those source files and are not copied into a second contact list. Council switchboard numbers, the eight council websites missing from `cyber/data/councils.json`, and the Western Australia, Tasmania, Northern Territory and ACT hand-checked lists live in this folder. The page merges them at load. `cyber/data/councils.json` is left unchanged because a GitHub Actions workflow regenerates it.
 
+Before submitting changes to the hand-checked Victorian or South Australian contacts, run this offline format check from the repository root:
+
+```bash
+node community/scripts/check-local-contacts.mjs
+```
+
+It checks JSON, labels, URL format and dial strings; check the linked official sources separately for current details.
+
 Regenerate the derived files from the repository root:
 
 ```bash
