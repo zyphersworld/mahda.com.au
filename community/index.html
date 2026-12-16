@@ -26,8 +26,22 @@ try {
 <meta property="og:title" content="Community map — local resources by place | mahda.com.au">
 <meta property="og:description" content="Find local community resources across Australian shires and towns: council contacts, health, housing, libraries and public amenities. Not a government service. In an emergency call 000.">
 <meta name="twitter:card" content="summary">
+<noscript><style>.stage, .skip { display: none; }</style></noscript>
 </head>
 <body>
+<noscript>
+  <main class="banner" id="map-fallback">
+    <h1>Community map</h1>
+    <p>The interactive map and place search need JavaScript. In an emergency call <a href="tel:000">000</a>.</p>
+    <h2>Find services elsewhere</h2>
+    <ul>
+      <li><a href="https://www.healthdirect.gov.au/healthcare-and-services">Healthcare and service finder (healthdirect)</a></li>
+      <li><a href="https://www.servicesaustralia.gov.au/find-us?context=64107">Find a Services Australia service centre</a></li>
+      <li><a href="https://toiletmap.gov.au/">National Public Toilet Map</a></li>
+    </ul>
+    <p>Some of these websites may also need JavaScript for their search tools.</p>
+  </main>
+</noscript>
 <a class="skip" href="#list-open">Skip to the place list</a>
 <svg id="pin-sprite" aria-hidden="true" width="0" height="0" style="position:absolute">
   <symbol id="i-toilet" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 4h5a2 2 0 0 1 2 2v1H7V6a2 2 0 0 1 1-2zM6 7h12v3a6 6 0 0 1-12 0V7zM9 18h6M8 21h8"/></symbol>
@@ -142,9 +156,6 @@ try {
   <p>Shire outlines: Australian Bureau of Statistics ASGS, CC BY 4.0. Towns, places, amenities and the basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Clustering: <a href="vendor/leaflet.markercluster/MIT-LICENCE.txt">leaflet.markercluster</a>, MIT.</p>
 </footer>
 
-<noscript>
-  <p class="banner">JavaScript is off, so the map cannot load. In an emergency call 000.</p>
-</noscript>
 <script type="module" src="js/boot.js"></script>
 </body>
 </html>
