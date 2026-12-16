@@ -61,6 +61,9 @@ export const PROJ_K = Math.cos((26 * Math.PI) / 180) * 20;
 export const LAYER_STORE = 'mahda.map.layers';
 export const THEME_STORE = 'mahda.theme';
 export const GROUP_STORE = 'mahda.map.groups';
+export const DRAWER_STORE = 'mahda.drawer';
+/** Zoom at which the shire under the map centre becomes the active place. */
+export const SHIRE_ZOOM = 9;
 
 export const norm = (s) => String(s || '').toLowerCase()
   .replace(/&/g, ' and ')
