@@ -68,6 +68,11 @@ a { color: var(--accent); }
 [data-theme="dark"] .cluster-dot { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 68%, transparent) 0%, color-mix(in srgb, var(--accent) 26%, transparent) 48%, transparent 76%); }
 .cluster-dot.am { background: radial-gradient(circle, rgba(62, 90, 108, .74) 0%, rgba(62, 90, 108, .26) 50%, transparent 76%); }
 [data-theme="dark"] .cluster-dot.am { background: radial-gradient(circle, rgba(176, 220, 234, .72) 0%, rgba(176, 220, 234, .22) 50%, transparent 76%); }
+.pin.is-selected { z-index: 1000 !important; }
+.pin.is-selected .badge { transform: scale(1.12); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 40%, transparent), 0 0 18px 4px color-mix(in srgb, var(--c) 55%, transparent), 0 6px 14px rgba(20,16,10,.2); }
+.pin.is-selected::before, .pin.is-selected::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; border: 2px solid var(--accent); box-shadow: 0 0 12px 2px color-mix(in srgb, var(--accent) 60%, transparent); animation: pin-pulse 1.8s cubic-bezier(.2,.6,.3,1) infinite; }
+.pin.is-selected::after { animation-delay: .9s; }
+@keyframes pin-pulse { from { transform: scale(1); opacity: .85; } to { transform: scale(2.6); opacity: 0; } }
 @keyframes drop { from { transform: translateY(-10px) scale(.55); opacity: 0; } to { transform: none; opacity: 1; } }
 .glass { background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

@@ -427,8 +427,17 @@ function pinDetails(p) {
   return bits;
 }
 
+function markPin(el) {
+  document.querySelectorAll('.pin.is-selected').forEach((n) => n !== el && n.classList.remove('is-selected'));
+  if (el) el.classList.add('is-selected');
+}
+document.addEventListener('click', (e) => {
+  const pin = e.target.closest && e.target.closest('.leaflet-marker-icon.pin');
+  if (pin) markPin(pin);
+}, true);
+
 function showPin(p) {
-  if (!p) { clearPinCard(); return; }
+  if (!p) { markPin(null); clearPinCard(); return; }
   const card = $('#pin-card');
   card.hidden = false;
   requestAnimationFrame(() => card.classList.add('show'));
