@@ -54,4 +54,3 @@ export function layoutLabels(items, { width, height, zoom, measure, compact }) {
   }
   return placed;
 }
-
