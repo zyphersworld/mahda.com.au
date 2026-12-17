@@ -74,7 +74,7 @@ try {
 </svg>
 
 <div class="stage">
-  <div id="map" class="map" role="region" aria-label="Map of Australian shires and towns. Use Places as a list if you cannot use the map."></div>
+  <div id="map" class="map" role="region" aria-label="Map of Australian shires and towns" aria-describedby="map-instructions"></div>
 
   <header class="top">
     <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span> mahda</a>
@@ -99,9 +99,10 @@ try {
   <div id="layers" class="float layers" role="region" aria-label="Map layers" hidden></div>
   <div id="layer-rail" class="layer-rail" hidden></div>
 
-  <div class="tools" aria-label="Map tools">
-    <button type="button" id="zoom-in" aria-label="+ Zoom in">+</button>
-    <button type="button" id="zoom-out" aria-label="− Zoom out">−</button>
+  <p id="map-instructions" class="vh">Zoom in to reveal more place names. Choose a name to open its details, or use Places as a list.</p>
+  <div class="tools" role="group" aria-label="Map tools">
+    <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+    <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
     <button type="button" id="near" aria-label="Near me">Near</button>
     <button type="button" id="au" aria-label="AU, show all of Australia">AU</button>
     <button type="button" id="list-open">Places as a list</button>
