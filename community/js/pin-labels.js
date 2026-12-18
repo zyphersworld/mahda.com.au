@@ -1,4 +1,5 @@
-// Small pixel-font name tags under map pins. Pure layout, no DOM, so it can be
+// Small pixel-font tags under map pins. Each tag shows the pin's category in a
+// word (see PIN_TAG in config.js). Pure layout, no DOM, so it can be
 // tested in Node. Sizes are screen pixels and must match .pin-tag in style.css.
 
 export const PIN_TAG_ZOOM = 12;      // no tags further out: pins are still grouped
@@ -22,7 +23,8 @@ export function shortName(name) {
 const overlaps = (a, b) => a.left < b.right + gap && a.right > b.left - gap
   && a.top < b.bottom + gap && a.bottom > b.top - gap;
 
-// pins: [{ id, x, y, name, selected?, rank? }] in container pixels.
+// pins: [{ id, x, y, name, selected?, rank? }] in container pixels; name is
+// the tag's text.
 // obstacles: boxes the tags must not cover, such as place-name labels.
 // Returns [{ id, text, box }] for the tags that fit.
 export function layoutPinTags(pins, { width, height, zoom, measure, obstacles = [] }) {

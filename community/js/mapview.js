@@ -1,4 +1,4 @@
-import { STATES, STATE_NAMES, AMENITY_STYLE, styleOf, reduceMotion, esc, SHIRE_ZOOM } from './config.js';
+import { STATES, STATE_NAMES, AMENITY_STYLE, styleOf, pinTag, reduceMotion, esc, SHIRE_ZOOM } from './config.js';
 import { loadAmenityIndex, pinsForState } from './data.js';
 import { labelStyle, layoutLabels } from './map-labels.js';
 import { PIN_TAG_ZOOM, TAG_FONT_PX, layoutPinTags, shortName } from './pin-labels.js';
@@ -71,10 +71,45 @@ export async function mountMap(container, opts) {
   let coolTimer = 0;
   function paintHot() {
     for (const [key, layer] of lgaLayerByKey) layer.getElement()?.classList.toggle('is-hot', key === hotKey);
+    let named = false;
     for (const m of shireMarkers.values()) {
       const el = m.getElement();
-      if (el) el.classList.toggle('is-hot', el.dataset.shire === hotKey);
+      const hot = !!el && el.dataset.shire === hotKey;
+      if (el) el.classList.toggle('is-hot', hot);
+      if (hot) named = true;
     }
+    peekShire(named ? '' : hotKey);
+  }
+  // When zoomed out, or when other names crowd it out, a shire has no name
+  // on the map. Hovering or focusing it then shows its name for as long as
+  // it stays hot. The name ignores the pointer, so it never steals the hover
+  // from the outline underneath, and screen readers already hear the
+  // outline's own label.
+  let peek = null;
+  let peekKey = '';
+  function shirePoint(key) {
+    const [st, n] = key.split('|');
+    const row = ((opts.catalog && opts.catalog.states && opts.catalog.states[st] || {}).lgas || []).find(r => r.n === n);
+    if (row && Number.isFinite(row.lat) && Number.isFinite(row.lng)) return [row.lat, row.lng];
+    const layer = lgaLayerByKey.get(key);
+    return layer && layer.getBounds ? layer.getBounds().getCenter() : null;
+  }
+  function peekShire(key) {
+    if (key === peekKey) return;
+    peekKey = key;
+    if (peek) { map.removeLayer(peek); peek = null; }
+    const at = key && shirePoint(key);
+    if (!at) return;
+    const name = key.split('|')[1];
+    peek = L.marker(at, {
+      icon: L.divIcon({
+        className: 'label-icon is-hot is-peek',
+        html: `<span class="map-label shire" aria-hidden="true">${esc(name)}</span>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      }),
+      keyboard: false, interactive: false, pane: 'labels', zIndexOffset: 1300,
+    }).addTo(map);
   }
   function hotShire(key) {
     clearTimeout(coolTimer);
@@ -178,11 +213,14 @@ export async function mountMap(container, opts) {
     const z = map.getZoom();
     const weight = on ? 2.5 : (z <= 5 ? 0.7 : z <= 8 ? 1 : 1.35);
     return {
-      color: on ? (dark ? '#e9fff8' : '#08362e') : (dark ? '#7dffe8' : (z <= 5 ? '#2f6d60' : '#14584c')),
+      // Dark mode is neon: saturated cyan lines and no tint over the land,
+      // because a faint fill on every shire greyed out the whole map.
+      // A fill of 0 still takes clicks and hover.
+      color: on ? (dark ? '#f2fdff' : '#08362e') : (dark ? '#00e5ff' : (z <= 5 ? '#2f6d60' : '#14584c')),
       weight,
-      opacity: on ? 1 : 0.92,
-      fillColor: dark ? '#5dffe0' : '#0e6a58',
-      fillOpacity: on ? 0.04 : (z <= 5 ? 0.015 : 0.035),
+      opacity: on ? 1 : (dark ? 0.85 : 0.92),
+      fillColor: dark ? '#00e5ff' : '#0e6a58',
+      fillOpacity: dark ? (on ? 0.06 : 0) : on ? 0.04 : (z <= 5 ? 0.015 : 0.035),
       lineJoin: 'round',
       lineCap: 'round',
     };
@@ -194,8 +232,9 @@ export async function mountMap(container, opts) {
     const icon = s.icon || 'pin';
     return L.divIcon({
       className: 'pin',
-      // The name tag is visual only: the button already carries the full name.
-      html: `<button type="button" class="badge" style="--c:${s.color}" aria-label="${esc(name)}" title="${esc(name)}"><svg aria-hidden="true" width="16" height="16"><use href="#i-${esc(icon)}"></use></svg></button><span class="pin-tag-row" aria-hidden="true"><span class="pin-tag" style="--c:${s.color}">${esc(shortName(label))}</span></span>`,
+      // The tag shows the pin's category in a word (Library, Food relief), as
+      // Mahda asked. It is visual only: the button carries the full name.
+      html: `<button type="button" class="badge" style="--c:${s.color}" aria-label="${esc(name)}" title="${esc(name)}"><svg aria-hidden="true" width="16" height="16"><use href="#i-${esc(icon)}"></use></svg></button><span class="pin-tag-row" aria-hidden="true"><span class="pin-tag" style="--c:${s.color}">${esc(shortName(pinTag(cat)))}</span></span>`,
       iconSize: [32, 32],
       iconAnchor: [16, 16],
     });
@@ -228,7 +267,7 @@ export async function mountMap(container, opts) {
     const outer = [[-5, 100], [-5, 170], [-50, 170], [-50, 100]];
     mask = L.polygon([outer, ...holes], {
       stroke: false,
-      fillColor: theme === 'dark' ? '#02060c' : '#1c1812',
+      fillColor: theme === 'dark' ? '#000208' : '#1c1812',
       fillOpacity: 0.35,
       interactive: false,
       className: 'shire-mask',
@@ -458,6 +497,8 @@ export async function mountMap(container, opts) {
     }
     for (const [id, m] of shireMarkers) if (!wantShire.has(id)) { shireLayer.removeLayer(m); shireMarkers.delete(id); }
     for (const [id, m] of townMarkers) if (!wantTown.has(id)) { townLayer.removeLayer(m); townMarkers.delete(id); }
+    // A shire that just lost or gained its name keeps showing one while hot.
+    if (hotKey) paintHot();
   }
 
   // Pixel name tags under pins. Shown from PIN_TAG_ZOOM, never over another
@@ -487,7 +528,7 @@ export async function mountMap(container, opts) {
         if (!icon || !m._map) return;
         const pt = map.latLngToContainerPoint(m.getLatLng());
         if (pt.x < -40 || pt.y < -40 || pt.x > size.x + 40 || pt.y > size.y + 40) return;
-        pins.push({ id: L.stamp(m), x: pt.x, y: pt.y, name: m.options.title || '',
+        pins.push({ id: L.stamp(m), x: pt.x, y: pt.y, name: m.options.tag || '',
           selected: icon.classList.contains('is-selected'), rank, icon });
       };
       for (const row of resourceMarkers) consider(row.marker, 0);
@@ -537,7 +578,7 @@ export async function mountMap(container, opts) {
       const p = f.properties;
       const props = pinProps({ n: p.name, cat: p.cat, st: p.st, lga: p.lga, town: p.town, ph: p.ph, u: p.u, src: p.src });
       const marker = L.marker([f.geometry.coordinates[1], f.geometry.coordinates[0]], {
-        icon: badgeIcon(p.cat, p.name), keyboard: true, title: p.name,
+        icon: badgeIcon(p.cat, p.name), keyboard: true, title: p.name, tag: pinTag(p.cat),
       });
       marker.on('click', (e) => { L.DomEvent.stopPropagation(e); opts.onPin && opts.onPin(props); });
       resourceMarkers.push({ id: f.id, cat: p.cat, st: p.st, marker });
@@ -652,7 +693,7 @@ export async function mountMap(container, opts) {
             n: row[3] || AMENITY_STYLE[layer].label, cat: layer, op: row[4] || '', hours: row[5] || '',
             wc: row[6] || '', fee: row[7] || '', detail: row[8] || '', osm: row[2] || '',
           });
-          const marker = L.marker([row[0], row[1]], { icon: badgeIcon(layer, props.name), keyboard: true, title: props.name });
+          const marker = L.marker([row[0], row[1]], { icon: badgeIcon(layer, props.name), keyboard: true, title: props.name, tag: pinTag(layer) });
           marker.on('click', (e) => { L.DomEvent.stopPropagation(e); opts.onPin && opts.onPin(props); });
           markers.push(marker);
         }
