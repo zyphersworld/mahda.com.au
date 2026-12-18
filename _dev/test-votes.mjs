@@ -1,0 +1,247 @@
+// Tests for Community Map votes: the page side (community/js/votes.js) and
+// the vote service (workers/votes/src/index.js), run against an in-memory
+// SQLite database that stands in for Cloudflare D1. No network: the spam
+// check (Turnstile) is answered by a stub.
+//
+// Run: node --test _dev/test-votes.mjs
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+
+const SITE = 'https://mahda.com.au';
+
+// The page reads two meta tags; pretend they are filled in.
+const fakeDoc = (api, sitekey) => ({
+  querySelector: (sel) => {
+    const name = /name="([^"]+)"/.exec(sel)[1];
+    const v = { 'votes-api': api, 'votes-sitekey': sitekey }[name];
+    return v == null ? null : { getAttribute: () => v };
+  },
+});
+globalThis.document = fakeDoc('https://community-votes.example.workers.dev', '0x4AAAAAAAtestkey');
+
+const votesPage = await import('../community/js/votes.js');
+const { geoKey } = await import('../community/js/data.js').catch(() => ({ geoKey: null }));
+const { rankResources } = await import('../community/js/rank.js');
+const worker = (await import('../workers/votes/src/index.js')).default;
+
+// --- A D1 stand-in on node:sqlite --------------------------------------
+function makeD1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../workers/votes/schema.sql', import.meta.url), 'utf8'));
+  const stmt = (sql, args = []) => ({
+    sql, args,
+    bind: (...a) => stmt(sql, a),
+    run: async () => { db.prepare(sql).run(...args); return { success: true }; },
+    all: async () => ({ results: db.prepare(sql).all(...args) }),
+    first: async () => db.prepare(sql).get(...args) ?? null,
+  });
+  return {
+    raw: db,
+    prepare: (sql) => stmt(sql),
+    batch: async (list) => {
+      db.exec('BEGIN');
+      try { for (const s of list) db.prepare(s.sql).run(...s.args); db.exec('COMMIT'); }
+      catch (e) { db.exec('ROLLBACK'); throw e; }
+      return list.map(() => ({ success: true }));
+    },
+  };
+}
+
+let checks = 0;
+let checkHost = 'mahda.com.au';
+globalThis.fetch = async (url, init) => {
+  assert.equal(String(url), 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  checks++;
+  const token = init.body.get('response');
+  return new Response(JSON.stringify({ success: token === 'good-token', hostname: checkHost }));
+};
+
+const env = () => ({
+  DB: makeD1(),
+  TURNSTILE_SECRET: 'test-secret-not-real',
+  ADMIN_TOKEN: 'admin-token-for-tests-only-0123456789',
+  ALLOWED_ORIGINS: `${SITE},https://www.mahda.com.au`,
+});
+const KEY = 'VIC|moyne|koroit library|koroit';
+const DEVICE = 'device-aaaaaaaaaaaaaaaa';
+
+function post(path, body, headers = {}) {
+  return new Request(`https://votes.test${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', Origin: SITE, 'CF-Connecting-IP': '203.0.113.9', ...headers },
+    body: JSON.stringify(body),
+  });
+}
+const get = (path, headers = {}) => new Request(`https://votes.test${path}`, { headers: { Origin: SITE, ...headers } });
+async function call(e, req) { const res = await worker.fetch(req, e); return { status: res.status, body: await res.json(), res }; }
+
+// --- Page side -----------------------------------------------------------
+
+test('vote keys use the same shape as the map place keys', () => {
+  const sel = { st: 'VIC', lga: 'Moyne Shire' };
+  const r = { n: 'Koroit Library', town: 'Koroit' };
+  assert.equal(votesPage.voteKey(r, sel), 'VIC|moyne|koroit library|koroit');
+  if (geoKey) assert.equal(votesPage.voteKey(r, sel), geoKey('VIC', 'Moyne Shire', 'Koroit Library', 'Koroit'));
+  assert.equal(votesPage.voteKey({ n: 'Council', town: '' }, sel), null, 'a name that is only filler words gets no key');
+  assert.equal(votesPage.voteKey({ n: 'x'.repeat(200) }, sel), null, 'an over-long name gets no key');
+});
+
+test('voting stays off until both meta tags are filled in', () => {
+  assert.equal(votesPage.votesConfig(fakeDoc('', '')), null);
+  assert.equal(votesPage.votesConfig(fakeDoc('https://x.workers.dev', '')), null);
+  assert.equal(votesPage.votesConfig(fakeDoc('http://x.workers.dev', '0x4AAAAAAAtestkey')), null, 'https only');
+  assert.deepEqual(votesPage.votesConfig(fakeDoc('https://x.workers.dev/', '0x4AAAAAAAtestkey')), { api: 'https://x.workers.dev', sitekey: '0x4AAAAAAAtestkey' });
+});
+
+test('vote buttons show, except on paused rows', () => {
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const html = votesPage.voteControls(KEY, new Set(), esc);
+  assert.match(html, /data-vote="1"/);
+  assert.match(html, /data-vote="-1"/);
+  assert.match(html, /aria-pressed="false"/);
+  assert.equal(votesPage.voteControls(KEY, new Set([KEY]), esc), '');
+  assert.equal(votesPage.voteControls(null, null, esc), '');
+});
+
+test('loadVotes reads totals and keeps the order on failure', async () => {
+  const ok = await votesPage.loadVotes('VIC', async () => new Response(JSON.stringify({ votes: { [KEY]: 3, bad: 'x' }, paused: ['VIC|a|b|c'] })));
+  assert.deepEqual(ok.votes, { [KEY]: 3 });
+  assert.ok(ok.paused.has('VIC|a|b|c'));
+  assert.equal(await votesPage.loadVotes('NSW', async () => new Response('nope', { status: 500 })), null);
+  assert.equal(await votesPage.loadVotes('QLD', async () => { throw new Error('offline'); }), null);
+});
+
+test('votes nudge the order but do not override need', () => {
+  const crisis = { n: 'Crisis line', cat: 'Support lines', what: 'crisis support', ph: '13 11 14' };
+  const hall = { n: 'Town hall', cat: 'Community houses' };
+  const list = [crisis, hall];
+  rankResources(list, { hall: 500 }, (r) => (r === hall ? 'hall' : 'crisis'));
+  assert.equal(list[0], crisis, 'a pile of votes is capped');
+  const a = { n: 'Library A', cat: 'Libraries & learning' };
+  const b = { n: 'Library B', cat: 'Libraries & learning' };
+  const pair = [a, b];
+  rankResources(pair, { b: 2 }, (r) => (r === b ? 'b' : 'a'));
+  assert.equal(pair[0], b, 'between equals, votes decide');
+});
+
+// --- Vote service --------------------------------------------------------
+
+test('scores need a known state', async () => {
+  const e = env();
+  assert.equal((await call(e, get('/scores?st=XX'))).status, 400);
+  const r = await call(e, get('/scores?st=VIC'));
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, { st: 'VIC', votes: {}, paused: [] });
+  assert.equal(r.res.headers.get('Access-Control-Allow-Origin'), SITE);
+});
+
+test('a vote needs the site origin, a good key and a passed check', async () => {
+  const e = env();
+  assert.equal((await call(e, post('/vote', { key: KEY, v: 1, device: DEVICE, token: 'good-token' }, { Origin: 'https://evil.example' }))).status, 403);
+  assert.equal((await call(e, post('/vote', { key: 'nope', v: 1, device: DEVICE, token: 'good-token' }))).status, 400);
+  assert.equal((await call(e, post('/vote', { key: KEY, v: 5, device: DEVICE, token: 'good-token' }))).status, 400);
+  assert.equal((await call(e, post('/vote', { key: KEY, v: 1, device: 'short', token: 'good-token' }))).status, 400);
+  const bad = await call(e, post('/vote', { key: KEY, v: 1, device: DEVICE, token: 'bad-token' }));
+  assert.equal(bad.status, 403);
+  assert.equal(bad.body.check, true);
+});
+
+test('a check from another site is refused', async () => {
+  checkHost = 'evil.example';
+  try {
+    const r = await call(env(), post('/vote', { key: KEY, v: 1, device: DEVICE, token: 'good-token' }));
+    assert.equal(r.status, 403);
+  } finally { checkHost = 'mahda.com.au'; }
+});
+
+test('one vote per browser per row; a pass skips the check; changes replace', async () => {
+  const e = env();
+  const before = checks;
+  const first = await call(e, post('/vote', { key: KEY, v: 1, device: DEVICE, token: 'good-token' }));
+  assert.equal(first.status, 200);
+  assert.ok(first.body.pass, 'first vote gets a pass');
+  assert.equal(checks, before + 1);
+
+  const again = await call(e, post('/vote', { key: KEY, v: 1, device: DEVICE, pass: first.body.pass }));
+  assert.equal(again.status, 200);
+  assert.equal(checks, before + 1, 'the pass means no second check');
+  assert.equal((await call(e, get('/scores?st=VIC'))).body.votes[KEY], 1, 'same vote twice counts once');
+
+  await call(e, post('/vote', { key: KEY, v: -1, device: DEVICE, pass: first.body.pass }));
+  assert.equal((await call(e, get('/scores?st=VIC'))).body.votes[KEY], -1, 'a change replaces the vote');
+
+  await call(e, post('/vote', { key: KEY, v: 0, device: DEVICE, pass: first.body.pass }));
+  assert.equal((await call(e, get('/scores?st=VIC'))).body.votes[KEY], undefined, 'taking a vote back removes it');
+
+  const other = 'device-bbbbbbbbbbbbbbbb';
+  const stolen = await call(e, post('/vote', { key: KEY, v: 1, device: other, pass: first.body.pass }));
+  assert.equal(stolen.status, 403, 'a pass belongs to one browser');
+});
+
+test('nothing that identifies a person is stored', async () => {
+  const e = env();
+  await call(e, post('/vote', { key: KEY, v: 1, device: DEVICE, token: 'good-token' }));
+  const dump = JSON.stringify([...e.DB.raw.prepare('SELECT * FROM votes').all(), ...e.DB.raw.prepare('SELECT * FROM limits').all()]);
+  assert.ok(!dump.includes('203.0.113.9'), 'no IP address');
+  assert.ok(!dump.includes(DEVICE), 'no raw browser id');
+});
+
+test('old votes fade: a year-old vote counts half', async () => {
+  const e = env();
+  const now = Math.floor(Date.now() / 1000);
+  e.DB.raw.prepare('INSERT INTO votes (rkey, st, voter, v, ts) VALUES (?, ?, ?, ?, ?)').run(KEY, 'VIC', 'v1', 1, now - 12 * 2592000);
+  e.DB.raw.prepare('INSERT INTO votes (rkey, st, voter, v, ts) VALUES (?, ?, ?, ?, ?)').run(KEY, 'VIC', 'v2', 1, now);
+  assert.equal((await call(e, get('/scores?st=VIC'))).body.votes[KEY], 1.5);
+});
+
+test('a network can make 40 vote changes a day', async () => {
+  const e = env();
+  const first = await call(e, post('/vote', { key: KEY, v: 1, device: DEVICE, token: 'good-token' }));
+  let last;
+  for (let i = 0; i < 40; i++) last = await call(e, post('/vote', { key: KEY, v: i % 2 ? 1 : -1, device: DEVICE, pass: first.body.pass }));
+  assert.equal(last.status, 429);
+  assert.equal(last.body.limit, true);
+  const elsewhere = await call(e, post('/vote', { key: KEY, v: 1, device: DEVICE, pass: first.body.pass }, { 'CF-Connecting-IP': '198.51.100.4' }));
+  assert.equal(elsewhere.status, 200, 'another network is not affected');
+});
+
+test('admin can pause a row; paused rows take no votes and drop out of totals', async () => {
+  const e = env();
+  const auth = { Authorization: `Bearer ${e.ADMIN_TOKEN}` };
+  const first = await call(e, post('/vote', { key: KEY, v: 1, device: DEVICE, token: 'good-token' }));
+  assert.equal((await call(e, post('/admin/pause', { key: KEY, note: 'pile-on' }))).status, 401, 'needs the admin token');
+  assert.equal((await call(e, post('/admin/pause', { key: KEY, note: 'pile-on' }, { Authorization: 'Bearer wrong' }))).status, 401);
+  assert.equal((await call(e, post('/admin/pause', { key: KEY, note: 'pile-on' }, auth))).status, 200);
+  const s = (await call(e, get('/scores?st=VIC'))).body;
+  assert.equal(s.votes[KEY], undefined);
+  assert.deepEqual(s.paused, [KEY]);
+  assert.equal((await call(e, post('/vote', { key: KEY, v: 1, device: DEVICE, pass: first.body.pass }))).status, 409);
+  const top = await call(e, get('/admin/top?st=VIC', auth));
+  assert.equal(top.body.rows[0].rkey, KEY);
+  assert.equal((await call(e, post('/admin/unpause', { key: KEY }, auth))).status, 200);
+  assert.equal((await call(e, get('/scores?st=VIC'))).body.votes[KEY], 1, 'unpausing brings the votes back');
+});
+
+test('admin is closed while no strong admin token is set', async () => {
+  const e = { ...env(), ADMIN_TOKEN: '' };
+  assert.equal((await call(e, get('/admin/top?st=VIC', { Authorization: 'Bearer ' }))).status, 401);
+});
+
+test('the daily clean-up forgets network counts older than two days', async () => {
+  const e = env();
+  e.DB.raw.prepare('INSERT INTO limits (iph, day, n) VALUES (?, ?, ?)').run('old', '2000-01-01', 3);
+  e.DB.raw.prepare('INSERT INTO limits (iph, day, n) VALUES (?, ?, ?)').run('new', new Date().toISOString().slice(0, 10), 3);
+  await worker.scheduled({}, e);
+  assert.deepEqual(e.DB.raw.prepare('SELECT iph FROM limits').all().map((r) => r.iph), ['new']);
+});
+
+test('no secrets or real ids in the committed config', () => {
+  const toml = readFileSync(new URL('../workers/votes/wrangler.toml', import.meta.url), 'utf8');
+  assert.match(toml, /PASTE-THE-DATABASE-ID-HERE|[0-9a-f-]{36}/);
+  assert.doesNotMatch(toml, /TURNSTILE_SECRET\s*=|ADMIN_TOKEN\s*=/);
+  const html = readFileSync(new URL('../community/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<meta name="votes-api" content="[^"]*">/);
+});
