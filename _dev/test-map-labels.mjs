@@ -95,3 +95,16 @@ test('more labels fit on screen than before at middle zooms', () => {
   const out = layoutLabels(items, { width: 1040, height: 420, zoom: 10, measure: () => 18 });
   assert.ok(out.length > 31, `only ${out.length}`);
 });
+
+test('council names look different from towns and their boxes allow for the letter spacing', () => {
+  // Councils are lighter than towns at the same zoom, so the two kinds read apart.
+  assert.ok(labelStyle('shire', 10).weight < labelStyle('town', 10).weight);
+  // Spaced capitals are wider than the plain measured text; the collision box
+  // must include that, or a council name would run into its neighbours.
+  const [town] = layout([label('Moyne', { kind: 'town' })], { zoom: 10 });
+  const [shire] = layout([label('Moyne', { kind: 'shire' })], { zoom: 10 });
+  const width = (c) => c.box.right - c.box.left;
+  const plain = 'MOYNE'.length * shire.size * 0.5 + 20;
+  assert.ok(width(shire) > plain, 'council box includes letter spacing');
+  assert.ok(width(shire) > width(town) - 1);
+});

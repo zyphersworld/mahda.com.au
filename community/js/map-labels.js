@@ -16,6 +16,10 @@ const rules = {
 const peers = { city: 1, town: 2, shire: 3, village: 4, suburb: 5, neighbourhood: 6 };
 // Council names may take at most this share of the labels on screen.
 const shireShare = 0.4;
+// Council names are drawn in spaced capitals (see .map-label.shire in
+// style.css). The extra space between letters, as a share of the font size,
+// is added to the measured width so the collision boxes stay honest.
+export const SHIRE_TRACKING = 0.14;
 const gapX = 6;
 const gapY = 4;
 
@@ -24,7 +28,10 @@ export function labelStyle(kind, zoom, { selected = false, compact = false } = {
   if (!selected && zoom < start) return null;
   const grow = Math.max(0, zoom - start) * 0.8;
   const size = Math.round(Math.min(max, min + grow + (compact ? 1 : 0)));
-  return { size: selected ? Math.max(16, size) + 1 : size, weight: selected || kind === 'city' || kind === 'shire' ? 800 : 700 };
+  // Councils use a lighter weight than towns, so the two read as different
+  // kinds of name even at the same size.
+  const weight = kind === 'shire' ? (selected ? 700 : 600) : selected || kind === 'city' ? 800 : 700;
+  return { size: selected ? Math.max(16, size) + 1 : size, weight };
 }
 
 const priority = (c) => c.selected ? -2 : c.capital ? -1 : (peers[c.kind] ?? 7);
@@ -50,7 +57,8 @@ export function layoutLabels(items, { width, height, zoom, measure, compact }) {
     const { size, weight } = appearance;
     const label = item.label || item.name;
     const displayName = item.kind === 'shire' ? label.toLocaleUpperCase('en-AU') : label;
-    const halfW = (Math.ceil(measure(displayName, size, weight)) + 20) / 2;
+    const tracking = item.kind === 'shire' ? displayName.length * size * SHIRE_TRACKING : 0;
+    const halfW = (Math.ceil(measure(displayName, size, weight) + tracking) + 20) / 2;
     const halfH = (Math.ceil(size * 1.25) + 10) / 2;
     // Major names can sit just above or below their anchor rather than
     // disappear when a council label shares the same geographic centre.
