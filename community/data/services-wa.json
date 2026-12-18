@@ -535,12 +535,13 @@
   {
    "n": "Boya Public Library",
    "cat": "Libraries & learning",
-   "town": "Scott Street Helena Valley",
-   "u": "https://slwa.wa.gov.au/about/partnerships/local-government-public-libraries/find-public-library",
+   "town": "Helena Valley",
+   "u": "https://slwa.wa.gov.au/public-library/boya-public-library",
    "ph": "(08) 9290 6755",
    "what": "119-135 Scott Street Helena Valley WA 6056",
-   "src": "https://slwa.wa.gov.au/about/partnerships/local-government-public-libraries/find-public-library",
-   "ph_as_published": "9290 6755"
+   "src": "https://slwa.wa.gov.au/public-library/boya-public-library",
+   "ph_as_published": "9290 6755",
+   "lga": "Mundaring"
   },
   {
    "n": "Boyanup Public Library",
@@ -784,12 +785,13 @@
   {
    "n": "Clarkson Public Library",
    "cat": "Libraries & learning",
-   "town": "Ocean Keys Boulevard Clarkson",
-   "u": "https://slwa.wa.gov.au/about/partnerships/local-government-public-libraries/find-public-library",
+   "town": "Clarkson",
+   "u": "https://slwa.wa.gov.au/public-library/clarkson-public-library",
    "ph": "(08) 9407 1600",
    "what": "27 Ocean Keys Boulevard Clarkson WA 6030",
-   "src": "https://slwa.wa.gov.au/about/partnerships/local-government-public-libraries/find-public-library",
-   "ph_as_published": "9407 1600"
+   "src": "https://slwa.wa.gov.au/public-library/clarkson-public-library",
+   "ph_as_published": "9407 1600",
+   "lga": "Wanneroo"
   },
   {
    "n": "Cocos Home Island Public Library",
@@ -1906,12 +1908,13 @@
   {
    "n": "Mundaring Public Library",
    "cat": "Libraries & learning",
-   "town": "Nichol Street Mundaring",
-   "u": "https://slwa.wa.gov.au/about/partnerships/local-government-public-libraries/find-public-library",
+   "town": "Mundaring",
+   "u": "https://slwa.wa.gov.au/public-library/mundaring-public-library",
    "ph": "(08) 9290 6780",
    "what": "1 Nichol Street Mundaring WA 6073",
-   "src": "https://slwa.wa.gov.au/about/partnerships/local-government-public-libraries/find-public-library",
-   "ph_as_published": "9290 6780"
+   "src": "https://slwa.wa.gov.au/public-library/mundaring-public-library",
+   "ph_as_published": "9290 6780",
+   "lga": "Mundaring"
   },
   {
    "n": "Murchison Public Library",
@@ -1938,12 +1941,13 @@
   {
    "n": "Nabawa Public Library",
    "cat": "Libraries & learning",
-   "town": "Chapman Valley Road Nabawa",
-   "u": "https://slwa.wa.gov.au/about/partnerships/local-government-public-libraries/find-public-library",
+   "town": "Nabawa",
+   "u": "https://slwa.wa.gov.au/public-library/nabawa-public-library",
    "ph": "(08) 9920 5011",
    "what": "3320 Chapman Valley Road Nabawa WA 6532",
-   "src": "https://slwa.wa.gov.au/about/partnerships/local-government-public-libraries/find-public-library",
-   "ph_as_published": "9920 5011"
+   "src": "https://slwa.wa.gov.au/public-library/nabawa-public-library",
+   "ph_as_published": "9920 5011",
+   "lga": "Chapman Valley"
   },
   {
    "n": "Nannup Public Library",
@@ -2586,12 +2590,13 @@
   {
    "n": "Wanneroo Public Library",
    "cat": "Libraries & learning",
-   "town": "Rocca Way Wanneroo",
-   "u": "https://slwa.wa.gov.au/about/partnerships/local-government-public-libraries/find-public-library",
+   "town": "Wanneroo",
+   "u": "https://slwa.wa.gov.au/public-library/wanneroo-public-library",
    "ph": "(08) 9405 5940",
    "what": "Wanneroo Library & Cultural Centre, 3 Rocca Way Wanneroo WA 6065",
-   "src": "https://slwa.wa.gov.au/about/partnerships/local-government-public-libraries/find-public-library",
-   "ph_as_published": "9405 5940"
+   "src": "https://slwa.wa.gov.au/public-library/wanneroo-public-library",
+   "ph_as_published": "9405 5940",
+   "lga": "Wanneroo"
   },
   {
    "n": "Warnbro Community Library",

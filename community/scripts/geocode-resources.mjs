@@ -209,7 +209,11 @@ async function collectEntries() {
 }
 
 async function main() {
-  const jobs = await collectEntries();
+  const prev = await loadJSON(GEO_PATH, {});
+  // Preserve independently researched exact locations on routine address refreshes.
+  const curated = Object.fromEntries(Object.entries(prev.places || {}).filter(([, point]) =>
+    ['gnaf', 'declared-public-hospitals', 'official-location'].includes(point.src)));
+  const jobs = (await collectEntries()).filter((job) => !curated[job.key]);
   if (process.argv.includes('--dry')) {
     console.log('queries', jobs.length);
     for (const job of jobs.slice(0, 12)) console.log(job.st, job.lga, '|', job.n, '|', job.q);
@@ -262,8 +266,7 @@ async function main() {
   await mkdir(DATA, { recursive: true });
   await writeFile(CACHE_PATH, JSON.stringify(cache));
 
-  const prev = await loadJSON(GEO_PATH, {});
-  const places = {};
+  const places = { ...curated };
   let placed = 0;
   for (const job of jobs) {
     const row = cache.queries[job.q];
@@ -274,12 +277,13 @@ async function main() {
   }
   const out = {
     updated: new Date().toISOString(),
-    note: 'Resource pin coordinates. places: street address geocoded with Nominatim (cached, 1 request/second). osm: OpenStreetMap node coordinate or way/relation bounding-box centre, the same point Overpass out center returns. Nothing is placed on a town-centre ring.',
+    note: 'Resource pin coordinates. places: street address geocoded with Nominatim (cached, 1 request/second). osm: OpenStreetMap node coordinate or way/relation bounding-box centre, the same point Overpass out center returns. Nothing is placed on a town-centre ring.' + (Object.keys(curated).length ? ' Additional source-backed coordinates are preserved; see community/data/README.md for attribution.' : ''),
     summary: {
       ...(prev.summary || {}),
       addressQueries: jobs.length,
       geocoded: placed,
       geocodeMiss: jobs.length - placed,
+      verifiedAdditionalLocations: Object.keys(curated).length,
     },
     osm: prev.osm || {},
     places,
