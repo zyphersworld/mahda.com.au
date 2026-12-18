@@ -31,6 +31,9 @@ try {
 <meta property="og:title" content="Community map — local resources by place | mahda.com.au">
 <meta property="og:description" content="Find local community resources across Australian shires and towns: council contacts, health, housing, libraries and public amenities. Not a government service. In an emergency call 000.">
 <meta name="twitter:card" content="summary">
+<!-- Community votes on Local Resources: off while these are empty. Fill them in once the vote service in workers/votes/ is running. -->
+<meta name="votes-api" content="">
+<meta name="votes-sitekey" content="">
 <noscript><style>.stage, .skip { display: none; }</style></noscript>
 </head>
 <body>
@@ -144,6 +147,7 @@ try {
         <ul class="res-list" id="saved-list"></ul>
       </div>
       <div id="panel-services" role="tabpanel" aria-labelledby="tab-services" hidden></div>
+      <div id="vote-check" class="vote-check" hidden></div>
     </div>
   </aside>
 
