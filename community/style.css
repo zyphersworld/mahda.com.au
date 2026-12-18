@@ -252,7 +252,7 @@ a { color: var(--accent); }
 .drawer h2 { margin: 4px 16px 0; font-size: 28px; letter-spacing: -.03em; line-height: 1.1; }
 .lead { margin: 4px 16px 8px; color: var(--muted); }
 .tabs { display: flex; gap: 4px; padding: 0 10px 8px; }
-.tabs button { flex: 1 1 0; box-shadow: none; background: transparent; white-space: nowrap; padding: 0 6px; font-size: 14px; letter-spacing: -0.011em; line-height: 1.15; }
+.tabs button { flex: 1 1 0; box-shadow: none; background: transparent; white-space: normal; padding: 0 4px; font-size: 13px; letter-spacing: -0.011em; line-height: 1.15; }
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .pin-slot { margin: 0 12px 8px; }
 .pin-slot .card { margin: 0; }
@@ -266,6 +266,10 @@ a { color: var(--accent); }
 .unmapped { font-weight: 750; }
 .cat-h { margin: 14px 0 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .row-btn { box-shadow: none; margin-top: 6px; }
+.saved-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.saved-filters .row-btn[aria-pressed="true"], .save-resource[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.save-resource, .remove-resource { margin-inline-start: 6px; }
+.saved-filters button:disabled { opacity: .6; cursor: not-allowed; }
 .reveal > * { animation: rise .42s cubic-bezier(.2,.8,.2,1) both; }
 .reveal > *:nth-child(2) { animation-delay: .04s; }
 .reveal > *:nth-child(3) { animation-delay: .08s; }

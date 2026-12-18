@@ -166,7 +166,7 @@ function entryFromChecked(e) {
   return {
     n: e.n, cat: e.cat || 'Contact', town: e.town || '', what: e.what || '',
     ph: e.ph || '', alt_ph: (alt && alt.ph) || '', u: safeUrl(e.u), src: safeUrl(e.src || e.u),
-    lga: e.lga || '', kind: 'checked',
+    lga: e.lga || '', kind: 'checked', districts: Array.isArray(e.districts) ? e.districts : [],
   };
 }
 
