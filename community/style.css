@@ -347,3 +347,4 @@ a { color: var(--accent); }
 .vote-btn:disabled { opacity: .6; }
 .vote-note:empty { display: none; }
 .vote-check { margin: 8px 0; }
+.card .vote-check { flex-basis: 100%; margin: 6px 0 0; }
