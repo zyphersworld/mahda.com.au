@@ -843,8 +843,8 @@ export async function mountMap(container, opts) {
     skipAuto += 1;
     map.flyTo([-25.7, 134.2], 4.15, { duration: duration(), animate: duration() > 0 });
   }
-  function flyToPin(lng, lat) {
-    const zoom = Math.max(map.getZoom(), 16);
+  function flyToPin(lng, lat, z) {
+    const zoom = z ? z : Math.max(map.getZoom(), 16);
     map.flyTo(shifted(lat, lng, zoom), zoom, { duration: duration(), animate: duration() > 0 });
   }
 
