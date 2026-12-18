@@ -1,6 +1,6 @@
 import {
   STATES, STATE_NAMES, PIN_CATS, AMENITY_GROUPS, AMENITY_STYLE, CAT_STYLE,
-  LAYER_STORE, THEME_STORE, GROUP_STORE, DRAWER_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
+  LAYER_STORE, THEME_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
 } from './config.js';
 import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js';
 import { mountMap } from './mapview.js';
@@ -20,6 +20,7 @@ let returnFocus = null;
 let placeCounts = {};
 let railMore = false;
 let drawerWanted = readFlag(DRAWER_STORE, true);
+let pinTagsOn = readFlag(PIN_TAG_STORE, true);
 let mode = 'national';
 let placeToken = 0;
 let paintTimer = 0;
@@ -164,7 +165,8 @@ function renderLayers() {
     { id: 'resources', title: 'Local resources', note: 'Contacts with a mapped location.', layers: PIN_CATS.map((id) => ({ id, label: id, ...CAT_STYLE[id] })) },
     ...AMENITY_GROUPS.map((g) => ({ ...g, layers: g.layers.filter((l) => !amenityHave || amenityHave.has(l.id)) })),
   ];
-  root.innerHTML = `<h2>Layers</h2>` + groups.filter((g) => g.layers.length).map((g) => {
+  const tags = `<div class="layer-group"><p class="layer-note">Small names under pins when you zoom in close.</p><label class="layer-row"><input type="checkbox" id="pin-tags-toggle" ${pinTagsOn ? 'checked' : ''}><i class="swatch tag-swatch" aria-hidden="true"><svg><use href="#i-tag"></use></svg></i><span class="name">Names on pins</span></label></div>`;
+  root.innerHTML = `<h2>Layers</h2>` + tags + groups.filter((g) => g.layers.length).map((g) => {
     const open = groupsOpen[g.id] !== false && (groupsOpen[g.id] === true || g.id === 'resources' || g.id === 'essentials');
     const rows = g.layers.map((l) => {
       const glyph = l.icon ? `<svg aria-hidden="true"><use href="#i-${esc(l.icon)}"></use></svg>` : esc(l.mark || '•');
@@ -172,6 +174,16 @@ function renderLayers() {
     }).join('');
     return `<div class="layer-group"><div class="layer-bar"><button type="button" class="disc" data-group="${esc(g.id)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="lg-${esc(g.id)}">${esc(g.title)}</button><button type="button" class="bulk" data-all="${esc(g.id)}" data-on="1">All on</button><button type="button" class="bulk" data-all="${esc(g.id)}" data-on="0">All off</button></div><div id="lg-${esc(g.id)}" ${open ? '' : 'hidden'}>${g.note ? `<p class="layer-note">${esc(g.note)}</p>` : ''}${rows}</div></div>`;
   }).join('');
+}
+
+function setPinTags(on) {
+  pinTagsOn = !!on;
+  save(PIN_TAG_STORE, pinTagsOn);
+  if (mapApi) mapApi.setPinTags(pinTagsOn);
+  const box = $('#pin-tags-toggle');
+  if (box) box.checked = pinTagsOn;
+  renderRail();
+  say(pinTagsOn ? 'Names on pins shown.' : 'Names on pins hidden.');
 }
 
 function setLayer(id, on) {
@@ -221,7 +233,8 @@ function renderRail() {
     ? `<button type="button" class="rail-more" id="rail-more" aria-expanded="${railMore ? 'true' : 'false'}" aria-controls="rail-extra">${railMore ? 'Less' : 'More'}</button><div id="rail-extra" class="rail-group" role="group" aria-label="More layers" ${railMore ? '' : 'hidden'}>${pack(extra)}</div>`
     : '';
   rail.hidden = false;
-  rail.innerHTML = `<div class="rail-group" role="group" aria-label="Layers in view">${pack(shown)}</div>${more}`;
+  const tagBtn = `<button type="button" class="rail-btn tag-btn" id="rail-tags" aria-pressed="${pinTagsOn ? 'true' : 'false'}" title="Names on pins" aria-label="Names on pins"><svg aria-hidden="true"><use href="#i-tag"></use></svg></button><span class="rail-gap" aria-hidden="true"></span>`;
+  rail.innerHTML = `<div class="rail-group" role="group" aria-label="Layers in view">${tagBtn}${pack(shown)}</div>${more}`;
 }
 
 function renderList(catalog) {
@@ -483,6 +496,7 @@ function pinDetails(p) {
 function markPin(el) {
   document.querySelectorAll('.pin.is-selected').forEach((n) => n !== el && n.classList.remove('is-selected'));
   if (el) el.classList.add('is-selected');
+  if (mapApi) mapApi.refreshPinTags();
 }
 document.addEventListener('click', (e) => {
   const pin = e.target.closest && e.target.closest('.leaflet-marker-icon.pin');
@@ -561,6 +575,7 @@ function wire() {
     if (open) { ensureAmenities(); const first = box.querySelector('button, input'); if (first) first.focus(); }
   });
   $('#layers').addEventListener('change', (e) => {
+    if (e.target.id === 'pin-tags-toggle') { setPinTags(e.target.checked); return; }
     const input = e.target.closest('input[data-layer]');
     if (!input) return;
     setLayer(input.dataset.layer, input.checked);
@@ -603,6 +618,12 @@ function wire() {
       railMore = more.getAttribute('aria-expanded') !== 'true';
       renderRail();
       const again = $('#rail-more');
+      if (again) again.focus();
+      return;
+    }
+    if (e.target.closest('#rail-tags')) {
+      setPinTags(!pinTagsOn);
+      const again = $('#rail-tags');
       if (again) again.focus();
       return;
     }
@@ -770,6 +791,7 @@ async function main() {
     zoom: hash.zoom ?? 4.15,
     catalog: base.catalog,
     layersOn: layerOn,
+    pinTags: pinTagsOn,
     onPlace: (p) => { returnFocus = document.activeElement; showPlace(p, { user: true, focus: true }); },
     onPin: showPin,
     onShire: (sel) => {

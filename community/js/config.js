@@ -62,6 +62,7 @@ export const LAYER_STORE = 'mahda.map.layers';
 export const THEME_STORE = 'mahda.theme';
 export const GROUP_STORE = 'mahda.map.groups';
 export const DRAWER_STORE = 'mahda.drawer';
+export const PIN_TAG_STORE = 'mahda.map.pinTags';
 /** Zoom at which the shire under the map centre becomes the active place. */
 export const SHIRE_ZOOM = 9;
 
