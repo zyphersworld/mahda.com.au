@@ -12,7 +12,7 @@ ALLOWED_ORIGINS = "https://mahda.com.au,https://www.mahda.com.au"
 [[d1_databases]]
 binding = "DB"
 database_name = "community-votes"
-database_id = "PASTE-THE-DATABASE-ID-HERE"
+database_id = "9b8fda01-3f0a-4475-ada7-aa0a79ddac4b"
 
 # Clears old rate-limit rows once a day.
 [triggers]
