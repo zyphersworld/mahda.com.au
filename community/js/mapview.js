@@ -33,6 +33,8 @@ export async function mountMap(container, opts) {
   const reduce = reduceMotion();
   const L = window.L;
   let theme = opts.theme === 'dark' ? 'dark' : 'light';
+  // The neon look used in dark mode: 'cool' (cyan and pink) or 'warm' (orange and gold).
+  let glow = opts.glow === 'warm' ? 'warm' : 'cool';
   let layersOn = opts.layersOn || (() => true);
   let pad = { top: 84, left: 64, right: 16, bottom: 48 };
   let selected = null;
@@ -63,6 +65,7 @@ export async function mountMap(container, opts) {
   const tiles = L.tileLayer(TILES, { maxZoom: 19 });
   tiles.addTo(map);
   map.getContainer().dataset.basemap = theme;
+  map.getContainer().dataset.glow = glow;
 
   // Hovering or focusing a shire, by its outline or its name, lights up both:
   // the outline glows and the name gets its highlight (style.css, .is-hot).
@@ -210,16 +213,18 @@ export async function mountMap(container, opts) {
   function duration() { return reduce ? 0 : 0.85; }
   function styleFor(p, on) {
     const dark = theme === 'dark';
+    const warm = glow === 'warm';
+    const neon = warm ? '#ff7a1a' : '#00e5ff';
     const z = map.getZoom();
     const weight = on ? 2.5 : (z <= 5 ? 0.7 : z <= 8 ? 1 : 1.35);
     return {
       // Dark mode is neon: saturated cyan lines and no tint over the land,
       // because a faint fill on every shire greyed out the whole map.
       // A fill of 0 still takes clicks and hover.
-      color: on ? (dark ? '#f2fdff' : '#08362e') : (dark ? '#00e5ff' : (z <= 5 ? '#2f6d60' : '#14584c')),
+      color: on ? (dark ? (warm ? '#fff4e2' : '#f2fdff') : '#08362e') : (dark ? neon : (z <= 5 ? '#2f6d60' : '#14584c')),
       weight,
       opacity: on ? 1 : (dark ? 0.85 : 0.92),
-      fillColor: dark ? '#00e5ff' : '#0e6a58',
+      fillColor: dark ? neon : '#0e6a58',
       fillOpacity: dark ? (on ? 0.06 : 0) : on ? 0.04 : (z <= 5 ? 0.015 : 0.035),
       lineJoin: 'round',
       lineCap: 'round',
@@ -864,8 +869,9 @@ export async function mountMap(container, opts) {
     placeLabels();
   }
 
-  async function setTheme(next) {
+  async function setTheme(next, nextGlow) {
     theme = next === 'dark' ? 'dark' : 'light';
+    if (nextGlow) glow = nextGlow === 'warm' ? 'warm' : 'cool';
     const el = map.getContainer();
     if (!reduce) {
       el.style.transition = 'opacity .22s ease';
@@ -873,6 +879,7 @@ export async function mountMap(container, opts) {
       await new Promise((r) => setTimeout(r, 220));
     }
     el.dataset.basemap = theme;
+    el.dataset.glow = glow;
     paintLgas();
     if (!reduce) {
       el.style.opacity = '1';

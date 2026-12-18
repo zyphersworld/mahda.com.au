@@ -60,6 +60,7 @@ export const SERVICE_FILES = { WA: 'data/services-wa.json', TAS: 'data/services-
 export const PROJ_K = Math.cos((26 * Math.PI) / 180) * 20;
 export const LAYER_STORE = 'mahda.map.layers';
 export const THEME_STORE = 'mahda.theme';
+export const GLOW_STORE = 'mahda.glow';
 export const GROUP_STORE = 'mahda.map.groups';
 export const DRAWER_STORE = 'mahda.drawer';
 export const PIN_TAG_STORE = 'mahda.map.pinTags';
