@@ -1,3 +1,4 @@
+import { createSavedResources, resourceSnapshot, savedResourceId, isInSavedScope, SAVED_RESOURCES_KEY } from './saved-resources.js';
 import {
   STATES, STATE_NAMES, PIN_CATS, AMENITY_GROUPS, AMENITY_STYLE, CAT_STYLE,
   LAYER_STORE, THEME_STORE, GLOW_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
@@ -33,6 +34,9 @@ let pinTagsOn = readFlag(PIN_TAG_STORE, true);
 let mode = 'national';
 let placeToken = 0;
 let paintTimer = 0;
+const savedResources = createSavedResources();
+let savedScope = 'all';
+let localSavable = new Map();
 
 function readJSON(key) {
   try {
@@ -397,6 +401,120 @@ function syncPad() {
   }
 }
 
+function makeSavedButton(item, remove = false) {
+  const button = document.createElement('button');
+  const id = savedResourceId(item);
+  button.type = 'button';
+  button.className = 'row-btn ' + (remove ? 'remove-resource' : 'save-resource');
+  if (remove) {
+    button.dataset.removeResource = id;
+    button.setAttribute('aria-label', `Remove ${item.n} from Your resources`);
+    button.textContent = 'Remove';
+  } else {
+    button.dataset.saveResource = id;
+    button.setAttribute('aria-label', `Save ${item.n} to Your resources`);
+    syncSaveButton(button);
+  }
+  return button;
+}
+
+function syncSaveButton(button) {
+  const on = savedResources.has(button.dataset.saveResource);
+  button.setAttribute('aria-pressed', String(on));
+  button.textContent = on ? 'Saved' : 'Save';
+}
+
+function bindLocalResources(rows, sel) {
+  localSavable = new Map();
+  const cards = $('#panel-nearby').querySelectorAll('.res-list > li');
+  rows.forEach((r, i) => {
+    const item = resourceSnapshot(r, sel);
+    if (!item || !cards[i]) return;
+    localSavable.set(savedResourceId(item), item);
+    cards[i].append(makeSavedButton(item));
+  });
+}
+
+function renderSavedResources() {
+  const panel = $('#panel-saved');
+  const all = savedResources.all();
+  const inPlace = selected ? all.filter((item) => isInSavedScope(item, selected)) : [];
+  if (!selected) savedScope = 'all';
+  const list = savedScope === 'place' ? inPlace : all;
+  const allButton = panel.querySelector('[data-saved-scope="all"]');
+  const placeButton = panel.querySelector('[data-saved-scope="place"]');
+  allButton.textContent = `All saved (${all.length})`;
+  placeButton.textContent = selected ? `${selected.district ? 'This district' : selected.town ? 'This town' : 'This shire'} (${inPlace.length})` : 'Current place';
+  placeButton.disabled = !selected;
+  allButton.setAttribute('aria-pressed', String(savedScope === 'all'));
+  placeButton.setAttribute('aria-pressed', String(savedScope === 'place'));
+  const status = [];
+  if (!savedResources.persistent) status.push('Browser storage is unavailable or could not be read. Changes may be lost when you leave.');
+  if (!list.length) status.push(all.length ? 'No saved resources for this place yet.' : 'Save a Local Resources entry to find it here.');
+  if (savedScope === 'place' && selected) status.push(`Showing only ${selected.district || selected.town || selected.lga}.`);
+  if (!mapApi && list.length) status.push('Map locations are unavailable until the map loads; saved contact details are still here.');
+  $('#saved-status').textContent = status.join(' ');
+  const root = $('#saved-list');
+  root.innerHTML = list.map((item) => {
+    const area = [item.town, item.lga, item.st].filter(Boolean).filter((part, i, a) => a.indexOf(part) === i).join(' · ');
+    return resourceItem({ ...item, town: area });
+  }).join('');
+  [...root.children].forEach((card, i) => {
+    if (!mapApi) card.querySelectorAll('[data-lat]').forEach((b) => { b.disabled = true; });
+    card.append(makeSavedButton(list[i], true));
+  });
+}
+
+function wireSavedResources() {
+  $('#panel-nearby').addEventListener('click', (e) => {
+    const button = e.target.closest('[data-save-resource]');
+    if (!button) return;
+    const item = localSavable.get(button.dataset.saveResource);
+    if (!item) return;
+    const result = savedResources.toggle(item);
+    syncSaveButton(button);
+    $('#panel-nearby').querySelectorAll('.save-storage-notice').forEach((n) => n.remove());
+    if (!result.persisted) {
+      const notice = document.createElement('small');
+      notice.className = 'meta save-storage-notice';
+      notice.textContent = 'Storage unavailable. This change may be lost when you leave.';
+      button.after(notice);
+    }
+    renderSavedResources();
+    say(`${result.saved ? 'Saved' : 'Removed'} ${item.n} ${result.saved ? 'to' : 'from'} Your resources.${result.persisted ? '' : ' Browser storage unavailable. Changes may be lost when you leave.'}`);
+  });
+  $('#panel-saved').addEventListener('click', (e) => {
+    const scope = e.target.closest('[data-saved-scope]');
+    if (scope) {
+      if (scope.dataset.savedScope === 'place' && !selected) return;
+      savedScope = scope.dataset.savedScope;
+      renderSavedResources();
+      say(savedScope === 'all' ? 'Showing all saved resources.' : `Showing saved resources for ${selected.district || selected.town || selected.lga}.`);
+      return;
+    }
+    const button = e.target.closest('[data-remove-resource]');
+    if (!button) return;
+    const buttons = [...$('#saved-list').querySelectorAll('[data-remove-resource]')];
+    const index = buttons.indexOf(button);
+    const item = savedResources.all().find((r) => savedResourceId(r) === button.dataset.removeResource);
+    const persisted = savedResources.remove(button.dataset.removeResource);
+    $('#panel-nearby').querySelectorAll('[data-save-resource]').forEach(syncSaveButton);
+    renderSavedResources();
+    const remaining = $('#saved-list').querySelectorAll('[data-remove-resource]');
+    (remaining[Math.min(index, remaining.length - 1)] || $('#panel-saved').querySelector('[data-saved-scope="all"]')).focus();
+    say(`Removed ${item?.n || 'resource'} from Your resources.${persisted ? '' : ' Browser storage unavailable. Changes may be lost when you leave.'}`);
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key !== SAVED_RESOURCES_KEY && e.key !== null) return;
+    // Do not discard unsaved session-only changes when another tab writes.
+    if (!savedResources.persistent) return;
+    savedResources.reload();
+    $('#panel-nearby').querySelectorAll('[data-save-resource]').forEach(syncSaveButton);
+    renderSavedResources();
+  });
+  renderSavedResources();
+}
+
 function nationalList() {
   // National scope is the `national` array in data/state-links.json.
   // Entries have no scope field. State contacts live under `states` and are not included here.
@@ -408,6 +526,8 @@ function renderNational(animate) {
   const token = ++placeToken;
   selected = null;
   mode = 'national';
+  localSavable.clear();
+  renderSavedResources();
   placeCounts = {};
   const drawer = $('#drawer');
   if (drawer) {
@@ -459,6 +579,7 @@ async function showPlace(sel, opts = {}) {
   const token = ++placeToken;
   selected = sel;
   mode = 'place';
+  renderSavedResources();
   clearPinCard();
   ensureTowns(true);
   ensureAmenities();
@@ -502,6 +623,7 @@ async function showPlace(sel, opts = {}) {
       ? `<ul class="res-list reveal">${place.resources.map(resourceItem).join('')}</ul>`
       : '<p>No local resources listed for this place yet.</p>';
     $('#panel-services').innerHTML = `<div class="reveal"><p class="hint">These are statewide and national contacts, not specific to this place.</p><ul class="links">${place.services.map(linkItem).join('')}</ul></div>`;
+    bindLocalResources(place.resources, sel);
   }, true);
   renderRail();
   if (user) $('#q').value = place.title;
@@ -592,6 +714,7 @@ function chooseSuggest(it) {
 function wire() {
   paintThemeBtn();
   renderLayers();
+  wireSavedResources();
   applyDrawer(drawerWanted, false);
   $('#theme-btn').addEventListener('click', () => {
     const i = LOOKS.findIndex((l) => l.id === lookNow());
@@ -693,9 +816,12 @@ function wire() {
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   tabs.forEach((tab, i) => tab.addEventListener('click', () => selectTab(i)));
   $('#drawer').addEventListener('keydown', (e) => {
-    const current = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    const current = tabs.indexOf(e.target);
+    if (current < 0) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); selectTab((current + 1) % tabs.length); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); selectTab((current + tabs.length - 1) % tabs.length); }
+    if (e.key === 'Home') { e.preventDefault(); selectTab(0); }
+    if (e.key === 'End') { e.preventDefault(); selectTab(tabs.length - 1); }
   });
   $('#drawer').addEventListener('click', (e) => {
     const b = e.target.closest('[data-lat]');
@@ -792,12 +918,11 @@ function wire() {
 
 function selectTab(i) {
   const tabs = [...document.querySelectorAll('[role="tab"]')];
-  const panels = ['panel-overview', 'panel-nearby', 'panel-services'];
   tabs.forEach((t, n) => {
     const on = n === i;
     t.setAttribute('aria-selected', on ? 'true' : 'false');
     t.tabIndex = on ? 0 : -1;
-    $( '#' + panels[n] ).hidden = !on;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
   });
   tabs[i].focus();
 }
@@ -839,6 +964,7 @@ async function main() {
     onCounts: () => renderRail(),
   });
   mapApi.readyCatalog(base.catalog);
+  renderSavedResources();
   syncPad();
   ensureTowns(false);
   if (mapApi.view().zoom >= 10) ensureAmenities();
@@ -876,7 +1002,14 @@ async function openQuery(q) {
 
 main().catch((err) => {
   const s = $('#map-status');
-  if (s) s.textContent = 'The map could not be started. The place list is still available.';
-  $('#place-list').hidden = false;
+  if (s) s.textContent = 'The map could not be started. The place list and saved resources are still available.';
+  if (savedResources.all().length) {
+    // The site shell may be cached even if the map data is temporarily offline.
+    // Do not cover the saved list with an empty place-list overlay.
+    $('#drawer-title').textContent = 'Your resources';
+    setDrawer(true, { animate: false });
+    selectTab([...document.querySelectorAll('[role="tab"]')].findIndex((t) => t.id === 'tab-saved'));
+    renderSavedResources();
+  } else $('#place-list').hidden = false;
   console.error(err);
 });
