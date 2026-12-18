@@ -300,9 +300,11 @@ function resourceItem(r) {
   if (r.ph) bits.push(`<a href="${esc(telHref(r.ph))}" aria-label="Call ${label} at ${esc(r.ph)}">${esc(r.ph)}</a>`);
   if (safeUrl(r.u)) bits.push(`<a href="${esc(safeUrl(r.u))}" target="_blank" rel="noopener noreferrer" aria-label="Website for ${label}">Website</a>`);
   if (safeUrl(r.src)) bits.push(`<a href="${esc(safeUrl(r.src))}" target="_blank" rel="noopener noreferrer" aria-label="Source for ${label}">Source</a>`);
-  const show = r.lat != null ? `<button type="button" class="row-btn" data-lng="${r.lng}" data-lat="${r.lat}" aria-label="Show on map: ${label}">Show on map</button>` : '';
+  let show = '';
+  if (r.lat != null) show = `<button type="button" class="row-btn" data-lng="${r.lng}" data-lat="${r.lat}" aria-label="See on map: ${label}">See on map</button>`;
+  else if (r.townLat != null) show = `<button type="button" class="row-btn" data-lng="${r.townLng}" data-lat="${r.townLat}" data-zoom="13" aria-label="See ${esc(r.townName)} on map, where ${label} is. Exact spot not mapped.">See ${esc(r.townName)} on map</button>`;
   const icon = styleOf(r.cat).icon ? `<span class="row-ico" style="--c:${styleOf(r.cat).color}"><svg aria-hidden="true"><use href="#i-${esc(styleOf(r.cat).icon)}"></use></svg></span>` : '';
-  return `<li class="card">${icon}<strong>${esc(r.n)}</strong><small class="meta">${esc([r.town, dist].filter(Boolean).join(' · '))}</small>${r.what ? `<small class="meta">${esc(r.what)}</small>` : ''}${r.unmapped ? '<small class="meta unmapped">Location not mapped</small>' : ''}${bits.length ? `<span class="meta">${bits.join(' · ')}</span>` : ''}${show}</li>`;
+  return `<li class="card">${icon}<strong>${esc(r.n)}</strong><small class="meta">${esc([r.town, dist].filter(Boolean).join(' · '))}</small>${r.what ? `<small class="meta">${esc(r.what)}</small>` : ''}${r.lat == null && r.townLat != null ? '<small class="meta unmapped">Town only, exact spot not mapped</small>' : r.unmapped ? '<small class="meta unmapped">Location not mapped</small>' : ''}${bits.length ? `<span class="meta">${bits.join(' · ')}</span>` : ''}${show}</li>`;
 }
 
 function placeKey(sel) {
@@ -698,7 +700,7 @@ function wire() {
   $('#drawer').addEventListener('click', (e) => {
     const b = e.target.closest('[data-lat]');
     if (!b || !mapApi) return;
-    mapApi.flyToPin(+b.dataset.lng, +b.dataset.lat);
+    mapApi.flyToPin(+b.dataset.lng, +b.dataset.lat, b.dataset.zoom ? +b.dataset.zoom : undefined);
   });
   $('#pin-close').onclick = () => showPin(null);
   const form = $('#search-form');
