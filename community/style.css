@@ -1,3 +1,7 @@
+/* Silkscreen, © The Silkscreen Project Authors, SIL Open Font License 1.1 (fonts/Silkscreen-OFL.txt).
+   Self-hosted and cut down to Latin letters (8 KB). Only fetched once a pin
+   name tag is on screen. */
+@font-face { font-family: "Map Pixel"; src: url("fonts/silkscreen-latin.woff2") format("woff2"); font-display: swap; }
 :root, [data-theme="light"] {
   color-scheme: light;
   --bg: #efe2cc;
@@ -68,6 +72,16 @@ a { color: var(--accent); }
 .label-icon.is-selected .map-label { color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .map-label.shire { text-transform: uppercase; }
 .label-icon.is-offset::before { content: ''; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--halo); pointer-events: none; }
+/* Pin name tags. Box sizes match js/pin-labels.js: 8px text, 2px x 3px
+   padding, top edge 18px below the pin's centre. The row is a flex box so the
+   tag is centred by layout, which keeps the pixel text on whole pixels. */
+.pin-tag-row { position: absolute; left: 0; right: 0; top: 34px; display: none; justify-content: center; pointer-events: none; }
+.pin.has-tag .pin-tag-row { display: flex; }
+.pin-tags-off .pin-tag-row { display: none !important; }
+.pin-tag { flex: none; white-space: nowrap; font: 8px/8px "Map Pixel", ui-monospace, monospace; letter-spacing: 0; padding: 2px 3px; color: var(--ink); background: var(--panel-solid); border-radius: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c, var(--ink)) 75%, var(--ink)), 2px 2px 0 0 color-mix(in srgb, var(--ink) 28%, transparent); -webkit-font-smoothing: none; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeSpeed; }
+.pin.is-selected .pin-tag { color: var(--accent); }
+.tag-btn { --c: var(--accent); }
+.tag-swatch { --c: var(--accent); }
 .cluster-dot { display: block; width: var(--s, 12px); height: var(--s, 12px); border-radius: 50%; pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 80%, transparent) 0%, color-mix(in srgb, var(--accent) 36%, transparent) 46%, transparent 74%); }
 [data-theme="dark"] .cluster-dot { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 68%, transparent) 0%, color-mix(in srgb, var(--accent) 26%, transparent) 48%, transparent 76%); }
 .cluster-dot.am { background: radial-gradient(circle, rgba(62, 90, 108, .74) 0%, rgba(62, 90, 108, .26) 50%, transparent 76%); }
