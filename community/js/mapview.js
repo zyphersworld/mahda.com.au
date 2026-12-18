@@ -64,6 +64,30 @@ export async function mountMap(container, opts) {
   tiles.addTo(map);
   map.getContainer().dataset.basemap = theme;
 
+  // Hovering or focusing a shire, by its outline or its name, lights up both:
+  // the outline glows and the name gets its highlight (style.css, .is-hot).
+  const lgaLayerByKey = new Map();
+  let hotKey = '';
+  let coolTimer = 0;
+  function paintHot() {
+    for (const [key, layer] of lgaLayerByKey) layer.getElement()?.classList.toggle('is-hot', key === hotKey);
+    for (const m of shireMarkers.values()) {
+      const el = m.getElement();
+      if (el) el.classList.toggle('is-hot', el.dataset.shire === hotKey);
+    }
+  }
+  function hotShire(key) {
+    clearTimeout(coolTimer);
+    if (hotKey === key) return;
+    hotKey = key;
+    paintHot();
+  }
+  // Moving from an outline onto its own name fires a leave then an enter.
+  // A short delay stops the highlight from flickering off and on between them.
+  function coolShire(key) {
+    clearTimeout(coolTimer);
+    coolTimer = setTimeout(() => { if (hotKey === key) { hotKey = ''; paintHot(); } }, 80);
+  }
   const lgaLayer = L.geoJSON(null, {
     style: (f) => styleFor(f.properties || {}, false),
     onEachFeature: (f, layer) => {
@@ -73,12 +97,16 @@ export async function mountMap(container, opts) {
         L.DomEvent.stopPropagation(e);
         opts.onPlace && opts.onPlace({ st: p.st, lga: p.n, town: '' });
       });
-      layer.on('mouseover', () => layer.getElement()?.classList.add('is-hot'));
-      layer.on('mouseout', () => layer.getElement()?.classList.remove('is-hot'));
+      const key = `${p.st}|${p.n}`;
+      lgaLayerByKey.set(key, layer);
+      layer.on('mouseover', () => hotShire(key));
+      layer.on('mouseout', () => coolShire(key));
       layer.on('add', () => {
         const el = layer.getElement();
         if (!el || el.dataset.keybound) return;
         el.dataset.keybound = '1';
+        el.addEventListener('focus', () => hotShire(key));
+        el.addEventListener('blur', () => coolShire(key));
         el.setAttribute('tabindex', '0');
         el.setAttribute('role', 'button');
         el.setAttribute('aria-label', name);
@@ -402,8 +430,19 @@ export async function mountMap(container, opts) {
         m.on('click', (e) => { L.DomEvent.stopPropagation(e); opts.onPlace && opts.onPlace(place); });
         markers.set(c.id, m);
         layer.addLayer(m);
+        if (shire) {
+          const key = `${c.st}|${c.lga}`;
+          const wrap = m.getElement();
+          wrap.dataset.shire = key;
+          const btn = wrap.querySelector('button');
+          btn.addEventListener('mouseenter', () => hotShire(key));
+          btn.addEventListener('mouseleave', () => coolShire(key));
+          btn.addEventListener('focus', () => hotShire(key));
+          btn.addEventListener('blur', () => coolShire(key));
+        }
       }
       const el = m.getElement();
+      if (shire) el.classList.toggle('is-hot', el.dataset.shire === hotKey);
       el.style.setProperty('--label-size', `${c.size}px`);
       el.style.setProperty('--label-weight', c.weight);
       el.classList.toggle('is-selected', c.selected);
