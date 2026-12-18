@@ -102,12 +102,18 @@ function loadTurnstile() {
 }
 
 /** Ask Cloudflare's spam check for a one-time token. Most visitors see
- *  nothing; a few get a box to tick in #vote-check. */
-async function checkToken() {
+ *  nothing; a few get a box to tick in #vote-check, which moves to sit
+ *  just under `near` (the row's vote buttons) while it is up. */
+async function checkToken(near) {
   const c = votesConfig();
   const ts = await loadTurnstile();
   const box = document.getElementById('vote-check');
   if (!box) throw new Error('no check box');
+  const home = box.parentNode;
+  const homeNext = box.nextSibling;
+  if (near && near.isConnected && typeof near.after === 'function') {
+    near.after(box);
+  }
   box.hidden = false;
   box.innerHTML = '';
   const slot = document.createElement('div');
@@ -126,11 +132,15 @@ async function checkToken() {
   } finally {
     box.hidden = true;
     box.innerHTML = '';
+    // Put the box back where the page keeps it, so a list redraw can't lose it.
+    if (home && box.parentNode !== home) {
+      home.insertBefore(box, homeNext && homeNext.parentNode === home ? homeNext : null);
+    }
   }
 }
 
 /** Send a vote. Resolves to 'ok', 'paused', 'limit' or 'failed'. */
-export async function castVote(key, v) {
+export async function castVote(key, v, near) {
   const c = votesConfig();
   if (!c || !key) return 'failed';
   const post = async (extra) => {
@@ -148,7 +158,7 @@ export async function castVote(key, v) {
   try {
     const saved = readJSON('session', PASS_STORE);
     let r = saved && saved.pass ? await post({ pass: saved.pass }) : { status: 403, out: { check: true } };
-    if (r.status === 403 && r.out.check) r = await post({ token: await checkToken() });
+    if (r.status === 403 && r.out.check) r = await post({ token: await checkToken(near) });
     if (r.status === 200 && r.out.ok) {
       const mine = readJSON('local', MINE_STORE) || {};
       if (v === 0) delete mine[key]; else mine[key] = v;
