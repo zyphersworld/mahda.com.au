@@ -17,6 +17,7 @@
   --sos: #8d1d32;
   --map: #cbb892;
   --tint: #0e6a58;
+  --shire-ink: #1d6355;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -33,6 +34,7 @@
   --sos: #ffb3c0;
   --map: #071018;
   --tint: #145c68;
+  --shire-ink: #8fe9d8;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
@@ -70,7 +72,17 @@ a { color: var(--accent); }
 .map-label { position: absolute; left: 0; top: var(--label-shift, 0px); transform: translate(-50%, -50%); white-space: nowrap; background: transparent; color: var(--ink); font-weight: var(--label-weight, 700); font-size: var(--label-size, 13px); line-height: 1.25; padding: 3px 7px; border-radius: 7px; text-shadow: 1px 0 0 var(--halo), -1px 0 0 var(--halo), 0 1px 0 var(--halo), 0 -1px 0 var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo); }
 .map-label:hover, .map-label:focus-visible, .label-icon.is-selected .map-label { background: var(--panel-solid); }
 .label-icon.is-selected .map-label { color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.map-label.shire { text-transform: uppercase; }
+.map-label.shire { text-transform: uppercase; letter-spacing: .14em; padding-right: calc(7px - .14em); color: var(--shire-ink); transition: transform .25s cubic-bezier(.2, .7, .3, 1), color .2s ease, background-color .2s ease, text-shadow .2s ease; }
+/* Council names: teal spaced capitals in a lighter weight, so they read as
+   areas rather than places. Hovering or focusing a shire, by its outline or
+   its name, fills the name with the accent colour, lifts it slightly and
+   draws a line under it. With reduced motion the same highlight appears at
+   once (see the prefers-reduced-motion block). Only transform, colour and
+   background change, so slow phones do no layout work. */
+.map-label.shire::after { content: ''; position: absolute; left: 7px; right: 7px; bottom: 2px; height: 2px; border-radius: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform .35s cubic-bezier(.2, .7, .3, 1) .05s; pointer-events: none; }
+.label-icon.is-hot .map-label.shire, .map-label.shire:hover, .map-label.shire:focus-visible { color: var(--accent-ink); background: var(--accent); text-shadow: none; transform: translate(-50%, -50%) scale(1.06); }
+.label-icon.is-hot .map-label.shire::after, .map-label.shire:hover::after, .map-label.shire:focus-visible::after { transform: scaleX(1); }
+.map-label.shire:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .label-icon.is-offset::before { content: ''; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--halo); pointer-events: none; }
 /* Pin name tags. Box sizes match js/pin-labels.js: 8px text, 2px x 3px
    padding, top edge 18px below the pin's centre. The row is a flex box so the
