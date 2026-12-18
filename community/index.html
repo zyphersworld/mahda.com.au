@@ -129,10 +129,20 @@ try {
       <button type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
       <button type="button" role="tab" id="tab-nearby" aria-selected="false" aria-controls="panel-nearby" tabindex="-1">Local Resources</button>
       <button type="button" role="tab" id="tab-services" aria-selected="false" aria-controls="panel-services" tabindex="-1">Services</button>
+      <button type="button" role="tab" id="tab-saved" aria-selected="false" aria-controls="panel-saved" tabindex="-1">Your resources</button>
     </div>
     <div class="drawer-body">
       <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview"></div>
       <div id="panel-nearby" role="tabpanel" aria-labelledby="tab-nearby" hidden></div>
+      <div id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" hidden>
+        <p class="hint">Saved on this browser and device only. Check the source for current details.</p>
+        <div class="saved-filters" role="group" aria-label="Show saved resources">
+          <button type="button" class="row-btn" data-saved-scope="all" aria-pressed="true">All saved</button>
+          <button type="button" class="row-btn" data-saved-scope="place" aria-pressed="false" disabled>Current place</button>
+        </div>
+        <p class="hint" id="saved-status"></p>
+        <ul class="res-list" id="saved-list"></ul>
+      </div>
       <div id="panel-services" role="tabpanel" aria-labelledby="tab-services" hidden></div>
     </div>
   </aside>
