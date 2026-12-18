@@ -47,3 +47,23 @@ test('long names are shortened at a word break', () => {
   assert.equal(shortName('Warrnambool Community Health Centre'), 'Warrnambool…');
   assert.ok(shortName('Supercalifragilisticexpialidocious').length <= 19);
 });
+
+// Pins show their category in a word (Library, Food relief), not the place name.
+const configCode = await readFile(new URL('../community/js/config.js', import.meta.url), 'utf8');
+const { PIN_TAG, pinTag, CAT_STYLE, AMENITY_STYLE } = await import('data:text/javascript;base64,' + Buffer.from(configCode).toString('base64'));
+
+test('every category and amenity has a short word for its pin', () => {
+  for (const id of [...Object.keys(CAT_STYLE), ...Object.keys(AMENITY_STYLE)]) {
+    const word = pinTag(id);
+    assert.ok(PIN_TAG[id], `no pin word for ${id}`);
+    assert.equal(shortName(word), word, `pin word for ${id} is too long: ${word}`);
+  }
+});
+
+test('pin words name the category, not the place', () => {
+  assert.equal(pinTag('Libraries & learning'), 'Library');
+  assert.equal(pinTag('Food relief'), 'Food relief');
+  assert.equal(pinTag('toilets'), 'Toilets');
+  // Something new still gets a word rather than nothing.
+  assert.equal(pinTag('Something new'), 'Something new');
+});
