@@ -1,6 +1,7 @@
 import {
   STATES, STATE_NAMES, PIN_CATS, AMENITY_GROUPS, AMENITY_STYLE, CAT_STYLE,
   LAYER_STORE, THEME_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
+  pinTag,
 } from './config.js';
 import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js';
 import { mountMap } from './mapview.js';
@@ -165,7 +166,7 @@ function renderLayers() {
     { id: 'resources', title: 'Local resources', note: 'Contacts with a mapped location.', layers: PIN_CATS.map((id) => ({ id, label: id, ...CAT_STYLE[id] })) },
     ...AMENITY_GROUPS.map((g) => ({ ...g, layers: g.layers.filter((l) => !amenityHave || amenityHave.has(l.id)) })),
   ];
-  const tags = `<div class="layer-group"><p class="layer-note">Small names under pins when you zoom in close.</p><label class="layer-row"><input type="checkbox" id="pin-tags-toggle" ${pinTagsOn ? 'checked' : ''}><i class="swatch tag-swatch" aria-hidden="true"><svg><use href="#i-tag"></use></svg></i><span class="name">Names on pins</span></label></div>`;
+  const tags = `<div class="layer-group"><p class="layer-note">Small category names under pins, such as Library or Food relief, when you zoom in close.</p><label class="layer-row"><input type="checkbox" id="pin-tags-toggle" ${pinTagsOn ? 'checked' : ''}><i class="swatch tag-swatch" aria-hidden="true"><svg><use href="#i-tag"></use></svg></i><span class="name">Names on pins</span></label></div>`;
   root.innerHTML = `<h2>Layers</h2>` + tags + groups.filter((g) => g.layers.length).map((g) => {
     const open = groupsOpen[g.id] !== false && (groupsOpen[g.id] === true || g.id === 'resources' || g.id === 'essentials');
     const rows = g.layers.map((l) => {
@@ -215,9 +216,13 @@ function renderRail() {
   const extra = available.slice(6);
   const button = (l) => {
     const n = counts[l.id] || 0;
+    const short = pinTag(l.id);
     const title = n ? `${l.label}, ${n} in view` : l.label;
+    // The spoken name starts with the visible word, so voice control users
+    // can say what they see.
+    const spoken = short === l.label ? title : `${short}: ${title}`;
     const on = layerOn(l.id);
-    return `<button type="button" class="rail-btn" data-layer="${esc(l.id)}" data-amenity="${l.amenity ? '1' : '0'}" aria-pressed="${on ? 'true' : 'false'}" title="${esc(title)}" aria-label="${esc(title)}" style="--c:${l.color}"><svg aria-hidden="true"><use href="#i-${esc(l.icon || 'pin')}"></use></svg></button>`;
+    return `<button type="button" class="rail-btn" data-layer="${esc(l.id)}" data-amenity="${l.amenity ? '1' : '0'}" aria-pressed="${on ? 'true' : 'false'}" title="${esc(title)}" aria-label="${esc(spoken)}" style="--c:${l.color}"><svg aria-hidden="true"><use href="#i-${esc(l.icon || 'pin')}"></use></svg><span class="rail-text" aria-hidden="true">${esc(short)}</span></button>`;
   };
   const pack = (list) => {
     let html = '';
@@ -233,7 +238,7 @@ function renderRail() {
     ? `<button type="button" class="rail-more" id="rail-more" aria-expanded="${railMore ? 'true' : 'false'}" aria-controls="rail-extra">${railMore ? 'Less' : 'More'}</button><div id="rail-extra" class="rail-group" role="group" aria-label="More layers" ${railMore ? '' : 'hidden'}>${pack(extra)}</div>`
     : '';
   rail.hidden = false;
-  const tagBtn = `<button type="button" class="rail-btn tag-btn" id="rail-tags" aria-pressed="${pinTagsOn ? 'true' : 'false'}" title="Names on pins" aria-label="Names on pins"><svg aria-hidden="true"><use href="#i-tag"></use></svg></button><span class="rail-gap" aria-hidden="true"></span>`;
+  const tagBtn = `<button type="button" class="rail-btn tag-btn" id="rail-tags" aria-pressed="${pinTagsOn ? 'true' : 'false'}" title="Names on pins" aria-label="Names on pins"><svg aria-hidden="true"><use href="#i-tag"></use></svg><span class="rail-text" aria-hidden="true">Names</span></button><span class="rail-gap" aria-hidden="true"></span>`;
   rail.innerHTML = `<div class="rail-group" role="group" aria-label="Layers in view">${tagBtn}${pack(shown)}</div>${more}`;
 }
 
