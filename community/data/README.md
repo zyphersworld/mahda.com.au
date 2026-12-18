@@ -45,6 +45,16 @@ node community/scripts/refresh-amenities.mjs --from-pbf australia-latest.osm.pbf
 
 Way and relation positions are the centre of the bounding box, the same point Overpass `out center` returns. The browser never geocodes and never calls Overpass.
 
+## Independently researched resource locations (18 December 2026)
+
+Existing Local Resources rows gain exact address points from the following sources. The location data is additive; already-mapped entries remain unchanged and contact-only services keep their existing behaviour.
+
+- **National Address Points** (November 2026), [Geoscience Australia metadata and licence](https://www.arcgis.com/sharing/rest/content/items/41473f0c760842a38cb3bcf6a3f91935/info/metadata/metadata.xml?format=default&output=html), CC BY 4.0. Incorporates or developed using G-NAF © Geoscape Australia licensed by the Commonwealth of Australia under the Open Geo-coded National Address File (G-NAF) End User Licence Agreement. For the map, a principal address record must match the existing public resource address, street number, street name/type/direction, locality and state (and postcode where supplied). Ambiguous and coarse/gap geocodes are excluded. This verifies the address point, not independently the continued operation of every organisation. Each record keeps the address source and G-NAF identifier.
+- **Declared Public Hospitals**, [Department of Health, Disability and Ageing, Digital Atlas layer](https://services5.arcgis.com/OvOcYIrJnM97ABBA/ArcGIS/rest/services/Declared_Public_Hospitals/FeatureServer/0), CC BY 4.0, © Commonwealth of Australia (Department of Health, Disability and Ageing, Australian Institute of Health and Welfare). Only manually matched hospital/site names and localities.
+- **Official facility maps**: Corangamite Shire's published pool locations, linked per record. New local street addresses come from the service providers' own sites or the national Healthdirect directory.
+
+The offline geocoder keeps these source-backed records when regenerating Nominatim points; they are not Nominatim results. No map design, app renderer or network requests in the browser change.
+
 ## What already existed
 
 There was no Leaflet, MapLibre, GeoJSON or TopoJSON map in this repository, including on `support-hub`, `cyber-live` and the `cursor/*` branches. The map that already existed is the zoomable SVG in Cyber Watch (`cyber/app.js`, `cyber/index.html`, `cyber/data/map.json`). It draws Australia, then a state, then a council, using outlines and contacts produced by these workflows (not modified by this map):

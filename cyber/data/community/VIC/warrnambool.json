@@ -208,8 +208,8 @@
 "town": "Warrnambool",
 "u": "https://southwesthealthcare.com.au/contact-us",
 "ph": "(03) 5563 4000",
-"what": "Allied health, smoking cessation clinic",
-"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+"what": "Allied health, smoking cessation clinic. 287 Koroit Street.",
+"src": "https://www.healthdirect.gov.au/australian-health-services/search/warrnambool-3280-vic/support-groups/1239081000168107"
 },
 {
 "n": "St John of God Warrnambool Hospital",
@@ -226,8 +226,8 @@
 "town": "Warrnambool",
 "u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
 "ph": "(03) 9975 8403",
-"what": "Urgent but not life-threatening care",
-"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+"what": "Urgent but not life-threatening care. 3 Banyan Street.",
+"src": "https://warrnamboolucc.com.au/contact/"
 },
 {
 "n": "Gunditjmara Aboriginal Cooperative",
@@ -244,8 +244,8 @@
 "town": "Warrnambool",
 "u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
 "ph": "(03) 5564 5777",
-"what": "Alcohol and other drug services",
-"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+"what": "Alcohol and other drug services. 172 Merri Street.",
+"src": "https://wrad.org.au/contact/"
 },
 {
 "n": "Headspace Warrnambool (Brophy)",
@@ -253,8 +253,8 @@
 "town": "Warrnambool",
 "u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
 "ph": "1300 276 749",
-"what": "Mental health for ages 12 to 25",
-"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+"what": "Mental health for ages 12 to 25. 210 Timor Street.",
+"src": "https://brophy.org.au/sexual-health-advice/"
 },
 {
 "n": "Archie Graham Community Centre",
@@ -358,8 +358,8 @@
 "town": "Warrnambool",
 "u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
 "ph": "1800 271 180",
-"what": "Family violence and family wellbeing support",
-"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+"what": "Family violence and family wellbeing support. 571 - 575 Raglan Parade.",
+"src": "https://www.orangedoor.vic.gov.au/contact-us"
 },
 {
 "n": "Brophy Family and Youth Services",
@@ -367,8 +367,8 @@
 "town": "Warrnambool",
 "u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
 "ph": "(03) 5561 8888",
-"what": "Housing, family, youth and emergency relief",
-"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+"what": "Housing, family, youth and emergency relief. 210 Timor Street.",
+"src": "https://brophy.org.au/contact/"
 },
 {
 "n": "Emma House (Sexual Assault and Family Violence Centre)",
@@ -437,8 +437,8 @@
 "town": "Warrnambool",
 "u": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory",
 "ph": "1300 648 911",
-"what": "Courses and training",
-"src": "https://www.warrnambool.vic.gov.au/wellbeing-services-directory"
+"what": "Courses and training. 197 - 205 Timor Street.",
+"src": "https://www.swtafe.edu.au/about-us/our-campuses-training-facilities/warrnambool/"
 },
 {
 "n": "Deakin University Warrnambool",
@@ -464,8 +464,8 @@
 "town": "Warrnambool",
 "u": "https://www.warrnambool.vic.gov.au/west-warrnambool-neighbourhood-house",
 "ph": "(03) 5559 4800",
-"what": "Pecten Avenue. Classes, playgroup, repair café, food hampers. Phone via council",
-"src": "https://www.warrnambool.vic.gov.au/west-warrnambool-neighbourhood-house"
+"what": "Pecten Avenue. Classes, playgroup, repair café, food hampers. Phone via council. 12 - 16 Pecten Avenue.",
+"src": "https://whatson.warrnambool.vic.gov.au/arts-and-entertainment"
 },
 {
 "n": "Volunteering (council)",
@@ -616,16 +616,16 @@
 "cat": "Recreation",
 "town": "Warrnambool",
 "u": "https://www.thewag.com.au/",
-"what": "Public art gallery",
-"src": "https://www.warrnambool.vic.gov.au/facilities"
+"what": "Public art gallery. 26 - 32 Liebig Street.",
+"src": "https://www.warrnambool.vic.gov.au/warrnambool-art-gallery"
 },
 {
 "n": "Lighthouse Theatre",
 "cat": "Recreation",
 "town": "Warrnambool",
 "u": "https://www.lighthousetheatre.com.au/",
-"what": "Performing arts centre",
-"src": "https://www.warrnambool.vic.gov.au/facilities"
+"what": "Performing arts centre. 185 Timor Street.",
+"src": "https://www.warrnambool.vic.gov.au/lighthouse-theatre"
 },
 {
 "n": "What's On Warrnambool",
