@@ -635,10 +635,14 @@ export async function mountMap(container, opts) {
     return map.unproject(p.subtract([dx, dy]), zoom);
   }
 
-  function go(target) {
+  function restoreSelection(target) {
     clearTimeout(autoTimer);
     userHold = true;
     markSelected(target, 'user');
+  }
+
+  function go(target) {
+    restoreSelection(target);
     const d = duration();
     if (target.bbox) {
       skipAuto += 1;
@@ -727,5 +731,5 @@ export async function mountMap(container, opts) {
   container.dataset.ready = '1';
   publishShire();
   loadAllOutlines();
-  return { map, setTheme, go, padding, zoomBy, australia, flyToPin, setLayers, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect, countsInView };
+  return { map, setTheme, go, restoreSelection, padding, zoomBy, australia, flyToPin, setLayers, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect, countsInView };
 }
