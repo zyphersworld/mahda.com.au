@@ -118,8 +118,8 @@
 "town": "Camperdown",
 "u": "https://southwesthealthcare.com.au/patients-visitors/locations",
 "ph": "(03) 5557 0900",
-"what": "Community health, dental, allied health",
-"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+"what": "Community health, dental, allied health. 140 Manifold Street.",
+"src": "https://southwesthealthcare.com.au/location/camperdown-community-health"
 },
 {
 "n": "Camperdown Community Mental Health",
@@ -127,8 +127,8 @@
 "town": "Camperdown",
 "u": "https://southwesthealthcare.com.au/contact-us",
 "ph": "(03) 5593 6000",
-"what": "South West Healthcare mental health",
-"src": "https://www.corangamite.vic.gov.au/Community/Public-Health-and-Wellbeing/Health-and-Wellbeing/Health-Care-Services"
+"what": "South West Healthcare mental health. 64 Scott Street.",
+"src": "https://southwesthealthcare.com.au/contact-us"
 },
 {
 "n": "South West Healthcare mental health triage",
@@ -234,8 +234,8 @@
 "town": "Camperdown",
 "u": "https://www.corangamite.vic.gov.au",
 "ph": "(03) 5593 7364",
-"what": "Day program for older people",
-"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+"what": "Day program for older people. 20A Church Street.",
+"src": "https://southwesthealthcare.com.au/contact-us"
 },
 {
 "n": "Cobden Adult Day Centre",
@@ -389,7 +389,7 @@
 "town": "Terang",
 "u": "https://www.cmlibraries.com.au/Branches/TerangLibrary",
 "ph": "(03) 5592 1397",
-"what": "High Street. Corangamite Moyne Library Service",
+"what": "High Street. Corangamite Moyne Library Service. 135 High Street.",
 "src": "https://www.cmlibraries.com.au/Branches/BranchOpeningHrs"
 },
 {
@@ -450,8 +450,8 @@
 "town": "Lismore",
 "u": "https://www.corangamite.vic.gov.au",
 "ph": "(03) 5596 2212",
-"what": "Summer season, November to March",
-"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+"what": "Summer season, November to March. Cameron Street.",
+"src": "https://www.corangamite.vic.gov.au/Places-and-Events/Parks-sport-recreation/Lismore-Outdoor-Swimming-Pool"
 },
 {
 "n": "Skipton Pool",
@@ -459,8 +459,8 @@
 "town": "Skipton",
 "u": "https://www.corangamite.vic.gov.au",
 "ph": "(03) 5340 2234",
-"what": "Summer season, November to March",
-"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+"what": "Summer season, November to March. Blake Street.",
+"src": "https://www.corangamite.vic.gov.au/Places-and-Events/Parks-sport-recreation/Skipton-Outdoor-Swimming-Pool"
 },
 {
 "n": "Terang Pool",
@@ -468,8 +468,8 @@
 "town": "Terang",
 "u": "https://www.corangamite.vic.gov.au",
 "ph": "(03) 5592 1862",
-"what": "Summer season, November to March",
-"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+"what": "Summer season, November to March. Golf Club Road.",
+"src": "https://www.corangamite.vic.gov.au/Places-and-Events/Parks-sport-recreation/Terang-Outdoor-Swimming-Pool"
 },
 {
 "n": "Timboon Pool",
@@ -477,8 +477,8 @@
 "town": "Timboon",
 "u": "https://www.corangamite.vic.gov.au",
 "ph": "(03) 5598 3285",
-"what": "Summer season, November to March",
-"src": "https://www.corangamite.vic.gov.au/files/assets/public/v/2/documents/publications/council-conduct-charters-amp-cs/community-directory-2021_.pdf"
+"what": "Summer season, November to March. Lambert Street.",
+"src": "https://www.corangamite.vic.gov.au/Places-and-Events/Parks-sport-recreation/Timboon-Outdoor-Swimming-Pool"
 },
 {
 "n": "Hall and venue bookings",
