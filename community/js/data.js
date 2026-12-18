@@ -1,8 +1,8 @@
 import {
   STATES, STATE_NAMES, KIND_LABEL, PIN_CATS, OSM_CAT, SERVICE_FILES,
   norm, safeUrl, xyToLatLng, inAu, haversine,
-} from './config.js';
-import { rankResources } from './rank.js';
+} from './config.js?v=5d2847941c';
+import { rankResources } from './rank.js?v=0dc7e9689b';
 
 const jsonCache = new Map();
 export function loadJSON(url) {
