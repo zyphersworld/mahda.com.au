@@ -1,6 +1,7 @@
 import { STATES, STATE_NAMES, AMENITY_STYLE, styleOf, reduceMotion, esc, SHIRE_ZOOM } from './config.js';
 import { loadAmenityIndex, pinsForState } from './data.js';
 import { labelStyle, layoutLabels } from './map-labels.js';
+import { PIN_TAG_ZOOM, TAG_FONT_PX, layoutPinTags, shortName } from './pin-labels.js';
 
 const AMENITY_Z = 11;
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -35,6 +36,11 @@ export async function mountMap(container, opts) {
   let layersOn = opts.layersOn || (() => true);
   let pad = { top: 84, left: 64, right: 16, bottom: 48 };
   let selected = null;
+  let pinTagsOn = opts.pinTags !== false;
+  let amenityMarkers = [];
+  let labelBoxes = [];
+  let tagTimer = 0;
+  let tagFont = null;
 
   const map = L.map(container, {
     zoomControl: false,
@@ -160,7 +166,8 @@ export async function mountMap(container, opts) {
     const icon = s.icon || 'pin';
     return L.divIcon({
       className: 'pin',
-      html: `<button type="button" class="badge" style="--c:${s.color}" aria-label="${esc(name)}" title="${esc(name)}"><svg aria-hidden="true" width="16" height="16"><use href="#i-${esc(icon)}"></use></svg></button>`,
+      // The name tag is visual only: the button already carries the full name.
+      html: `<button type="button" class="badge" style="--c:${s.color}" aria-label="${esc(name)}" title="${esc(name)}"><svg aria-hidden="true" width="16" height="16"><use href="#i-${esc(icon)}"></use></svg></button><span class="pin-tag-row" aria-hidden="true"><span class="pin-tag" style="--c:${s.color}">${esc(shortName(label))}</span></span>`,
       iconSize: [32, 32],
       iconAnchor: [16, 16],
     });
@@ -380,6 +387,7 @@ export async function mountMap(container, opts) {
         return labelMeasure.measureText(name).width;
       },
     });
+    labelBoxes = labels.map(c => c.box);
     const wantTown = new Set();
     const wantShire = new Set();
     for (const c of labels) {
@@ -413,12 +421,68 @@ export async function mountMap(container, opts) {
     for (const [id, m] of townMarkers) if (!wantTown.has(id)) { townLayer.removeLayer(m); townMarkers.delete(id); }
   }
 
+  // Pixel name tags under pins. Shown from PIN_TAG_ZOOM, never over another
+  // pin or a place name, and hidden when the visitor turns them off.
+  function ensureTagFont() {
+    if (tagFont || !document.fonts || !document.fonts.load) return;
+    tagFont = document.fonts.load(`${TAG_FONT_PX}px "Map Pixel"`).then(() => schedulePinTags()).catch(() => {});
+  }
+  function measureTag(text) {
+    const fontReady = document.fonts && document.fonts.check && document.fonts.check(`${TAG_FONT_PX}px "Map Pixel"`);
+    if (!labelMeasure || !fontReady) return text.length * TAG_FONT_PX * 0.78;
+    labelMeasure.font = `${TAG_FONT_PX}px "Map Pixel"`;
+    return labelMeasure.measureText(text).width;
+  }
+  function placePinTags() {
+    clearTimeout(tagTimer);
+    const el = map.getContainer();
+    el.classList.toggle('pin-tags-off', !pinTagsOn);
+    const z = map.getZoom();
+    const pins = [];
+    if (pinTagsOn && z >= PIN_TAG_ZOOM) {
+      ensureTagFont();
+      const size = map.getSize();
+      const consider = (m, rank) => {
+        const icon = m._icon;
+        // A marker inside a cluster has no icon on the map.
+        if (!icon || !m._map) return;
+        const pt = map.latLngToContainerPoint(m.getLatLng());
+        if (pt.x < -40 || pt.y < -40 || pt.x > size.x + 40 || pt.y > size.y + 40) return;
+        pins.push({ id: L.stamp(m), x: pt.x, y: pt.y, name: m.options.title || '',
+          selected: icon.classList.contains('is-selected'), rank, icon });
+      };
+      for (const row of resourceMarkers) consider(row.marker, 0);
+      for (const m of amenityMarkers) consider(m, 1);
+    }
+    // Group dots are obstacles too, so a tag never hides a group of pins.
+    const obstacles = labelBoxes.slice();
+    if (pins.length) {
+      const origin = el.getBoundingClientRect();
+      el.querySelectorAll('.leaflet-marker-icon.cluster-wrap').forEach((n) => {
+        const r = n.getBoundingClientRect();
+        obstacles.push({ left: r.left - origin.left, right: r.right - origin.left, top: r.top - origin.top, bottom: r.bottom - origin.top });
+      });
+    }
+    const placed = pins.length ? layoutPinTags(pins, {
+      width: map.getSize().x, height: map.getSize().y, zoom: z, measure: measureTag, obstacles,
+    }) : [];
+    const on = new Set(placed.map(p => p.id));
+    el.querySelectorAll('.pin.has-tag').forEach((n) => n.classList.remove('has-tag'));
+    for (const p of pins) if (on.has(p.id)) p.icon.classList.add('has-tag');
+    el.dataset.pinTags = String(placed.length);
+  }
+  function schedulePinTags() {
+    clearTimeout(tagTimer);
+    tagTimer = setTimeout(placePinTags, 90);
+  }
+
   function syncResources() {
     resCluster.clearLayers();
     if (map.getZoom() < 8) return;
     const show = [];
     for (const row of resourceMarkers) if (layersOn(row.cat)) show.push(row.marker);
     if (show.length) resCluster.addLayers(show);
+    schedulePinTags();
   }
 
   function pinProps(p) {
@@ -510,6 +574,7 @@ export async function mountMap(container, opts) {
   async function ensureAmenities() {
     if (map.getZoom() < AMENITY_Z) {
       if (map.hasLayer(amCluster)) map.removeLayer(amCluster);
+      schedulePinTags();
       return;
     }
     if (!map.hasLayer(amCluster)) amCluster.addTo(map);
@@ -555,7 +620,9 @@ export async function mountMap(container, opts) {
       }
     }
     amCluster.clearLayers();
+    amenityMarkers = markers;
     if (markers.length) amCluster.addLayers(markers);
+    schedulePinTags();
     if (opts.onCounts) opts.onCounts();
   }
 
@@ -599,6 +666,7 @@ export async function mountMap(container, opts) {
     container.dataset.zoom = z.toFixed(2);
     if (Math.round(z) !== strokeZoom) paintLgas();
     placeLabels();
+    schedulePinTags();
     if (z >= 8 && !resourcesOnMap) { resourcesOnMap = true; syncResources(); }
     else if (z < 8 && resourcesOnMap) { resourcesOnMap = false; resCluster.clearLayers(); }
     if (!opts.catalog) return;
@@ -620,7 +688,10 @@ export async function mountMap(container, opts) {
     userHold = false;
     scheduleAuto();
   });
-  map.on('resize', placeLabels);
+  map.on('resize', () => { placeLabels(); schedulePinTags(); });
+  // Clusters finish splitting after the move ends, so tag the pins once
+  // their icons are on the map.
+  for (const group of [resCluster, amCluster]) group.on('animationend spiderfied unspiderfied', schedulePinTags);
   map.on('click', () => opts.onPin && opts.onPin(null));
 
   function view() {
@@ -698,6 +769,8 @@ export async function mountMap(container, opts) {
     if (map.getZoom() >= 8) { resourcesOnMap = true; syncResources(); }
     if (map.getZoom() >= AMENITY_Z) ensureAmenities();
   }
+  function setPinTags(on) { pinTagsOn = !!on; placePinTags(); }
+  function refreshPinTags() { schedulePinTags(); }
   function readyCatalog(catalog) { opts.catalog = catalog; placeLabels(); }
   function setTowns(list) {
     const seen = new Set();
@@ -731,5 +804,5 @@ export async function mountMap(container, opts) {
   container.dataset.ready = '1';
   publishShire();
   loadAllOutlines();
-  return { map, setTheme, go, restoreSelection, padding, zoomBy, australia, flyToPin, setLayers, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect, countsInView };
+  return { map, setTheme, go, restoreSelection, padding, zoomBy, australia, flyToPin, setLayers, setPinTags, refreshPinTags, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect, countsInView };
 }
