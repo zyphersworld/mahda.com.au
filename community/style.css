@@ -32,7 +32,7 @@
   --halo: #071018;
   --shadow: 0 16px 40px rgba(0, 0, 0, .45);
   --sos: #ffb3c0;
-  --map: #03060f;
+  --map: #010204;
   --tint: #145c68;
   --shire-ink: #8fe9d8;
 }
@@ -55,17 +55,24 @@ a { color: var(--accent); }
    blue and main roads glow pink and red on a black base. The old filter
    halved the colour and crushed everything to grey on black, which is what
    made dark mode look washed out. */
-.leaflet-container[data-basemap="dark"] .leaflet-tile-container { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(1.25) saturate(2.2); }
+/* Two neon looks for dark mode. Both turn land, farms and suburbs near black,
+   so only water, roads, borders and names glow. Cool neon: deep blue water,
+   red and pink roads, light grey map text. Warm neon: ember red water, orange
+   roads and borders, gold map text. */
+.leaflet-container[data-basemap="dark"] .leaflet-tile-container { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(1.35) saturate(2.2); }
+.leaflet-container[data-basemap="dark"][data-glow="warm"] .leaflet-tile-container { filter: invert(1) sepia(1) saturate(3.2) hue-rotate(-18deg) brightness(.78) contrast(1.45); }
 .leaflet-tile-pane::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
 .leaflet-container[data-basemap="light"] .leaflet-tile-pane::after { background: linear-gradient(180deg, rgba(12, 96, 108, .28), rgba(36, 72, 62, .08) 38%, rgba(120, 78, 36, .16)), radial-gradient(85% 70% at 50% 45%, transparent 36%, rgba(24, 18, 10, .2) 100%); mix-blend-mode: multiply; }
-.leaflet-container[data-basemap="dark"] .leaflet-tile-pane::after { background: radial-gradient(90% 80% at 50% 40%, #0b1636 0%, #060c22 55%, #02040b 100%); mix-blend-mode: screen; }
+/* Only a faint lift in the middle, so the land stays almost black. */
+.leaflet-container[data-basemap="dark"] .leaflet-tile-pane::after { background: radial-gradient(90% 80% at 50% 40%, #04081a 0%, #010309 55%, #000 100%); mix-blend-mode: screen; }
+.leaflet-container[data-basemap="dark"][data-glow="warm"] .leaflet-tile-pane::after { background: radial-gradient(90% 80% at 50% 40%, #160602 0%, #060100 55%, #000 100%); }
 .shire-mask { pointer-events: none; }
 .leaflet-overlay-pane path.leaflet-interactive { transition: stroke-width .2s ease, fill-opacity .2s ease, opacity .2s ease; }
 .leaflet-overlay-pane path.leaflet-interactive.is-hot { filter: drop-shadow(0 0 4px #1ec9a4); }
 .leaflet-overlay-pane path.leaflet-interactive.is-on { stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 7px #14d8b4); animation: draw .9s ease forwards; }
 .leaflet-overlay-pane.intro path.leaflet-interactive { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s ease forwards; }
 [data-theme="dark"] .leaflet-overlay-pane path.leaflet-interactive.is-hot,
-[data-theme="dark"] .leaflet-overlay-pane path.leaflet-interactive.is-on { filter: drop-shadow(0 0 6px #00e5ff) drop-shadow(0 0 2px #00e5ff); }
+[data-theme="dark"] .leaflet-overlay-pane path.leaflet-interactive.is-on { filter: drop-shadow(0 0 6px var(--neon)) drop-shadow(0 0 2px var(--neon)); }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .pin, .label-icon, .cluster-wrap { background: none; border: 0; }
 .badge { width: 32px; height: 32px; border-radius: 50%; border: 2.5px solid var(--c); background: var(--panel-solid); color: var(--c); font-weight: 800; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent), 0 6px 14px rgba(20,16,10,.2); transition: transform .2s cubic-bezier(.2,.8,.2,1); animation: drop .45s cubic-bezier(.2,.8,.2,1); }
@@ -106,20 +113,40 @@ a { color: var(--accent); }
 [data-theme="dark"] .cluster-dot { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 68%, transparent) 0%, color-mix(in srgb, var(--accent) 26%, transparent) 48%, transparent 76%); }
 .cluster-dot.am { background: radial-gradient(circle, rgba(62, 90, 108, .74) 0%, rgba(62, 90, 108, .26) 50%, transparent 76%); }
 [data-theme="dark"] .cluster-dot.am { background: radial-gradient(circle, rgba(176, 220, 234, .72) 0%, rgba(176, 220, 234, .22) 50%, transparent 76%); }
+[data-theme="dark"][data-glow="warm"] .cluster-dot.am { background: radial-gradient(circle, rgba(255, 206, 160, .72) 0%, rgba(255, 206, 160, .22) 50%, transparent 76%); }
 /* Neon dark mode for what sits on the map. Glows are text-shadow and
    box-shadow, drawn once per label or pin, not blur filters, so panning stays
    smooth on slow phones. Each name keeps a tight dark edge under its glow so
    the text stays readable over bright roads. */
-[data-theme="dark"] { --shire-ink: #3df5ff; --town-ink: #fff2fc; }
-[data-theme="dark"] .map-label { color: var(--town-ink); text-shadow: 1px 0 0 #02040b, -1px 0 0 #02040b, 0 1px 0 #02040b, 0 -1px 0 #02040b, 0 0 3px #02040b, 0 0 9px rgba(255, 64, 200, .7); }
-[data-theme="dark"] .map-label.shire { color: var(--shire-ink); text-shadow: 1px 0 0 #02040b, -1px 0 0 #02040b, 0 1px 0 #02040b, 0 -1px 0 #02040b, 0 0 3px #02040b, 0 0 9px rgba(0, 229, 255, .75); }
-[data-theme="dark"] .label-icon.is-hot .map-label.shire, [data-theme="dark"] .map-label.shire:hover, [data-theme="dark"] .map-label.shire:focus-visible { box-shadow: 0 0 14px rgba(93, 255, 224, .65); }
+[data-theme="dark"] { --shire-ink: #3df5ff; --town-ink: #fff2fc; --neon: #00e5ff; --town-glow: rgba(255, 64, 200, .7); --shire-glow: rgba(0, 229, 255, .75); --edge: #02040b; }
+[data-theme="dark"][data-glow="warm"] {
+  --bg: #0a0402;
+  --ink: #fff1e4;
+  --muted: #e8c7ad;
+  --panel: rgba(20, 8, 3, .8);
+  --panel-solid: #170a05;
+  --line: rgba(255, 196, 150, .22);
+  --accent: #ffc04a;
+  --accent-ink: #2a1300;
+  --halo: #0a0402;
+  --sos: #ffb38a;
+  --map: #020100;
+  --shire-ink: #ffb21e;
+  --town-ink: #fff4e2;
+  --neon: #ff7a1a;
+  --town-glow: rgba(255, 52, 24, .72);
+  --shire-glow: rgba(255, 150, 20, .75);
+  --edge: #0a0200;
+}
+[data-theme="dark"] .map-label { color: var(--town-ink); text-shadow: 1px 0 0 var(--edge), -1px 0 0 var(--edge), 0 1px 0 var(--edge), 0 -1px 0 var(--edge), 0 0 3px var(--edge), 0 0 9px var(--town-glow); }
+[data-theme="dark"] .map-label.shire { color: var(--shire-ink); text-shadow: 1px 0 0 var(--edge), -1px 0 0 var(--edge), 0 1px 0 var(--edge), 0 -1px 0 var(--edge), 0 0 3px var(--edge), 0 0 9px var(--shire-glow); }
+[data-theme="dark"] .label-icon.is-hot .map-label.shire, [data-theme="dark"] .map-label.shire:hover, [data-theme="dark"] .map-label.shire:focus-visible { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 65%, transparent); }
 [data-theme="dark"] .badge, [data-theme="dark"] .pin-tag { --cn: color-mix(in srgb, var(--c) 50%, #fff); }
 @supports (color: oklch(from red l c h)) {
   [data-theme="dark"] .badge, [data-theme="dark"] .pin-tag { --cn: oklch(from var(--c) .8 .19 h); }
 }
-[data-theme="dark"] .badge { background: #05070f; color: var(--cn); border-color: var(--cn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cn) 22%, transparent), 0 0 12px color-mix(in srgb, var(--cn) 60%, transparent); }
-[data-theme="dark"] .pin-tag { color: #fff; background: #05070f; box-shadow: 0 0 0 1px var(--cn), 0 0 6px color-mix(in srgb, var(--cn) 65%, transparent); }
+[data-theme="dark"] .badge { background: var(--edge); color: var(--cn); border-color: var(--cn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cn) 22%, transparent), 0 0 12px color-mix(in srgb, var(--cn) 60%, transparent); }
+[data-theme="dark"] .pin-tag { color: #fff; background: var(--edge); box-shadow: 0 0 0 1px var(--cn), 0 0 6px color-mix(in srgb, var(--cn) 65%, transparent); }
 [data-theme="dark"] .pin.is-selected .pin-tag { color: var(--accent); }
 .pin.is-selected { z-index: 1000 !important; }
 .pin.is-selected .badge { transform: scale(1.12); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 40%, transparent), 0 0 18px 4px color-mix(in srgb, var(--c) 55%, transparent), 0 6px 14px rgba(20,16,10,.2); }
@@ -150,6 +177,9 @@ a { color: var(--accent); }
 #theme-btn .moon { display: none; }
 [data-theme="dark"] #theme-btn .sun { display: none; }
 [data-theme="dark"] #theme-btn .moon { display: block; }
+#theme-btn .flame { display: none; }
+[data-theme="dark"][data-glow="warm"] #theme-btn .moon { display: none; }
+[data-theme="dark"][data-glow="warm"] #theme-btn .flame { display: block; }
 .chip-btn[aria-pressed="true"], #drawer-toggle[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .sos { position: absolute; z-index: 4; top: 72px; left: 12px; margin: 0; padding: 8px 12px; border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); font-weight: 650; }
 .sos a { color: var(--sos); font-weight: 800; text-decoration: none; font-size: 18px; }
@@ -171,7 +201,7 @@ a { color: var(--accent); }
 .rail-btn svg { width: 18px; height: 18px; display: block; flex: none; }
 .rail-text { font-size: 11px; font-weight: 700; line-height: 1.1; letter-spacing: .01em; color: var(--ink); white-space: nowrap; max-width: 84px; overflow: hidden; text-overflow: ellipsis; }
 .rail-btn[aria-pressed="false"] .rail-text { color: var(--muted); }
-[data-theme="dark"] .rail-btn { background: #05070f; }
+[data-theme="dark"] .rail-btn { background: var(--edge); }
 [data-theme="dark"] .rail-btn:not(.tag-btn) { --cn: color-mix(in srgb, var(--c) 50%, #fff); }
 @supports (color: oklch(from red l c h)) {
   [data-theme="dark"] .rail-btn:not(.tag-btn) { --cn: oklch(from var(--c) .8 .19 h); }
@@ -198,6 +228,15 @@ a { color: var(--accent); }
 .layer-row input { width: 20px; height: 20px; accent-color: var(--accent); }
 .swatch { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--panel-solid)); box-shadow: inset 0 0 0 2px var(--c); }
 .layer-row span.name { flex: 1; }
+.look-group { border-left: 0; border-right: 0; border-bottom: 0; margin-left: 0; margin-right: 0; padding: 6px 0 0; min-inline-size: 0; }
+.look-group legend { padding: 0; }
+.look-row { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.look-row input { width: 20px; height: 20px; accent-color: var(--accent); }
+.look-row:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.look-swatch { width: 28px; height: 18px; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.look-swatch.light { background: linear-gradient(135deg, #efe2cc 55%, #0e6a58 55%); }
+.look-swatch.cool { background: #010204; box-shadow: inset 0 0 0 2px #00e5ff, 0 0 6px rgba(0, 229, 255, .6); }
+.look-swatch.warm { background: #0a0200; box-shadow: inset 0 0 0 2px #ff7a1a, 0 0 6px rgba(255, 122, 26, .6); }
 
 .drawer { position: absolute; z-index: 6; top: 72px; right: 12px; bottom: 12px; width: min(400px, calc(100vw - 24px)); display: flex; flex-direction: column; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); transform: translateX(calc(100% + 28px)); opacity: 0; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .35s ease; overflow: hidden; }
 .drawer-wash { position: absolute; left: 0; right: 0; top: 0; height: 108px; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 62%, transparent), transparent); }
