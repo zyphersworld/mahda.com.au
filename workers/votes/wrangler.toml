@@ -1,0 +1,19 @@
+# Community Map vote service. See README.md for setup.
+# No secrets live here: TURNSTILE_SECRET and ADMIN_TOKEN are added with
+# `npx wrangler secret put` or in the Cloudflare dashboard.
+name = "community-votes"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://mahda.com.au,https://www.mahda.com.au"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "community-votes"
+database_id = "PASTE-THE-DATABASE-ID-HERE"
+
+# Clears old rate-limit rows once a day.
+[triggers]
+crons = ["17 3 * * *"]

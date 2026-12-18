@@ -5,6 +5,8 @@ import {
 } from './config.js';
 import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js';
 import { mountMap } from './mapview.js';
+import { rankResources } from './rank.js';
+import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js';
 
 const $ = (s) => document.querySelector(s);
 const reduce = reduceMotion();
@@ -293,7 +295,7 @@ function linkItem(r) {
   return `<li class="card">${bits.join(' · ')}${r.d ? `<small class="meta">${esc(r.d)}</small>` : ''}${src}</li>`;
 }
 
-function resourceItem(r) {
+function resourceItem(r, sel, paused) {
   const dist = r.dist != null ? (r.dist < 1000 ? `${Math.round(r.dist)} m` : `${(r.dist / 1000).toFixed(1)} km`) : '';
   const bits = [];
   const label = esc(r.n);
@@ -304,7 +306,28 @@ function resourceItem(r) {
   if (r.lat != null) show = `<button type="button" class="row-btn" data-lng="${r.lng}" data-lat="${r.lat}" aria-label="See on map: ${label}">See on map</button>`;
   else if (r.townLat != null) show = `<button type="button" class="row-btn" data-lng="${r.townLng}" data-lat="${r.townLat}" data-zoom="13" aria-label="See ${esc(r.townName)} on map, where ${label} is. Exact spot not mapped.">See ${esc(r.townName)} on map</button>`;
   const icon = styleOf(r.cat).icon ? `<span class="row-ico" style="--c:${styleOf(r.cat).color}"><svg aria-hidden="true"><use href="#i-${esc(styleOf(r.cat).icon)}"></use></svg></span>` : '';
-  return `<li class="card">${icon}<strong>${esc(r.n)}</strong><small class="meta">${esc([r.town, dist].filter(Boolean).join(' · '))}</small>${r.what ? `<small class="meta">${esc(r.what)}</small>` : ''}${r.lat == null && r.townLat != null ? '<small class="meta unmapped">Town only, exact spot not mapped</small>' : r.unmapped ? '<small class="meta unmapped">Location not mapped</small>' : ''}${bits.length ? `<span class="meta">${bits.join(' · ')}</span>` : ''}${show}</li>`;
+  return `<li class="card">${icon}<strong>${esc(r.n)}</strong><small class="meta">${esc([r.town, dist].filter(Boolean).join(' · '))}</small>${r.what ? `<small class="meta">${esc(r.what)}</small>` : ''}${r.lat == null && r.townLat != null ? '<small class="meta unmapped">Town only, exact spot not mapped</small>' : r.unmapped ? '<small class="meta unmapped">Location not mapped</small>' : ''}${bits.length ? `<span class="meta">${bits.join(' · ')}</span>` : ''}${show}${sel ? voteControls(voteKey(r, sel), paused, esc) : ''}</li>`;
+}
+
+const VOTE_SAY = {
+  ok: 'Thanks. Votes nudge the order for everyone.',
+  paused: 'Votes on this one are paused.',
+  limit: 'That is the vote limit for today on this network.',
+  failed: 'That vote did not go through. Try again later.',
+};
+async function onVote(btn) {
+  const group = btn.closest('.vote');
+  const key = btn.dataset.vkey;
+  const pressed = btn.getAttribute('aria-pressed') === 'true';
+  const v = pressed ? 0 : Number(btn.dataset.vote);
+  group.querySelectorAll('.vote-btn').forEach((b) => { b.disabled = true; });
+  const result = await castVote(key, v);
+  group.querySelectorAll('.vote-btn').forEach((b) => {
+    b.disabled = false;
+    if (result === 'ok') b.setAttribute('aria-pressed', String(Number(b.dataset.vote) === v));
+  });
+  const note = group.querySelector('.vote-note');
+  if (note) note.textContent = result === 'ok' && v === 0 ? 'Vote taken back.' : VOTE_SAY[result];
 }
 
 function placeKey(sel) {
@@ -482,6 +505,17 @@ async function showPlace(sel, opts = {}) {
     return;
   }
   if (token !== placeToken) return;
+  // Blend community votes into the order, if the vote service is running.
+  // Waits a moment at most; a slow or missing service keeps the starting order.
+  let paused = null;
+  if (votesOn() && place.resources.length) {
+    const vv = await Promise.race([loadVotes(sel.st), new Promise((r) => setTimeout(() => r(null), 1200))]);
+    if (token !== placeToken) return;
+    if (vv) {
+      paused = vv.paused;
+      rankResources(place.resources, vv.votes, (r) => voteKey(r, sel));
+    }
+  }
   if (drawer) drawer.style.setProperty('--tint', STATE_TINT[sel.st] || '#0e6a58');
   $('#drawer-kicker').textContent = `${sel.st} · ${place.kind}`;
   $('#drawer-title').textContent = place.title;
@@ -499,7 +533,7 @@ async function showPlace(sel, opts = {}) {
     overview.innerHTML = `<div class="reveal"><div class="stat-chips">${chips.join('')}</div>${pop}<button type="button" class="row-btn" data-copy-place>Copy place link</button> <a data-place-link href="${share}" target="_blank" rel="noopener" hidden>Place link (opens in a new tab)</a><h3 class="cat-h">Council and contacts</h3><ul class="links">${place.links.map(linkItem).join('') || '<li>No council website listed yet.</li>'}</ul></div>`;
     wirePlaceLink(overview);
     $('#panel-nearby').innerHTML = place.resources.length
-      ? `<ul class="res-list reveal">${place.resources.map(resourceItem).join('')}</ul>`
+      ? `<ul class="res-list reveal">${place.resources.map((r) => resourceItem(r, sel, paused)).join('')}</ul>`
       : '<p>No local resources listed for this place yet.</p>';
     $('#panel-services').innerHTML = `<div class="reveal"><p class="hint">These are statewide and national contacts, not specific to this place.</p><ul class="links">${place.services.map(linkItem).join('')}</ul></div>`;
   }, true);
@@ -697,7 +731,9 @@ function wire() {
     if (e.key === 'ArrowRight') { e.preventDefault(); selectTab((current + 1) % tabs.length); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); selectTab((current + tabs.length - 1) % tabs.length); }
   });
-  $('#drawer').addEventListener('click', (e) => {
+  $('#drawer').addEventListener('click', async (e) => {
+    const vb = e.target.closest('[data-vote]');
+    if (vb) { await onVote(vb); return; }
     const b = e.target.closest('[data-lat]');
     if (!b || !mapApi) return;
     mapApi.flyToPin(+b.dataset.lng, +b.dataset.lat, b.dataset.zoom ? +b.dataset.zoom : undefined);
