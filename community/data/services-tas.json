@@ -193,7 +193,7 @@
    "town": "Burnie",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 48 Cattley Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Burnie"
   },
@@ -203,7 +203,7 @@
    "town": "Currie",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 10 George Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "King Island"
   },
@@ -213,7 +213,7 @@
    "town": "Deloraine",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 8 Emu Bay Road.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Meander Valley"
   },
@@ -223,7 +223,7 @@
    "town": "Devonport",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. paranaple Centre, 137 Rooke Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Devonport"
   },
@@ -233,7 +233,7 @@
    "town": "Queenstown",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 9 - 13 Driffield Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "West Coast"
   },
@@ -243,7 +243,7 @@
    "town": "Sheffield",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 64 High Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Kentish"
   },
@@ -253,7 +253,7 @@
    "town": "Smithton",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 134 Nelson Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Circular Head"
   },
@@ -264,7 +264,8 @@
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
-   "lga": "Central Coast"
+   "lga": "Central Coast",
+   "what": "54-56 King Edward Street."
   },
   {
    "n": "Service Tasmania: Wynyard",
@@ -272,7 +273,7 @@
    "town": "Wynyard",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 72 Goldie Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Waratah-Wynyard"
   },
@@ -282,7 +283,7 @@
    "town": "Beaconsfield",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. West Tamar Council Chambers, West Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "West Tamar"
   },
@@ -292,7 +293,7 @@
    "town": "Campbell Town",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. Town Hall, 75-77 High Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Northern Midlands"
   },
@@ -302,7 +303,7 @@
    "town": "George Town",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. Kinimathatakinta/George Town Community Hub, 12 Elizabeth Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "George Town"
   },
@@ -313,7 +314,8 @@
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
-   "lga": "Launceston"
+   "lga": "Launceston",
+   "what": "CH Smith Centre, 18 Charles Street."
   },
   {
    "n": "Service Tasmania: Longford",
@@ -321,7 +323,7 @@
    "town": "Longford",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. Shop 6, 9 Wellington Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Northern Midlands"
   },
@@ -331,7 +333,7 @@
    "town": "Scottsdale",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. Libraries Tasmania Building, 51 King Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Dorset"
   },
@@ -341,7 +343,7 @@
    "town": "St Helens",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 65 Cecilia Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Break O'Day"
   },
@@ -352,7 +354,8 @@
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
-   "lga": "Flinders"
+   "lga": "Flinders",
+   "what": "2 Lagoon Road."
   },
   {
    "n": "Service Tasmania: Bridgewater",
@@ -361,7 +364,8 @@
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
-   "lga": "Brighton"
+   "lga": "Brighton",
+   "what": "Libraries Tasmania, 23 Green Point Road."
   },
   {
    "n": "Service Tasmania: Glenorchy",
@@ -370,7 +374,8 @@
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
-   "lga": "Glenorchy"
+   "lga": "Glenorchy",
+   "what": "4 Terry Street."
   },
   {
    "n": "Service Tasmania: Hobart",
@@ -379,7 +384,8 @@
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
-   "lga": "Hobart"
+   "lga": "Hobart",
+   "what": "134 Macquarie Street."
   },
   {
    "n": "Service Tasmania: Huonville",
@@ -388,7 +394,8 @@
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
-   "lga": "Huon Valley"
+   "lga": "Huon Valley",
+   "what": "Libraries Tasmania Building, 1 Skinner Drive."
   },
   {
    "n": "Service Tasmania: Kingston",
@@ -396,7 +403,7 @@
    "town": "Kingston",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. Shop 87A, Channel Court Shopping Centre.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Kingborough"
   },
@@ -406,7 +413,7 @@
    "town": "New Norfolk",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 10 Bathurst Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Derwent Valley"
   },
@@ -417,7 +424,8 @@
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
-   "lga": "Southern Midlands"
+   "lga": "Southern Midlands",
+   "what": "71 High Street."
   },
   {
    "n": "Service Tasmania: Rosny",
@@ -433,7 +441,7 @@
    "town": "Sorell",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 33 Dubs and Co Drive, Sorell.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Sorell"
   },
@@ -443,7 +451,7 @@
    "town": "Triabunna",
    "u": "https://www.service.tas.gov.au/find-a-service-centre",
    "ph": "1300 13 55 13",
-   "what": ". Also a Services Australia agent",
+   "what": ". Also a Services Australia agent. 17 Vicary Street.",
    "src": "https://www.service.tas.gov.au/find-a-service-centre",
    "lga": "Glamorgan-Spring Bay"
   }
