@@ -16,7 +16,8 @@ test('larger places appear first, smaller places appear progressively', () => {
   const items = [label('City', { kind: 'city', y: 100 }), label('Town', { y: 180 }),
     label('Village', { kind: 'village', y: 260 }), label('Suburb', { kind: 'suburb', y: 340 }),
     label('Neighbourhood', { kind: 'neighbourhood', y: 420 })];
-  for (const [zoom, count] of [[5, 1], [8, 2], [10, 3], [12, 4], [13, 5]]) {
+  // Each kind now starts one zoom step earlier, so places are named more densely.
+  for (const [zoom, count] of [[5, 1], [7, 2], [9, 3], [11, 4], [12, 5]]) {
     assert.equal(layout(items, { zoom }).length, count);
   }
 });
@@ -62,4 +63,35 @@ test('a city can move just above a council at the same point', () => {
   assert.equal(result.length, 2);
   assert.equal(result[0].dy, 0);
   assert.ok(result[1].dy < 0);
+});
+
+test('councils cannot crowd every town off the screen', () => {
+  // At zoom 8 councils used to outrank towns, fill the label limit and hide every town.
+  const items = [];
+  for (let i = 0; i < 40; i++) items.push(label('C' + i, { kind: 'shire', x: 40 + (i % 8) * 120, y: 40 + Math.floor(i / 8) * 150 }));
+  for (let i = 0; i < 40; i++) items.push(label('T' + i, { x: 100 + (i % 8) * 120, y: 110 + Math.floor(i / 8) * 150 }));
+  const out = layoutLabels(items, { width: 1000, height: 800, zoom: 8, measure: (text, size) => text.length * size * 0.5 });
+  const towns = out.filter(x => x.kind === 'town').length;
+  const councils = out.filter(x => x.kind === 'shire').length;
+  assert.ok(towns >= out.length / 2, `towns ${towns} of ${out.length}`);
+  assert.ok(councils >= 5, `councils ${councils}`);
+});
+
+test('places with no importance score are not picked alphabetically', () => {
+  // A crowded spot: only one name fits. The winner should not depend on the
+  // council name sorting first.
+  const names = ['Ararat', 'Moyne', 'Warrnambool', 'Corangamite', 'Glenelg', 'Southern Grampians'];
+  const winners = new Set();
+  for (const n of names) {
+    const items = names.map(m => label('town|VIC|' + m + '|' + n.toLowerCase(), { x: 200, y: 120 }));
+    winners.add(layout(items)[0].id.split('|')[2]);
+  }
+  assert.ok([...winners].some(w => w !== 'Ararat'), 'the alphabetically first council always won');
+});
+
+test('more labels fit on screen than before at middle zooms', () => {
+  const items = [];
+  for (let i = 0; i < 200; i++) items.push(label('P' + i, { x: 30 + (i % 20) * 50, y: 20 + Math.floor(i / 20) * 40 }));
+  const out = layoutLabels(items, { width: 1040, height: 420, zoom: 10, measure: () => 18 });
+  assert.ok(out.length > 31, `only ${out.length}`);
 });
