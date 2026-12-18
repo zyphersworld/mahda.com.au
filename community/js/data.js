@@ -2,6 +2,7 @@ import {
   STATES, STATE_NAMES, KIND_LABEL, PIN_CATS, OSM_CAT, SERVICE_FILES,
   norm, safeUrl, xyToLatLng, inAu, haversine,
 } from './config.js';
+import { rankResources } from './rank.js';
 
 const jsonCache = new Map();
 export function loadJSON(url) {
@@ -47,7 +48,14 @@ export function loadTowns() {
 
 let geoP = null;
 export function loadResourceGeo() {
-  if (!geoP) geoP = loadJSON('data/resource-geo.json').catch(() => ({ osm: {}, places: {} }));
+  if (!geoP) {
+    geoP = Promise.all([
+      loadJSON('data/resource-geo.json').catch(() => ({ osm: {}, places: {} })),
+      // Name matches against OpenStreetMap points (match-resource-points.mjs).
+      // A geocoded street address wins over a name match.
+      loadJSON('data/resource-matches.json').catch(() => ({ places: {} })),
+    ]).then(([geo, matches]) => ({ ...geo, places: { ...((matches && matches.places) || {}), ...(geo.places || {}) } }));
+  }
   return geoP;
 }
 
@@ -213,6 +221,19 @@ export async function searchPlaces(raw) {
   return out;
 }
 
+/** The town a resource names, also when the field starts with a street
+ *  ("Roberts Street Kalgoorlie"): the longest run of last words that is a
+ *  town, in the same council area first, then anywhere in the state. */
+export function townForResource(towns, st, lga, field) {
+  const words = String(field || '').trim().split(/\s+/);
+  for (let i = 0; i < words.length; i++) {
+    const name = words.slice(i).join(' ');
+    const t = findTown(towns, st, lga, name) || (i === 0 ? towns.find((x) => x.s === st && norm(x.n) === norm(name)) : null);
+    if (t) return t;
+  }
+  return null;
+}
+
 export function findTown(towns, st, lga, name) {
   const n = norm(name);
   return towns.find((t) => t.s === st && t.l === lga && norm(t.n) === n) || null;
@@ -301,17 +322,31 @@ export async function loadPlace(sel) {
 
   const ref = town ? { lat: town.a, lng: town.g } : (row && row.lat != null ? { lat: row.lat, lng: row.lng } : null);
   const merged = mergeRows(rows.concat(sel.st === 'ACT' && sel.district ? actRows : []));
+  const usedOsm = new Set();
   for (const item of merged) {
-    if (item.kind === 'checked') {
+    if (item.kind === 'checked' || item.kind === 'listing') {
       const useLga = item.lga || sel.lga;
       const hit = lookupPlace(geo, sel.st, useLga, item.n, item.town);
       const named = names.has(norm(useLga) + '|' + norm(item.n));
-      if (hit && Number.isFinite(hit.lat)) { item.lat = hit.lat; item.lng = hit.lng; item.geo = hit.src || 'nominatim'; }
-      else if (item.town && !named && item.lat == null) item.unmapped = true;
+      if (hit && Number.isFinite(hit.lat)) {
+        item.lat = hit.lat; item.lng = hit.lng; item.geo = hit.src || 'nominatim';
+        if (hit.osm) usedOsm.add(hit.osm);
+      } else if (item.town && !named && item.lat == null) item.unmapped = true;
     } else if (item.kind === 'osm' && item.lat == null && item.town) item.unmapped = true;
-    if (ref && item.lat != null) item.dist = haversine(ref.lat, ref.lng, item.lat, item.lng);
   }
-  merged.sort((a, b) => (a.dist ?? 1e12) - (b.dist ?? 1e12) || a.n.localeCompare(b.n));
+  // A hand-checked or council-listed entry matched to an OpenStreetMap place
+  // replaces that place's own row, so it is not listed twice.
+  const listedRows = merged.filter((item) => !(item.kind === 'osm' && item.osm && usedOsm.has(item.osm)));
+  for (const item of listedRows) {
+    if (ref && item.lat != null) item.dist = haversine(ref.lat, ref.lng, item.lat, item.lng);
+    if (item.lat == null && item.town) {
+      // No exact spot: offer the town itself. The town point is from the
+      // towns file; no pin is placed there.
+      const t = townForResource(towns, sel.st, item.lga || sel.lga, item.town);
+      if (t && t.a != null) { item.townLat = t.a; item.townLng = t.g; item.townName = t.n; }
+    }
+  }
+  rankResources(listedRows);
 
   const pack = (base.links.states && base.links.states[sel.st]) || {};
   const servicesRows = [];
@@ -326,7 +361,7 @@ export async function loadPlace(sel) {
     kind: sel.district ? 'District' : town ? (KIND_LABEL[town.k] || 'Place') : (row && row.territory ? 'Territory' : 'Local government area'),
     lead: `${STATE_NAMES[sel.st] || sel.st}${town || sel.district ? ' · ' + sel.lga : ''}`,
     pop, popSrc: (tRec && tRec.popSrc) || (town ? 'towns file' : ''),
-    links, resources: merged, services: servicesRows,
+    links, resources: listedRows, services: servicesRows,
     ref,
   };
 }
@@ -363,12 +398,14 @@ export async function pinsForState(st) {
   const [full, geo] = await Promise.all([loadFull(st), loadResourceGeo()]);
   const features = [];
   const names = new Set();
+  const pinnedOsm = new Set();
   const councils = (full && full.councils) || {};
   for (const [lga, bucket] of Object.entries(councils)) {
     for (const p of bucket.places || []) {
       const point = coordsFromOsm(geo, p.osm, p.x, p.y);
       if (!point) continue;
       names.add(norm(lga) + '|' + norm(p.n));
+      if (p.osm) pinnedOsm.add(p.osm);
       features.push(pinFeature({
         n: p.n, cat: OSM_CAT[p.t] || p.t || 'Place', lat: point.lat, lng: point.lng,
         st, lga, town: p.town || '', ph: p.ph || '', u: safeUrl(p.web), src: osmUrlSafe(p.osm),
@@ -384,6 +421,7 @@ export async function pinsForState(st) {
       if (names.has(norm(useLga) + '|' + norm(e.n))) continue;
       const hit = lookupPlace(geo, st, useLga, e.n, e.town || '');
       if (!hit || !Number.isFinite(hit.lat)) continue;
+      if (hit.osm && pinnedOsm.has(hit.osm)) continue;
       features.push(pinFeature({
         n: e.n, cat: e.cat || 'Contact', lat: hit.lat, lng: hit.lng,
         st, lga: useLga, town: e.town || '', ph: e.ph || '', u: safeUrl(e.u), src: safeUrl(e.src || e.u),
