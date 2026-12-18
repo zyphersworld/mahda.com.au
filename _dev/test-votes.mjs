@@ -245,3 +245,53 @@ test('no secrets or real ids in the committed config', () => {
   const html = readFileSync(new URL('../community/index.html', import.meta.url), 'utf8');
   assert.match(html, /<meta name="votes-api" content="[^"]*">/);
 });
+
+test('the human check shows right under the row being voted on, then goes back', async () => {
+  // A tiny stand-in for the page: the box's home, and a row's vote buttons.
+  const node = (name) => ({
+    name, parentNode: null, nextSibling: null, kids: [], hidden: true, innerHTML: '', isConnected: true,
+    appendChild(k) { return this.insertBefore(k, null); },
+    insertBefore(k, ref) {
+      if (k.parentNode) k.parentNode.kids.splice(k.parentNode.kids.indexOf(k), 1);
+      const i = ref ? this.kids.indexOf(ref) : this.kids.length;
+      this.kids.splice(i < 0 ? this.kids.length : i, 0, k);
+      k.parentNode = this;
+      this.kids.forEach((c, j) => { c.nextSibling = this.kids[j + 1] || null; });
+      return k;
+    },
+    after(k) { this.parentNode.insertBefore(k, this.nextSibling); },
+  });
+  const drawer = node('drawer'); const box = node('vote-check'); const footer = node('footer');
+  drawer.appendChild(box); drawer.appendChild(footer);
+  const row = node('li'); const group = node('vote'); row.appendChild(group);
+
+  const where = [];
+  const saved = { doc: globalThis.document, ts: globalThis.turnstile, fetch: globalThis.fetch,
+    ls: globalThis.localStorage, ss: globalThis.sessionStorage };
+  const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
+  globalThis.localStorage = mem(); globalThis.sessionStorage = mem();
+  globalThis.document = Object.assign(fakeDoc('https://community-votes.example.workers.dev', '0x4AAAAAAAtestkey'), {
+    getElementById: (id) => (id === 'vote-check' ? box : null),
+    createElement: () => node('slot'),
+  });
+  globalThis.turnstile = { render: (slot, o) => { where.push(box.parentNode.name, box.hidden); o.callback('tok'); } };
+  let calls = 0;
+  globalThis.fetch = async (_u, init) => {
+    calls += 1;
+    const body = JSON.parse(init.body);
+    const ok = Boolean(body.token);
+    return { status: ok ? 200 : 403, json: async () => (ok ? { ok: true, pass: 'p' } : { ok: false, check: true }) };
+  };
+  try {
+    const out = await votesPage.castVote('VIC|warrnambool|library|', 1, group);
+    assert.equal(out, 'ok');
+    assert.equal(calls, 1, "no saved pass, so the check runs first");
+    assert.deepEqual(where, ['li', false], 'box sat in the voted row, visible');
+    assert.equal(box.parentNode, drawer, 'box went back home');
+    assert.equal(box.nextSibling, footer, 'box went back to its old place');
+    assert.equal(box.hidden, true);
+  } finally {
+    Object.assign(globalThis, { document: saved.doc, turnstile: saved.ts, fetch: saved.fetch,
+      localStorage: saved.ls, sessionStorage: saved.ss });
+  }
+});

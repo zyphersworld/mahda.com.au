@@ -325,7 +325,7 @@ async function onVote(btn) {
   const pressed = btn.getAttribute('aria-pressed') === 'true';
   const v = pressed ? 0 : Number(btn.dataset.vote);
   group.querySelectorAll('.vote-btn').forEach((b) => { b.disabled = true; });
-  const result = await castVote(key, v);
+  const result = await castVote(key, v, group);
   group.querySelectorAll('.vote-btn').forEach((b) => {
     b.disabled = false;
     if (result === 'ok') b.setAttribute('aria-pressed', String(Number(b.dataset.vote) === v));
