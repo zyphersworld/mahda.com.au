@@ -1,6 +1,6 @@
 import {
   STATES, STATE_NAMES, PIN_CATS, AMENITY_GROUPS, AMENITY_STYLE, CAT_STYLE,
-  LAYER_STORE, THEME_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
+  LAYER_STORE, THEME_STORE, GLOW_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
   pinTag,
 } from './config.js';
 import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js';
@@ -9,6 +9,14 @@ import { mountMap } from './mapview.js';
 const $ = (s) => document.querySelector(s);
 const reduce = reduceMotion();
 let theme = document.documentElement.dataset.theme || 'light';
+// Dark mode comes in two neon looks: cool (cyan and pink) and warm (orange and gold).
+let glow = document.documentElement.dataset.glow === 'warm' ? 'warm' : 'cool';
+const LOOKS = [
+  { id: 'light', name: 'Light', meta: '#efe2cc' },
+  { id: 'cool', name: 'Cool neon', meta: '#010204' },
+  { id: 'warm', name: 'Warm neon', meta: '#0a0402' },
+];
+const lookNow = () => (theme === 'dark' ? glow : 'light');
 let layerChoice = readJSON(LAYER_STORE) || {};
 let groupsOpen = readJSON(GROUP_STORE) || { resources: true, essentials: true };
 let amenityHave = null;
@@ -153,11 +161,28 @@ const STATE_TINT = {
 };
 function paintThemeBtn() {
   const b = $('#theme-btn');
-  const dark = theme === 'dark';
-  b.setAttribute('aria-pressed', dark ? 'true' : 'false');
-  b.setAttribute('aria-label', dark ? 'Dark mode on. Switch to light mode' : 'Light mode on. Switch to dark mode');
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? '#071018' : '#efe2cc';
+  const i = LOOKS.findIndex((l) => l.id === lookNow());
+  const now = LOOKS[i];
+  const next = LOOKS[(i + 1) % LOOKS.length];
+  b.setAttribute('aria-label', `Map look: ${now.name}. Switch to ${next.name}`);
+  b.title = `${now.name} (switch to ${next.name})`;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = now.meta;
+  for (const r of document.querySelectorAll('input[name="map-look"]')) r.checked = r.value === now.id;
+}
+// Saved as plain words so the page's first script can read them before the
+// map loads, which stops a flash of the wrong look.
+function saveWord(key, v) { try { localStorage.setItem(key, v); } catch { /* private mode */ } }
+async function setLook(id) {
+  if (!LOOKS.some((l) => l.id === id) || id === lookNow()) return;
+  theme = id === 'light' ? 'light' : 'dark';
+  if (id !== 'light') glow = id;
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.dataset.glow = glow;
+  saveWord(THEME_STORE, theme);
+  saveWord(GLOW_STORE, glow);
+  paintThemeBtn();
+  if (mapApi) await mapApi.setTheme(theme, glow);
 }
 
 function renderLayers() {
@@ -167,7 +192,8 @@ function renderLayers() {
     ...AMENITY_GROUPS.map((g) => ({ ...g, layers: g.layers.filter((l) => !amenityHave || amenityHave.has(l.id)) })),
   ];
   const tags = `<div class="layer-group"><p class="layer-note">Small category names under pins, such as Library or Food relief, when you zoom in close.</p><label class="layer-row"><input type="checkbox" id="pin-tags-toggle" ${pinTagsOn ? 'checked' : ''}><i class="swatch tag-swatch" aria-hidden="true"><svg><use href="#i-tag"></use></svg></i><span class="name">Names on pins</span></label></div>`;
-  root.innerHTML = `<h2>Layers</h2>` + tags + groups.filter((g) => g.layers.length).map((g) => {
+  const looks = `<fieldset class="layer-group look-group"><legend class="layer-note">Map look</legend>${LOOKS.map((l) => `<label class="look-row"><input type="radio" name="map-look" value="${l.id}" ${l.id === lookNow() ? 'checked' : ''}><span class="look-swatch ${l.id}" aria-hidden="true"></span><span class="name">${esc(l.name)}</span></label>`).join('')}</fieldset>`;
+  root.innerHTML = `<h2>Layers</h2>` + looks + tags + groups.filter((g) => g.layers.length).map((g) => {
     const open = groupsOpen[g.id] !== false && (groupsOpen[g.id] === true || g.id === 'resources' || g.id === 'essentials');
     const rows = g.layers.map((l) => {
       const glyph = l.icon ? `<svg aria-hidden="true"><use href="#i-${esc(l.icon)}"></use></svg>` : esc(l.mark || '•');
@@ -565,12 +591,9 @@ function wire() {
   paintThemeBtn();
   renderLayers();
   applyDrawer(drawerWanted, false);
-  $('#theme-btn').addEventListener('click', async () => {
-    theme = theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = theme;
-    save(THEME_STORE, theme);
-    paintThemeBtn();
-    if (mapApi) await mapApi.setTheme(theme);
+  $('#theme-btn').addEventListener('click', () => {
+    const i = LOOKS.findIndex((l) => l.id === lookNow());
+    setLook(LOOKS[(i + 1) % LOOKS.length].id);
   });
   $('#layers-btn').addEventListener('click', () => {
     const box = $('#layers');
@@ -581,6 +604,7 @@ function wire() {
   });
   $('#layers').addEventListener('change', (e) => {
     if (e.target.id === 'pin-tags-toggle') { setPinTags(e.target.checked); return; }
+    if (e.target.name === 'map-look') { setLook(e.target.value); return; }
     const input = e.target.closest('input[data-layer]');
     if (!input) return;
     setLayer(input.dataset.layer, input.checked);
@@ -792,6 +816,7 @@ async function main() {
   $('#map-status').textContent = 'Loading the map…';
   mapApi = await mountMap($('#map'), {
     theme,
+    glow,
     center: hash.lng !== undefined ? [hash.lng, hash.lat] : [134.2, -25.7],
     zoom: hash.zoom ?? 4.15,
     catalog: base.catalog,
