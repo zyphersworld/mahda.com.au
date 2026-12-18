@@ -791,7 +791,18 @@ async function main() {
   $('#map-status').textContent = 'Map ready. Search for a place, or choose one from the list.';
   say('Community map ready.');
   syncPad();
-  if (knownPlace) showPlace({ st: hash.st, lga: hash.lga, town: hash.town || '', district: hash.district || '' });
+  if (knownPlace) {
+    const place = { st: hash.st, lga: hash.lga, town: hash.town || '', district: hash.district || '' };
+    if (hash.zoom !== undefined) {
+      // The viewport was already restored when Leaflet mounted. Select the
+      // place without flying away from the saved zoom or centre.
+      mapApi.restoreSelection(place);
+      mapApi.refreshView();
+      await showPlace(place, { fly: false });
+    } else {
+      await showPlace(place);
+    }
+  }
   else if (hash.q) openQuery(hash.q);
   else mapApi.refreshView();
 }
