@@ -18,9 +18,10 @@ Before changing navigation or Community Map contacts, run the relevant offline c
 ```sh
 python3 _dev/check-site-links.py
 node community/scripts/check-local-contacts.mjs
+node --test _dev/test-map-labels.mjs
 ```
 
-The link checker covers the home page, sitemap and 404 page, plus The Pitstop, the 2024 race archive and the legacy SCREAM address. In those pages it also checks local assets, the calendar download and direct Community Map place links. The second checks Community Map contact formatting; it does not confirm that a phone number or opening time is current.
+The link checker covers the home page, sitemap and 404 page, plus The Pitstop, the 2024 race archive and the legacy SCREAM address. In those pages it also checks local assets, the calendar download and direct Community Map place links. The second checks Community Map contact formatting; it does not confirm that a phone number or opening time is current. The third tests how Community Map place names appear, grow and avoid overlapping as you zoom.
 
 Three more checks cover the whole site:
 
