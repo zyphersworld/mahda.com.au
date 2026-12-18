@@ -61,9 +61,13 @@ a { color: var(--accent); }
 .badge { width: 32px; height: 32px; border-radius: 50%; border: 2.5px solid var(--c); background: var(--panel-solid); color: var(--c); font-weight: 800; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent), 0 6px 14px rgba(20,16,10,.2); transition: transform .2s cubic-bezier(.2,.8,.2,1); animation: drop .45s cubic-bezier(.2,.8,.2,1); }
 .badge svg, .swatch svg { width: 16px; height: 16px; display: block; overflow: visible; }
 .badge:hover, .badge:focus-visible { transform: translateY(-3px) scale(1.08); }
-.map-label { white-space: nowrap; background: transparent; color: var(--ink); font-weight: 800; font-size: 13px; letter-spacing: .01em; padding: 4px 6px; border-radius: 8px; text-shadow: 0 0 2px var(--halo), 0 0 4px var(--halo), 0 0 8px var(--halo), 1px 0 0 var(--halo), -1px 0 0 var(--halo), 0 1px 0 var(--halo), 0 -1px 0 var(--halo); }
-.map-label:hover, .map-label:focus-visible { background: var(--panel-solid); }
-.map-label.shire { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+/* Screen-space label boxes in map-labels.js allow 20px horizontal and 10px
+   vertical for padding and the high-contrast halo. Keep these in sync. */
+.map-label { position: absolute; left: 0; top: var(--label-shift, 0px); transform: translate(-50%, -50%); white-space: nowrap; background: transparent; color: var(--ink); font-weight: var(--label-weight, 700); font-size: var(--label-size, 13px); line-height: 1.25; padding: 3px 7px; border-radius: 7px; text-shadow: 1px 0 0 var(--halo), -1px 0 0 var(--halo), 0 1px 0 var(--halo), 0 -1px 0 var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo); }
+.map-label:hover, .map-label:focus-visible, .label-icon.is-selected .map-label { background: var(--panel-solid); }
+.label-icon.is-selected .map-label { color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.map-label.shire { text-transform: uppercase; }
+.label-icon.is-offset::before { content: ''; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--halo); pointer-events: none; }
 .cluster-dot { display: block; width: var(--s, 12px); height: var(--s, 12px); border-radius: 50%; pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 80%, transparent) 0%, color-mix(in srgb, var(--accent) 36%, transparent) 46%, transparent 74%); }
 [data-theme="dark"] .cluster-dot { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 68%, transparent) 0%, color-mix(in srgb, var(--accent) 26%, transparent) 48%, transparent 76%); }
 .cluster-dot.am { background: radial-gradient(circle, rgba(62, 90, 108, .74) 0%, rgba(62, 90, 108, .26) 50%, transparent 76%); }
@@ -209,7 +213,11 @@ a { color: var(--accent); }
   .sos { top: auto; bottom: 118px; }
   .tools { bottom: 64px; flex-direction: row; }
   .layer-rail { left: 0; right: 0; bottom: 120px; max-width: none; overflow-x: auto; flex-wrap: nowrap; padding: 0 8px 4px; scroll-snap-type: x proximity; }
-  .stage.place-open .layer-rail { right: 0; bottom: calc(53dvh + 8px); }
+  .stage.place-open { --sheet-cover: 53.36dvh; } /* 58% of the 92dvh sheet */
+  .stage.place-open:has(.snap-peek) { --sheet-cover: 168px; }
+  .stage.place-open .layer-rail { right: 0; bottom: calc(var(--sheet-cover) + 8px); }
+  .stage.place-open .tools { bottom: calc(var(--sheet-cover) + 68px); }
+  .stage.place-open:has(.snap-full) :is(.layer-rail, .tools) { visibility: hidden; }
   .rail-group { flex: 0 0 auto; }
   .rail-btn, .rail-more { scroll-snap-align: start; }
   .drawer { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 92dvh; border-radius: 22px 22px 0 0; transform: translateY(105%); opacity: 1; }

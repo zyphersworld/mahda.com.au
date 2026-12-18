@@ -292,7 +292,10 @@ function applyDrawer(open, animate) {
     document.querySelector('.stage').classList.add('place-open');
     const show = () => {
       d.classList.add('open');
-      if (matchMedia('(max-width: 800px)').matches && !d.classList.contains('snap-peek') && !d.classList.contains('snap-full')) d.classList.add('snap-half');
+      if (matchMedia('(max-width: 800px)').matches && !d.matches('.snap-peek, .snap-half, .snap-full')) {
+        d.classList.add(innerHeight < 580 ? 'snap-peek' : 'snap-half');
+      }
+      syncPad();
     };
     if (!animate || reduce) show();
     else requestAnimationFrame(show);
@@ -331,11 +334,21 @@ function clearPinCard() {
 
 function syncPad() {
   if (!mapApi) return;
-  const open = $('#drawer').classList.contains('open');
+  const drawer = $('#drawer');
   const mobile = matchMedia('(max-width: 800px)').matches;
-  if (!open) mapApi.padding({ top: 84, left: 64, right: 16, bottom: 48 });
-  else if (mobile) mapApi.padding({ top: 84, left: 16, right: 16, bottom: 280 });
-  else mapApi.padding({ top: 84, left: 64, right: 430, bottom: 48 });
+  if (!drawerWanted) {
+    mapApi.padding({ top: mobile ? 118 : 84, left: mobile ? 16 : 64, right: 16, bottom: mobile ? 120 : 48 });
+  } else if (mobile) {
+    // The bottom sheet covers different amounts of the map on different
+    // phones. Aim above it *and* the layer strip, not a fixed 280px inset.
+    const peek = drawer.classList.contains('snap-peek') || (!drawer.classList.contains('snap-half') && innerHeight < 580);
+    const cover = peek ? 168 : drawer.offsetHeight * 0.58;
+    const top = 118;
+    const bottom = Math.min(Math.max(0, innerHeight - top - 65), Math.ceil(cover) + 120);
+    mapApi.padding({ top, left: 16, right: 16, bottom });
+  } else {
+    mapApi.padding({ top: 84, left: 64, right: 430, bottom: 48 });
+  }
 }
 
 function nationalList() {
@@ -720,6 +733,7 @@ function wire() {
     d.classList.remove('snap-peek', 'snap-half', 'snap-full');
     if (y > h * 0.72) { setDrawer(false); return; }
     d.classList.add(y < h * 0.22 ? 'snap-full' : y > h * 0.5 ? 'snap-peek' : 'snap-half');
+    syncPad();
   });
   handle.addEventListener('pointercancel', () => { drag = null; const d = $('#drawer'); d.style.transition = ''; d.style.transform = ''; });
 }
@@ -738,6 +752,7 @@ function selectTab(i) {
 
 async function main() {
   wire();
+  window.addEventListener('resize', syncPad, { passive: true });
   const hash = parseHash();
   if (hash.layers && hash.layers.length) {
     const on = new Set(hash.layers);

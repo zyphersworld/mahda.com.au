@@ -1,5 +1,6 @@
 import { STATES, STATE_NAMES, AMENITY_STYLE, styleOf, reduceMotion, esc, SHIRE_ZOOM } from './config.js';
 import { loadAmenityIndex, pinsForState } from './data.js';
+import { labelStyle, layoutLabels } from './map-labels.js';
 
 const AMENITY_Z = 11;
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -121,6 +122,7 @@ export async function mountMap(container, opts) {
   const lgaFeatures = [];
   const resourceMarkers = [];
   const pinLoads = {};
+  const labelMeasure = document.createElement('canvas').getContext('2d');
   const townMarkers = new Map();
   const shireMarkers = new Map();
   let townRecords = [];
@@ -164,12 +166,11 @@ export async function mountMap(container, opts) {
     });
   }
   function labelIcon(name, kind) {
-    const wide = Math.max(48, name.length * (kind === 'shire' ? 8.2 : 7.4) + 12);
     return L.divIcon({
       className: 'label-icon',
       html: `<button type="button" class="map-label ${esc(kind)}">${esc(name)}</button>`,
-      iconSize: [wide, 22],
-      iconAnchor: [wide / 2, 11],
+      iconSize: [0, 0],
+      iconAnchor: [0, 0],
     });
   }
 
@@ -221,6 +222,7 @@ export async function mountMap(container, opts) {
     }
     publishShire();
     paintLgas();
+    placeLabels();
   }
 
   function ringHas(lat, lng, ring) {
@@ -329,74 +331,83 @@ export async function mountMap(container, opts) {
   }
 
   const CAPITALS = new Set(['Sydney', 'Melbourne', 'Brisbane', 'Perth', 'Adelaide', 'Hobart', 'Darwin', 'Canberra']);
-  function kindOn(k, z, name) {
-    if (CAPITALS.has(name) && z >= 5) return true;
-    if (k === 'city') return z >= 5;
-    if (k === 'town') return z >= 8;
-    if (k === 'village') return z >= 10;
-    return z >= 12;
-  }
+  const townLabelId = t => 'town|' + t.s + '|' + t.l + '|' + t.n.toLowerCase();
 
   function placeLabels() {
     const z = map.getZoom();
-    const b = map.getBounds().pad(0.12);
+    const bounds = map.getBounds();
     const items = [];
-    if (opts.catalog && z >= 6 && z <= 12.2) {
-      for (const st of Object.keys(opts.catalog.states || {})) {
-        for (const row of opts.catalog.states[st].lgas || []) {
-          if (row.lat == null || !b.contains([row.lat, row.lng])) continue;
+    const screen = map.getSize();
+    const font = getComputedStyle(container).fontFamily;
+    const add = (item) => {
+      if (!Number.isFinite(item.lat) || !Number.isFinite(item.lng) || !bounds.contains([item.lat, item.lng])) return;
+      const { x, y } = map.latLngToContainerPoint([item.lat, item.lng]);
+      items.push({ ...item, x, y });
+    };
+
+    if (opts.catalog && z >= 6 && z <= 13) {
+      for (const [st, state] of Object.entries(opts.catalog.states || {})) {
+        for (const row of state.lgas || []) {
           const span = row.bbox ? Math.max(row.bbox[2] - row.bbox[0], row.bbox[3] - row.bbox[1]) : 0.4;
-          if (z < 7 && span < 0.9) continue;
-          if (z < 9 && span < 0.28) continue;
-          if (z < 11 && span < 0.12) continue;
-          const area = row.bbox ? (row.bbox[2] - row.bbox[0]) * (row.bbox[3] - row.bbox[1]) : 0;
-          const on = selected && selected.st === st && selected.lga === row.n && !selected.town;
-          items.push({ kind: 'shire', id: `shire|${st}|${row.n}`, lat: row.lat, lng: row.lng, name: row.n, st, lga: row.n, priority: on ? -1e9 : -area * 1e6 });
+          const on = !!(selected && selected.st === st && selected.lga === row.n && !selected.town);
+          if (!on && (z > 12.2 || (z < 7 && span < 0.9) || (z < 9 && span < 0.28) || (z < 11 && span < 0.12))) continue;
+          add({ kind: 'shire', id: `shire|${st}|${row.n}`, lat: row.lat, lng: row.lng, name: row.n, st, lga: row.n, selected: on, importance: span });
         }
       }
     }
     for (const t of townRecords) {
-      if (t.a == null || !kindOn(t.k || 'town', z, t.n) || !b.contains([t.a, t.g])) continue;
-      const on = selected && selected.town === t.n && selected.st === t.s && selected.lga === t.l;
-      const rank = CAPITALS.has(t.n) ? -2e8 : ({ city: 0, town: 1, village: 2 }[t.k] ?? 3) * 1e6 - (t.p || 0);
-      items.push({ kind: 'town', id: `town|${t.s}|${t.l}|${t.n}`, lat: t.a, lng: t.g, name: t.n, st: t.s, lga: t.l, k: t.k || 'town', priority: on ? -1e9 : rank });
+      const id = townLabelId(t);
+      const on = !!(selected && selected.town === t.n && selected.st === t.s && selected.lga === t.l);
+      const capital = CAPITALS.has(t.n) && t.k === 'city';
+      add({
+        kind: capital ? 'city' : t.k || 'town', id, lat: t.a, lng: t.g,
+        name: t.n, st: t.s, lga: t.l, selected: on, capital, importance: t.p || 0,
+      });
     }
-    items.sort((a, c) => a.priority - c.priority);
-    const boxes = [];
-    const cap = z >= 11 ? 32 : 18;
+
+    // A town and its council sometimes share a name. Disambiguate only
+    // when both types are visible at this scale.
+    const settlementNames = new Set(items.filter(c => c.kind !== 'shire' && labelStyle(c.kind, z, c))
+      .map(c => c.st + '|' + c.name));
+    for (const c of items) {
+      if (c.kind === 'shire' && settlementNames.has(c.st + '|' + c.name)) c.label = c.name + ' · Council';
+    }
+    const labels = layoutLabels(items, {
+      width: screen.x, height: screen.y, zoom: z, compact: screen.x < 520,
+      measure: (name, size, weight) => {
+        if (!labelMeasure) return name.length * size * 0.7;
+        labelMeasure.font = `${weight} ${size}px ${font}`;
+        return labelMeasure.measureText(name).width;
+      },
+    });
     const wantTown = new Set();
     const wantShire = new Set();
-    let placed = 0;
-    for (const c of items) {
-      if (placed >= cap && c.priority > -1e8) continue;
-      const pt = map.latLngToContainerPoint([c.lat, c.lng]);
-      const w = Math.max(48, c.name.length * (c.kind === 'shire' ? 8.6 : 7.6) + 16);
-      const box = { x: pt.x - w / 2, y: pt.y - 14, w, h: 26 };
-      let hit = false;
-      for (const o of boxes) {
-        if (box.x < o.x + o.w + 8 && box.x + box.w + 8 > o.x && box.y < o.y + o.h + 4 && box.y + box.h + 4 > o.y) { hit = true; break; }
+    for (const c of labels) {
+      const shire = c.kind === 'shire';
+      const [wanted, markers, layer] = shire ? [wantShire, shireMarkers, shireLayer] : [wantTown, townMarkers, townLayer];
+      wanted.add(c.id);
+      let m = markers.get(c.id);
+      if (!m) {
+        const place = { st: c.st, lga: c.lga, town: shire ? '' : c.name };
+        // The actual button is the single keyboard stop, not the Leaflet wrapper.
+        m = L.marker([c.lat, c.lng], { icon: labelIcon(c.name, c.kind), keyboard: false, pane: 'labels' });
+        m.on('click', (e) => { L.DomEvent.stopPropagation(e); opts.onPlace && opts.onPlace(place); });
+        markers.set(c.id, m);
+        layer.addLayer(m);
       }
-      if (hit) continue;
-      boxes.push(box);
-      placed += 1;
-      if (c.kind === 'shire') {
-        wantShire.add(c.id);
-        if (!shireMarkers.has(c.id)) {
-          const m = L.marker([c.lat, c.lng], { icon: labelIcon(c.name, 'shire'), keyboard: true, pane: 'labels', zIndexOffset: 800, autoPanOnFocus: false });
-          m.on('click', (e) => { L.DomEvent.stopPropagation(e); opts.onPlace && opts.onPlace({ st: c.st, lga: c.lga, town: '' }); });
-          shireMarkers.set(c.id, m);
-          shireLayer.addLayer(m);
-        }
-      } else {
-        wantTown.add(c.id);
-        if (!townMarkers.has(c.id)) {
-          const place = { st: c.st, lga: c.lga, town: c.name };
-          const m = L.marker([c.lat, c.lng], { icon: labelIcon(c.name, c.k), keyboard: true, pane: 'labels', zIndexOffset: 900, autoPanOnFocus: false });
-          m.on('click', (e) => { L.DomEvent.stopPropagation(e); opts.onPlace && opts.onPlace(place); });
-          townMarkers.set(c.id, m);
-          townLayer.addLayer(m);
-        }
-      }
+      const el = m.getElement();
+      el.style.setProperty('--label-size', `${c.size}px`);
+      el.style.setProperty('--label-weight', c.weight);
+      el.classList.toggle('is-selected', c.selected);
+      el.style.setProperty('--label-shift', c.dy + 'px');
+      el.classList.toggle('is-offset', c.dy !== 0);
+      const button = el.querySelector('button');
+      const name = c.label || c.name;
+      if (button.textContent !== name) button.textContent = name;
+      if (shire) button.setAttribute('aria-label', c.name + ' council area');
+      if (c.selected) button.setAttribute('aria-current', 'location');
+      else button.removeAttribute('aria-current');
+      m.setZIndexOffset(c.selected ? 1100 : shire ? 800 : 900);
     }
     for (const [id, m] of shireMarkers) if (!wantShire.has(id)) { shireLayer.removeLayer(m); shireMarkers.delete(id); }
     for (const [id, m] of townMarkers) if (!wantTown.has(id)) { townLayer.removeLayer(m); townMarkers.delete(id); }
@@ -609,6 +620,7 @@ export async function mountMap(container, opts) {
     userHold = false;
     scheduleAuto();
   });
+  map.on('resize', placeLabels);
   map.on('click', () => opts.onPin && opts.onPin(null));
 
   function view() {
@@ -653,7 +665,18 @@ export async function mountMap(container, opts) {
   }
 
   function padding(next) { pad = next; }
-  function zoomBy(delta) { map.setZoom(map.getZoom() + delta, { animate: duration() > 0 }); }
+  function zoomBy(delta) {
+    const current = map.getZoom();
+    const zoom = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), current + delta));
+    if (zoom === current) return;
+    const size = map.getSize();
+    // Keep the centre of the *visible* map still when an info sheet is open.
+    const point = L.point(
+      Math.max(0, Math.min(size.x, (size.x + pad.left - pad.right) / 2)),
+      Math.max(0, Math.min(size.y, (size.y + pad.top - pad.bottom) / 2)),
+    );
+    map.setZoomAround(point, zoom, { animate: duration() > 0 });
+  }
   function australia() {
     clearTimeout(autoTimer);
     userHold = true;
@@ -672,7 +695,17 @@ export async function mountMap(container, opts) {
     if (map.getZoom() >= AMENITY_Z) ensureAmenities();
   }
   function readyCatalog(catalog) { opts.catalog = catalog; placeLabels(); }
-  function setTowns(list) { townRecords = list || []; placeLabels(); }
+  function setTowns(list) {
+    const seen = new Set();
+    townRecords = (list || []).filter(t => {
+      // Multiple OSM entries can resolve to the same place (e.g. Albury).
+      const id = townLabelId(t);
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+    placeLabels();
+  }
 
   async function setTheme(next) {
     theme = next === 'dark' ? 'dark' : 'light';
