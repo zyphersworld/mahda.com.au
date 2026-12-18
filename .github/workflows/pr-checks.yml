@@ -56,6 +56,11 @@ jobs:
         run: |
           if [ -f _dev/test-map-labels.mjs ]; then node --test _dev/test-map-labels.mjs; else echo "Skipped: _dev/test-map-labels.mjs not in this branch"; fi
 
+      - name: Community Map pin name tests
+        if: always()
+        run: |
+          if [ -f _dev/test-pin-labels.mjs ]; then node --test _dev/test-pin-labels.mjs; else echo "Skipped: _dev/test-pin-labels.mjs not in this branch"; fi
+
       - name: Sitemap pages have descriptions, share tags and a matching canonical
         if: always()
         run: python3 _dev/check-share-tags.py
