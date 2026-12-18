@@ -96,6 +96,19 @@ export function haversine(aLat, aLng, bLat, bLng) {
   const s = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * p) * Math.cos(bLat * p) * Math.sin(dLng / 2) ** 2;
   return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(s)));
 }
+/** Short category words for pin name tags and layer buttons, at most 13
+ *  characters so they fit under a pin and on a phone-width button. */
+export const PIN_TAG = {
+  Emergency: 'Emergency', 'Support lines': 'Support line', Housing: 'Housing', Health: 'Health',
+  'Mental health': 'Mental health', 'Libraries & learning': 'Library', 'Community houses': 'Community',
+  'Service clubs': 'Service club', 'Food relief': 'Food relief', 'Government services': 'Government',
+  'Council services': 'Council',
+  toilets: 'Toilets', water: 'Water', defib: 'Defib', fuel: 'Fuel', ev: 'EV charging', dump: 'Dump point',
+  pharmacy: 'Pharmacy', hospital: 'Hospital', police: 'Police', fire: 'Fire station', ambulance: 'Ambulance',
+  evac: 'Evacuation', library: 'Library', centre: 'Community', post: 'Post office', playground: 'Playground',
+  picnic: 'BBQ', wifi: 'Free Wi-Fi',
+};
+export const pinTag = (id) => PIN_TAG[id] || (CAT_STYLE[id] || AMENITY_STYLE[id] || {}).label || id;
 export const styleOf = (id) => CAT_STYLE[id] || AMENITY_STYLE[id] || { color: '#5c6570', mark: '•', icon: 'pin', label: id };
 export const isAmenity = (id) => !!AMENITY_STYLE[id];
 export const defaultOn = (id) => (id === 'toilets' || id === 'defib' ? true : isAmenity(id) ? false : true);
