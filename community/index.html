@@ -86,7 +86,7 @@ try {
   <div id="map" class="map" role="region" aria-label="Map of Australian shires and towns" aria-describedby="map-instructions"></div>
 
   <header class="top">
-    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span> mahda</a>
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span> <span class="brand-text">mahda</span></a>
     <h1 class="title">Community map</h1>
     <form id="search-form" class="search" role="search">
       <label class="vh" for="q">Search for a town, suburb or shire</label>
@@ -101,10 +101,26 @@ try {
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 3.5a8.5 8.5 0 1 0 5 14.8A9 9 0 0 1 15.5 3.5z"/></svg>
         <svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c.6 3.2-1.4 5-3 6.8C7.4 10.6 6 12.4 6 15a6 6 0 0 0 12 0c0-2.4-1.1-4.2-2.4-5.6.1 1.6-.5 2.9-1.6 3.6.3-3.9-1-7.6-2-11zm0 11c1.3 1.4 2.5 2.6 2.5 4.2a2.5 2.5 0 0 1-5 0c0-1.5 1.2-2.7 2.5-4.2z"/></svg>
       </button>
+      <button type="button" id="help-btn" class="chip-btn" aria-haspopup="dialog" aria-controls="help" aria-label="Help: how to use this map" title="Help">?</button>
     </div>
   </header>
 
   <p class="sos" role="note">In an emergency call <a href="tel:000">000</a></p>
+
+  <dialog id="help" class="help" aria-labelledby="help-title">
+    <div class="help-body">
+      <h2 id="help-title">How this map works</h2>
+      <ul>
+        <li><b>Find a place:</b> search a town, suburb or shire, or choose a name on the map. Point at a shire, or move to it with Tab, to see its name.</li>
+        <li><b>Pins:</b> each colour is a kind of place. Zoom in close and the word under a pin says what it is, such as Library or Food relief.</li>
+        <li><b>Layers:</b> turn kinds of places and the words on pins on or off in Layers, or with the labelled buttons along the bottom.</li>
+        <li><b>Local Resources:</b> open a place, then this tab lists what's nearby. See on map shows it on the map, Useful? Yes or No helps sort the list for everyone, and Save keeps it in Your resources on this device.</li>
+        <li><b>Map look:</b> the sun, moon and flame button switches between Light, Cool neon and Warm neon.</li>
+      </ul>
+      <p class="help-note">This isn't a government service. In an emergency call <a href="tel:000">000</a>.</p>
+      <form method="dialog"><button type="submit" class="help-ok" autofocus>Got it</button></form>
+    </div>
+  </dialog>
 
   <div id="layers" class="float layers" role="region" aria-label="Map layers" hidden></div>
   <div id="layer-rail" class="layer-rail" hidden></div>

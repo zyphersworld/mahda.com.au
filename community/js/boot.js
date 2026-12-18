@@ -1,7 +1,7 @@
 import { createSavedResources, resourceSnapshot, savedResourceId, isInSavedScope, SAVED_RESOURCES_KEY } from './saved-resources.js';
 import {
   STATES, STATE_NAMES, PIN_CATS, AMENITY_GROUPS, AMENITY_STYLE, CAT_STYLE,
-  LAYER_STORE, THEME_STORE, GLOW_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
+  LAYER_STORE, THEME_STORE, GLOW_STORE, HELP_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
   pinTag,
 } from './config.js';
 import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js';
@@ -178,6 +178,33 @@ function paintThemeBtn() {
 // Saved as plain words so the page's first script can read them before the
 // map loads, which stops a flash of the wrong look.
 function saveWord(key, v) { try { localStorage.setItem(key, v); } catch { /* private mode */ } }
+// The short explainer. It opens once on a first visit and from the ? button.
+// A native dialog traps focus and closes with Escape.
+let helpReturn = null;
+function openHelp() {
+  const d = $('#help');
+  if (!d || d.open) return;
+  helpReturn = document.activeElement;
+  if (typeof d.showModal === 'function') d.showModal();
+  else d.setAttribute('open', '');
+  const ok = d.querySelector('.help-ok');
+  if (ok) ok.focus();
+}
+function wireHelp() {
+  const d = $('#help');
+  if (!d) return;
+  $('#help-btn').addEventListener('click', openHelp);
+  // A click outside the card lands on the dialog itself, which closes it.
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.addEventListener('close', () => {
+    saveWord(HELP_STORE, '1');
+    if (helpReturn && document.contains(helpReturn)) helpReturn.focus();
+    helpReturn = null;
+  });
+}
+function helpSeen() {
+  try { return localStorage.getItem(HELP_STORE) === '1'; } catch { return true; }
+}
 async function setLook(id) {
   if (!LOOKS.some((l) => l.id === id) || id === lookNow()) return;
   theme = id === 'light' ? 'light' : 'dark';
@@ -747,6 +774,7 @@ function chooseSuggest(it) {
 
 function wire() {
   paintThemeBtn();
+  wireHelp();
   renderLayers();
   wireSavedResources();
   applyDrawer(drawerWanted, false);
@@ -1021,6 +1049,8 @@ async function main() {
   }
   else if (hash.q) openQuery(hash.q);
   else mapApi.refreshView();
+  // Last, so nothing above moves focus out from under it.
+  if (!helpSeen()) openHelp();
 }
 
 async function openQuery(q) {
