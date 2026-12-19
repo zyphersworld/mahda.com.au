@@ -8,6 +8,7 @@ import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace
 import { mountMap } from './mapview.js?v=7060ef179c';
 import { rankResources } from './rank.js?v=0dc7e9689b';
 import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=2e6cc17904';
+import { countPageView } from './analytics.js?v=d0c2bbff35';
 
 const $ = (s) => document.querySelector(s);
 const reduce = reduceMotion();
@@ -1066,6 +1067,7 @@ async function openQuery(q) {
   mapApi.refreshView();
 }
 
+countPageView();
 main().catch((err) => {
   const s = $('#map-status');
   if (s) s.textContent = 'The map could not be started. The place list and saved resources are still available.';
