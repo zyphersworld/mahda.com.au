@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website template demos</title>
+<meta name="description" content="Three demo websites built from Mahda's website templates: a band, a bike shop and a plumber. The businesses are made up.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#123544);--land:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#eef4f2);--soft:light-dark(#44575f,#a9bcc2);--brown:light-dark(#a8551b,#e39a62);--card:light-dark(#ffffff,#132a35);--line:light-dark(#d9d6c3,#26414d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:16.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}a:focus-visible{outline:3px solid var(--brown);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{background:var(--sea);padding:48px 0 36px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px}
+.lead{font-size:19px;max-width:36em;margin:0}
+main{padding:40px 0 56px}
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.demo h2{margin:0;font-size:22px}
+.demo p{margin:0}
+.kind{font-weight:600;color:var(--brown)}
+.btn{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;background:var(--ink);color:var(--land);font-weight:700;text-decoration:none}
+.note{color:var(--soft);font-size:15px;margin-top:28px}
+footer{border-top:1px solid var(--line);padding:24px 0;font-size:15px;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>Website template demos</h1>
+<p class="lead">Three demo sites built from my website templates for local businesses, artists and groups. Click through them to see how each one looks and works on a phone or computer.</p>
+</div>
+</header>
+<main>
+<div class="wrap">
+<div class="demos">
+<article class="demo">
+<p class="kind">Community template</p>
+<h2>The Low Tide Ramblers</h2>
+<p>A one-page site for a band, with a gig list, a photo gallery and links to music and socials.</p>
+<a class="btn" href="community/">Open the band demo</a>
+</article>
+<article class="demo">
+<p class="kind">Business template</p>
+<h2>Breakwater Bikes</h2>
+<p>A small shop's site with about, services and contact pages, and a contact form.</p>
+<a class="btn" href="business/">Open the bike shop demo</a>
+</article>
+<article class="demo">
+<p class="kind">Business Plus template</p>
+<h2>Shipwreck Coast Plumbing</h2>
+<p>A larger site for a tradie, adding news, events and opening hours.</p>
+<a class="btn" href="business-plus/">Open the plumber demo</a>
+</article>
+</div>
+<p class="note">These businesses are made up. Their phone numbers and email addresses don't work, and the contact forms don't send.</p>
+</div>
+</main>
+<footer>
+<div class="wrap"><a href="../">Back to mahda.com.au</a></div>
+</footer>
+</body>
+</html>
