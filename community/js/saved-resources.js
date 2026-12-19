@@ -1,6 +1,6 @@
 // A small, device-local list of resource snapshots. No account, network calls,
 // coordinates from geolocation, or unrelated browser data.
-import { STATES, norm, safeUrl } from './config.js';
+import { STATES, norm, safeUrl } from './config.js?v=5d2847941c';
 
 export const SAVED_RESOURCES_KEY = 'mahda.map.savedResources.v1';
 const VERSION = 1;
