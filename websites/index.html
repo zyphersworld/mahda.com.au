@@ -3,64 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Website template demos</title>
-<meta name="description" content="Three demo websites built from Mahda's website templates: a band, a bike shop and a plumber. The businesses are made up.">
+<title>Local websites, looked after</title>
+<meta name="description" content="Websites on subscription for Warrnambool and south-west Victorian businesses, artists, bands and groups. Three monthly plans, each with a working demo site.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#123544);--land:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#eef4f2);--soft:light-dark(#44575f,#a9bcc2);--brown:light-dark(#a8551b,#e39a62);--card:light-dark(#ffffff,#132a35);--line:light-dark(#d9d6c3,#26414d)}
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#123544);--land:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#eef4f2);--soft:light-dark(#44575f,#a9bcc2);--brown:light-dark(#a8551b,#e39a62);--pink:light-dark(#c4106f,#ff5ca8);--card:light-dark(#ffffff,#132a35);--line:light-dark(#d9d6c3,#26414d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--land);color:var(--ink);font:16.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:inherit}a:focus-visible{outline:3px solid var(--brown);outline-offset:3px}
-.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-header{background:var(--sea);padding:48px 0 36px}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px}
-.lead{font-size:19px;max-width:36em;margin:0}
-main{padding:40px 0 56px}
-.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
-.demo{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:10px}
-.demo h2{margin:0;font-size:22px}
-.demo p{margin:0}
-.kind{font-weight:600;color:var(--brown)}
-.btn{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;background:var(--ink);color:var(--land);font-weight:700;text-decoration:none}
-.note{color:var(--soft);font-size:15px;margin-top:28px}
-footer{border-top:1px solid var(--line);padding:24px 0;font-size:15px;color:var(--soft)}
+body{margin:0;background:var(--land);color:var(--ink);font:16.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--pink)}a:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.draft{background:var(--ink);color:var(--land);font-size:14px;padding:8px 0}
+header{background:var(--sea)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;padding:48px 20px 40px}
+h1{font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px}
+h2{font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 12px}
+h3{margin:0;font-size:22px}
+.lead{font-size:19px;max-width:34em;margin:0 0 20px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:6px;background:var(--pink);color:#fff;font-weight:700;text-decoration:none}
+svg.map{width:100%;height:auto;display:block}
+.map text{font:600 13px system-ui,sans-serif;fill:var(--ink)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:24px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.plan.mid{border:2px solid var(--brown)}
+.price{font-size:44px;font-weight:800;line-height:1}.price small{font-size:16px;font-weight:600;color:var(--soft)}
+.setup{color:var(--soft);margin:0}
+.plan ul{margin:0;padding-left:20px}.plan li{margin:4px 0}
+.plan .btn{margin-top:auto;align-self:flex-start;background:var(--ink);color:var(--land)}
+.who{font-weight:600;color:var(--brown);margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ol.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+ol.steps b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--sea);font-size:18px}
+.facts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.facts li{padding-left:28px;position:relative}.facts li::before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:12px;border-radius:50%;background:var(--brown)}
+blockquote{margin:16px 0 0;padding:16px 20px;background:var(--sea);border-radius:8px}
+footer{background:var(--ink);color:var(--land);padding:32px 0;font-size:15px}
+footer a{color:#8fd3ff}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr);padding-top:32px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div class="draft"><div class="wrap">This service is still being set up. Prices and terms are drafts, and it isn't taking clients yet.</div></div>
 <header>
-<div class="wrap">
-<h1>Website template demos</h1>
-<p class="lead">Three demo sites built from my website templates for local businesses, artists and groups. Click through them to see how each one looks and works on a phone or computer.</p>
+<div class="wrap hero">
+<div>
+<h1>Your website, built and looked after, for a monthly fee</h1>
+<p class="lead">A fast, secure site for Warrnambool and south-west Victorian businesses, artists, bands and community groups. I design it, keep it running and make your changes. You never touch a server.</p>
+<a class="btn" href="#plans">See the plans</a>
+</div>
+<svg class="map" viewBox="0 0 520 360" role="img" aria-label="Drawing of the south-west coast with three example sites marked: a band, a bike shop and a plumber">
+<path d="M0 0H520V210C470 200 440 230 400 222S330 196 290 214 220 252 170 236 90 214 40 230 0 236 0 236Z" fill="var(--land)" stroke="var(--brown)" stroke-width="2"/>
+<path d="M0 214C40 206 80 196 140 214S240 232 290 196 380 182 420 198 490 186 520 190" fill="none" stroke="var(--brown)" stroke-width="1" opacity=".5"/>
+<path d="M0 180C60 170 110 166 160 186S250 196 300 170 390 158 440 170 500 160 520 164" fill="none" stroke="var(--brown)" stroke-width="1" opacity=".35"/>
+<path d="M0 140C70 132 120 128 170 146S260 152 310 132 400 122 450 132 505 124 520 126" fill="none" stroke="var(--brown)" stroke-width="1" opacity=".2"/>
+<path d="M300 214l46 40" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+<g><circle cx="110" cy="200" r="9" fill="var(--pink)"/><rect x="62" y="150" width="96" height="30" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="110" y="170" text-anchor="middle">Band</text></g>
+<g><circle cx="262" cy="190" r="9" fill="var(--pink)"/><rect x="206" y="140" width="112" height="30" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="262" y="160" text-anchor="middle">Bike shop</text></g>
+<g><circle cx="420" cy="180" r="9" fill="var(--pink)"/><rect x="370" y="130" width="100" height="30" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="420" y="150" text-anchor="middle">Plumber</text></g>
+<text x="40" y="310" style="font-weight:400;font-size:14px;fill:var(--soft)">Southern Ocean</text>
+</svg>
 </div>
 </header>
+
 <main>
+<section id="plans">
 <div class="wrap">
-<div class="demos">
-<article class="demo">
-<p class="kind">Community template</p>
-<h2>The Low Tide Ramblers</h2>
-<p>A one-page site for a band, with a gig list, a photo gallery and links to music and socials.</p>
-<a class="btn" href="community/">Open the band demo</a>
+<h2>Three plans, month to month</h2>
+<p>No lock-in contract. Prices are in Australian dollars, and no GST is charged. Each plan links to a working demo site so you can see what you get.</p>
+<div class="plans">
+<article class="plan">
+<h3>Community</h3>
+<p class="who">Artists, bands, clubs and groups</p>
+<div class="price">$29 <small>a month</small></div>
+<p class="setup">$99 set-up</p>
+<ul><li>One-page site</li><li>Gig or event list</li><li>Links to your music and socials</li><li>2 small changes a month</li></ul>
+<a class="btn" href="community/index.html">View the band demo</a>
 </article>
-<article class="demo">
-<p class="kind">Business template</p>
-<h2>Breakwater Bikes</h2>
-<p>A small shop's site with about, services and contact pages, and a contact form.</p>
-<a class="btn" href="business/">Open the bike shop demo</a>
+<article class="plan mid">
+<h3>Business</h3>
+<p class="who">Shops, trades, cafés and sole traders</p>
+<div class="price">$79 <small>a month</small></div>
+<p class="setup">$299 set-up</p>
+<ul><li>Up to 6 pages</li><li>Contact form with spam protection</li><li>A link to your location in maps</li><li>30 minutes of changes a month</li><li>Monthly visitor summary</li></ul>
+<a class="btn" href="business/index.html">View the bike shop demo</a>
 </article>
-<article class="demo">
-<p class="kind">Business Plus template</p>
-<h2>Shipwreck Coast Plumbing</h2>
-<p>A larger site for a tradie, adding news, events and opening hours.</p>
-<a class="btn" href="business-plus/">Open the plumber demo</a>
+<article class="plan">
+<h3>Business Plus</h3>
+<p class="who">Venues, growing businesses and organisations</p>
+<div class="price">$149 <small>a month</small></div>
+<p class="setup">$499 set-up</p>
+<ul><li>Up to 15 pages</li><li>News, events and opening hours</li><li>Menu, booking or shop links</li><li>Full domain management</li><li>90 minutes of changes a month</li><li>Same-day urgent changes</li></ul>
+<a class="btn" href="business-plus/index.html">View the plumber demo</a>
 </article>
 </div>
-<p class="note">These businesses are made up. Their phone numbers and email addresses don't work, and the contact forms don't send.</p>
+<p class="note">The three demo businesses are made up, and their phone numbers and emails don't work.</p>
 </div>
+</section>
+
+<section>
+<div class="wrap grid2">
+<div>
+<h2>Every plan includes</h2>
+<ul class="facts">
+<li>Hosting, HTTPS and security headers</li>
+<li>Built to the WCAG 2.2 AA accessibility standard</li>
+<li>Backups of every version, and monitoring every 5 minutes</li>
+<li>Messages from your contact form go straight to your email, and I don't keep a copy</li>
+<li>Visitor statistics with no tracking cookies</li>
+<li>You own your domain and content, and get a full copy of your site if you leave</li>
+</ul>
+</div>
+<div>
+<h2>How it works</h2>
+<ol class="steps">
+<li><b>1</b><span>We have a chat and pick the plan that suits you.</span></li>
+<li><b>2</b><span>You send your words, photos and logo, or I help you write them.</span></li>
+<li><b>3</b><span>I build the site and show you before anything goes live.</span></li>
+<li><b>4</b><span>You point your domain at it, and you're online.</span></li>
+<li><b>5</b><span>Each month, send your changes by email and I'll make them.</span></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap grid2">
+<div>
+<h2>Fair terms</h2>
+<ul class="facts">
+<li>Cancel any time, online or by email</li>
+<li>At least 30 days' notice of any price change, and you can leave before it starts</li>
+<li>A reminder of your plan, price and how to cancel at least every six months</li>
+<li>Your consumer rights under Australian Consumer Law always apply</li>
+</ul>
+</div>
+<div>
+<h2>Uptime promise</h2>
+<p>No one can honestly promise a site is never down, so here's what you get instead.</p>
+<blockquote>I aim to keep your site online 99.9% of each month. If it's down for more than 4 hours in a month because of something I did or control, you get a credit of one week's fee for each 4 hours, up to a full month. I reply to fault reports within one business day.</blockquote>
+</div>
+</div>
+</section>
 </main>
+
 <footer>
-<div class="wrap"><a href="../">Back to mahda.com.au</a></div>
+<div class="wrap">
+<p>Run by Mahda Greene, a sole trader in Koroit, Victoria. Contact details coming soon.</p>
+<p><a href="../" style="color:#8fd3ff">Back to mahda.com.au</a></p>
+</div>
 </footer>
 </body>
 </html>
