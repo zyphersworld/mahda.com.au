@@ -1,7 +1,7 @@
-import { STATES, STATE_NAMES, AMENITY_STYLE, styleOf, pinTag, reduceMotion, esc, SHIRE_ZOOM } from './config.js';
-import { loadAmenityIndex, pinsForState } from './data.js';
-import { labelStyle, layoutLabels } from './map-labels.js';
-import { PIN_TAG_ZOOM, TAG_FONT_PX, layoutPinTags, shortName } from './pin-labels.js';
+import { STATES, STATE_NAMES, AMENITY_STYLE, styleOf, pinTag, reduceMotion, esc, SHIRE_ZOOM } from './config.js?v=5d2847941c';
+import { loadAmenityIndex, pinsForState } from './data.js?v=e3fea1cb99';
+import { labelStyle, layoutLabels } from './map-labels.js?v=7742fe5bd1';
+import { PIN_TAG_ZOOM, TAG_FONT_PX, layoutPinTags, shortName } from './pin-labels.js?v=4cc6402add';
 
 const AMENITY_Z = 11;
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
