@@ -3,13 +3,12 @@
 **Version:** `0.10.27-loreta-pharmacy`  
 **Exported:** 2026-09-08T04:53:06Z (UTC)  
 **Soft≠solid:** yes — open/soft is not solid-green  
-**Living:** default-redacted; unlock in the tree UI with passphrase (browser session)
+**Living:** redacted, not published
 
 ## Access
 - Site: `https://mahda.com.au/family/`
 - Default graph: `graph.public.json` (alias `graph.json`) — living redacted
-- Unlocked graph: `graph.living.json` (alias `graph-living.json`) — loaded after passphrase unlock
-- Streets / sealed locality strings scrubbed on both
+- Streets / sealed locality strings scrubbed
 
 ## Counts
 | Metric | N |
@@ -49,6 +48,6 @@ Amber/open nodes and edges are soft leads — not Vic-proven solid. Do not inven
 - OKEEFFE Michael Joseph 1977/27508 ≠ proved Alma husband
 
 ## Note
-PUBLIC SNAPSHOT for mahda.com.au/family. Living names default-redacted; unlock with passphrase in browser. Soft≠solid — open/amber is not solid-green. GEDCOM is map-not-evidence. Streets/sealed scrubbed. No invent.
+PUBLIC SNAPSHOT for mahda.com.au/family. Living names redacted and not published. Soft≠solid — open/amber is not solid-green. GEDCOM is map-not-evidence. Streets/sealed scrubbed. No invent.
 
 Regenerate: `python3 /workspace/genealogy/explorer/build_family_public.py`
