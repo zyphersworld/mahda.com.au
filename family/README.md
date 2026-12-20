@@ -2,15 +2,14 @@
 
 **Target:** `https://mahda.com.au/family/` via GitHub Pages on `zyphersworld/mahda.com.au`  
 **Bundle:** `/workspace/genealogy/ship/family-public/`  
-**Soft≠solid** · streets/sealed scrubbed · living **default-redacted**, unlock with passphrase (same as :8793) in the browser
+**Soft≠solid** · streets/sealed scrubbed · living relatives **not published** (their names and details stay off the public site)
 
 ## Contents
 | File | Role |
 |---|---|
-| `index.html` | Static Three.js tree UI (`<base href="/family/">`) + Unlock living control |
-| `graph.public.json` | Default snapshot — living names redacted |
-| `graph.living.json` | Loaded after passphrase unlock (streets/sealed still scrubbed) |
-| `graph.json` / `graph-living.json` | Aliases of the two above |
+| `index.html` | Static Three.js tree UI (`<base href="/family/">`) |
+| `graph.public.json` | Public snapshot — living names redacted |
+| `graph.json` | Alias of `graph.public.json` |
 | `COLLECTIVE_STATUS_REPORT.md` | Downloadable public-safe status report |
 | `.nojekyll` | Allow underscored paths on GH Pages |
 
@@ -20,7 +19,7 @@ CDN: Three.js 0.160 from unpkg (no FastAPI).
 ```bash
 python3 /workspace/genealogy/explorer/build_family_public.py
 ```
-This refreshes both graph files (+ aliases) and `COLLECTIVE_STATUS_REPORT.md`. It does **not** overwrite `index.html` if present.
+This refreshes the graph files and `COLLECTIVE_STATUS_REPORT.md`. It does **not** overwrite `index.html` if present.
 
 ## Deploy to GitHub Pages
 Copy the contents of `family-public/` into the site repo under `family/` (so URLs are `/family/`, `/family/graph.public.json`, …), then push.
@@ -28,12 +27,12 @@ Copy the contents of `family-public/` into the site repo under `family/` (so URL
 Example:
 ```bash
 # from a checkout of zyphersworld/mahda.com.au
-rsync -a --delete /workspace/genealogy/ship/family-public/ ./family/
+rsync -a --delete --exclude 'graph.living.json' --exclude 'graph-living.json' /workspace/genealogy/ship/family-public/ ./family/
 git add family && git commit -m "Update public family tree snapshot" && git push
 ```
 
-## Unlock note
-Passphrase unlock is **client-side** on a static host: after a correct passphrase, the page loads `graph.living.json` and stores unlock in `sessionStorage`. Knowing the file URL still bypasses the gate — same threat model as :8793 `?unlock=…`. Streets and sealed locality strings are scrubbed even when unlocked. No unlock → living stays redacted.
+## Living relatives
+The unredacted living graph (`graph.living.json` / `graph-living.json`) is **never** copied here. A passphrase box on a static site cannot protect a file: anyone who knows the URL can download it. `.gitignore` blocks those files so they cannot be committed by accident. Keep the living view on the local box only.
 
 ## Rules
 - Soft≠solid labels kept

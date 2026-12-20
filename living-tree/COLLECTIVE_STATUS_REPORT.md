@@ -3,17 +3,14 @@
 **Version:** `0.11.5-panel-v2+`  
 **Exported:** 2026-09-08T07:17:40Z (UTC)  
 **Soft≠solid:** yes  
-**Living:** default-redacted; unlock with passphrase (browser session)  
+**Living:** redacted, not published  
 **Christopher GO** for this push
 
 ## Contents
 - `index.html` — Irish oak Three.js scene (static)
 - `graph.json` / `graph.public.json` — living redacted
-- `graph-living.json` / `graph.living.json` — after unlock
 - `kinship-energy.json`
 - `kinship_energy.json`
-- `kinship-index.json`
-- `kinship_index.json`
 - `kinship-predicates.json`
 
 ## Counts
