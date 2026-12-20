@@ -1,0 +1,8 @@
+{
+  "name": "Town node",
+  "short_name": "Town",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#1f5f8b"
+}

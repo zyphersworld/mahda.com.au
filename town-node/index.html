@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Town node</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1 id="town-name">Town node</h1>
+    <p class="sub">Local site and town chat. Works with no internet.</p>
+  </div>
+  <p id="link-status" class="status status-wait" role="status">Connecting…</p>
+</header>
+
+<p class="danger"><strong>In danger? Call 000.</strong> This chat does not reach police, fire or ambulance.</p>
+
+<nav class="tabs" aria-label="Sections">
+  <button type="button" data-tab="chat" aria-selected="true">Chat</button>
+  <button type="button" data-tab="help" aria-selected="false">Help nearby</button>
+  <button type="button" data-tab="map" aria-selected="false">Map</button>
+  <button type="button" data-tab="about" aria-selected="false">About</button>
+</nav>
+
+<main>
+  <section id="tab-chat" class="tab">
+    <h2>Notices</h2>
+    <p class="hint">Only the town's named moderators can post here. Each notice carries their digital signature.</p>
+    <ul id="notices" class="notices"><li class="empty">No notices.</li></ul>
+
+    <h2>Town chat</h2>
+    <p class="hint">Anyone connected can read and post. Messages are unverified and deleted after <span id="retention">7</span> days.</p>
+    <ol id="messages" class="messages" aria-live="polite"></ol>
+    <form id="chat-form" class="chat-form" autocomplete="off">
+      <label>Your name <input id="chat-name" maxlength="32" placeholder="Neighbour"></label>
+      <label>Message <textarea id="chat-text" maxlength="500" rows="2" required placeholder="Water's back on in High Street"></textarea></label>
+      <button type="submit">Send</button>
+      <p id="chat-error" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="tab-help" class="tab" hidden>
+    <h2>Help nearby</h2>
+    <p class="hint">Essentials first. Phone numbers work whenever the phone network does.</p>
+    <div id="resources"></div>
+  </section>
+
+  <section id="tab-map" class="tab" hidden>
+    <h2>Street map</h2>
+    <p class="hint">Tap a dot for details.</p>
+    <div id="map" class="map"></div>
+    <div id="place" class="place" hidden></div>
+    <ul id="legend" class="legend"></ul>
+  </section>
+
+  <section id="tab-about" class="tab" hidden>
+    <h2>About this node</h2>
+    <p>This page comes from a small computer in town, not from the internet. It keeps working during phone and internet outages for anyone in Wi-Fi range.</p>
+    <ul>
+      <li>No accounts, no phone numbers, no location tracking.</li>
+      <li>Chat messages are kept for <span id="retention2">7</span> days, then deleted.</li>
+      <li>Moderators can remove posts that break the town rules: no abuse, no scams, no one's private details.</li>
+    </ul>
+    <h3>Sources</h3>
+    <ul id="credits"></ul>
+    <p class="hint" id="node-info"></p>
+  </section>
+</main>
+</body>
+</html>
