@@ -46,16 +46,11 @@ input{width:100%;font:14px system-ui,sans-serif;margin:.2rem 0 .45rem;padding:.3
 <div id="ui">
   <h1>Family tree</h1>
   <p class="sub">mahda.com.au/family · public snapshot · Soft≠solid</p>
-  <div class="callout"><strong>Soft ≠ solid.</strong> Amber/open is a soft lead — not Vic-proven green. Living names stay hidden until you unlock.</div>
+  <div class="callout"><strong>Soft ≠ solid.</strong> Amber/open is a soft lead — not Vic-proven green. Living relatives are not shown on this public site.</div>
   <p class="hint" id="meta"></p>
   <p><a href="COLLECTIVE_STATUS_REPORT.md" download>Download status report</a> · <a href="graph.json" download>graph.json</a></p>
   <div id="livingBox">
-    <p class="hint" id="livingHint">Living names are locked on this public site.</p>
-    <p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-      <input id="livingPass" type="password" placeholder="passphrase" autocomplete="current-password" style="flex:1;min-width:120px"/>
-      <button type="button" id="livingUnlock">Unlock living</button>
-      <button type="button" id="livingLock" style="display:none">Lock living</button>
-    </p>
+    <p class="hint" id="livingHint">Living relatives are not shown on this public site.</p>
   </div>
   <input id="q" placeholder="Search name, pid, or reg  (/ to focus)"/>
   <p><button type="button" id="fit">Fit (f)</button><button type="button" id="me">Focus root</button><button type="button" id="sourced">Sourced only</button></p>
@@ -68,9 +63,6 @@ input{width:100%;font:14px system-ui,sans-serif;margin:.2rem 0 .45rem;padding:.3
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-const PASS_SHA256='46b6312339466d3b206325f6f402e1fae56cd65f117c779e3b9259833ffbcdf0'; // same passphrase as :8793 living unlock
-const LS_UNLOCK='mahda-family-living-v1';
-async function sha256hex(s){const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');}
 
 const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STATUSES=['supported','living','gedcom','placeholder','trap','open'];
@@ -89,23 +81,17 @@ function select(id){sel=id;const p=(G.people||[]).find(x=>x.id===id);if(!p){docu
 function centerOn(id){const o=pos[id];if(!o||!controls)return;controls.target.set(o.x,o.y,o.z);camera.position.set(o.x+0.8,o.y+1.2,o.z+6.5);controls.update();}
 function fit(){const ps=peopleSet();if(!ps.length||!controls)return;pos=layout(ps);const xs=Object.values(pos).map(o=>o.x),ys=Object.values(pos).map(o=>o.y);const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);const cx=(minX+maxX)/2,cy=(minY+maxY)/2,span=Math.max(maxX-minX,maxY-minY,4);controls.target.set(cx,cy,0);camera.position.set(cx,cy+span*0.08,Math.max(8,span*1.15));controls.update();draw();}
 function renderStatusTabs(){const counts=(G&&G.counts&&G.counts.by_status)||{};document.getElementById('statusTabs').innerHTML=STATUSES.map(s=>`<span class="tab ${statusOn.has(s)?'on':''} ${esc(s)}" data-st="${esc(s)}">${esc(s)}<span class="n">${counts[s]||0}</span></span>`).join('');document.querySelectorAll('#statusTabs .tab').forEach(t=>t.onclick=()=>{const s=t.getAttribute('data-st');if(statusOn.has(s))statusOn.delete(s);else statusOn.add(s);if(!statusOn.size)statusOn=new Set(STATUSES);renderStatusTabs();draw();});}
-function syncLivingUi(){const hint=document.getElementById('livingHint'),lockBtn=document.getElementById('livingLock');if(unlocked){hint.textContent='Living names unlocked for this browser session.';lockBtn.style.display='';document.getElementById('livingPass').style.display='none';document.getElementById('livingUnlock').style.display='none';}else{hint.textContent=`Living names locked (${G?.living_redacted||0} hidden). Enter passphrase to unlock.`;lockBtn.style.display='none';document.getElementById('livingPass').style.display='';document.getElementById('livingUnlock').style.display='';}}
-async function load(){const url=unlocked?'graph-living.json':'graph.json';const r=await fetch(url,{cache:'no-store'});G=await r.json();const c=G.counts||{};document.getElementById('meta').textContent=`${c.people||0} people · living ${(c.by_status||{}).living||0} · supported ${(c.by_status||{}).supported||0} · ${G.version||''} · public`;syncLivingUi();document.getElementById('tabs').innerHTML=(G.lines||[{id:'greene',title:'Greene'},{id:'all',title:'All'}]).map(l=>`<span class="tab${l.id===line?' on':''}" data-line="${esc(l.id)}">${esc(l.title||l.id)}</span>`).join('');document.querySelectorAll('#tabs .tab').forEach(t=>t.onclick=()=>{line=t.getAttribute('data-line');document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.toggle('on',x===t));draw();fit();});renderStatusTabs();const traps=G.traps||[];document.getElementById('trapBadge').textContent=String(traps.length);document.getElementById('traps').innerHTML=traps.map(t=>`<div class="trapbox"><div class="badge trap">trap</div><strong>${esc(t.title)}</strong><p class="hint">${esc(t.detail||'')}</p></div>`).join('')||'<p class="hint">None.</p>';sel=sel||G.focus||'P1';draw();if(sel)select(sel);else fit();}
-async function unlockLiving(){const pass=document.getElementById('livingPass').value;const h=await sha256hex(pass);if(h!==PASS_SHA256){document.getElementById('livingHint').textContent='Wrong passphrase.';return;}unlocked=true;sessionStorage.setItem(LS_UNLOCK,'1');document.getElementById('livingPass').value='';await load();}
-async function lockLiving(){unlocked=false;sessionStorage.removeItem(LS_UNLOCK);await load();}
+function syncLivingUi(){}
+async function load(){const url='graph.json';const r=await fetch(url,{cache:'no-store'});G=await r.json();const c=G.counts||{};document.getElementById('meta').textContent=`${c.people||0} people · living ${(c.by_status||{}).living||0} · supported ${(c.by_status||{}).supported||0} · ${G.version||''} · public`;syncLivingUi();document.getElementById('tabs').innerHTML=(G.lines||[{id:'greene',title:'Greene'},{id:'all',title:'All'}]).map(l=>`<span class="tab${l.id===line?' on':''}" data-line="${esc(l.id)}">${esc(l.title||l.id)}</span>`).join('');document.querySelectorAll('#tabs .tab').forEach(t=>t.onclick=()=>{line=t.getAttribute('data-line');document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.toggle('on',x===t));draw();fit();});renderStatusTabs();const traps=G.traps||[];document.getElementById('trapBadge').textContent=String(traps.length);document.getElementById('traps').innerHTML=traps.map(t=>`<div class="trapbox"><div class="badge trap">trap</div><strong>${esc(t.title)}</strong><p class="hint">${esc(t.detail||'')}</p></div>`).join('')||'<p class="hint">None.</p>';sel=sel||G.focus||'P1';draw();if(sel)select(sel);else fit();}
 function initThree(){try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){document.getElementById('fallback').style.display='block';return false;}renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.setClearColor(0x000000,0);stage.appendChild(renderer.domElement);scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(50,stage.clientWidth/Math.max(1,stage.clientHeight),0.1,500);camera.position.set(20,4,28);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=2;controls.maxDistance=120;controls.target.set(18,0,0);scene.add(new THREE.AmbientLight(0xffffff,0.85));const dir=new THREE.DirectionalLight(0xfff2dd,0.65);dir.position.set(8,18,12);scene.add(dir);root=new THREE.Group();scene.add(root);raycaster=new THREE.Raycaster();pointer=new THREE.Vector2();renderer.domElement.addEventListener('pointermove',ev=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((ev.clientX-rect.left)/rect.width)*2-1;pointer.y=-((ev.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const obj=raycaster.intersectObjects(meshList,false)[0]?.object;if(obj){tip.style.display='block';tip.style.left=ev.clientX+'px';tip.style.top=ev.clientY+'px';tip.textContent=`${obj.userData.name||''} (${obj.userData.id||''})`;renderer.domElement.style.cursor='pointer';}else{tip.style.display='none';renderer.domElement.style.cursor='grab';}});renderer.domElement.addEventListener('click',ev=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((ev.clientX-rect.left)/rect.width)*2-1;pointer.y=-((ev.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const obj=raycaster.intersectObjects(meshList,false)[0]?.object;if(obj?.userData?.id)select(obj.userData.id);});window.addEventListener('resize',()=>{const w=stage.clientWidth,h=Math.max(1,stage.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});(function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);})();return true;}
 document.getElementById('q').addEventListener('input',()=>draw());
 document.getElementById('fit').onclick=fit;
 document.getElementById('me').onclick=()=>{line='all';sourcedOnly=false;statusOn=new Set(STATUSES);renderStatusTabs();select(G.focus||'P1');};
 document.getElementById('sourced').onclick=()=>{sourcedOnly=!sourcedOnly;document.getElementById('sourced').textContent=sourcedOnly?'Show GEDCOM map':'Sourced only';draw();fit();};
-document.getElementById('livingUnlock').onclick=unlockLiving;
-document.getElementById('livingLock').onclick=lockLiving;
-document.getElementById('livingPass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();unlockLiving();}});
 window.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==document.getElementById('q')){e.preventDefault();document.getElementById('q').focus();}else if(e.key==='f'&&document.activeElement!==document.getElementById('q'))fit();});
 const ui=document.getElementById('ui'),backdrop=document.getElementById('backdrop');
 document.getElementById('menuBtn').onclick=()=>{ui.classList.toggle('open');backdrop.classList.toggle('show');};
 backdrop.onclick=()=>{ui.classList.remove('open');backdrop.classList.remove('show');};
-unlocked=sessionStorage.getItem(LS_UNLOCK)==='1';
 if(initThree())load(); else document.getElementById('fallback').style.display='block';
 </script>
 </body>

@@ -5,21 +5,19 @@
 **Target:** `https://mahda.com.au/living-tree/` via GitHub Pages on `zyphersworld/mahda.com.au`  
 **Bundle:** `/workspace/genealogy/ship/living-tree-public/`  
 **Version note:** `0.11.5-panel-v2+`  
-**Soft≠solid** · streets/sealed scrubbed · living **default-redacted**, unlock with passphrase (bluey) client-side  
+**Soft≠solid** · streets/sealed scrubbed · living relatives **not published** (their names and details stay off the public site)  
 **Exported:** 2026-09-08T07:17:40Z (UTC)
 
 ## Contents
 | File | Role |
 |---|---|
-| `index.html` | Living Tree Irish oak UI (`<base href="/living-tree/">`) + Unlock living |
-| `graph.json` / `graph.public.json` | Default snapshot — living names redacted |
-| `graph-living.json` / `graph.living.json` | Loaded after passphrase unlock (streets/sealed still scrubbed) |
+| `index.html` | Living Tree Irish oak UI (`<base href="/living-tree/">`) |
+| `graph.json` / `graph.public.json` | Public snapshot — living names redacted |
 | `kinship-energy.json` | KE energy packs (`kinship_energy.json` alias) |
-| `kinship-index.json` | KE index companion |
 | `kinship-predicates.json` | KE predicates companion |
 | `.nojekyll` | Allow underscored paths on GH Pages |
 
-Offline: `fetch('./graph.json')` · unlock → `./graph-living.json` · energy → `./kinship-energy.json`.  
+Offline: `fetch('./graph.json')` · energy → `./kinship-energy.json`.  
 CDN: Three.js 0.160 from unpkg (no FastAPI).
 
 ## Counts
@@ -47,3 +45,6 @@ git add living-tree && git commit -m "Christopher GO: Living Tree public snapsho
 - `/family` pack untouched by this export
 
 Regenerate: `python3 /workspace/genealogy/explorer/build_living_tree_public.py`
+
+## Living relatives
+The unredacted living graph and `kinship-index.json` (marked local-only) are **never** copied here. `.gitignore` blocks them. Keep the living view on the local box only.

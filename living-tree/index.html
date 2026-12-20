@@ -119,12 +119,7 @@ button{font:12px system-ui,sans-serif;padding:.3rem .5rem;margin:.15rem .2rem .1
   </div>
   <p class="hint" id="meta"></p>
   <div id="livingBox" style="display:block;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px">
-    <p class="hint" id="livingHint">Living names are locked on this URL.</p>
-    <p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-      <input id="livingPass" type="password" placeholder="passphrase (bluey)" autocomplete="current-password" style="flex:1;min-width:120px"/>
-      <button type="button" id="livingUnlock">Unlock living</button>
-      <button type="button" id="livingLock" style="display:none">Lock living</button>
-    </p>
+    <p class="hint" id="livingHint">Living relatives are not shown on this public site.</p>
   </div>
   <input id="q" type="text" placeholder="Search name or pid  (/ to focus)"/>
   <p><button type="button" id="fit">Fit (f)</button><button type="button" id="me">Christopher</button></p>
@@ -206,16 +201,10 @@ let parentOf = new Map(), childrenOf = new Map(), personById = new Map();
 let patSet = new Set(), matSet = new Set(), patEdges = [], matEdges = [];
 
 /* STATIC GH Pages pack — base /living-tree/ — Christopher GO
-   Offline: ./graph.json (redacted) · unlock → ./graph-living.json · KE → ./kinship-energy.json
+   Offline: ./graph.json (redacted, living relatives hidden) · KE → ./kinship-energy.json
    Version note 0.11.5-panel-v2+. Soft≠solid · no invent · streets scrubbed. */
 const STATIC_PUBLIC = true;
-const PASS_SHA256='46b6312339466d3b206325f6f402e1fae56cd65f117c779e3b9259833ffbcdf0'; // bluey
-const LS_UNLOCK='mahda-living-tree-living-v1';
-let unlockedLiving=sessionStorage.getItem(LS_UNLOCK)==='1';
-async function sha256hex(s){
-  const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
+const unlockedLiving=false;
 
 let kinIndex = null; // optional runtime kinship sets
 let clock = new THREE.Clock();
@@ -647,7 +636,7 @@ function select(id, opts){
     if(st==='trap') cadence = 'Marked aside from the oak — trap annotate only; not kin on the energy lines.';
     else if(softPerson) cadence = 'A soft shoot on the living oak — amber, unfinished; Soft≠solid until timber is proved.';
     else if(st==='supported') cadence = 'Settled wood in the monument — supported green; Soft≠solid still names every soft edge nearby.';
-    else if(st==='living') cadence = 'A living leaf in the canopy — cyan breath; names unlock with bluey / localhost.';
+    else if(st==='living') cadence = 'A living leaf in the canopy — cyan breath; names are not published here.';
     else cadence = 'GEDCOM map-bark only — useful for shape, not sole evidence.';
   }
 
@@ -702,7 +691,7 @@ function select(id, opts){
     html+=`<h3 class="l2only">L3 lore</h3><p class="cadence l2only">${esc(cadence)} Soft≠solid forever — never invent kin or place.</p>`;
   }
   if(!G.living_visible && (G.living_redacted||0)>0)
-    html+=`<p class="hint">Living locked (${G.living_redacted} hidden) — unlock with bluey if needed.</p>`;
+    html+=`<p class="hint">Living relatives hidden (${G.living_redacted}) — not published on this site.</p>`;
   if(panelDepth < 3){
     html+=`<p class="deepen"><button type="button" id="btnDeepen">Deepen lore (L${panelDepth+1})</button></p>`;
   }
@@ -741,36 +730,7 @@ function fit(){
   controls.update(); draw();
 }
 
-function syncLivingUi(){
-  const box=document.getElementById('livingBox'), hint=document.getElementById('livingHint'), lockBtn=document.getElementById('livingLock');
-  if(!box||!G) return;
-  const unlocked=!!(unlockedLiving || G.living_visible), redacted=(G.living_redacted||0)>0;
-  box.style.display='block';
-  if(unlocked){
-    hint.textContent='Living names unlocked for this browser session.';
-    lockBtn.style.display='';
-    document.getElementById('livingPass').style.display='none';
-    document.getElementById('livingUnlock').style.display='none';
-  } else {
-    hint.textContent=redacted?`Living names locked (${G.living_redacted} hidden). Enter passphrase to unlock.`:'Living names locked. Enter passphrase to unlock.';
-    lockBtn.style.display='none';
-    document.getElementById('livingPass').style.display='';
-    document.getElementById('livingUnlock').style.display='';
-  }
-}
-
-async function unlockLiving(){
-  const pass=document.getElementById('livingPass').value;
-  const h=await sha256hex(pass);
-  if(h!==PASS_SHA256){ document.getElementById('livingHint').textContent='Wrong passphrase.'; return; }
-  unlockedLiving=true; sessionStorage.setItem(LS_UNLOCK,'1');
-  document.getElementById('livingPass').value='';
-  await load();
-}
-async function lockLiving(){
-  unlockedLiving=false; sessionStorage.removeItem(LS_UNLOCK);
-  await load();
-}
+function syncLivingUi(){}
 
 
 async function loadKE(){
@@ -821,7 +781,7 @@ async function loadKE(){
 
 
 async function load(){
-  const url = unlockedLiving ? './graph-living.json' : './graph.json';
+  const url = './graph.json';
   const r=await fetch(url,{cache:'no-store'});
   G=await r.json();
   rebuildMaps();
@@ -915,9 +875,6 @@ document.querySelectorAll('[data-kin]').forEach(inp=>{
 document.getElementById('q').addEventListener('input',()=>draw());
 document.getElementById('fit').onclick=fit;
 document.getElementById('me').onclick=()=>{ sel='P1'; select('P1'); };
-document.getElementById('livingUnlock').onclick=unlockLiving;
-document.getElementById('livingLock').onclick=lockLiving;
-document.getElementById('livingPass').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); unlockLiving(); }});
 
 window.addEventListener('keydown',e=>{
   if(e.key==='/'&&document.activeElement!==document.getElementById('q')){ e.preventDefault(); document.getElementById('q').focus(); }
