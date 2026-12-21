@@ -1,0 +1,14 @@
+/* Shared by the template demos: reset, demo banner, helpers. */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{max-width:100%;display:block}
+p,h1,h2,h3{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px}
+.demo-bar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:10px 20px;background:#13242e;color:#fff;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.demo-bar a{color:#8fd3ff;font-weight:600}
+.w{width:min(1152px,100% - 40px);margin-inline:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.photo-credit{font-size:13px;opacity:.8}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger template demo: Cassidy &amp; Webb</title>
+<meta name="description" content="Demo of the Ledger website template for professional services. Cassidy &amp; Webb is a made-up business.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../demo.css">
+<style>
+@font-face{font-family:Manrope;src:url(../../fonts/manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--bg:#fbfbf9;--ink:#18181b;--teal:#0f3d3e;--soft:#52525b;--mute:#6b6b74;--line:#e7e6e1}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Manrope,system-ui,sans-serif}
+.topbar{border-bottom:1px solid var(--line)}
+nav.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:26px 0}
+.logo{font-weight:700;font-size:20px;text-decoration:none;white-space:nowrap}
+.logo span{font-weight:400;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:28px;align-items:center;font-weight:500;font-size:15px;color:#3f3f46}
+.links a{text-decoration:none}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;background:var(--teal);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:64px;padding:96px 0 80px}
+h1{font-size:clamp(40px,5.2vw,64px);font-weight:600;line-height:1.04;letter-spacing:-.03em}
+.lead{font-size:19px;color:var(--soft);margin:26px 0 32px;max-width:30em}
+.facts{display:flex;flex-wrap:wrap;gap:20px 28px;list-style:none;padding:0;margin:0}
+.facts li{padding-right:28px;border-right:1px solid var(--line)}
+.facts li:last-child{border:0;padding:0}
+.facts b{display:block;font-weight:600;font-size:15px;color:var(--teal)}
+.facts span{font-size:15px;color:var(--mute)}
+.card{border-radius:20px;overflow:hidden;background:var(--teal);color:#fff;align-self:start}
+.card .pic{height:260px;background:url(https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=900&q=75) center/cover,#5d7a78}
+.card div:last-child{padding:28px}
+.card small{display:block;font-size:14px;font-weight:600;color:#9fd8c8;margin-bottom:8px}
+.card p{font-size:24px;font-weight:600;line-height:1.25}
+.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-bottom:80px;list-style:none;padding:0}
+.services li{padding:32px 28px 0}
+.services li:first-child{padding-left:0}
+.services li+li{border-left:1px solid var(--line)}
+.services small{font-size:13px;font-weight:600;color:#6b6b74}
+.services h2{font-size:22px;font-weight:600;margin:8px 0}
+.services p{font-size:15px;color:var(--soft)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .w{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding:28px 0}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);padding-top:64px}.services{grid-template-columns:minmax(0,1fr)}.services li,.services li:first-child{padding:28px 0 0}.services li+li{border-left:0;border-top:1px solid var(--line);margin-top:28px}}
+@media(max-width:560px){.links a:not(.btn){display:none}.facts li{border:0;padding:0}}
+</style>
+</head>
+<body>
+<aside class="demo-bar" aria-label="Demo notice"><span>Demo of the Ledger template, for professional services. Cassidy &amp; Webb is made up, and nothing here works.</span><a href="../../">Back to the website service</a></aside>
+<div class="topbar"><div class="w"><nav class="top" aria-label="Main"><a class="logo" href="./">Cassidy &amp; Webb <span>Accountants</span></a><div class="links"><a href="#services">Services</a><a href="#services">Team</a><a href="#services">Resources</a><a href="#services">Contact</a><a class="btn" href="#services">Book a meeting</a></div></nav></div></div>
+<main class="w">
+ <div class="hero">
+  <div>
+   <h1>Tax and books for south-west farms and small businesses.</h1>
+   <p class="lead">Plain answers, fixed fees agreed upfront, and a person who picks up the phone.</p>
+   <ul class="facts"><li><b>Fixed fees</b><span>Quoted before we start</span></li><li><b>Meet in person</b><span>Or by video call</span></li><li><b>Reply in a day</b><span>Every email answered</span></li></ul>
+  </div>
+  <div class="card"><div class="pic" role="img" aria-label="Tax forms, a calculator and a phone on a desk"></div><div><small>Tax time</small><p>Lodging by 31 October? Book before the rush.</p></div></div>
+ </div>
+ <ul class="services" id="services">
+  <li><small>01</small><h2>Tax returns</h2><p>Individuals, sole traders, partnerships and trusts.</p></li>
+  <li><small>02</small><h2>Bookkeeping and BAS</h2><p>Monthly or quarterly, in the software you already use.</p></li>
+  <li><small>03</small><h2>Farm business advice</h2><p>Planning, succession and cash flow through the seasons.</p></li>
+ </ul>
+</main>
+<footer><div class="w"><span>Demo template. Cassidy &amp; Webb is a made-up business. Photo from Unsplash.</span><span>Privacy · Accessibility</span></div></footer>
+</body>
+</html>

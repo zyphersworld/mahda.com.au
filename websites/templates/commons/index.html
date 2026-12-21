@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commons template demo: a river care group</title>
+<meta name="description" content="Demo of the Commons website template for clubs and community groups. The group shown is made up.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../demo.css">
+<style>
+@font-face{font-family:"Nunito Sans";src:url(../../fonts/nunito-sans-latin.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{--bg:#f2f6ff;--ink:#14213d;--blue:#2457d6;--soft:#46557a;--pale:#e3ebff}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif}
+.topbar{background:#fff}
+nav.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:21px;text-decoration:none;white-space:nowrap}
+.logo i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff}
+.logo svg{width:22px;height:22px}
+.links{display:flex;flex-wrap:wrap;gap:28px;align-items:center;font-weight:600;color:#3b4a6b}
+.links a{text-decoration:none}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border-radius:14px;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.blue{background:var(--blue);color:#fff}
+.white{background:#fff;color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:48px;align-items:center;padding:72px 0}
+h1{font-size:clamp(42px,5.6vw,68px);font-weight:900;line-height:1;letter-spacing:-.02em}
+.lead{font-size:20px;color:var(--soft);margin:24px 0 28px;max-width:30em}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.pic{height:280px;border-radius:24px;background:url(https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1000&q=75) center/cover,#7d9a6a}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.stats div{padding:20px;border-radius:18px;background:#fff}
+.stats div.dk{background:var(--ink);color:#c9d3ea}
+.stats b{display:block;font-size:36px;font-weight:900;color:var(--blue);line-height:1.1}
+.stats .dk b{color:#ffd166}
+.stats span{font-size:15px;color:var(--soft)}
+.stats .dk span{color:#c9d3ea}
+.up{padding-bottom:72px}
+.up h2{font-size:36px;font-weight:900;margin-bottom:24px}
+.events{display:grid;grid-template-columns:1fr 1fr;gap:20px;list-style:none;padding:0;margin:0}
+.events li{display:flex;gap:18px;padding:24px;border-radius:20px;background:#fff}
+.date{flex:none;width:68px;border-radius:14px;background:var(--pale);display:grid;place-items:center;padding:10px 0;line-height:1.1}
+.date small{font-size:13px;font-weight:800;color:var(--blue)}
+.date b{font-size:28px;font-weight:900}
+.events h3{font-size:19px;font-weight:800}
+.events p{font-size:15px;color:var(--soft);margin-top:4px}
+footer{background:var(--ink);color:#c9d3ea;font-size:14px}
+footer .w{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding:28px 0}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.events{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.links a:not(.btn){display:none}}
+</style>
+</head>
+<body>
+<aside class="demo-bar" aria-label="Demo notice"><span>Demo of the Commons template, for clubs and community groups. The group is made up, and nothing here works.</span><a href="../../">Back to the website service</a></aside>
+<div class="topbar"><div class="w"><nav class="top" aria-label="Main">
+ <a class="logo" href="./"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10M12 20v-9M12 11c0-3 2-5 5-5 0 3-2 5-5 5zM12 13c0-3-2-5-5-5 0 3 2 5 5 5z"/></svg></i>Riverbank Landcare</a>
+ <div class="links"><a href="#events">Events</a><a href="#events">Projects</a><a href="#events">News</a><a href="#events">About</a><a class="btn blue" href="#events" style="min-height:46px">Join us</a></div>
+</nav></div></div>
+<main class="w">
+ <div class="hero">
+  <div>
+   <h1>Planting the river back, one Saturday at a time.</h1>
+   <p class="lead">A volunteer group caring for the river. No experience needed. Bring a hat, and we'll bring the gloves and morning tea.</p>
+   <div class="ctas"><a class="btn blue" href="#events">Come to a working bee</a><a class="btn white" href="#events">Donate</a></div>
+  </div>
+  <div>
+   <div class="pic" role="img" aria-label="A trowel and potting soil ready for planting"></div>
+   <div class="stats"><div><b>4,200</b><span>trees in the ground</span></div><div class="dk"><b>38</b><span>regular volunteers</span></div></div>
+  </div>
+ </div>
+ <section class="up" id="events">
+  <h2>Coming up</h2>
+  <ul class="events">
+   <li><div class="date"><small>JAN</small><b>17</b></div><div><h3>Working bee at the footbridge</h3><p>9 am to noon · Morning tea provided</p></div></li>
+   <li><div class="date"><small>FEB</small><b>04</b></div><div><h3>Members' meeting</h3><p>7 pm · Community hall and online</p></div></li>
+  </ul>
+ </section>
+</main>
+<footer><div class="w"><span>Demo template. Riverbank Landcare is a made-up group, and its numbers and events aren't real. Photo from Unsplash.</span><span>Privacy · Accessibility</span></div></footer>
+</body>
+</html>
