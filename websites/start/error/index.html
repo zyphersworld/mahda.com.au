@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not sent | South West Sites</title>
+<meta name="description" content="Your sign-up for South West Sites did not send.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#082226">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<style>
+/* Fonts: Archivo and Instrument Sans, SIL Open Font License, served from this site. */
+@font-face{font-family:Archivo;src:url(../../fonts/archivo-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(../../fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--accent:#ff5b2e;--accent-ink:#c43d17;--ink:#0b2a2f;--deep:#082226;--foam:#eef5f2;--muted:#4d6764;--line:#d6e3df;--r:16px;
+ --display:Archivo,"Arial Narrow",system-ui,sans-serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--foam);color:var(--ink);font:17px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;line-height:1.05;letter-spacing:-.02em}
+p{margin:0 0 1em}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.narrow{width:min(760px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:var(--ink);padding:10px 14px;border-radius:8px;z-index:20}
+.skip:focus{left:8px}
+.draft{background:#041417;color:#cfe3df;font-size:14px;padding:8px 20px;text-align:center}
+.draft p{margin:0}
+header.top{background:var(--deep);border-bottom:1px solid rgba(238,245,242,.08)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;color:var(--foam)}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:20px;text-decoration:none;white-space:nowrap}
+.nav>a:last-child{color:#cfe3df;font-weight:500}
+.eyebrow{font-weight:600;font-size:15px;color:var(--accent-ink);margin-bottom:12px}
+main{padding:clamp(48px,7vw,88px) 0}
+h1{font-size:clamp(40px,6vw,64px);margin-bottom:18px}
+.lede{font-size:19px;color:var(--muted);max-width:34em}
+.notice{background:#fff;border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:18px 20px;margin:28px 0}
+.notice p:last-child{margin:0}
+form fieldset{border:0;margin:0;padding:0;min-width:0}
+.group{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:clamp(22px,4vw,34px);margin-top:22px}
+.group legend{float:left;width:100%;padding:0;margin-bottom:6px;font-family:var(--display);font-weight:800;font-size:26px}
+.group legend+*{clear:both}
+.group>p.hint{color:var(--muted);margin-bottom:18px}
+.field{margin-top:18px}
+label,.label{display:block;font-weight:700;margin-bottom:6px}
+.hint{display:block;font-weight:400;font-size:15px;color:var(--muted)}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff;border:2px solid #6b8582;border-radius:10px}
+textarea{min-height:8em;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.choices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.choice{position:relative;display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-weight:400;margin:0;cursor:pointer}
+.choice input{margin-top:5px;width:20px;height:20px;accent-color:var(--accent-ink);flex:none}
+.choice b{display:block}
+.choice span{font-size:15px;color:var(--muted)}
+.choice:has(input:checked){border-color:var(--accent-ink);background:#fff7f4}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin-top:16px}
+.check input{margin-top:4px;width:20px;height:20px;accent-color:var(--accent-ink);flex:none}
+.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:0;border-radius:var(--r);font:600 18px/1 var(--body);text-decoration:none;cursor:pointer;background:var(--accent);color:var(--deep)}
+.btn[disabled]{background:#c9d8d5;color:#33504c;cursor:not-allowed}
+.send{margin-top:28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.send p{margin:0;color:var(--muted);font-size:15px;max-width:30em}
+footer{background:var(--deep);color:#a9c4c0;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 28px;padding:40px 0}
+footer nav{display:flex;flex-wrap:wrap;gap:24px}
+footer a{text-decoration:none}
+footer a:hover{color:#fff}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<aside class="draft" aria-label="Draft notice"><p>This service is still being set up. Prices and terms are drafts, and it isn't taking clients yet.</p></aside>
+<header class="top">
+ <div class="wrap nav">
+  <a class="brand" href="../../"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ff5b2e"/><path d="M6 21c3.5 0 3.5-4 7-4s3.5 4 7 4 3.5-4 7-4" stroke="#082226" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M6 14c3.5 0 3.5-4 7-4s3.5 4 7 4 3.5-4 7-4" stroke="#082226" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"/></svg>South West Sites</a>
+  <a href="../../#plans">Back to the plans</a>
+ </div>
+</header>
+<main id="main">
+<div class="narrow">
+ <p class="eyebrow">Not sent</p>
+ <h1>Sorry, your answers didn't send.</h1>
+ <p class="lede">Nothing was kept, so please go back and check these, then send again:</p>
+ <ul>
+  <li>Every box marked as needed is filled in.</li>
+  <li>The ABN is 11 digits. A new .com.au or .net.au needs one.</li>
+  <li>The domain looks like yourname.com.au, with no spaces.</li>
+  <li>The spam check finished before you pressed send.</li>
+ </ul>
+ <p><a class="btn" href="../">Back to the form</a></p>
+</div>
+</main>
+<footer>
+ <div class="wrap">
+  <span>South West Sites is run by Mahda Greene, a sole trader in Koroit, Victoria.</span>
+  <nav aria-label="Footer"><a href="../../#plans">Plans</a><a href="../../#questions">Questions</a><a href="../../../">mahda.com.au</a></nav>
+ </div>
+</footer>
+</body>
+</html>

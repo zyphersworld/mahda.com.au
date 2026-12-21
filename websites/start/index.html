@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start your site | South West Sites</title>
+<meta name="description" content="Start a website for your business, band or group in south-west Victoria. Tell me about you in one short form, and I build a preview for you to see first.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#082226">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+/* Fonts: Archivo and Instrument Sans, SIL Open Font License, served from this site. */
+@font-face{font-family:Archivo;src:url(../fonts/archivo-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(../fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--accent:#ff5b2e;--accent-ink:#c43d17;--ink:#0b2a2f;--deep:#082226;--foam:#eef5f2;--muted:#4d6764;--line:#d6e3df;--r:16px;
+ --display:Archivo,"Arial Narrow",system-ui,sans-serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--foam);color:var(--ink);font:17px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;line-height:1.05;letter-spacing:-.02em}
+p{margin:0 0 1em}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.narrow{width:min(760px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:var(--ink);padding:10px 14px;border-radius:8px;z-index:20}
+.skip:focus{left:8px}
+.draft{background:#041417;color:#cfe3df;font-size:14px;padding:8px 20px;text-align:center}
+.draft p{margin:0}
+header.top{background:var(--deep);border-bottom:1px solid rgba(238,245,242,.08)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;color:var(--foam)}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:20px;text-decoration:none;white-space:nowrap}
+.nav>a:last-child{color:#cfe3df;font-weight:500}
+.eyebrow{font-weight:600;font-size:15px;color:var(--accent-ink);margin-bottom:12px}
+main{padding:clamp(48px,7vw,88px) 0}
+h1{font-size:clamp(40px,6vw,64px);margin-bottom:18px}
+.lede{font-size:19px;color:var(--muted);max-width:34em}
+.notice{background:#fff;border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:18px 20px;margin:28px 0}
+.notice p:last-child{margin:0}
+form fieldset{border:0;margin:0;padding:0;min-width:0}
+.group{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:clamp(22px,4vw,34px);margin-top:22px}
+.group legend{float:left;width:100%;padding:0;margin-bottom:6px;font-family:var(--display);font-weight:800;font-size:26px}
+.group legend+*{clear:both}
+.group>p.hint{color:var(--muted);margin-bottom:18px}
+.field{margin-top:18px}
+label,.label{display:block;font-weight:700;margin-bottom:6px}
+.hint{display:block;font-weight:400;font-size:15px;color:var(--muted)}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff;border:2px solid #6b8582;border-radius:10px}
+textarea{min-height:8em;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.choices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.choice{position:relative;display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-weight:400;margin:0;cursor:pointer}
+.choice input{margin-top:5px;width:20px;height:20px;accent-color:var(--accent-ink);flex:none}
+.choice b{display:block}
+.choice span{font-size:15px;color:var(--muted)}
+.choice:has(input:checked){border-color:var(--accent-ink);background:#fff7f4}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin-top:16px}
+.check input{margin-top:4px;width:20px;height:20px;accent-color:var(--accent-ink);flex:none}
+.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:0;border-radius:var(--r);font:600 18px/1 var(--body);text-decoration:none;cursor:pointer;background:var(--accent);color:var(--deep)}
+.btn[disabled]{background:#c9d8d5;color:#33504c;cursor:not-allowed}
+.send{margin-top:28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.send p{margin:0;color:var(--muted);font-size:15px;max-width:30em}
+footer{background:var(--deep);color:#a9c4c0;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 28px;padding:40px 0}
+footer nav{display:flex;flex-wrap:wrap;gap:24px}
+footer a{text-decoration:none}
+footer a:hover{color:#fff}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<aside class="draft" aria-label="Draft notice"><p>This service is still being set up. Prices and terms are drafts, and it isn't taking clients yet.</p></aside>
+<header class="top">
+ <div class="wrap nav">
+  <a class="brand" href="../"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ff5b2e"/><path d="M6 21c3.5 0 3.5-4 7-4s3.5 4 7 4 3.5-4 7-4" stroke="#082226" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M6 14c3.5 0 3.5-4 7-4s3.5 4 7 4 3.5-4 7-4" stroke="#082226" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"/></svg>South West Sites</a>
+  <a href="../#plans">Back to the plans</a>
+ </div>
+</header>
+<main id="main">
+<div class="narrow">
+ <p class="eyebrow">Start your site</p>
+ <h1>Tell me about you, and I'll build your preview.</h1>
+ <p class="lede">It takes about ten minutes. Nothing is charged and no domain is registered until you've seen your preview and agreed the price.</p>
+ <div class="notice" role="note"><p><strong>Sign-ups open soon.</strong> You can look through the form, but it doesn't send yet.</p></div>
+
+ <!-- To switch this form on (Mahda's step, after deploying signup/ from warrnambool-sites):
+      1. set action to the Worker's address ending in /api/signup,
+      2. remove "disabled" from the fieldset and the button, and the notice above,
+      3. add the Turnstile widget before the send button:
+         <div class="cf-turnstile" data-sitekey="YOUR SITE KEY" data-size="flexible"></div>
+         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script> -->
+ <form method="post" action="#" accept-charset="utf-8" aria-describedby="form-off">
+ <fieldset disabled>
+  <fieldset class="group">
+   <legend>Your plan</legend>
+   <p class="hint">You can change plans any time. Prices are a month, plus a one-off setup fee.</p>
+   <div class="choices">
+    <label class="choice"><input type="radio" name="tier" value="community" required><span><b>Community</b><br>$29 a month, $99 setup. Artists, bands and groups.</span></label>
+    <label class="choice"><input type="radio" name="tier" value="business" checked required><span><b>Business</b><br>$79 a month, $299 setup. Shops, trades and sole traders.</span></label>
+    <label class="choice"><input type="radio" name="tier" value="business-plus" required><span><b>Business Plus</b><br>$149 a month, $499 setup. News, events and opening hours.</span></label>
+   </div>
+  </fieldset>
+
+  <fieldset class="group">
+   <legend>Your look</legend>
+   <p class="hint">Your colours and photos come later. <a href="../#templates">See all five looks</a>.</p>
+   <div class="choices">
+    <label class="choice"><input type="radio" name="look" value="harbour" required><span><b>Harbour</b><br>Cafés, food and shops</span></label>
+    <label class="choice"><input type="radio" name="look" value="hi-vis" required><span><b>Hi-Vis</b><br>Trades and services</span></label>
+    <label class="choice"><input type="radio" name="look" value="encore" required><span><b>Encore</b><br>Bands, artists and venues</span></label>
+    <label class="choice"><input type="radio" name="look" value="commons" required><span><b>Commons</b><br>Clubs, groups and charities</span></label>
+    <label class="choice"><input type="radio" name="look" value="ledger" required><span><b>Ledger</b><br>Professional services</span></label>
+   </div>
+  </fieldset>
+
+  <fieldset class="group">
+   <legend>About you</legend>
+   <div class="field"><label for="business">Business, band or group name</label><input id="business" name="business" type="text" autocomplete="organization" required maxlength="120"></div>
+   <div class="two">
+    <div class="field"><label for="contactName">Your name</label><input id="contactName" name="contactName" type="text" autocomplete="name" required maxlength="100"></div>
+    <div class="field"><label for="town">Town</label><input id="town" name="town" type="text" required maxlength="60" placeholder="Warrnambool"></div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+    <div class="field"><label for="phone">Phone <span class="hint">Optional</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+   </div>
+   <div class="field"><label for="abn">ABN <span class="hint">Needed for a new .com.au or .net.au name. Groups and artists without one can leave it blank.</span></label><input id="abn" name="abn" type="text" inputmode="numeric" maxlength="20" placeholder="00 000 000 000"></div>
+   <div class="field"><label for="about">What do you do? <span class="hint">A few sentences in your own words. These become your site's first words.</span></label><textarea id="about" name="about" maxlength="2000"></textarea></div>
+   <div class="field"><label for="services">Your services, products or gigs <span class="hint">One a line, like "Hot water: repairs and replacements". Add prices only if you want them shown.</span></label><textarea id="services" name="services" maxlength="3000"></textarea></div>
+   <div class="field"><label for="links">Links <span class="hint">Optional. Your socials, music or anything else to link to, one a line.</span></label><textarea id="links" name="links" maxlength="1000"></textarea></div>
+  </fieldset>
+
+  <fieldset class="group">
+   <legend>Your domain</legend>
+   <p class="hint">Your domain is your address online, like breakwaterbikes.com.au. It's always registered in your own name.</p>
+   <div class="choices">
+    <label class="choice"><input type="radio" name="domainChoice" value="new" required><span><b>I need a new one</b><br>I'll check it's free and register it for you.</span></label>
+    <label class="choice"><input type="radio" name="domainChoice" value="own" required><span><b>I already have one</b><br>I'll help point it at your new site.</span></label>
+    <label class="choice"><input type="radio" name="domainChoice" value="later" checked required><span><b>Decide later</b><br>Your preview works without one.</span></label>
+   </div>
+   <div class="field"><label for="domain">The domain you want or have <span class="hint">Leave blank if you're deciding later.</span></label><input id="domain" name="domain" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="253" placeholder="yourname.com.au"></div>
+   <label class="check"><input type="checkbox" name="domainOwner" value="yes"><span>If I need a new .com.au or .net.au, it will be registered in my business's name and ABN, and I'll accept the .au domain terms before it's registered.</span></label>
+  </fieldset>
+
+  <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+  <label class="check"><input type="checkbox" name="agree" value="yes" required><span>I'm happy to be contacted about my site. I know nothing is charged until I've agreed the price and terms.</span></label>
+  <div class="send">
+   <button class="btn" type="submit" disabled>Start my site</button>
+   <p id="form-off">Your answers are emailed to me and not kept on this website. I only use them to build your site and reply to you.</p>
+  </div>
+ </fieldset>
+ </form>
+</div>
+</main>
+<footer>
+ <div class="wrap">
+  <span>South West Sites is run by Mahda Greene, a sole trader in Koroit, Victoria.</span>
+  <nav aria-label="Footer"><a href="../#plans">Plans</a><a href="../#questions">Questions</a><a href="../../">mahda.com.au</a></nav>
+ </div>
+</footer>
+</body>
+</html>
