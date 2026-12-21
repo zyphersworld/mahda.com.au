@@ -8,3 +8,6 @@ on websites. Latin subsets, as served by Google Fonts.
 - Instrument Sans: Instrument
 - Space Grotesk: Florian Karsten
 - Inter Tight: Rasmus Andersson
+- DM Sans: Colophon Foundry
+- Nunito Sans: Vernon Adams, Jacques Le Bailly
+- Manrope: Mikhail Sharanda
