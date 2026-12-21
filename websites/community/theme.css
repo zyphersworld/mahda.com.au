@@ -1,9 +1,14 @@
+@font-face{font-family:"Space Grotesk";src:url("fonts/space-grotesk-latin.woff2") format("woff2");font-weight:300 700;font-display:swap}
 :root{
-  --brand:#1d4e63;
-  --on-brand:#ffffff;
+  --brand:#e2a33a;
+  --on-brand:#111111;
   --accent:#e2a33a;
   --on-accent:#111111;
-  --text:#1c1a17;
-  --bg:#fbf8f2;
-  --font:Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --text:#f2f4f8;
+  --bg:#10131a;
+  --surface:color-mix(in srgb, var(--bg) 92%, #fff);
+  --font:"Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --heading-font:"Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --hero-image:url("https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1600&q=80");
+  color-scheme:dark;
 }

@@ -1,9 +1,15 @@
+@font-face{font-family:"Instrument Sans";src:url("fonts/instrument-sans-latin.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Archivo";src:url("fonts/archivo-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{
-  --brand:#0b4f6c;
+  --brand:#1f6b45;
   --on-brand:#ffffff;
   --accent:#f4b740;
   --on-accent:#111111;
-  --text:#16202a;
-  --bg:#ffffff;
-  --font:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text:#16302a;
+  --bg:#f4f1ea;
+  --surface:color-mix(in srgb, var(--bg) 35%, #fff);
+  --font:"Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --heading-font:Archivo, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --hero-image:url("https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=1600&q=80");
+  color-scheme:light;
 }

@@ -1,9 +1,14 @@
+@font-face{font-family:"Inter Tight";src:url("fonts/inter-tight-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{
-  --brand:#22553f;
+  --brand:#12355b;
   --on-brand:#ffffff;
-  --accent:#e8c27a;
+  --accent:#ffb020;
   --on-accent:#111111;
-  --text:#17211c;
-  --bg:#f9fbfa;
-  --font:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text:#0f2a44;
+  --bg:#ffffff;
+  --surface:color-mix(in srgb, var(--bg) 35%, #fff);
+  --font:"Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --heading-font:"Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --hero-image:url("https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=1600&q=80");
+  color-scheme:light;
 }
