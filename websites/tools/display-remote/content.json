@@ -1,0 +1,44 @@
+{
+  "title": "Saturday market run-sheet",
+  "items": [
+    {
+      "id": "welcome",
+      "title": "Welcome",
+      "parts": [
+        "Welcome",
+        "Doors open at 9",
+        "Please find a seat near the stage"
+      ]
+    },
+    {
+      "id": "stalls",
+      "title": "Stalls",
+      "parts": [
+        "Stalls",
+        "Produce along the harbour path",
+        "Makers in the hall",
+        "Hot food by the rotunda"
+      ]
+    },
+    {
+      "id": "music",
+      "title": "Music",
+      "parts": [
+        "Music",
+        "Harbour trio at 10",
+        "School choir at 11.30",
+        "Open mic after lunch"
+      ]
+    },
+    {
+      "id": "notices",
+      "title": "Notices",
+      "parts": [
+        "Notices",
+        "Lost property at the info tent",
+        "Dogs on leads, please",
+        "Thank you for coming"
+      ]
+    }
+  ]
+}

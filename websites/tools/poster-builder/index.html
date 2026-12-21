@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poster builder</title>
+<meta name="description" content="A zero-dependency layout tool for posters, cards and hero slides. Drag boxes on a percentage stage, fit the type, then export JSON, SVG or print.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="poster.css">
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the stage</a>
+<header class="bar">
+  <div class="bar-brand">
+    <p class="kicker">Authoring tool</p>
+    <h1>Poster builder</h1>
+  </div>
+  <div class="bar-group" role="group" aria-label="Stage shape">
+    <button type="button" data-aspect="16:9" aria-pressed="true">16:9</button>
+    <button type="button" data-aspect="a4" aria-pressed="false">A4</button>
+    <button type="button" data-aspect="square" aria-pressed="false">Square</button>
+  </div>
+  <div class="bar-group" role="group" aria-label="Boxes">
+    <button type="button" id="add-box">Add box</button>
+    <button type="button" id="dup-box">Duplicate</button>
+    <button type="button" id="del-box">Delete</button>
+  </div>
+  <div class="bar-group" role="group" aria-label="Document">
+    <button type="button" id="export-json">Export JSON</button>
+    <button type="button" id="import-json">Import JSON</button>
+    <button type="button" id="export-svg">Export SVG</button>
+    <button type="button" id="print-view">Print</button>
+    <input id="import-file" type="file" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage-wrap" aria-label="Poster stage">
+    <div id="stage" class="stage" data-aspect="16:9" tabindex="0" aria-label="Layout stage. Select a box, then drag, resize or nudge with the arrow keys."></div>
+    <p class="hint" id="hint">Click a box to select and bring it forward. Drag to move. Use the eight handles to resize. Arrow keys nudge; Shift takes a bigger step. Double-click or press Enter to edit the words.</p>
+  </section>
+
+  <aside class="inspector" aria-labelledby="insp-h">
+    <h2 id="insp-h">Selected box</h2>
+    <p id="insp-empty">No box selected. Add a box, or click one on the stage.</p>
+    <form id="insp-form" hidden>
+      <label>Words
+        <textarea id="insp-text" rows="4" maxlength="400"></textarea>
+      </label>
+      <div class="pair">
+        <label>Fill <input id="insp-bg" type="color" value="#ff5b2e"></label>
+        <label>Type <input id="insp-color" type="color" value="#082226"></label>
+      </div>
+      <div class="quad">
+        <label>X % <input id="insp-x" type="number" min="0" max="100" step="0.5"></label>
+        <label>Y % <input id="insp-y" type="number" min="0" max="100" step="0.5"></label>
+        <label>W % <input id="insp-w" type="number" min="4" max="100" step="0.5"></label>
+        <label>H % <input id="insp-height" type="number" min="4" max="100" step="0.5"></label>
+      </div>
+      <p class="coords" id="insp-meta"></p>
+    </form>
+    <label class="stage-bg">Stage fill <input id="stage-bg" type="color" value="#0b2a2f"></label>
+    <p class="status" id="status" role="status"></p>
+  </aside>
+</main>
+
+<dialog id="import-dialog">
+  <form method="dialog" class="import-form">
+    <h2>Import JSON</h2>
+    <p>Paste a poster document. Boxes must use stage-percentage coordinates.</p>
+    <label class="vh" for="import-text">Poster JSON</label>
+    <textarea id="import-text" rows="12" spellcheck="false"></textarea>
+    <div class="dialog-actions">
+      <button type="button" id="import-file-btn">Choose file</button>
+      <button type="submit" value="cancel">Cancel</button>
+      <button type="submit" value="ok" id="import-apply">Load</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="poster.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote</title>
+<meta name="description" content="Tap a card or a line to drive the paired display. Stay Awake uses the screen wake lock when the browser allows it.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body class="remote-body">
+<a class="skip" href="#cards">Skip to the cards</a>
+<div class="remote-wrap">
+  <header class="remote-top">
+    <h1>Remote</h1>
+    <button type="button" id="btn-text" aria-pressed="true">Text on</button>
+    <button type="button" id="btn-blank" aria-pressed="false">Blank</button>
+    <button type="button" id="btn-timer" aria-pressed="false">Timer</button>
+    <button type="button" id="btn-awake" aria-pressed="false">Stay awake</button>
+    <a class="btn" href="display.html">Display</a>
+    <p class="status-line" id="status">Connecting…</p>
+  </header>
+  <section class="pair-box" id="pair-box">
+    <label>Session
+      <input id="session-input" name="session" autocomplete="off" spellcheck="false" inputmode="text">
+    </label>
+    <p>If you opened this page from the QR code, the session is already filled in. Pairing works across tabs in this browser.</p>
+  </section>
+  <main id="cards" class="cards" aria-live="polite"></main>
+</div>
+<script src="protocol.js"></script>
+<script src="transport.js"></script>
+<script src="remote.js"></script>
+</body>
+</html>
