@@ -101,7 +101,7 @@
     if (i.status == null && i.organisation == null) return 'confirmed';           // old schema: curated confirmed list
     return ['confirmed', 'claimed', 'media'].includes(i.status) ? i.status : 'unconfirmed';
   };
-  const incAll = () => (Array.isArray(INC.incidents) ? INC.incidents : (INC.items || [])).map(i => {
+  const incNorm = list => list.map(i => {
     const states = Array.isArray(i.states) ? i.states : [];
     const sources = Array.isArray(i.sources) ? i.sources.filter(x => x && x.url).map(x => ({ name: x.name || host(x.url), url: x.url }))
       : (i.src ? [{ name: host(i.src), url: i.src }] : []);
@@ -111,6 +111,11 @@
       what: i.summary ?? i.what ?? '', sources, k: i.legacy_key ?? i.k ?? [], data: i.data_exposed || [], scale: i.scale || ''
     };
   });
+  const incAll = () => incNorm(Array.isArray(INC.incidents) ? INC.incidents : (INC.items || []));
+  // Separate groups (e.g. retailers affected by the Yotpo third-party breach), listed apart from the main incidents.
+  const incGroups = () => (Array.isArray(INC.separate_groups) ? INC.separate_groups : []).filter(g => g && Array.isArray(g.incidents))
+    .map(g => ({ id: g.id || '', title: g.title || 'Related incidents', note: g.note || '', items: incNorm(g.incidents).filter(incInScope).sort((a, b) => b.date.localeCompare(a.date) || a.org.localeCompare(b.org)) }))
+    .filter(g => g.items.length);
   const incInScope = i => !view.state || i.national || i.states.includes(view.state);
   const incScoped = () => incAll().filter(incInScope).sort((a, b) => b.date.localeCompare(a.date) || a.org.localeCompare(b.org));
   const incIsConfirmed = i => i.status === 'confirmed';
@@ -684,9 +689,14 @@
     let html = conf.map(card).join('') || '<p class="empty">No confirmed incidents for this area.</p>';
     if (claimed.length) html += `<div class="inc-sec"><h3>Claimed incidents · unverified</h3><p class="small muted">These are allegations, usually from a ransomware or extortion group's leak site, that the organisation has not confirmed. They are listed for awareness and should not be read as confirmed breaches.</p></div>` + claimed.map(card).join('');
     if (other.length) html += `<div class="inc-sec"><h3>Other reported incidents · not yet confirmed</h3><p class="small muted">Reported by media or other sources but not yet confirmed by the organisation or a regulator.</p></div>` + other.map(card).join('');
-    $('#incidents').innerHTML = html;
     const claims = (FEED.items || []).filter(x => kindOf(x) === 'claim' && within(x, 14) && (!view.state || inState(x, view.state) || !(x.states || []).length)).slice(0, D >= 2 ? 20 : 8);
     const checked = INC.updated || INC.generated;
+    const sepOpen = new Set([...$('#incidents').querySelectorAll('details.inc-sep[open]')].map(d => d.dataset.g));
+    for (const g of incGroups()) {
+      const gc = g.items.filter(incIsConfirmed).length;
+      html += `<details class="inc-sep" data-g="${esc(g.id)}"${sepOpen.has(g.id) ? ' open' : ''} style="grid-column:1/-1;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line,#8884)"><summary style="cursor:pointer"><strong>${esc(g.title)}</strong> <span class="small muted">· ${g.items.length} ${g.items.length === 1 ? 'entry' : 'entries'}${gc !== g.items.length ? ` (${gc} confirmed)` : ''}, listed separately</span></summary>${g.note ? `<p class="small muted">${esc(g.note)}</p>` : ''}<div class="cards" style="margin-top:10px">${g.items.map(card).join('')}</div></details>`;
+    }
+    $('#incidents').innerHTML = html;
     $('#incidents').innerHTML += `<div class="inc-foot"><p class="small muted">Each confirmed card is checked by hand against the organisation's statement or major news, and the list was last checked ${checked ? esc(ago(Date.parse(checked))) : 'recently'}. ${claimed.length ? 'Cards marked "Claimed – unverified" are allegations the organisation has not confirmed. ' : ''}New reports land in the live feed first, about every 2 minutes.</p>` +
       (claims.length ? `<h4>Claimed by ransomware groups · last 14 days</h4><p class="small muted">Criminal groups post these on leak sites to pressure victims. They are tracked automatically and are not confirmed by the organisations.</p><ul class="claims">${claims.map(x => `<li><a href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a> <span class="muted small">· ${esc(ago(x.ts))}</span></li>`).join('')}</ul>` : '') + '</div>';
   }
