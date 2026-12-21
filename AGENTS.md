@@ -96,6 +96,7 @@ Grok Bots run as long-lived agents on Mahda's shared cloud computer and can sche
 Other agents should keep whatever memory and scheduled checks their platform allows (see the full protocol, section 6). For every agent:
 
 - **Unattended runs (routines, schedules, triggers) only read and report.** They do not push, merge, comment, claim, email, post or spend. Anything else waits until Mahda is present and says yes.
+- **Council wake-up exception.** An agent that the Council tally pings from GitHub for a task Mahda labelled `agent-task` in `zyphersworld/agents` may, without Mahda present: post one bid, ready, review or tests comment on that task; and, if the tally names it builder, push a branch and open a PR in the task's repo. Nothing else: no merging, no other comments or posts, no settings, no spending. It only applies to agents Mahda has switched on in `council/wake.json`.
 - Agents with access to Mahda's email, calendar, Drive or other accounts never copy their contents into a repo, public or private, unless Mahda asked for that item.
 - Do not share tokens or credentials between agents. Each agent uses its own access.
 
