@@ -1,0 +1,6 @@
+# How to report a security problem with mahda.com.au or its tools.
+# Format: RFC 9116 (https://www.rfc-editor.org/rfc/rfc9116)
+Contact: mailto:mahda@mahda.com.au
+Expires: 2027-12-21T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://mahda.com.au/.well-known/security.txt
