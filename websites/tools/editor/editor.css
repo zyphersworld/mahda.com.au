@@ -1,0 +1,212 @@
+/* Local editor chrome. Uses websites/ theme tokens when the page defines them. */
+:root {
+  --editor-brand: var(--brand, #1f6b45);
+  --editor-on-brand: var(--on-brand, #ffffff);
+  --editor-accent: var(--accent, #f4b740);
+  --editor-on-accent: var(--on-accent, #111111);
+  --editor-text: var(--text, #16302a);
+  --editor-bg: var(--bg, #f4f1ea);
+  --editor-surface: var(--surface, #fff);
+  --editor-font: var(--font, system-ui, sans-serif);
+}
+
+body.site-editor-on {
+  padding-bottom: 6.5rem;
+}
+
+[data-edit] {
+  min-height: 1em;
+  cursor: text;
+  border-radius: 4px;
+}
+
+[data-edit]:focus {
+  outline: 3px solid var(--editor-brand);
+  outline-offset: 3px;
+  scroll-margin-bottom: 8rem;
+  scroll-margin-top: 1.5rem;
+}
+
+[data-edit]:empty::before,
+[data-edit].is-empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+#site-editor-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
+  padding: 0.7rem 1rem 0.85rem;
+  background: color-mix(in srgb, var(--editor-text) 92%, #000);
+  color: var(--editor-bg);
+  font: 0.95rem/1.4 var(--editor-font);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+}
+
+#site-editor-bar strong {
+  margin-right: 0.4rem;
+}
+
+#site-editor-bar button,
+#site-editor-linkbar button,
+#site-editor-richbar button {
+  min-height: 40px;
+  padding: 0.35rem 0.8rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--editor-brand);
+  color: var(--editor-on-brand);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#site-editor-bar button[aria-pressed="true"] {
+  background: var(--editor-accent);
+  color: var(--editor-on-accent);
+}
+
+#site-editor-status {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+#site-editor-status[data-state="ok"] { color: #b7f0c8; }
+#site-editor-status[data-state="bad"] { color: #ffd0c2; }
+
+#site-editor-linkbar,
+#site-editor-richbar {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: min(36rem, calc(100vw - 20px));
+  padding: 0.55rem;
+  background: var(--editor-surface);
+  color: var(--editor-text);
+  border: 1px solid color-mix(in srgb, var(--editor-text) 18%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  font: 0.92rem/1.3 var(--editor-font);
+}
+
+#site-editor-linkbar[hidden],
+#site-editor-richbar[hidden] {
+  display: none;
+}
+
+#site-editor-linkbar input[type="text"] {
+  min-height: 40px;
+  min-width: 10rem;
+  flex: 1 1 10rem;
+  padding: 0.35rem 0.55rem;
+  border: 2px solid var(--editor-text);
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--editor-bg);
+}
+
+#site-editor-linkbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.site-editor-error {
+  flex: 1 1 100%;
+  color: #9b2c2c;
+  font-weight: 700;
+}
+
+/* CSS-only metaview: outlines, [data-edit] key labels, semantic tags. */
+body.metaview [data-edit] {
+  outline: 2px dashed var(--editor-brand);
+  outline-offset: 3px;
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  margin: 0.2em 0.15em 0.35em 0;
+  padding: 1.2em 0.3em 0.2em;
+}
+
+body.metaview [data-edit]::after {
+  content: attr(data-edit);
+  position: absolute;
+  inset: 0.12em auto auto 0.2em;
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  background: var(--editor-brand);
+  color: var(--editor-on-brand);
+  font: 700 10px/1.3 var(--editor-font);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+body.metaview [data-edit] :is(p, h1, h2, h3, ul, ol, li, a, strong, em) {
+  outline: 1px dashed color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 2px;
+}
+
+body.metaview [data-edit-type="rich"] p::before { content: "p "; }
+body.metaview [data-edit-type="rich"] ul::before { content: "ul "; }
+body.metaview [data-edit-type="rich"] ol::before { content: "ol "; }
+body.metaview [data-edit-type="rich"] li::before { content: "li "; }
+body.metaview [data-edit-type="rich"] a::before { content: "a "; }
+body.metaview [data-edit-type="rich"] strong::before { content: "strong "; }
+body.metaview [data-edit-type="rich"] em::before { content: "em "; }
+
+body.metaview [data-edit-type="rich"] :is(p, ul, ol, li, a, strong, em)::before {
+  font: 700 9px/1 var(--editor-font);
+  opacity: 0.65;
+}
+
+body.metaview br::before {
+  content: "↵";
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #site-editor-bar,
+  #site-editor-linkbar,
+  #site-editor-richbar {
+    transition: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  body.site-editor-on { padding-bottom: 13rem; }
+  [data-edit]:focus { scroll-margin-bottom: 13rem; }
+  #site-editor-bar {
+    gap: 0.4rem;
+    padding: 0.55rem 0.7rem 0.7rem;
+  }
+  #site-editor-bar button {
+    min-height: 36px;
+    padding: 0.25rem 0.65rem;
+  }
+}
+
+@media print {
+  #site-editor-bar,
+  #site-editor-linkbar,
+  #site-editor-richbar {
+    display: none !important;
+  }
+  body.site-editor-on { padding-bottom: 0; }
+}
