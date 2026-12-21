@@ -108,7 +108,7 @@
     return {
       id: i.id || '', org: i.organisation ?? i.org ?? '', date: i.date_disclosed ?? i.date ?? '', status: incStatus(i),
       sev: i.severity ?? i.sev ?? '', states, national: i.national === true || states.includes('ALL'),
-      what: i.summary ?? i.what ?? '', sources, k: i.legacy_key ?? i.k ?? [], data: i.data_exposed || [], scale: i.scale || ''
+      what: i.summary ?? i.what ?? '', sources, k: i.legacy_key ?? i.k ?? [], data: i.data_exposed || [], scale: i.scale || '', type: i.type || ''
     };
   });
   const incAll = () => incNorm(Array.isArray(INC.incidents) ? INC.incidents : (INC.items || []));
@@ -684,13 +684,16 @@
       const first = i.what.split(/(?<=\.)\s/)[0];
       const news = (FEED.items || []).filter(x => (x.orgs || []).some(o => (i.k || []).some(k => o.toLowerCase().includes(k)))).length;
       const srcs = i.sources.map(s => `<a class="small" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${i.sources.length > 1 || s.name !== host(s.url) ? `Source: ${esc(s.name)}` : `Source: ${esc(host(s.url))}`} ↗</a>`).join(' ');
+      const hz = window.cwHarm ? window.cwHarm.rate(i) : null;
+      const harm = hz ? `<p class="harm harm-${hz.level}"><b>Risk to people: ${esc(window.cwHarm.LABEL[hz.level])}</b>${hz.level === 'unknown' ? '' : ` · ${esc(hz.why)}`}${hz.claimed && hz.level !== 'unknown' ? ' (if the claim is true)' : ''}</p>` : '';
       const extra = D >= 2 ? [i.data.length ? `Data involved: ${i.data.join(', ')}` : '', i.scale ? `Scale: ${i.scale}` : ''].filter(Boolean) : [];
       return `<article class="card ${esc(i.sev)} st-${esc(i.status)}"${i.id ? ` id="inc-${esc(i.id)}"` : ''}><div class="card-top"><span class="sev">${esc(i.sev)}</span><span class="st-badge st-${esc(i.status)}">${esc(STATUS_LABEL[i.status])}</span></div>
         <h3>${esc(i.org)}</h3><div class="meta">${esc(new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))} · ${i.national ? 'National' : esc(i.states.join(', '))}${news ? ` · ${news} news article${news === 1 ? '' : 's'}` : ''}</div>
-        <p>${esc(D >= 2 ? i.what : first)}</p>${extra.length ? `<p class="small inc-extra">${extra.map(esc).join(' · ')}</p>` : ''}<span class="inc-srcs">${srcs}</span></article>`;
+        ${harm}<p>${esc(D >= 2 ? i.what : first)}</p>${extra.length ? `<p class="small inc-extra">${extra.map(esc).join(' · ')}</p>` : ''}<span class="inc-srcs">${srcs}</span></article>`;
     };
     const conf = items.filter(incIsConfirmed), claimed = items.filter(i => i.status === 'claimed'), other = items.filter(i => !incIsConfirmed(i) && i.status !== 'claimed');
-    let html = conf.map(card).join('') || '<p class="empty">No confirmed incidents for this area.</p>';
+    let html = window.cwHarm ? '<p class="small muted harm-key"><b>Risk to people</b> rates what was taken from customers and staff, not what it cost the business. High: ID, bank, card or health details, or passwords, that can be used for fraud. Medium: names and contact details that make scam messages convincing. Low: business records only, or services down with no data taken.</p>' : '';
+    html += conf.map(card).join('') || '<p class="empty">No confirmed incidents for this area.</p>';
     if (claimed.length) html += `<div class="inc-sec"><h3>Claimed incidents · unverified</h3><p class="small muted">These are allegations, usually from a ransomware or extortion group's leak site, that the organisation has not confirmed. They are listed for awareness and should not be read as confirmed breaches.</p></div>` + claimed.map(card).join('');
     if (other.length) html += `<div class="inc-sec"><h3>Other reported incidents · not yet confirmed</h3><p class="small muted">Reported by media or other sources but not yet confirmed by the organisation or a regulator.</p></div>` + other.map(card).join('');
     const claims = (FEED.items || []).filter(x => kindOf(x) === 'claim' && within(x, 14) && (!view.state || inState(x, view.state) || !(x.states || []).length)).slice(0, D >= 2 ? 20 : 8);

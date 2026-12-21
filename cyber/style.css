@@ -131,6 +131,12 @@ main{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,32px)}
 .stat-link{border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .stat-link:hover,.stat-link:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .stat-note{margin:-6px 0 12px}
+.harm{margin:6px 0;font-size:13px}
+.harm b{font-weight:600}
+.harm-high b{color:var(--crit)}
+.harm-medium b{color:var(--warn)}
+.harm-low b,.harm-unknown b{color:var(--muted)}
+.harm-key{margin:0 0 12px}
 .lga-search{margin-bottom:8px}
 .lga-list{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto;padding:2px}
 .lga{padding:5px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:13px;transition:border-color .2s,transform .2s}
