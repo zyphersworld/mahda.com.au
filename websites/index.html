@@ -19,7 +19,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--foam);color:var(--ink);font:17px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
-a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
 h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;line-height:1.02;letter-spacing:-.02em}
 p{margin:0}
 .wrap{width:min(1200px,100% - 40px);margin-inline:auto}
@@ -37,7 +37,7 @@ p{margin:0}
 
 /* Header */
 header.top{position:sticky;top:0;z-index:10;background:rgba(8,34,38,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(238,245,242,.08)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:72px;color:var(--foam)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;height:72px;color:var(--foam)}
 .brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:20px;text-decoration:none;white-space:nowrap}
 .links{display:flex;align-items:center;gap:32px;font-weight:500;color:#b9d2ce}
 .links a{text-decoration:none}
@@ -139,6 +139,13 @@ section{padding:clamp(72px,9vw,120px) 0}
 .tpls .txt{padding:18px;display:grid;gap:4px}
 .tpls b{font-family:var(--display);font-size:19px}
 .tpls span{color:var(--muted);font-size:15px}
+.preview-pick{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin:0 0 28px;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.preview-pick label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.preview-pick input[type=color]{width:64px;height:44px;padding:4px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.preview-pick select,.preview-pick button{min-height:44px;font:inherit;border-radius:10px;border:1.5px solid var(--line);padding:0 12px;background:#fff;color:var(--ink)}
+.preview-pick button{cursor:pointer;font-weight:600}
+.preview-pick p{flex:1 1 100%;color:var(--muted);font-size:15px;margin:0}
+.tpls .sw,.stack .page{transition:background-color .2s ease,color .2s ease}
 .sw-harbour{background:#f6efe4;color:#2a1a12;font-family:Georgia,serif;font-style:italic}
 .sw-hivis{background:#111418;color:#ffc21a;font-weight:800}
 .sw-encore{background:linear-gradient(135deg,#2b2140,#0c0a10);color:#ff7ab8;font-weight:700}
@@ -247,7 +254,7 @@ footer a:hover{color:#fff}
  </div>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
 <div class="hero">
  <div class="wrap hero-grid">
   <div>
@@ -354,6 +361,20 @@ footer a:hover{color:#fff}
 <section id="templates" style="padding-top:0">
  <div class="wrap">
   <div class="head"><div><p class="eyebrow">Templates</p><h2>Start from a design made for your kind of work.</h2></div><p>Each one is a starting point. Your colours, words and photos make it yours.</p></div>
+  <form class="preview-pick" id="preview-pick">
+   <p>Try a brand colour, accent and typeface on the preview cards. The live demos stay as they are.</p>
+   <label>Brand <input type="color" name="brand" value="#1f6b45"></label>
+   <label>Accent <input type="color" name="accent" value="#f4b740"></label>
+   <label>Typeface
+    <select name="font">
+     <option value='system-ui,-apple-system,"Segoe UI",sans-serif'>System</option>
+     <option value='Archivo,"Arial Narrow",system-ui,sans-serif'>Archivo</option>
+     <option value='"Instrument Sans",system-ui,sans-serif'>Instrument Sans</option>
+     <option value='Georgia,"Times New Roman",serif'>Georgia</option>
+    </select>
+   </label>
+   <button type="reset">Reset preview</button>
+  </form>
   <ul class="tpls">
    <li><a href="templates/harbour/"><span class="sw sw-harbour">Coffee at seven.</span><span class="txt"><b>Harbour</b><span>Cafés, restaurants and venues</span></span></a></li>
    <li><a href="templates/hi-vis/"><span class="sw sw-hivis">Power out?</span><span class="txt"><b>Hi-Vis</b><span>Trades and services</span></span></a></li>
@@ -417,5 +438,23 @@ footer a:hover{color:#fff}
   <nav aria-label="Footer"><a href="#plans">Plans</a><a href="#questions">Questions</a><a href="start/">Start your site</a><a href="../">mahda.com.au</a></nav>
  </div>
 </footer>
+<script>
+(function(){
+ var f=document.getElementById("preview-pick");
+ if(!f)return;
+ var loaded=0;
+ function load(){
+  if(loaded)return;
+  loaded=1;
+  var s=document.createElement("script");
+  s.src="preview-pick.js";
+  s.onload=function(){f.dispatchEvent(new Event("input",{bubbles:true}));};
+  document.body.appendChild(s);
+ }
+ f.addEventListener("pointerdown",load,{once:true});
+ f.addEventListener("focusin",load,{once:true});
+ f.addEventListener("input",load,{once:true});
+})();
+</script>
 </body>
 </html>
