@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-21",
   "pages": [
     {
       "id": "memoir",
@@ -88,6 +88,24 @@
         {
           "label": "Open the Community Map",
           "url": "/community/"
+        }
+      ]
+    },
+    {
+      "id": "websites",
+      "rune": "⌘",
+      "kicker": "Local websites, looked after",
+      "title": "South West Sites",
+      "desc": "Websites on subscription for south-west businesses, trades, artists, bands and groups.",
+      "body": "<p><b>South West Sites</b> is my website service for Warrnambool and the south-west. I design a fast, secure site, keep it running and make your changes each month, so you never touch a server. Plans start at $29 a month, with no lock-in, and you always own your domain.</p>\n<p>There are five templates to start from, for cafés and venues, trades, bands, community groups and professional services. The first site on the service is Aunty Tracey's, for her Wednesday show on 3WAY FM.</p>\n<p>The service is still being set up and isn't taking clients yet, but the plans and demo sites are there to look through.</p>",
+      "links": [
+        {
+          "label": "See the plans and templates",
+          "url": "/websites/"
+        },
+        {
+          "label": "Visit auntytracey.com",
+          "url": "https://auntytracey.com/"
         }
       ]
     },
