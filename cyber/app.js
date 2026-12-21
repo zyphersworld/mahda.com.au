@@ -114,6 +114,9 @@
   const incInScope = i => !view.state || i.national || i.states.includes(view.state);
   const incScoped = () => incAll().filter(incInScope).sort((a, b) => b.date.localeCompare(a.date) || a.org.localeCompare(b.org));
   const incIsConfirmed = i => i.status === 'confirmed';
+  // Incidents disclosed in the last `days` days. With a state, only incidents that name that state (national ones are left out).
+  const incRecent = (days, st) => incAll().filter(i => i.date && Date.now() - Date.parse(i.date) < days * DAY && (!st || i.states.includes(st)));
+  const stateIncidents = st => incRecent(30, st).filter(incIsConfirmed).length;
   const STATUS_LABEL = { confirmed: 'Confirmed', claimed: 'Claimed \u2013 unverified', media: 'Reported by media', unconfirmed: 'Unconfirmed' };
 
   /* ---------- scope helpers ---------- */
@@ -168,7 +171,7 @@
     if (orgs.length) txt += ` This week, criminals broke into <strong>${esc(listJoin(orgs))}</strong>.`;
     txt += ' Scammers may now use stolen names, emails and phone numbers to send messages that look real.';
     if (view.lga) txt = `Nothing in the news names <strong>${esc(view.lga)}</strong> right now. ` + 'The biggest risk is still the national wave of hacks, so watch for fake messages.';
-    else if (view.state) { const n = items.filter(x => within(x, 7)).length; txt = `<strong>${n}</strong> report${n === 1 ? '' : 's'} mention ${esc(STATES[view.state].n)} this week. ` + txt; }
+    else if (view.state) { const n = items.filter(x => within(x, 7)).length; txt = `<strong>${n}</strong> news article${n === 1 ? '' : 's'} mention ${esc(STATES[view.state].n)} this week. ` + txt; }
     $('#plain').innerHTML = txt;
   }
 
@@ -181,9 +184,9 @@
     const tip = $('#tip'), stage = $('.map-stage');
     g.addEventListener('pointermove', e => {
       const p = e.target.closest('.st'); if (!p) { tip.hidden = true; return; }
-      const s = p.dataset.st, n = (FEED.items || []).filter(x => within(x, 7) && inState(x, s)).length;
+      const s = p.dataset.st, n = stateIncidents(s), a = (FEED.items || []).filter(x => within(x, 7) && inState(x, s)).length;
       const r = stage.getBoundingClientRect();
-      tip.innerHTML = `<b>${esc(STATES[s].n)}</b>${n} report${n === 1 ? '' : 's'} this week`;
+      tip.innerHTML = `<b>${esc(STATES[s].n)}</b>${n} confirmed incident${n === 1 ? '' : 's'} in 30 days · ${a} news article${a === 1 ? '' : 's'} this week`;
       tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false;
     });
     g.addEventListener('pointerleave', () => { tip.hidden = true; });
@@ -381,8 +384,7 @@
     g.innerHTML = h;
   }
   function paintMap() {
-    const wk = (FEED.items || []).filter(x => within(x, 7));
-    const counts = Object.fromEntries(Object.keys(STATES).map(s => [s, wk.filter(x => inState(x, s)).length]));
+    const counts = Object.fromEntries(Object.keys(STATES).map(s => [s, stateIncidents(s)]));
     const max = Math.max(1, ...Object.values(counts));
     for (const p of $$('.st')) {
       const s = p.dataset.st, a = counts[s] / max;
@@ -445,6 +447,8 @@
   }
   const list = (items, empty) => items.length ? items.map(item).join('') : `<li class="empty">${esc(empty)}</li>`;
   const stat = (n, label) => `<div class="stat"><b data-count="${n}">0</b><span>${esc(label)}</span></div>`;
+  const statInc = (n, label) => `<button type="button" class="stat stat-link" data-tab-go="incidents" title="Open the incident list"><b data-count="${n}">0</b><span>${esc(label)} →</span></button>`;
+  const STAT_NOTE = '<p class="small muted stat-note">Incidents count each breach once, from the list checked by hand. News articles count every story, so one big breach can make dozens.</p>';
   function countUp(root) {
     for (const el of root.querySelectorAll('[data-count]')) {
       const end = +el.dataset.count, t0 = performance.now();
@@ -581,12 +585,12 @@
     const key = `${view.state}|${view.lga}|${view.town ? view.town.n : ''}|${D}|${(TOWNS[view.state] || {}).updated || ''}|${(LIST[view.state] || {}).updated || ''}`;
     let h = '';
     if (!view.state) {
-      const wk = all.filter(x => within(x, 7));
+      const wk = all.filter(x => within(x, 7)), inc30 = incRecent(30);
       h = `<span class="kick">Australia</span><h3 class="title">The national picture</h3>
         <p>Most attacks hit big companies and government services that people use everywhere. Pick a state on the map to see local news.</p>
         ${pdfBtn('Australia')}<h4>Find your council</h4>
         <input class="search lga-search" id="lga-q" type="search" placeholder="Type your postcode, town or council…" aria-label="Find your council by postcode, town or name">
-        <div class="pc-result" id="pc-result" aria-live="polite"></div><div class="stats">${stat(all.filter(x => within(x, 1)).length, 'reports today')}${stat(wk.filter(x => (x.cats || []).some(c => /breach|attack|ransomware/.test(c))).length, 'hacks and breaches, 7 days')}${stat(all.filter(x => within(x, 14) && x.ai).length, 'AI threats, 14 days')}</div>`;
+        <div class="pc-result" id="pc-result" aria-live="polite"></div><div class="stats">${statInc(inc30.filter(incIsConfirmed).length, 'confirmed incidents, 30 days')}${statInc(inc30.filter(i => i.status === 'claimed').length, 'hacker claims, 30 days')}${stat(all.filter(x => within(x, 1)).length, 'news articles today')}${stat(all.filter(x => within(x, 14) && x.ai).length, 'AI threat articles, 14 days')}</div>${STAT_NOTE}`;
       if (D >= 2) h += `<h4>Most serious this week</h4><ol class="feed compact">${list(wk.slice().sort((a, b) => (b.sev - a.sev) || (b.ts - a.ts)).slice(0, 5), 'Nothing yet this week.')}</ol>`;
       if (D >= 3) h += `<h4>Reports by state · 7 days</h4><div class="bars">${bars(Object.keys(STATES).map(s => [s, wk.filter(x => inState(x, s)).length]).sort((a, b) => b[1] - a[1]))}</div>`;
     } else if (!view.lga) {
@@ -594,7 +598,7 @@
       const hot = new Set(all.flatMap(x => (x.councils || []).filter(c => c.s === view.state).map(c => c.n)));
       const isACT = view.state === 'ACT';
       h = `<span class="kick">${view.state}</span><h3 class="title">${esc(S.n)}</h3>
-        <div class="stats">${stat(st.filter(x => within(x, 1)).length, 'reports today')}${stat(st.filter(x => within(x, 7)).length, 'this week')}${stat(hot.size, isACT ? 'districts named' : 'councils named')}</div>
+        <div class="stats">${statInc(stateIncidents(view.state), `confirmed incidents in ${view.state}, 30 days`)}${stat(st.filter(x => within(x, 7)).length, 'news articles this week')}${stat(hot.size, isACT ? 'districts named' : 'councils named')}</div>${STAT_NOTE}
         ${pdfBtn(S.n)}
         <h4>${isACT ? 'Find your district' : 'Find your council'}</h4>
         <input class="search lga-search" id="lga-q" type="search" placeholder="Type your ${isACT ? 'suburb district or postcode' : 'postcode, town or council'}…" aria-label="Find your council by postcode, town or name">
@@ -677,7 +681,7 @@
       const srcs = i.sources.map(s => `<a class="small" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${i.sources.length > 1 || s.name !== host(s.url) ? `Source: ${esc(s.name)}` : `Source: ${esc(host(s.url))}`} ↗</a>`).join(' ');
       const extra = D >= 2 ? [i.data.length ? `Data involved: ${i.data.join(', ')}` : '', i.scale ? `Scale: ${i.scale}` : ''].filter(Boolean) : [];
       return `<article class="card ${esc(i.sev)} st-${esc(i.status)}"${i.id ? ` id="inc-${esc(i.id)}"` : ''}><div class="card-top"><span class="sev">${esc(i.sev)}</span><span class="st-badge st-${esc(i.status)}">${esc(STATUS_LABEL[i.status])}</span></div>
-        <h3>${esc(i.org)}</h3><div class="meta">${esc(new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))} · ${i.national ? 'National' : esc(i.states.join(', '))}${news ? ` · ${news} reports` : ''}</div>
+        <h3>${esc(i.org)}</h3><div class="meta">${esc(new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))} · ${i.national ? 'National' : esc(i.states.join(', '))}${news ? ` · ${news} news article${news === 1 ? '' : 's'}` : ''}</div>
         <p>${esc(D >= 2 ? i.what : first)}</p>${extra.length ? `<p class="small inc-extra">${extra.map(esc).join(' · ')}</p>` : ''}<span class="inc-srcs">${srcs}</span></article>`;
     };
     const conf = items.filter(incIsConfirmed), claimed = items.filter(i => i.status === 'claimed'), other = items.filter(i => !incIsConfirmed(i) && i.status !== 'claimed');
@@ -1647,6 +1651,7 @@
   document.addEventListener('click', e => {
     const dep = e.target.closest('.depth button'); if (dep) { setDepth(+dep.dataset.depth); return; }
     const tb = e.target.closest('.tabs [role=tab]'); if (tb) { setTab(tb.dataset.tab); return; }
+    const tg = e.target.closest('[data-tab-go]'); if (tg) { setTab(tg.dataset.tabGo); return; }
     const pb = e.target.closest('[data-pdf]'); if (pb) { helpSheet(pb); return; }
     const a = e.target.closest('a[href^="http"]');
     if (a) { const tp = a.closest('.tp'); track('open_link', { link_domain: host(a.href), link_area: tp ? tp.dataset.panel : (a.closest('.ticker') ? 'ticker' : 'other'), link_text: (a.textContent || '').trim().slice(0, 80) }); return; }
