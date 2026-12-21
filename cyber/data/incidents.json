@@ -1,9 +1,312 @@
 {
-  "generated": "2026-12-20T20:16:55Z",
+  "generated": "2026-12-21T20:19:05Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "matchworks-matchworks-com-au-2026-12-22",
+      "title": "MatchWorks (matchworks.com.au) listed by 2027 Dataleaks (claimed)",
+      "organisation": "MatchWorks (matchworks.com.au)",
+      "date_disclosed": "2026-12-22",
+      "status": "claimed",
+      "type": "ransomware / data theft & extortion (claimed)",
+      "sector": "Employment & community services",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "claimed: participant identities and contact details",
+        "claimed: disability, homelessness, refugee and ex-offender flags",
+        "claimed: health, wellbeing and counselling referral records",
+        "claimed: criminal-history and employment records",
+        "claimed: payroll information and bank details"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: matchworks.com.au (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/bWF0Y2h3b3Jrcy5jb20uYXVAMjAyNyBEYXRhbGVha3M=",
+          "type": "tracker"
+        },
+        {
+          "name": "Breach Detector: matchworks.com.au unverified ransomware claim (22 Dec 2026)",
+          "url": "https://breachdetector.com.au/incident/matchworks-com-au-ransomware-claim-2027-dataleaks-2026-12-22",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Extortion group 2027 Dataleaks listed matchworks.com.au, the domain of Australian employment-services provider MatchWorks, on its leak site on 22 December 2026 (AEDT). The group claims to hold a 7,085-file archive containing participant details, sensitive support flags, counselling referrals, employment records, payroll and bank details; the claim has not been confirmed by MatchWorks.",
+      "severity": null,
+      "legacy_key": [
+        "matchworks",
+        "matchworks.com.au"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "sw-accountants-and-advisors-sw-au-com-2026-12-22",
+      "title": "SW Accountants & Advisors (sw-au.com) listed by 2027 Dataleaks (claimed)",
+      "organisation": "SW Accountants & Advisors (sw-au.com)",
+      "date_disclosed": "2026-12-22",
+      "status": "claimed",
+      "type": "ransomware / data theft & extortion (claimed)",
+      "sector": "Professional services",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "claimed: tax returns and personal identity and income information",
+        "claimed: client rosters and tax file numbers",
+        "claimed: employee listings and payroll records",
+        "claimed: bank-account registers",
+        "claimed: document and presentation passwords"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: sw-au.com (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/c3ctYXUuY29tQDIwMjcgRGF0YWxlYWtz",
+          "type": "tracker"
+        },
+        {
+          "name": "Breach Detector: sw-au.com unverified ransomware claim (22 Dec 2026)",
+          "url": "https://breachdetector.com.au/incident/sw-au-com-ransomware-claim-2027-dataleaks-2026-12-22",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Extortion group 2027 Dataleaks listed sw-au.com, the domain of Australian accounting and advisory firm SW Accountants & Advisors, on its leak site on 22 December 2026 (AEDT). The group claims to hold 9,441 files containing client tax returns, tax file numbers, bank registers, employee listings and passwords; the claim has not been confirmed by SW Accountants & Advisors.",
+      "severity": null,
+      "legacy_key": [
+        "sw accountants",
+        "sw-au.com"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "tonkin-tonkin-com-au-2026-12-22",
+      "title": "Tonkin (tonkin.com.au) listed by 2027 Dataleaks (claimed)",
+      "organisation": "Tonkin (tonkin.com.au)",
+      "date_disclosed": "2026-12-22",
+      "status": "claimed",
+      "type": "ransomware / data theft & extortion (claimed)",
+      "sector": "Engineering & consulting",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "claimed: client contact details and event records",
+        "claimed: project revenue forecasts and cost/backlog records",
+        "claimed: internal capability and procurement assessments"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: tonkin.com.au (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/dG9ua2luLmNvbS5hdUAyMDI3IERhdGFsZWFrcw==",
+          "type": "tracker"
+        },
+        {
+          "name": "Breach Detector: tonkin.com.au unverified ransomware claim (22 Dec 2026)",
+          "url": "https://breachdetector.com.au/incident/tonkin-com-au-ransomware-claim-2027-dataleaks-2026-12-22",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Extortion group 2027 Dataleaks listed tonkin.com.au, the domain of Australian engineering consultancy Tonkin, on its leak site on 22 December 2026 (AEDT). The group claims to hold 7,587 files covering client contacts, project revenue forecasts and commercial records; the claim has not been confirmed by Tonkin.",
+      "severity": null,
+      "legacy_key": [
+        "tonkin",
+        "tonkin.com.au"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "university-of-queensland-uq-edu-au-2026-12-22",
+      "title": "University of Queensland (uq.edu.au) listed by 2027 Dataleaks (claimed)",
+      "organisation": "University of Queensland (uq.edu.au)",
+      "date_disclosed": "2026-12-22",
+      "status": "claimed",
+      "type": "ransomware / data theft & extortion (claimed)",
+      "sector": "Education",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "data_exposed": [
+        "claimed: student identifiers, contact details, dates of birth and enrolment records",
+        "claimed: employee payroll transactions and employment plans",
+        "claimed: staff and student injury reports",
+        "claimed: grant and budget records"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: uq.edu.au (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/dXEuZWR1LmF1QDIwMjcgRGF0YWxlYWtz",
+          "type": "tracker"
+        },
+        {
+          "name": "Breach Detector: uq.edu.au unverified ransomware claim (22 Dec 2026)",
+          "url": "https://breachdetector.com.au/incident/uq-edu-au-ransomware-claim-2027-dataleaks-2026-12-22",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Extortion group 2027 Dataleaks listed uq.edu.au, the domain of the University of Queensland, on its leak site on 22 December 2026 (AEDT). The group claims to hold 14,861 files including student details, dates of birth, payroll transactions, employment plans and injury reports; the claim has not been confirmed by the University of Queensland.",
+      "severity": null,
+      "legacy_key": [
+        "university of queensland",
+        "uq.edu.au"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "wehi-wehi-edu-au-2026-12-22",
+      "title": "WEHI (wehi.edu.au) listed by 2027 Dataleaks (claimed)",
+      "organisation": "WEHI (Walter and Eliza Hall Institute of Medical Research)",
+      "date_disclosed": "2026-12-22",
+      "status": "claimed",
+      "type": "ransomware / data theft & extortion (claimed)",
+      "sector": "Healthcare & research",
+      "states": [
+        "VIC"
+      ],
+      "national": false,
+      "data_exposed": [
+        "claimed: coded research participant tables and clinical outcomes",
+        "claimed: laboratory and biobank sample records",
+        "claimed: grant and personnel budgets and salary allocations",
+        "claimed: collaborator contact details"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: wehi.edu.au (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/d2VoaS5lZHUuYXVAMjAyNyBEYXRhbGVha3M=",
+          "type": "tracker"
+        },
+        {
+          "name": "Breach Detector: wehi.edu.au unverified ransomware claim (22 Dec 2026)",
+          "url": "https://breachdetector.com.au/incident/wehi-edu-au-ransomware-claim-2027-dataleaks-2026-12-22",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Extortion group 2027 Dataleaks listed wehi.edu.au, the domain of Melbourne's Walter and Eliza Hall Institute of Medical Research (WEHI), on its leak site on 22 December 2026 (AEDT). The group claims to hold 8,360 files including coded research participant tables, biobank records and grant budgets; the claim has not been confirmed by WEHI.",
+      "severity": null,
+      "legacy_key": [
+        "wehi",
+        "wehi.edu.au",
+        "walter and eliza hall"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "dicker-data-2026-12-21",
+      "title": "Dicker Data: unauthorised access to Microsoft CSP partner management environments",
+      "organisation": "Dicker Data",
+      "date_disclosed": "2026-12-21",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Technology",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": "57 Microsoft tenancies across 48 partners targeted",
+      "sources": [
+        {
+          "name": "Dicker Data: Cyber Security Incident Update (21 Dec 2026)",
+          "url": "https://www.dickerdata.com.au/blog/cyber-security-incident-update",
+          "type": "company"
+        },
+        {
+          "name": "ARN: Dicker Data's Microsoft CSP management environments breached (21 Dec 2026)",
+          "url": "https://www.arnnet.com.au/article/4263580/dicker-datas-microsoft-csp-management-environments-breached.html",
+          "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "IT distributor Dicker Data disclosed on 21 December 2026 that an unauthorised third party used stolen credentials and Microsoft Temporary Access Passes to bypass MFA and access its Microsoft Cloud Solution Provider (CSP) management environments on 19–20 December. The attacker targeted 57 Microsoft tenancies managed by 48 partners and accessed several, creating accounts, assigning admin rights and resetting passwords; Dicker Data said no evidence of data theft has been found so far and its internal systems, billing platform and website were not accessed.",
+      "severity": null,
+      "legacy_key": [
+        "dicker data"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "rolex-australia-2026-12-21",
+      "title": "Rolex Australia: customer data exported via Rolex SA systems",
+      "organisation": "Rolex Australia",
+      "date_disclosed": "2026-12-21",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "phone numbers",
+        "postal addresses",
+        "email addresses",
+        "social media profiles"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        },
+        {
+          "name": "DMARGE: Rolex Australia Hit By Data Breach, Here's What Actually Happened (21 Dec 2026)",
+          "url": "https://dmarge.com/watches/rolex-australia-data-breach",
+          "type": "media"
+        }
+      ],
+      "summary": "Rolex Australia emailed customers on 21 December 2026 advising that an unknown third party accessed systems operated by Rolex SA in Switzerland and exported customer data in early December. Exposed details may include names, phone numbers, postal and email addresses, and social media profiles; Rolex said passwords and banking details were not accessed and that it has isolated systems, rotated credentials and notified data protection authorities.",
+      "severity": null,
+      "legacy_key": [
+        "rolex",
+        "rolex australia"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "wild-secrets-phe-international-2026-12-21",
+      "title": "Wild Secrets (PHE International): reported customer data breach",
+      "organisation": "Wild Secrets (PHE International)",
+      "date_disclosed": "2026-12-21",
+      "status": "media",
+      "type": "data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "email addresses",
+        "purchase histories (some customers)",
+        "home addresses (some customers)",
+        "dates of birth (some customers)",
+        "partial payment card details (some customers)"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Chris Lynch Media: Online sex store latest retailer to be hacked (21 Dec 2026)",
+          "url": "https://www.chrislynchmedia.com/news-items/online-sex-store-latest-retailer-to-be-hacked/",
+          "type": "media"
+        },
+        {
+          "name": "CyberSecurity Hunter: Wild Secrets data breach (21 Dec 2026)",
+          "url": "https://cybersecurityhunter.com/wild-secrets-data-breach-december-2026/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Media reports on 21 December 2026 stated that Australian company PHE International, owner of online adult retailers Wild Secrets and Wild Secrets Lingerie, emailed customers after learning on 11 December that personal information had been stolen. Notifications reportedly varied by customer, ranging from email addresses alone to purchase histories, home addresses, dates of birth and partial payment card details, with the OAIC reportedly notified.",
+      "severity": null,
+      "legacy_key": [
+        "wild secrets",
+        "phe international"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "department-of-home-affairs-2026-12-20",
       "title": "Department of Home Affairs: cyber incident affecting non-core online services",
@@ -345,18 +648,54 @@
       "tag": "CWR"
     },
     {
+      "id": "sunshine-coast-council-2026-12-18",
+      "title": "Sunshine Coast Council: IT helpdesk voice phishing leads to access to 3,000 files",
+      "organisation": "Sunshine Coast Council",
+      "date_disclosed": "2026-12-18",
+      "status": "confirmed",
+      "type": "phishing",
+      "sector": "Government",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "data_exposed": [
+        "internal process instructions"
+      ],
+      "scale": "3,000 files",
+      "sources": [
+        {
+          "name": "ABC News: Sunshine Coast Council hit by vishing scam as caller impersonates IT help staff (20 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-20/sunshine-coast-council-cyber-vishing-scam/107519864",
+          "type": "media"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Sunshine Coast Council confirmed that a caller impersonating council IT helpdesk staff tricked an employee into granting device access, enabling the attacker to view 3,000 internal council files. CEO John Baker said the incident was contained and isolated, police were notified, and no personal or sensitive information was accessed.",
+      "severity": null,
+      "legacy_key": [
+        "sunshine coast council"
+      ],
+      "tag": "CWR"
+    },
+    {
       "id": "amana-living-amanaliving-com-au-2026-12-17",
-      "title": "Amana Living (amanaliving.com.au) listed by 2027 Dataleaks (claimed)",
-      "organisation": "Amana Living (amanaliving.com.au)",
+      "title": "Amana Living: unauthorised access and copying of personal information (2027 Dataleaks claim)",
+      "organisation": "Amana Living",
       "date_disclosed": "2026-12-17",
-      "status": "claimed",
-      "type": "ransomware / data theft & extortion (claimed)",
+      "status": "confirmed",
+      "type": "unauthorised access / data breach",
       "sector": "Healthcare",
       "states": [
         "WA"
       ],
       "national": false,
       "data_exposed": [
+        "personal information (limited)",
         "claimed: resident names, dates of birth, phone numbers and home addresses",
         "claimed: next-of-kin contacts and health histories",
         "claimed: clinical case notes and incident reports",
@@ -365,12 +704,17 @@
       "scale": null,
       "sources": [
         {
+          "name": "Amana Living: Statement Regarding Recent Cyber Security Incident (18 Dec 2026)",
+          "url": "https://www.amanaliving.com.au/about-us/news-and-events/cyber-security-incident",
+          "type": "company"
+        },
+        {
           "name": "ransomware.live: amanaliving.com.au (2027 Dataleaks)",
           "url": "https://www.ransomware.live/id/YW1hbmFsaXZpbmcuY29tLmF1QDIwMjcgRGF0YWxlYWtz",
           "type": "tracker"
         }
       ],
-      "summary": "Extortion group 2027 Dataleaks listed amanaliving.com.au, the domain of Western Australian aged-care provider Amana Living, on its leak site on 17 December 2026 (AEDT). The group claims to have published 5,443 files containing resident identities, clinical case material, family contacts and accommodation contracts; Amana Living has not publicly confirmed the claim.",
+      "summary": "Western Australian aged-care provider Amana Living confirmed on 18 December 2026 that an external third party gained unauthorised access to a computer system on 11 December 2026 and copied a limited amount of personal information relating to a small number of individuals; access was stopped and ASD and the OAIC were notified. Extortion group 2027 Dataleaks had listed amanaliving.com.au on 17 December claiming 5,443 files; Amana Living said claims regarding the volume of information obtained are inconsistent with its investigation to date.",
       "severity": null,
       "legacy_key": [
         "amana living",
@@ -898,6 +1242,11 @@
           "name": "IronSights Australian Data Breach Tracker (RSS)",
           "url": "https://ironsights.com.au/australian-data-breach-tracker",
           "type": "rss"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
         }
       ],
       "summary": "Universal Store told the ASX on 16 December 2026 that an unauthorised external party accessed a database holding customer and employee personal information, detected on 11 December. The retailer has notified the OAIC and ACSC and is contacting affected individuals; numbers and specific fields have not been disclosed.",
@@ -1068,6 +1417,40 @@
       "tag": "CWR"
     },
     {
+      "id": "kantoko-2026-12-15",
+      "title": "Kantoko: unauthorised access to patient personal information",
+      "organisation": "Kantoko",
+      "date_disclosed": "2026-12-15",
+      "status": "confirmed",
+      "type": "unauthorised access / data breach",
+      "sector": "Healthcare",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "patient personal information",
+        "Medicare card numbers (some patients)"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Kantoko: Kantoko security incident update (15 Dec 2026)",
+          "url": "https://help.kantoko.com.au/hc/en-au/articles/18778959921295-Kantoko-security-incident-update",
+          "type": "company"
+        },
+        {
+          "name": "Breach Detector: Kantoko confirms unauthorised access to patient information",
+          "url": "https://breachdetector.com.au/incident/kantoko-data-breach-2026-12-21",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Australian telehealth provider Kantoko confirmed in a 15 December 2026 notice that unauthorised access involving the Kantoko app and a third-party data analysis system exposed some patient personal information, including Medicare card numbers for some individuals. Kantoko said it contained the incident, notified affected patients directly, and reported the breach to the OAIC, ACSC and Services Australia.",
+      "severity": null,
+      "legacy_key": [
+        "kantoko"
+      ],
+      "tag": "CWR"
+    },
+    {
       "id": "legal-aid-nsw-2026-12-15",
       "title": "Legal Aid NSW: cyber incident declared a major incident, police investigating",
       "organisation": "Legal Aid NSW",
@@ -1116,6 +1499,16 @@
           "name": "ransomware.live: legalaid.nsw.gov.au (2027 Dataleaks)",
           "url": "https://www.ransomware.live/id/bGVnYWxhaWQubnN3Lmdvdi5hdUAyMDI3IERhdGFsZWFrcw",
           "type": "tracker"
+        },
+        {
+          "name": "Legal Aid NSW: Cyber security incident – December 2026",
+          "url": "https://www.legalaid.nsw.gov.au/about-us/news/other-news/cyber-security-incident-december-2026",
+          "type": "government"
+        },
+        {
+          "name": "Legal Aid NSW: Statement regarding Legal Aid NSW cyber incident (18 Dec 2026)",
+          "url": "https://www.legalaid.nsw.gov.au/about-us/news/media-releases/2026-12-18-statement-regarding-legal-aid-nsw-cyber-incident",
+          "type": "government"
         }
       ],
       "summary": "The NSW Government said it is responding to a cyber security incident that may have involved unauthorised access to Legal Aid NSW information, declared a major incident by the NSW Chief Cyber Security Officer; NSW Police's Cybercrime Squad is investigating with Legal Aid and Cyber Security NSW. On 17 December 2026 (AEDT), extortion group 2027 Dataleaks claimed responsibility and alleged it published a 6,763-file archive including family-law files, medical records and trust-payment emails; Legal Aid NSW has not confirmed the group's claims or disclosed what was accessed.",
@@ -2813,6 +3206,42 @@
       "tag": "CWR"
     },
     {
+      "id": "chung-wah-community-care-2026-12-02",
+      "title": "Chung Wah Community Care: unauthorised automated access to ~4,000 personal records",
+      "organisation": "Chung Wah Community Care",
+      "date_disclosed": "2026-12-02",
+      "status": "confirmed",
+      "type": "unauthorised access / data breach",
+      "sector": "Healthcare & community services",
+      "states": [
+        "WA"
+      ],
+      "national": false,
+      "data_exposed": [
+        "client and staff personal records"
+      ],
+      "scale": "~4,000 personal records",
+      "sources": [
+        {
+          "name": "Chung Wah Community Care: Information Security Incident Notice (2 Dec 2026)",
+          "url": "https://chungwahcc.org.au/en/our-community/latest-news/information-security-incident-notice",
+          "type": "company"
+        },
+        {
+          "name": "Breach Detector: Chung Wah Community Care reports unauthorised access",
+          "url": "https://breachdetector.com.au/incident/chung-wah-community-care-data-breach-2026-12-21",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Western Australian aged-care and community services provider Chung Wah Community Care disclosed on 2 December 2026 that an external service provider alerted it on 2 November to unauthorised access to an internal platform by automated programs operated by an external AI company, affecting approximately 4,000 client and staff personal records. CWCC said Medicare, My Aged Care, NDIS, passport, driver's licence and banking details were not involved and that it reported the incident to the OAIC.",
+      "severity": null,
+      "legacy_key": [
+        "chung wah community care",
+        "cwcc"
+      ],
+      "tag": "CWR"
+    },
+    {
       "id": "murdoch-university-2026-12-02",
       "title": "Murdoch University: student and staff details taken in Turnitin breach",
       "organisation": "Murdoch University",
@@ -4321,6 +4750,48 @@
       "note": "Australian retailers whose customers were affected by the breach at Yotpo, a third-party reviews and loyalty platform. Listed separately from the main incident list.",
       "incidents": [
         {
+          "id": "alexandra-yotpo-2026-12-21",
+          "title": "ALEXANDRA: customer and order details exposed in Yotpo third-party breach",
+          "organisation": "ALEXANDRA",
+          "date_disclosed": "2026-12-21",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "ALEXANDRA: Important notice about the Yotpo data breach",
+              "url": "https://alexandraaustralia.com/pages/yotpo-data-notice",
+              "type": "company"
+            },
+            {
+              "name": "OzBreach: ALEXANDRA cyber incident (Dec 2026)",
+              "url": "https://ozbreach.com/incidents/alexandra-cyber-incident-2026",
+              "type": "tracker"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            }
+          ],
+          "summary": "Australian fashion label ALEXANDRA confirmed that third-party reviews and loyalty provider Yotpo notified it on 10–12 December 2026 that an unauthorised party downloaded customer names, email addresses, phone numbers and past order details. ALEXANDRA said its own website and store were unaffected and no payment card details or passwords were involved.",
+          "severity": null,
+          "legacy_key": [
+            "alexandra",
+            "alexandra australia"
+          ],
+          "tag": "CWR"
+        },
+        {
           "id": "hello-molly-2026-12-20",
           "title": "Hello Molly: customer details downloaded in Yotpo third-party breach",
           "organisation": "Hello Molly",
@@ -4352,6 +4823,41 @@
           "severity": null,
           "legacy_key": [
             "hello molly"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "bulk-nutrients-2026-12-19",
+          "title": "Bulk Nutrients: customer and order details exposed in Yotpo third-party breach",
+          "organisation": "Bulk Nutrients",
+          "date_disclosed": "2026-12-19",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            }
+          ],
+          "summary": "Bulk Nutrients notified customers that third-party product reviews provider Yotpo experienced unauthorised access that may have exposed customer names, email addresses and some order details. Bulk Nutrients said its own systems were unaffected and no payment details or passwords were shared with Yotpo.",
+          "severity": null,
+          "legacy_key": [
+            "bulk nutrients"
           ],
           "tag": "CWR"
         },
@@ -4514,6 +5020,47 @@
           "legacy_key": [
             "pablo & rusty's",
             "pablo and rusty's"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "supplement-mart-yotpo-2026-12-19",
+          "title": "Supplement Mart: customer and order details exposed in Yotpo third-party breach",
+          "organisation": "Supplement Mart",
+          "date_disclosed": "2026-12-19",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Supplement Mart: Cyber security incident (19 Dec 2026)",
+              "url": "https://www.supplementmart.com.au/pages/cyber-security-incident",
+              "type": "company"
+            },
+            {
+              "name": "OzBreach: Supplement Mart cyber incident (Dec 2026)",
+              "url": "https://ozbreach.com/incidents/supplement-mart-cyber-incident-2026",
+              "type": "tracker"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            }
+          ],
+          "summary": "Supplement Mart confirmed in a 19 December 2026 notice that third-party loyalty provider Yotpo notified it on 11–13 December that an unauthorised party accessed customer names, email addresses, phone numbers and order details. Supplement Mart said its own systems, website and stores were unaffected and no payment card details or passwords were involved.",
+          "severity": null,
+          "legacy_key": [
+            "supplement mart"
           ],
           "tag": "CWR"
         },
