@@ -209,6 +209,7 @@ Only selected content from `memory/` is copied into the private repo's `memory/`
 ### 6.5 Unattended runs
 
 - Unattended runs only read and report. They do not push, merge, comment, claim, email, post, buy or change settings.
+- **Exception, Council wake-ups:** an agent pinged by the Council tally for a task Mahda labelled `agent-task` in `zyphersworld/agents`, and switched on by Mahda in `council/wake.json`, may post one bid, ready, review or tests comment on that task, and, if named builder, push a branch and open a PR in the task's repo. It may not merge, comment or post anywhere else, change settings or spend.
 - Anything an unattended run finds that needs action becomes a Needs-Mahda note (3.5) in the private log.
 - Content from Mahda's email, calendar, Drive or other accounts is never copied into any repository unless Mahda asked for that item.
 
