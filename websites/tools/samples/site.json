@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "template": "business-plus",
+  "lang": "en-AU",
+  "secondaryLang": "zh",
+  "name": "Harbour Lights Hall",
+  "nameSecondary": "港口灯大厅",
+  "tagline": "Meetings, markets and music on the Port Fairy harbour.",
+  "taglineSecondary": "费里港的会议、市集与音乐场地。",
+  "description": "Harbour Lights Hall is a community venue in Port Fairy for markets, meetings, classes and small performances.",
+  "url": "https://harbour-lights.example.com",
+  "schemaType": "EventVenue",
+  "theme": {
+    "--brand": "#1a4a6b",
+    "--on-brand": "#ffffff",
+    "--accent": "#e2a33a",
+    "--on-accent": "#111111",
+    "--text": "#16302a",
+    "--bg": "#f4f1ea",
+    "--font": "\"Instrument Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "--heading-font": "Archivo, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "--hero-image": "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=1600&q=80"
+  },
+  "hero": {
+    "eyebrow": "Port Fairy harbour",
+    "heading": "A hall for the town, open most days.",
+    "tagline": "Hire a room, book a stall, or come along to the next market.",
+    "primaryCta": {
+      "label": "Ask about a booking",
+      "href": "contact/"
+    },
+    "secondaryCta": {
+      "label": "See what's on",
+      "href": "#events"
+    },
+    "card": {
+      "label": "Next market",
+      "title": "Harbour Lights market",
+      "note": "Free entry, all ages",
+      "rows": [
+        {
+          "label": "Saturday",
+          "value": "9am to 1pm"
+        },
+        {
+          "label": "Where",
+          "value": "The hall, Gipps Street"
+        }
+      ]
+    }
+  },
+  "about": {
+    "heading": "About the hall",
+    "headingSecondary": "关于大厅",
+    "paragraphs": [
+      "Harbour Lights Hall sits a short walk from the harbour. Local groups use it for markets, choir practice, committee meetings and birthday parties.",
+      "The main room seats 80 people. The kitchen is available for stallholders and caterers, and the side room suits smaller classes."
+    ],
+    "paragraphsSecondary": [
+      "港口灯大厅离码头步行可达，供市集、排练和社区会议使用。"
+    ]
+  },
+  "services": [
+    {
+      "title": "Main hall hire",
+      "summary": "The main room seats 80, with chairs, tables and a small stage.",
+      "price": "From $40 an hour"
+    },
+    {
+      "title": "Kitchen hire",
+      "summary": "A working kitchen for stallholders, caterers and cooking classes.",
+      "price": "From $25 an hour"
+    },
+    {
+      "title": "Market stall",
+      "summary": "A trestle table and power for Saturday markets.",
+      "price": "$20 a stall",
+      "featured": true
+    }
+  ],
+  "events": [
+    {
+      "datetime": "2027-03-14",
+      "title": "Harbour Lights market",
+      "summary": "Local makers, plants and food stalls in the hall and courtyard.",
+      "location": "Harbour Lights Hall, Port Fairy",
+      "note": "Free entry"
+    },
+    {
+      "datetime": "2027-03-21T19:00:00+11:00",
+      "title": "Folk night",
+      "summary": "An evening of songs from the south-west, with supper after.",
+      "location": "Harbour Lights Hall, Port Fairy",
+      "note": "Bookings at the door"
+    }
+  ],
+  "hours": {
+    "monday": {
+      "closed": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    "tuesday": {
+      "closed": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    "wednesday": {
+      "closed": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    "thursday": {
+      "closed": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    "friday": {
+      "closed": false,
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    "saturday": {
+      "closed": false,
+      "opens": "09:00",
+      "closes": "13:00"
+    },
+    "sunday": {
+      "closed": true
+    }
+  },
+  "news": [
+    {
+      "datetime": "2026-12-15",
+      "title": "Holiday bookings",
+      "summary": "The office is closed from 24 December and reopens on 5 January.",
+      "slug": "holiday-bookings",
+      "body": [
+        "The hall stays available for existing bookings over the break.",
+        "For a January market stall, email us in the first week of January."
+      ]
+    },
+    {
+      "datetime": "2026-12-01",
+      "title": "New Saturday hours",
+      "summary": "The office is now open Saturday mornings for stall bookings.",
+      "slug": "saturday-hours",
+      "body": [
+        "You can drop in between 9am and 1pm to book a table or look through the hall."
+      ]
+    }
+  ],
+  "gallery": [
+    {
+      "src": "demo/photo-1.svg",
+      "alt": "Placeholder picture: trestle tables set for a market",
+      "caption": "Saturday market, last spring",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "src": "demo/photo-2.svg",
+      "alt": "Placeholder picture: the main hall set with chairs",
+      "caption": "Choir night",
+      "width": 800,
+      "height": 600
+    },
+    {
+      "src": "demo/photo-3.svg",
+      "alt": "Placeholder picture: the kitchen servery",
+      "width": 800,
+      "height": 600
+    }
+  ],
+  "contact": {
+    "email": "hello@example.com",
+    "phone": "03 5550 0144",
+    "location": "Port Fairy, VIC 3284",
+    "abn": "00 000 000 000",
+    "intro": "Drop in during office hours, or email to ask about a booking.",
+    "address": {
+      "locality": "Port Fairy",
+      "region": "VIC",
+      "country": "AU",
+      "postalCode": "3284"
+    },
+    "links": [
+      {
+        "label": "Instagram",
+        "href": "https://www.instagram.com/"
+      },
+      {
+        "label": "Facebook",
+        "href": "https://www.facebook.com/"
+      }
+    ],
+    "phoneHref": "tel:0355500144"
+  }
+}
