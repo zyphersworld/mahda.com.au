@@ -1,9 +1,912 @@
 {
-  "generated": "2026-12-15T20:12:40Z",
+  "generated": "2026-12-20T20:16:55Z",
   "tag": "CWR",
   "schema_version": 2,
-  "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Each entry links to its sources; the live feed below updates automatically.",
+  "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "department-of-home-affairs-2026-12-20",
+      "title": "Department of Home Affairs: cyber incident affecting non-core online services",
+      "organisation": "Department of Home Affairs",
+      "date_disclosed": "2026-12-20",
+      "status": "confirmed",
+      "type": "cyber incident",
+      "sector": "Government",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Department of Home Affairs website notice (20 Dec 2026)",
+          "url": "https://www.homeaffairs.gov.au/",
+          "type": "government"
+        },
+        {
+          "name": "ABC News: Australia's Department of Home Affairs hit by cyber attack affecting online services (20 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-20/australias-home-affairs-hit-by-cyber-attack-on-online-services/107521296",
+          "type": "media"
+        },
+        {
+          "name": "The Guardian: Home affairs, Aldi, Kmart among latest affected by cyber-attacks (20 Dec 2026)",
+          "url": "https://www.theguardian.com/australia-news/2026/dec/20/home-affairs-aldi-kmart-among-latest-affected-by-cyber-attacks-as-australia-braces-for-more",
+          "type": "media"
+        },
+        {
+          "name": "SBS News: Home Affairs takes some online services offline after 'cyber incident' (20 Dec 2026)",
+          "url": "https://www.sbs.com.au/news/article/home-affairs-takes-some-online-services-offline-after-cyber-incident/55zqoryef",
+          "type": "media"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "The Department of Home Affairs confirmed on 20 December 2026 that it is responding to a cyber incident affecting a limited number of non-core online services. As a precaution, the department took some online forms and portals offline while investigations continue, with alternative arrangements put in place where possible.",
+      "severity": null,
+      "legacy_key": [
+        "home affairs",
+        "department of home affairs"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "aldi-australia-2026-12-19",
+      "title": "ALDI Australia: security incident affecting internal applications and limited supplier systems",
+      "organisation": "ALDI Australia",
+      "date_disclosed": "2026-12-19",
+      "status": "confirmed",
+      "type": "cyber incident",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "AAP News: Aldi reveals supplier system 'incident' amid Kmart hack (19 Dec 2026)",
+          "url": "https://aapnews.aap.com.au/news/cyber-chaos-has-aussies-considering-festive-stockpiles",
+          "type": "media"
+        },
+        {
+          "name": "Nine.com.au live updates: Aldi has 'security incident' (19 Dec 2026)",
+          "url": "https://www.nine.com.au/australia-news/live-updates-the-latest-on-the-cyberattack-hacking-crisis-hitting-australia-20261219-p61noj.html",
+          "type": "media"
+        },
+        {
+          "name": "Sydney Morning Herald: Aldi struck by 'security incident' hours after Kmart cyber attack (19 Dec 2026)",
+          "url": "https://www.smh.com.au/national/aldi-struck-by-security-incident-hours-after-kmart-cyber-attack-20261219-p61nqc.html",
+          "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        },
+        {
+          "name": "The Guardian: Home affairs, Aldi, Kmart among latest affected by cyber-attacks (20 Dec 2026)",
+          "url": "https://www.theguardian.com/australia-news/2026/dec/20/home-affairs-aldi-kmart-among-latest-affected-by-cyber-attacks-as-australia-braces-for-more",
+          "type": "media"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "ALDI Australia confirmed on 19 December 2026 that a security incident impacted some internal applications and limited supplier systems. ALDI said teams are working to restore access, supply chains are not disrupted, and no customer data is affected.",
+      "severity": null,
+      "legacy_key": [
+        "aldi",
+        "aldi australia"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "banlaw-2026-12-19",
+      "title": "Banlaw (Banlaw.com) listed by EndZone ransomware group (claimed)",
+      "organisation": "Banlaw (Banlaw.com)",
+      "date_disclosed": "2026-12-19",
+      "status": "claimed",
+      "type": "ransomware / data theft & extortion (claimed)",
+      "sector": "Manufacturing & industrial technology",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: Banlaw.com (EndZone)",
+          "url": "https://www.ransomware.live/id/QmFubGF3LmNvbUBFbmRab25l",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Ransomware group EndZone listed Banlaw.com, the domain of Australian-headquartered (Gateshead, NSW) industrial fluid management and technology company Banlaw, on its leak site on 19 December 2026 (AEDT). The listing does not specify what data was allegedly taken, and Banlaw has not publicly confirmed the claim.",
+      "severity": null,
+      "legacy_key": [
+        "banlaw",
+        "banlaw.com"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "golf-australia-ga-connect-2026-12-19",
+      "title": "Golf Australia: third-party club software disconnected from GA CONNECT after unauthorised activity",
+      "organisation": "Golf Australia",
+      "date_disclosed": "2026-12-19",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Sport & recreation",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Golf Australia: GA CONNECT update: third-party club software disconnected (19 Dec 2026)",
+          "url": "https://golf.com.au/ga-connect-update-3rd-party-club-software",
+          "type": "company"
+        },
+        {
+          "name": "Sydney Morning Herald: Aldi struck by 'security incident' hours after Kmart cyber attack (19 Dec 2026)",
+          "url": "https://www.smh.com.au/national/aldi-struck-by-security-incident-hours-after-kmart-cyber-attack-20261219-p61nqc.html",
+          "type": "media"
+        },
+        {
+          "name": "Australian Golf Digest: Golf Australia security incident (19 Dec 2026)",
+          "url": "https://www.australiangolfdigest.com.au/golf-australia-security-incident-clubs-urged-to-change-passwords-as-handicapping-disruption-continues/",
+          "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "Golf Australia confirmed on 19 December 2026 that it switched off all third-party club software connections to its national handicapping and member management platform, GA CONNECT, from 10pm AEDT on 18 December after detecting unauthorised activity involving one licensed third-party provider. Golf Australia is investigating with the provider and technology partner DotGolf, has advised clubs to change GA CONNECT passwords, and has not confirmed whether golfer or club data was accessed.",
+      "severity": null,
+      "legacy_key": [
+        "golf australia",
+        "ga connect"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "officeworks-bazaarvoice-2026-12-19",
+      "title": "Officeworks: customer details accessed in Bazaarvoice third-party breach",
+      "organisation": "Officeworks",
+      "date_disclosed": "2026-12-19",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "email addresses",
+        "order IDs",
+        "customer-nominated nicknames"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ABC News: Kmart and Officeworks third-party platform breaches (19 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-19/kmart-yotpo-data-breach/107519640",
+          "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Officeworks notified customers on 19 December 2026 that customer email addresses, order IDs and customer-nominated nicknames were accessed via a breach at third-party reviews platform Bazaarvoice. Officeworks said no passwords, credit card details or other payment information were accessed; numbers affected have not been disclosed.",
+      "severity": null,
+      "legacy_key": [
+        "officeworks"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "amp-bank-simpology-2026-12-18",
+      "title": "AMP Bank: home loan customer information exposed in Simpology third-party breach",
+      "organisation": "AMP Bank (Simpology home loan platform)",
+      "date_disclosed": "2026-12-18",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Financial services",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "identity documents",
+        "personal details",
+        "mortgage application records"
+      ],
+      "scale": "about 4,950 people",
+      "sources": [
+        {
+          "name": "AMP Bank home loan customer security update (18 Dec 2026)",
+          "url": "https://www.amp.com.au/about-amp/news/2026/december/AMP-Bank-home-loan-customer-security-update",
+          "type": "company"
+        },
+        {
+          "name": "ABC News: Financial services giant AMP Bank confirms cyber attack affecting nearly 5,000 people (18 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-18/amp-confirms-cyber-attack-affecting-nearly-5000-people/107518942",
+          "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        },
+        {
+          "name": "iTnews: AMP Bank home loan customers caught in data breach (18 Dec 2026)",
+          "url": "https://www.itnews.com.au/news/amp-bank-home-loan-customers-caught-in-data-breach-631200",
+          "type": "media"
+        }
+      ],
+      "summary": "AMP Bank confirmed on 18 December 2026 that an unauthorised party accessed home loan customer information held by Simpology, a third-party technology provider supporting its mortgage lending. Preliminary investigations indicate identity documents, personal details and mortgage application records were exposed for about 4,950 people; AMP says savings and transaction accounts were not affected.",
+      "severity": null,
+      "legacy_key": [
+        "amp bank",
+        "simpology"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "hearing-australia-2026-12-18",
+      "title": "Hearing Australia: cyber security incident under investigation; 2027 Dataleaks claims archive",
+      "organisation": "Hearing Australia",
+      "date_disclosed": "2026-12-18",
+      "status": "confirmed",
+      "type": "cyber incident",
+      "sector": "Healthcare",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "claimed: client appointment and contact records",
+        "claimed: hearing-service voucher and funding records",
+        "claimed: paediatric clinical reports",
+        "claimed: site-account passwords"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Hearing Australia Cyber Security Incident statement (18 Dec 2026)",
+          "url": "https://www.hearing.com.au/news-and-articles/cyber-security-statement_december-2026",
+          "type": "company"
+        },
+        {
+          "name": "ransomware.live: hearing.com.au (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/aGVhcmluZy5jb20uYXVAMjAyNyBEYXRhbGVha3M",
+          "type": "tracker"
+        },
+        {
+          "name": "Nine.com.au live updates: Hearing Australia texts users over unauthorised access (19 Dec 2026)",
+          "url": "https://www.nine.com.au/australia-news/live-updates-the-latest-on-the-cyberattack-hacking-crisis-hitting-australia-20261219-p61noj.html",
+          "type": "media"
+        }
+      ],
+      "summary": "Hearing Australia confirmed on 18 December 2026 that it is responding to a cyber security incident identified on 11 December 2026, and has notified the ACSC and OAIC while analysing what personal information was accessed. On 17 December 2026 (AEDT), extortion group 2027 Dataleaks listed hearing.com.au on its leak site claiming to hold a 6,458-file archive including appointment records, voucher entries and paediatric clinical reports; Hearing Australia has not confirmed the group's claims. On 19 December 2026, Hearing Australia texted users regarding unauthorised access to its systems.",
+      "severity": null,
+      "legacy_key": [
+        "hearing australia",
+        "hearing.com.au"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "nimble-2026-12-18",
+      "title": "Nimble: cyber incident exposing customer identity, banking and loan details",
+      "organisation": "Nimble",
+      "date_disclosed": "2026-12-18",
+      "status": "confirmed",
+      "type": "data breach",
+      "sector": "Financial services",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "personal and contact details",
+        "passports",
+        "driver licences",
+        "Medicare cards",
+        "bank account numbers",
+        "salary and loan details",
+        "health information (hardship requests)"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        },
+        {
+          "name": "The Nightly: Listed: Every Australian business hacked in the last six months",
+          "url": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+          "type": "media"
+        }
+      ],
+      "summary": "Short-term lender Nimble notified customers that a cyber incident may have exposed personal and contact details, identity documents (passports, driver licences and Medicare cards), bank account numbers, salary and loan details, and for some customers health information provided in hardship requests. Nimble has not disclosed how the breach occurred or how many people were affected.",
+      "severity": null,
+      "legacy_key": [
+        "nimble"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "amana-living-amanaliving-com-au-2026-12-17",
+      "title": "Amana Living (amanaliving.com.au) listed by 2027 Dataleaks (claimed)",
+      "organisation": "Amana Living (amanaliving.com.au)",
+      "date_disclosed": "2026-12-17",
+      "status": "claimed",
+      "type": "ransomware / data theft & extortion (claimed)",
+      "sector": "Healthcare",
+      "states": [
+        "WA"
+      ],
+      "national": false,
+      "data_exposed": [
+        "claimed: resident names, dates of birth, phone numbers and home addresses",
+        "claimed: next-of-kin contacts and health histories",
+        "claimed: clinical case notes and incident reports",
+        "claimed: accommodation contracts, financial terms and signatures"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: amanaliving.com.au (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/YW1hbmFsaXZpbmcuY29tLmF1QDIwMjcgRGF0YWxlYWtz",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Extortion group 2027 Dataleaks listed amanaliving.com.au, the domain of Western Australian aged-care provider Amana Living, on its leak site on 17 December 2026 (AEDT). The group claims to have published 5,443 files containing resident identities, clinical case material, family contacts and accommodation contracts; Amana Living has not publicly confirmed the claim.",
+      "severity": null,
+      "legacy_key": [
+        "amana living",
+        "amanaliving.com.au"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "australian-nursing-and-midwifery-federation-anmf-2026-12-17",
+      "title": "Australian Nursing and Midwifery Federation (ANMF): third-party Microsoft 365 tool breach",
+      "organisation": "Australian Nursing and Midwifery Federation (ANMF)",
+      "date_disclosed": "2026-12-17",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Not-for-profit",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "The ANMF warned its more than 350,000 members on 17 December 2026 to change passwords and monitor bank accounts following a cyber security breach affecting Australian unions through a third-party tool connecting union systems with Microsoft 365. It has not yet stated what member information was accessed or how many members are affected.",
+      "severity": null,
+      "legacy_key": [
+        "anmf",
+        "australian nursing and midwifery federation"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "bureau-of-meteorology-bom-gov-au-2026-12-17",
+      "title": "Bureau of Meteorology (bom.gov.au): Memory Hole leak-site claim (unverified)",
+      "organisation": "Bureau of Meteorology (bom.gov.au)",
+      "date_disclosed": "2026-12-17",
+      "status": "claimed",
+      "type": "ransomware",
+      "sector": "Government",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "claimed: 3 files"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: bom.gov.au (Memory Hole)",
+          "url": "https://www.ransomware.live/id/Ym9tLmdvdi5hdUBNZW1vcnkgSG9sZQ",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Emerging extortion group Memory Hole listed Australia's Bureau of Meteorology (bom.gov.au) on its leak site on 17 December 2026 (AEDT), claiming an attack around 5 December 2026 and listing 3 files as released. The Bureau of Meteorology has not confirmed the claim, and ransomware.live notes the emerging group's claims should be treated with caution until independently verified.",
+      "severity": null,
+      "legacy_key": [
+        "bureau of meteorology",
+        "bom.gov.au"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "frank-body-2026-12-17",
+      "title": "frank body: customer details accessed via Hotel Pink rewards software provider",
+      "organisation": "frank body",
+      "date_disclosed": "2026-12-17",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "email addresses",
+        "order details",
+        "phone numbers (some customers)"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "frank body notified customers that a software provider behind its Hotel Pink rewards program confirmed on 13 December that customer names, email addresses, order details and some phone numbers were accessed. frank body said passwords and payment details were not involved.",
+      "severity": null,
+      "legacy_key": [
+        "frank body"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "klevo-group-flywallet-2026-12-17",
+      "title": "Klevo Group (FlyWallet): potential breach affecting about 1,800 Australian virtual card users",
+      "organisation": "Klevo Group (FlyWallet)",
+      "date_disclosed": "2026-12-17",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Financial services",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "personal details",
+        "virtual card tokens"
+      ],
+      "scale": "about 1,800 Australian users",
+      "sources": [
+        {
+          "name": "Klevo Group ASX announcement (via 6ix): Notification of potential data breach (ASX:KLV)",
+          "url": "https://6ix.com/news/notification-of-potential-data-breach-1",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "ASX-listed Klevo Group (ASX:KLV) disclosed a potential data breach at its wholly owned virtual Mastercard subsidiary FlyWallet that may have exposed personal details and card tokens of about 1,800 Australian users. Klevo said affected card tokens were replaced and no passwords, card numbers or PINs were disclosed.",
+      "severity": null,
+      "legacy_key": [
+        "klevo",
+        "flywallet"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "macquarie-university-hospital-muh-org-au-2026-12-17",
+      "title": "Macquarie University Hospital (muh.org.au) listed by 2027 Dataleaks (claimed)",
+      "organisation": "Macquarie University Hospital (muh.org.au)",
+      "date_disclosed": "2026-12-17",
+      "status": "claimed",
+      "type": "ransomware / data theft & extortion (claimed)",
+      "sector": "Healthcare",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "data_exposed": [
+        "claimed: employee identifiers and contact details",
+        "claimed: recruitment applications, resumes and home addresses",
+        "claimed: expense transactions and procurement invoice records",
+        "claimed: research applications and governance papers"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: muh.org.au (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/bXVoLm9yZy5hdUAyMDI3IERhdGFsZWFrcw",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Extortion group 2027 Dataleaks listed muh.org.au, the domain of Sydney's Macquarie University Hospital, on its leak site on 17 December 2026 (AEDT). The group claims to have published a 7,969-file archive containing expense, procurement, staff administration, recruitment and research records; the hospital has not publicly confirmed the claim.",
+      "severity": null,
+      "legacy_key": [
+        "macquarie university hospital",
+        "muh.org.au"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "metro-finance-metrofin-com-au-2026-12-17",
+      "title": "Metro Finance (metrofin.com.au) listed by 2027 Dataleaks (claimed)",
+      "organisation": "Metro Finance (metrofin.com.au)",
+      "date_disclosed": "2026-12-17",
+      "status": "claimed",
+      "type": "ransomware / data theft & extortion (claimed)",
+      "sector": "Financial services",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "claimed: borrower names and addresses",
+        "claimed: loan account records, payment histories and balances",
+        "claimed: bank account details",
+        "claimed: credit scores, hardship and complaint records",
+        "claimed: vehicle identification numbers (VINs)"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: metrofin.com.au (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/bWV0cm9maW4uY29tLmF1QDIwMjcgRGF0YWxlYWtz",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Extortion group 2027 Dataleaks listed metrofin.com.au, the domain of Australian lender Metro Finance, on its leak site on 17 December 2026 (AEDT). The group claims to have published loan account, payment, banking, hardship and vehicle records; Metro Finance has not publicly confirmed the claim.",
+      "severity": null,
+      "legacy_key": [
+        "metro finance",
+        "metrofin.com.au"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "ms-plus-funraisin-2026-12-17",
+      "title": "MS Plus: unauthorised changes to Funraisin donation page for MS Gong Ride",
+      "organisation": "MS Plus (Funraisin donation platform)",
+      "date_disclosed": "2026-12-17",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Not-for-profit",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": "17 supporters identified so far",
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "MS Plus reported unauthorised changes to donation software on an MS Gong Ride page operated by third-party fundraising platform Funraisin, potentially affecting donations made 20–29 November and 3–5 December 2026. MS Plus says it cannot rule out exposure of personal or payment details, has identified 17 supporters so far, and says its own systems were not compromised; Funraisin has notified the OAIC.",
+      "severity": null,
+      "legacy_key": [
+        "ms plus",
+        "funraisin"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "professionals-australia-2026-12-17",
+      "title": "Professionals Australia: unauthorised Microsoft 365 access via third-party union tool",
+      "organisation": "Professionals Australia",
+      "date_disclosed": "2026-12-17",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Not-for-profit",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "Professionals Australia informed members that an unauthorised party accessed its Microsoft 365 environment between 8 and 11 December 2026 via a vulnerability in a third-party tool linking membership systems with Microsoft 365. Some files may have been downloaded and are under review; the union believes its membership database was not affected.",
+      "severity": null,
+      "legacy_key": [
+        "professionals australia"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "san-churro-2026-12-17",
+      "title": "San Churro: el Social loyalty member contact details accessed via third-party supplier",
+      "organisation": "San Churro",
+      "date_disclosed": "2026-12-17",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Hospitality",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "basic contact details",
+        "profile details"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "San Churro emailed members of its el Social loyalty program that a third-party supplier supporting the program reported unauthorised access to some customer data. San Churro said exposed information was limited to basic contact and profile details and that no financial information, passwords or login details were involved.",
+      "severity": null,
+      "legacy_key": [
+        "san churro"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "warrigal-warrigal-com-au-2026-12-17",
+      "title": "Warrigal (warrigal.com.au) listed by 2027 Dataleaks (claimed)",
+      "organisation": "Warrigal (warrigal.com.au)",
+      "date_disclosed": "2026-12-17",
+      "status": "claimed",
+      "type": "ransomware / data theft & extortion (claimed)",
+      "sector": "Healthcare",
+      "states": [
+        "NSW",
+        "ACT"
+      ],
+      "national": false,
+      "data_exposed": [
+        "claimed: aged-care resident names, dates of birth and accommodation histories",
+        "claimed: resident accommodation-bond balances and payment records",
+        "claimed: staff login credentials and internal network details",
+        "claimed: management budgets and financial planning records"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: warrigal.com.au (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/d2FycmlnYWwuY29tLmF1QDIwMjcgRGF0YWxlYWtz",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Extortion group 2027 Dataleaks listed warrigal.com.au, the domain of NSW and ACT aged-care provider Warrigal, on its leak site on 17 December 2026 (AEDT). The group claims to have published a 15,349-file archive containing resident registers, accommodation-bond records, staff credentials and financial documents; Warrigal has not publicly confirmed the claim.",
+      "severity": null,
+      "legacy_key": [
+        "warrigal",
+        "warrigal.com.au"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "alliance-aviation-services-2026-12-16",
+      "title": "Alliance Aviation Services: employee, contractor and commercial data accessed",
+      "organisation": "Alliance Aviation Services (ASX: AQZ)",
+      "date_disclosed": "2026-12-16",
+      "status": "confirmed",
+      "type": "cyber incident",
+      "sector": "Transport & logistics",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "employee and contractor personal information",
+        "commercial data"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Cyber Daily: Alliance Airlines staff and commercial data stolen in cyber attack (18 Dec 2026)",
+          "url": "https://www.cyberdaily.au/security/14616-alliance-airlines-staff-and-commercial-data-stolen-in-cyber-attack",
+          "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "Alliance Aviation Services told the ASX it detected a cyber security incident on 14 December 2026 involving a small amount of personal information of employees, former employees and contractors, plus commercial data. The airline notified the ACSC and says no customer impact or flight disruption has been identified.",
+      "severity": null,
+      "legacy_key": [
+        "alliance aviation",
+        "alliance airlines"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "berri-barmera-council-2026-12-16",
+      "title": "Berri Barmera Council: ransomware attack contained after some files accessed",
+      "organisation": "Berri Barmera Council",
+      "date_disclosed": "2026-12-16",
+      "status": "confirmed",
+      "type": "ransomware",
+      "sector": "Government",
+      "states": [
+        "SA"
+      ],
+      "national": false,
+      "data_exposed": [
+        "council files (unspecified)"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ABC News: Riverland local news briefing (16 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-16/riverland-local-news-briefing/107504874",
+          "type": "media"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "South Australia's Berri Barmera Council confirmed a ransomware attack flagged by its IT provider was contained and an investigation found some files were accessed. The council said there was no risk to individuals and it had notified the ACSC.",
+      "severity": null,
+      "legacy_key": [
+        "berri barmera",
+        "berri barmera council"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "community-and-public-sector-union-cpsu-2026-12-16",
+      "title": "Community and Public Sector Union (CPSU): internal systems accessed via third-party tool",
+      "organisation": "Community and Public Sector Union (CPSU)",
+      "date_disclosed": "2026-12-16",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Not-for-profit",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "phone numbers",
+        "email addresses"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "The CPSU confirmed that an unauthorised party accessed a limited part of its internal systems between 8 and 11 December 2026 through an external provider's tool linking union systems with Microsoft 365. Names, phone numbers and email addresses were involved, with other details in a small number of cases; financial details and passwords are not believed to have been accessed.",
+      "severity": null,
+      "legacy_key": [
+        "cpsu",
+        "community and public sector union"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "corrective-services-nsw-just-connect-2026-12-16",
+      "title": "Corrective Services NSW: unauthorised access to Just Connect prison visits system",
+      "organisation": "Corrective Services NSW (Just Connect)",
+      "date_disclosed": "2026-12-16",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Government",
+      "states": [
+        "NSW"
+      ],
+      "national": false,
+      "data_exposed": [
+        "current and former offender records"
+      ],
+      "scale": "about 550,000 records",
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        },
+        {
+          "name": "SMH: NSW jail system hacked as key vulnerabilities identified (16 Dec 2026)",
+          "url": "https://www.smh.com.au/national/nsw/nsw-police-shut-down-sex-assault-firearm-portals-amid-cyberattacks-20261216-p61mv5.html",
+          "type": "media"
+        }
+      ],
+      "summary": "The NSW Minister for Corrections confirmed on 16 December 2026 unauthorised access to Just Connect, the online system used to book prison visits and appointments, which Cyber Security NSW declared a major incident. Initial investigations point to about 550,000 records about current and former offenders; the government says no visitor, victim or staff identifying information was taken.",
+      "severity": null,
+      "legacy_key": [
+        "corrective services nsw",
+        "just connect"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "media-entertainment-and-arts-alliance-meaa-2026-12-16",
+      "title": "Media, Entertainment and Arts Alliance (MEAA): member details affected in third-party breach",
+      "organisation": "Media, Entertainment and Arts Alliance (MEAA)",
+      "date_disclosed": "2026-12-16",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Not-for-profit",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "MEAA notified members on 16 December 2026 that a cyber incident at a third-party technology provider affected some member details. On the provider's advice, MEAA says its membership database and payment systems were not affected; numbers and specific data types have not been disclosed.",
+      "severity": null,
+      "legacy_key": [
+        "meaa",
+        "media entertainment and arts alliance"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "origin-energy-customer-portal-2026-12-16",
+      "title": "Origin Energy: unauthorised access to online customer portal",
+      "organisation": "Origin Energy (online customer portal)",
+      "date_disclosed": "2026-12-16",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Energy & utilities",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "addresses",
+        "phone numbers"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "Origin Energy told the ASX on 16 December 2026 that routine security testing detected unauthorised access to its online customer portal, potentially exposing customer names, addresses and phone numbers. Origin says this incident is unrelated to the 1Bill incident disclosed on 14 December 2026; numbers affected have not been stated.",
+      "severity": null,
+      "legacy_key": [
+        "origin energy"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "universal-store-2026-12-16",
+      "title": "Universal Store: unauthorised access to customer and employee database",
+      "organisation": "Universal Store (ASX: UNI)",
+      "date_disclosed": "2026-12-16",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "customer and employee personal information"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "Universal Store told the ASX on 16 December 2026 that an unauthorised external party accessed a database holding customer and employee personal information, detected on 11 December. The retailer has notified the OAIC and ACSC and is contacting affected individuals; numbers and specific fields have not been disclosed.",
+      "severity": null,
+      "legacy_key": [
+        "universal store"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "arnold-thomas-and-becker-2026-12-15",
       "title": "Arnold Thomas & Becker allegedly targeted by 2027 Dataleaks (claimed)",
@@ -60,6 +963,38 @@
       "tag": "CWR"
     },
     {
+      "id": "bondi-sands-bazaarvoice-2026-12-15",
+      "title": "Bondi Sands: customer details exposed in Bazaarvoice third-party breach",
+      "organisation": "Bondi Sands",
+      "date_disclosed": "2026-12-15",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "email addresses",
+        "order numbers",
+        "order values",
+        "shortened IP addresses"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "Bondi Sands disclosed on 15 December 2026 that an unauthorised party accessed and copied customer names, email addresses, order numbers, order values and shortened IP addresses held by third-party reviews provider Bazaarvoice between 15 and 22 October 2026. Bondi Sands says no payment details, logins or postal addresses were involved.",
+      "severity": null,
+      "legacy_key": [
+        "bondi sands"
+      ],
+      "tag": "CWR"
+    },
+    {
       "id": "cooper-grace-ward-cgw-com-au-2026-12-15",
       "title": "Cooper Grace Ward (cgw.com.au) listed by 2027 Dataleaks (claimed)",
       "organisation": "Cooper Grace Ward (cgw.com.au)",
@@ -90,6 +1025,49 @@
       "tag": "CWR"
     },
     {
+      "id": "designer-appliances-2026-12-15",
+      "title": "Designer Appliances: customer details exposed in Bazaarvoice third-party breach",
+      "organisation": "Designer Appliances",
+      "date_disclosed": "2026-12-15",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "first names",
+        "email addresses",
+        "city and state",
+        "IP addresses",
+        "products purchased",
+        "mobile numbers (some customers)"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Designer Appliances: Data Breach Information",
+          "url": "https://www.designerappliances.com.au/pages/data-breach-information",
+          "type": "company"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "Designer Appliances confirmed that its online ratings and reviews supplier Bazaarvoice suffered unauthorised access to a cloud environment between 15 and 22 October 2026, exposing customer first names, email addresses, city and state, IP addresses, products bought and mobile numbers for some people. Designer Appliances said card, bank, password, government ID and home address details were not involved.",
+      "severity": null,
+      "legacy_key": [
+        "designer appliances"
+      ],
+      "tag": "CWR"
+    },
+    {
       "id": "legal-aid-nsw-2026-12-15",
       "title": "Legal Aid NSW: cyber incident declared a major incident, police investigating",
       "organisation": "Legal Aid NSW",
@@ -101,7 +1079,12 @@
         "NSW"
       ],
       "national": false,
-      "data_exposed": [],
+      "data_exposed": [
+        "claimed: family law and property matter files",
+        "claimed: trust-payment emails and ledgers",
+        "claimed: client medical and health records",
+        "claimed: settlement negotiations"
+      ],
       "scale": null,
       "sources": [
         {
@@ -123,13 +1106,55 @@
           "name": "The Guardian: Cyber-attacks affect NIB travel, NSW police website, Tafe and Legal Aid (15 Dec 2026)",
           "url": "https://www.theguardian.com/business/2026/dec/15/inghams-chicken-australia-woolworths-cyber-attack-supply-chain-costs",
           "type": "media"
+        },
+        {
+          "name": "Cyber Daily: Exclusive: 2027 Dataleaks claims Legal Aid NSW hack, family law case data allegedly compromised (17 Dec 2026)",
+          "url": "https://www.cyberdaily.au/security/14609-exclusive-2027-dataleaks-claims-legal-aid-nsw-hack-family-law-case-data-allegedly-compromised",
+          "type": "media"
+        },
+        {
+          "name": "ransomware.live: legalaid.nsw.gov.au (2027 Dataleaks)",
+          "url": "https://www.ransomware.live/id/bGVnYWxhaWQubnN3Lmdvdi5hdUAyMDI3IERhdGFsZWFrcw",
+          "type": "tracker"
         }
       ],
-      "summary": "The NSW Government said it is responding to a cyber security incident that may have involved unauthorised access to Legal Aid NSW information, declared a major incident by the NSW Chief Cyber Security Officer. NSW Police's Cybercrime Squad is investigating with Legal Aid and Cyber Security NSW; what was accessed and how many people are affected has not been disclosed.",
+      "summary": "The NSW Government said it is responding to a cyber security incident that may have involved unauthorised access to Legal Aid NSW information, declared a major incident by the NSW Chief Cyber Security Officer; NSW Police's Cybercrime Squad is investigating with Legal Aid and Cyber Security NSW. On 17 December 2026 (AEDT), extortion group 2027 Dataleaks claimed responsibility and alleged it published a 6,763-file archive including family-law files, medical records and trust-payment emails; Legal Aid NSW has not confirmed the group's claims or disclosed what was accessed.",
       "severity": null,
       "legacy_key": [
         "legal aid nsw",
         "legal aid"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "miele-australia-bazaarvoice-2026-12-15",
+      "title": "Miele Australia: customer details exposed in Bazaarvoice third-party breach",
+      "organisation": "Miele Australia",
+      "date_disclosed": "2026-12-15",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "email addresses",
+        "order amounts",
+        "state",
+        "IP addresses"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
+        }
+      ],
+      "summary": "Miele confirmed that email addresses, order amounts, state (where provided) and IP addresses of Australian and New Zealand customers were exposed in a breach at Bazaarvoice, its third-party product reviews provider, between 15 and 22 October 2026. Miele is notifying affected customers and privacy regulators.",
+      "severity": null,
+      "legacy_key": [
+        "miele",
+        "miele australia"
       ],
       "tag": "CWR"
     },
@@ -159,6 +1184,11 @@
           "name": "The Guardian: Cyber-attacks affect NIB travel, NSW police website, Tafe and Legal Aid (15 Dec 2026)",
           "url": "https://www.theguardian.com/business/2026/dec/15/inghams-chicken-australia-woolworths-cyber-attack-supply-chain-costs",
           "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker",
+          "type": "rss"
         }
       ],
       "summary": "nib said unauthorised access to a web service operated by nib travel on behalf of World Nomads travel insurance plans was identified on 8 December 2026; the service was taken offline and the incident contained. Customers' first and last names, dates of birth and email addresses were involved; nib said no banking, card, medical, travel or claims information was involved and nib private health insurance was not affected. Numbers not disclosed.",
@@ -799,16 +1829,24 @@
         "QLD"
       ],
       "national": false,
-      "data_exposed": [],
-      "scale": null,
+      "data_exposed": [
+        "confidential victim of crime details (Beenleigh Magistrates Court)",
+        "departmental and court files"
+      ],
+      "scale": "more than 11,600 files (including 199 victims of crime at Beenleigh Magistrates Court)",
       "sources": [
         {
           "name": "ABC News",
           "url": "https://www.abc.net.au/news/2026-12-11/qld-department-of-justice-cyber-attack/107487414",
           "type": "media"
+        },
+        {
+          "name": "ABC News: Almost 200 victims details leaked in Queensland justice department hack (18 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-18/hundreds-of-beenleigh-court-details-leaked-in-hack/107516980",
+          "type": "media"
         }
       ],
-      "summary": "Information was accessed after a phishing email and human error, the Queensland Government says. It is still working out what data was taken. The department runs courts and tribunals, Births Deaths and Marriages, Fair Trading, Blue Card Services and Victim Assist. Some Queensland government websites may go offline briefly while security updates are applied.",
+      "summary": "Queensland's Attorney-General confirmed on 18 December 2026 that initial reviews found more than 11,600 files were accessed in the 9 December phishing attack, in which callers impersonated IT staff on Microsoft Teams. The exposed files include confidential information of 199 victims of crime involved in criminal proceedings at Beenleigh Magistrates Court. Authorities are contacting affected individuals.",
       "severity": "high",
       "legacy_key": [
         "department of justice",
@@ -3274,6 +4312,1370 @@
         "origin"
       ],
       "tag": "CWR"
+    }
+  ],
+  "separate_groups": [
+    {
+      "id": "yotpo-third-party-breach",
+      "title": "Retailers affected by the Yotpo third-party breach",
+      "note": "Australian retailers whose customers were affected by the breach at Yotpo, a third-party reviews and loyalty platform. Listed separately from the main incident list.",
+      "incidents": [
+        {
+          "id": "hello-molly-2026-12-20",
+          "title": "Hello Molly: customer details downloaded in Yotpo third-party breach",
+          "organisation": "Hello Molly",
+          "date_disclosed": "2026-12-20",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            }
+          ],
+          "summary": "Hello Molly told Australian customers that third-party reviews provider Yotpo notified it on 15 December 2026 that an unauthorised party downloaded customer data including names, email addresses and phone numbers. Hello Molly said payment details and passwords were not involved.",
+          "severity": null,
+          "legacy_key": [
+            "hello molly"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "henne-2026-12-19",
+          "title": "Henne: customer and order details exposed in Yotpo third-party breach",
+          "organisation": "Henne",
+          "date_disclosed": "2026-12-19",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "order numbers",
+            "order dates",
+            "products purchased"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            }
+          ],
+          "summary": "Melbourne fashion label Henne emailed customers that their details were taken in the Yotpo third-party reviews platform breach, including names, email addresses, phone numbers and past order details (order numbers, dates and products bought). Henne said payment details and passwords were not affected.",
+          "severity": null,
+          "legacy_key": [
+            "henne"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "kmart-yotpo-2026-12-19",
+          "title": "Kmart: customer details accessed in Yotpo third-party breach",
+          "organisation": "Kmart",
+          "date_disclosed": "2026-12-19",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "order numbers",
+            "products purchased"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "ABC News: Retail giant Kmart caught up in Yotpo customer data breach (19 Dec 2026)",
+              "url": "https://www.abc.net.au/news/2026-12-19/kmart-yotpo-data-breach/107519640",
+              "type": "media"
+            },
+            {
+              "name": "SBS News: Kmart becomes latest retailer to be hit by a cyber attack (19 Dec 2026)",
+              "url": "https://www.sbs.com.au/news/article/kmart-becomes-latest-retailer-to-be-hit-by-a-cyber-attack/l6viy68w8",
+              "type": "media"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            },
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            },
+            {
+              "name": "Sydney Morning Herald: Aldi struck by 'security incident' hours after Kmart cyber attack (19 Dec 2026)",
+              "url": "https://www.smh.com.au/national/aldi-struck-by-security-incident-hours-after-kmart-cyber-attack-20261219-p61nqc.html",
+              "type": "media"
+            },
+            {
+              "name": "The Guardian: Home affairs, Aldi, Kmart among latest affected by cyber-attacks (20 Dec 2026)",
+              "url": "https://www.theguardian.com/australia-news/2026/dec/20/home-affairs-aldi-kmart-among-latest-affected-by-cyber-attacks-as-australia-braces-for-more",
+              "type": "media"
+            }
+          ],
+          "summary": "Kmart notified customers on 18–19 December 2026 that an unauthorised third party accessed customer names, email addresses, order numbers and products purchased via Yotpo, the third-party provider that manages its product reviews. Kmart said Yotpo confirmed the incident is contained and that phone numbers, addresses, passwords, payment details and Kmart account information were not accessed; customer numbers have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "kmart"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "macro-mike-yotpo-2026-12-19",
+          "title": "Macro Mike: customer details downloaded in Yotpo third-party breach",
+          "organisation": "Macro Mike",
+          "date_disclosed": "2026-12-19",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Macro Mike notified customers that Yotpo, which runs its product reviews and loyalty program, was breached and customer data downloaded, involving names, email addresses and phone numbers. Macro Mike said passwords and payment details were not involved.",
+          "severity": null,
+          "legacy_key": [
+            "macro mike"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "pablo-and-rustys-yotpo-2026-12-19",
+          "title": "Pablo & Rusty's: customer details exposed in Yotpo third-party breach",
+          "organisation": "Pablo & Rusty's",
+          "date_disclosed": "2026-12-19",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "order numbers and dates",
+            "products purchased"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            },
+            {
+              "name": "SMBtech: Sydney Coffee Roaster Pablo & Rusty's Swept Up In Global Yotpo Data Breach (19 Dec 2026)",
+              "url": "https://smbtech.au/news/sydney-coffee-roaster-pablo-rustys-swept-up-in-global-yotpo-data-breach/",
+              "type": "media"
+            }
+          ],
+          "summary": "Sydney-based coffee roaster Pablo & Rusty's notified customers that personal information from its online store and rewards program was exposed in the third-party Yotpo breach, including names, email addresses, phone numbers where provided, order numbers and dates, and products purchased. Postal addresses, passwords, payment details and government ID numbers were not affected.",
+          "severity": null,
+          "legacy_key": [
+            "pablo & rusty's",
+            "pablo and rusty's"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "archies-footwear-yotpo-2026-12-18",
+          "title": "Archies Footwear: customer details exposed in Yotpo third-party breach",
+          "organisation": "Archies Footwear",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "mobile numbers",
+            "order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Archies Footwear notified customers that former reviews and marketing email provider Yotpo reported unauthorised access on 13 December exposing customer names, email addresses, mobile numbers and order details. Archies Footwear said payment details, passwords and addresses were not involved.",
+          "severity": null,
+          "legacy_key": [
+            "archies footwear"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "beacon-lighting-yotpo-2026-12-18",
+          "title": "Beacon Lighting: customer details downloaded in Yotpo third-party breach",
+          "organisation": "Beacon Lighting",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "mobile numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Beacon Lighting notified customers that product reviews provider Yotpo reported unauthorised access and downloading of customer names, email addresses and mobile numbers. Beacon Lighting said it has notified the OAIC.",
+          "severity": null,
+          "legacy_key": [
+            "beacon lighting"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "bed-threads-yotpo-2026-12-18",
+          "title": "Bed Threads: customer details exposed in Yotpo third-party breach",
+          "organisation": "Bed Threads",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Bed Threads notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "bed threads"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "billini-yotpo-2026-12-18",
+          "title": "Billini: customer details exposed in Yotpo third-party breach",
+          "organisation": "Billini",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Billini notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "billini"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "bras-n-things-yotpo-2026-12-18",
+          "title": "Bras N Things: customer details exposed in Yotpo third-party breach",
+          "organisation": "Bras N Things",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Bras N Things notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "bras n things"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "card-gift-yotpo-2026-12-18",
+          "title": "Card.Gift (TCN Group): customer details copied in Yotpo third-party breach",
+          "organisation": "Card.Gift",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "order IDs and times",
+            "products purchased"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Card.Gift (TCN Group) notified customers that Yotpo, which it uses to request reviews, advised on 14 December that customer names, email addresses, phone numbers, order IDs and times, and products were copied. Card.Gift said payment and bank details were not involved and that it has notified the OAIC.",
+          "severity": null,
+          "legacy_key": [
+            "card.gift",
+            "tcn group"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "early-settler-2026-12-18",
+          "title": "Early Settler: online customer and order details exposed in Yotpo third-party breach",
+          "organisation": "Early Settler",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "order numbers",
+            "order dates",
+            "products purchased",
+            "phone numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            }
+          ],
+          "summary": "Early Settler notified online customers that third-party reviews provider Yotpo experienced unauthorised access affecting customer names, email addresses, order numbers, order dates and products bought, plus phone numbers for a smaller group. Early Settler said no payment, bank, password or ID details were involved and in-store-only customers were not affected.",
+          "severity": null,
+          "legacy_key": [
+            "early settler"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "feather-and-noise-yotpo-2026-12-18",
+          "title": "Feather & Noise: customer details downloaded in Yotpo third-party breach",
+          "organisation": "Feather & Noise",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Feather & Noise notified customers that Yotpo, which runs its F&N Rewards program, reported on 13 December that customer names, email addresses and phone numbers had been downloaded. Feather & Noise said passwords and payment details were not involved.",
+          "severity": null,
+          "legacy_key": [
+            "feather & noise"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "go-to-skincare-yotpo-2026-12-18",
+          "title": "Go-To Skincare: customer details exposed in Yotpo third-party breach",
+          "organisation": "Go-To Skincare",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Go-To Skincare notified customers that names, email addresses and phone numbers were involved in the breach at former service provider Yotpo. Go-To Skincare said its own website and store were unaffected, no payment or password data was involved, and it has notified the OAIC.",
+          "severity": null,
+          "legacy_key": [
+            "go-to skincare"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "industrie-yotpo-2026-12-18",
+          "title": "INDUSTRIE: potential customer data exposure in Yotpo third-party incident",
+          "organisation": "INDUSTRIE",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party cyber incident",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "contact details",
+            "addresses",
+            "order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "INDUSTRIE notified customers that product reviews provider Yotpo reported unauthorised access to Yotpo's systems on 11 December, and that customer names, contact details, addresses and order details may have been affected. INDUSTRIE said it is not yet known whether data was copied.",
+          "severity": null,
+          "legacy_key": [
+            "industrie"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "kidstuff-yotpo-2026-12-18",
+          "title": "Kidstuff: customer details exposed in Yotpo third-party breach",
+          "organisation": "Kidstuff",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Kidstuff notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "kidstuff"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "mocka-yotpo-2026-12-18",
+          "title": "Mocka: customer details exposed in Yotpo third-party breach",
+          "organisation": "Mocka",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Mocka notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "mocka"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "princess-polly-yotpo-2026-12-18",
+          "title": "Princess Polly: customer details copied in Yotpo third-party breach",
+          "organisation": "Princess Polly",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "products ordered"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Princess Polly notified customers that Yotpo, which runs its rewards program and product reviews, confirmed on 13 December that customer names, email addresses, phone numbers and products ordered were copied. Princess Polly said payment details, passwords and addresses were not involved.",
+          "severity": null,
+          "legacy_key": [
+            "princess polly"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "showpo-yotpo-2026-12-18",
+          "title": "Showpo: customer details downloaded in Yotpo third-party breach",
+          "organisation": "Showpo",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "order numbers and dates",
+            "products purchased"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Showpo notified customers that Yotpo, which it uses for reviews and loyalty, advised on 13 December that customer names, email addresses, phone numbers, order numbers and dates, and products were downloaded. Showpo said addresses and payment details were not involved and that it has notified the OAIC.",
+          "severity": null,
+          "legacy_key": [
+            "showpo"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "strandbags-yotpo-2026-12-18",
+          "title": "Strandbags: customer details exposed in Yotpo third-party breach",
+          "organisation": "Strandbags",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Strandbags notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "strandbags"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "the-future-collective-company-yotpo-2026-12-18",
+          "title": "The Future Collective Company (Nourished Life and Flora & Fauna): customer details exposed in Yotpo third-party breach",
+          "organisation": "The Future Collective Company (Nourished Life and Flora & Fauna)",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "The Future Collective Company (Nourished Life and Flora & Fauna) notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "the future collective company (nourished life and flora & fauna)"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "tonimay-yotpo-2026-12-18",
+          "title": "ToniMay: customer details accessed in Yotpo third-party breach",
+          "organisation": "ToniMay",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "mobile numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "ToniMay notified customers that Yotpo, which runs its reviews and rewards programs, was accessed without authorisation, involving customer names, email addresses and mobile numbers. ToniMay said payment details, passwords and transaction history were not involved.",
+          "severity": null,
+          "legacy_key": [
+            "tonimay"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "4wd-supacentre-yotpo-2026-12-17",
+          "title": "4WD Supacentre (Yotpo third-party breach): customer details exposed in Yotpo third-party breach",
+          "organisation": "4WD Supacentre (Yotpo third-party breach)",
+          "date_disclosed": "2026-12-17",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "4WD Supacentre (Yotpo third-party breach) notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed. This is separate from 4WD Supacentre's 9 December 2026 incident.",
+          "severity": null,
+          "legacy_key": [
+            "4wd supacentre (yotpo third-party breach)"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "bonds-yotpo-2026-12-17",
+          "title": "Bonds: customer details exposed in Yotpo third-party breach",
+          "organisation": "Bonds",
+          "date_disclosed": "2026-12-17",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Bonds notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "bonds"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "muscle-nation-yotpo-2026-12-17",
+          "title": "Muscle Nation: customer details exposed in Yotpo third-party breach",
+          "organisation": "Muscle Nation",
+          "date_disclosed": "2026-12-17",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Muscle Nation notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "muscle nation"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "david-jones-yotpo-2026-12-16",
+          "title": "David Jones (Yotpo third-party breach): customer details exposed in Yotpo third-party breach",
+          "organisation": "David Jones (Yotpo third-party breach)",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "David Jones (Yotpo third-party breach) notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed. This is separate from David Jones's 10 December 2026 loyalty program incident.",
+          "severity": null,
+          "legacy_key": [
+            "david jones (yotpo third-party breach)"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "decjuba-yotpo-2026-12-16",
+          "title": "Decjuba: customer details exposed in Yotpo third-party breach",
+          "organisation": "Decjuba",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Decjuba notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "decjuba"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "huxbaby-yotpo-2026-12-16",
+          "title": "Huxbaby: customer details exposed in Yotpo third-party breach",
+          "organisation": "Huxbaby",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Huxbaby notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "huxbaby"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "jag-yotpo-2026-12-16",
+          "title": "JAG: customer details exposed in Yotpo third-party breach",
+          "organisation": "JAG",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "JAG notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "jag"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "kikki-k-yotpo-2026-12-16",
+          "title": "Kikki.K: customer details exposed in Yotpo third-party breach",
+          "organisation": "Kikki.K",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Kikki.K notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "kikki.k"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "lskd-yotpo-2026-12-16",
+          "title": "LSKD: customer details exposed in Yotpo third-party breach",
+          "organisation": "LSKD",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "LSKD notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "lskd"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "mode-mischief-yotpo-2026-12-16",
+          "title": "Mode Mischief: customer details exposed in Yotpo third-party breach",
+          "organisation": "Mode Mischief",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Mode Mischief notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "mode mischief"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "p-e-nation-yotpo-2026-12-16",
+          "title": "P.E Nation: customer details exposed in Yotpo third-party breach",
+          "organisation": "P.E Nation",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "P.E Nation notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "p.e nation"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "pushys-yotpo-2026-12-16",
+          "title": "Pushys: customer details exposed in Yotpo third-party breach",
+          "organisation": "Pushys",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Pushys notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "pushys"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "quad-lock-yotpo-2026-12-16",
+          "title": "Quad Lock: customer details exposed in Yotpo third-party breach",
+          "organisation": "Quad Lock",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Quad Lock notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "quad lock"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "saba-yotpo-2026-12-16",
+          "title": "SABA: customer details exposed in Yotpo third-party breach",
+          "organisation": "SABA",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "SABA notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "saba"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "selfie-leslie-yotpo-2026-12-16",
+          "title": "Selfie Leslie: customer details exposed in Yotpo third-party breach",
+          "organisation": "Selfie Leslie",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Selfie Leslie notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "selfie leslie"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "sheet-society-yotpo-2026-12-16",
+          "title": "Sheet Society: customer details exposed in Yotpo third-party breach",
+          "organisation": "Sheet Society",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Sheet Society notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "sheet society"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "simone-perele-australia-yotpo-2026-12-16",
+          "title": "Simone Perele Australia: customer details exposed in Yotpo third-party breach",
+          "organisation": "Simone Perele Australia",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Simone Perele Australia notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "simone perele australia"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "sportscraft-yotpo-2026-12-16",
+          "title": "Sportscraft: customer details exposed in Yotpo third-party breach",
+          "organisation": "Sportscraft",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Sportscraft notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "sportscraft"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "volcom-yotpo-2026-12-16",
+          "title": "Volcom: customer details exposed in Yotpo third-party breach",
+          "organisation": "Volcom",
+          "date_disclosed": "2026-12-16",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Volcom notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "volcom"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "alpha-h-yotpo-2026-12-15",
+          "title": "Alpha-H: customer details exposed in Yotpo third-party breach",
+          "organisation": "Alpha-H",
+          "date_disclosed": "2026-12-15",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Alpha-H notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "alpha-h"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "antler-australia-yotpo-2026-12-15",
+          "title": "Antler Australia: customer details exposed in Yotpo third-party breach",
+          "organisation": "Antler Australia",
+          "date_disclosed": "2026-12-15",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Antler Australia notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "antler australia"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "kmd-brands-yotpo-2026-12-15",
+          "title": "KMD Brands (Kathmandu and Rip Curl): customer details exposed in Yotpo third-party breach",
+          "organisation": "KMD Brands (Kathmandu and Rip Curl)",
+          "date_disclosed": "2026-12-15",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "KMD Brands (Kathmandu and Rip Curl) notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "kmd brands (kathmandu and rip curl)"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "mr-vitamins-yotpo-2026-12-15",
+          "title": "Mr Vitamins: customer details downloaded in Yotpo third-party breach",
+          "organisation": "Mr Vitamins",
+          "date_disclosed": "2026-12-15",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "order details (some customers)",
+            "postal addresses (some customers)"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Mr Vitamins notified customers that reviews supplier Yotpo confirmed on 13 December that data was downloaded from its systems, potentially involving names, email addresses, phone numbers and, for some customers, order details and postal addresses. Mr Vitamins said its own systems and payment details were not affected.",
+          "severity": null,
+          "legacy_key": [
+            "mr vitamins"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "purebaby-yotpo-2026-12-15",
+          "title": "Purebaby: customer details exposed in Yotpo third-party breach",
+          "organisation": "Purebaby",
+          "date_disclosed": "2026-12-15",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker",
+              "type": "rss"
+            }
+          ],
+          "summary": "Purebaby notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "purebaby"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "teamm8-yotpo-2026-12-14",
+          "title": "TEAMM8: customer details copied in Yotpo third-party breach",
+          "organisation": "TEAMM8",
+          "date_disclosed": "2026-12-14",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers (some customers)"
+          ],
+          "scale": "about 15% of customers",
+          "sources": [
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "TEAMM8 notified customers that Yotpo, which ran its Club Rewards program, was breached and data from about 15% of its customers was copied, including names, email addresses and some phone numbers. TEAMM8 said its own database, passwords and card details were not affected.",
+          "severity": null,
+          "legacy_key": [
+            "teamm8"
+          ],
+          "tag": "CWR"
+        }
+      ]
     }
   ]
 }
