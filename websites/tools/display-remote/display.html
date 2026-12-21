@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Display</title>
+<meta name="description" content="Full-screen presenter display with crossfading backgrounds, keyboard shortcuts and a QR code that opens the remote.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body class="display-body">
+<a class="skip" href="#copy">Skip to the slide text</a>
+<div class="stage" id="stage">
+  <div class="bg" aria-hidden="true">
+    <img class="layer show" id="bg-a" alt="">
+    <img class="layer" id="bg-b" alt="">
+  </div>
+  <div class="scrim"></div>
+  <div class="copy" id="copy">
+    <div>
+      <h1 id="title">Loading</h1>
+      <p id="part"></p>
+    </div>
+  </div>
+  <div class="timer" id="timer" hidden>00:00</div>
+  <div class="hud">
+    <span class="pill" id="pair-state">Waiting for remote</span>
+    <button type="button" id="help-btn" aria-pressed="false">Keys</button>
+    <a class="btn" href="remote.html" id="remote-link">Remote</a>
+    <a class="btn" href="./">Tools</a>
+  </div>
+  <aside class="qr-panel" id="qr-panel">
+    <div id="qr-slot"></div>
+    <p>Scan to open the remote</p>
+  </aside>
+  <p class="help" id="help" hidden>Arrows: previous or next part. Up/Down: previous or next card. Space: hide or show text. X: blank the picture. L: hide the QR code. T: timer. F: full screen. H: this help.</p>
+</div>
+<script src="protocol.js"></script>
+<script src="transport.js"></script>
+<script src="qr.js"></script>
+<script src="display.js"></script>
+</body>
+</html>
