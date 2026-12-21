@@ -1,0 +1,3 @@
+# GitHub Pages builds this site with Jekyll, which skips folders starting with a dot.
+# This line publishes .well-known/ (security.txt) and changes nothing else.
+include: [".well-known"]
