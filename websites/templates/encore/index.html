@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encore template demo: The Low Tide Ramblers</title>
+<meta name="description" content="Demo of the Encore website template for bands and artists. The Low Tide Ramblers are a made-up band.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../demo.css">
+<style>
+@font-face{font-family:"Space Grotesk";src:url(../../fonts/space-grotesk-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--bg:#0c0a10;--pink:#ff7ab8;--card:#1d1824;--line:#2a2433;--soft:#b8b0c6}
+body{background:var(--bg);color:#fff;font:17px/1.55 "Space Grotesk",system-ui,sans-serif}
+nav.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:28px 0}
+.logo{font-weight:700;font-size:20px;letter-spacing:.12em;text-decoration:none;white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:28px;color:var(--soft)}
+.links a{text-decoration:none}
+.links a:hover{color:#fff}
+.hero{margin:0 auto;width:min(1216px,100% - 24px);min-height:600px;border-radius:28px;padding:clamp(28px,5vw,56px);display:flex;flex-direction:column;justify-content:flex-end;gap:22px;background:linear-gradient(90deg,rgba(12,10,16,.9),rgba(12,10,16,.5) 55%,rgba(12,10,16,.15)),linear-gradient(0deg,rgba(12,10,16,.6),transparent 40%),url(https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1600&q=75) center/cover,#2b2140}
+.tag{align-self:flex-start;padding:6px 12px;border-radius:999px;background:var(--pink);color:var(--bg);font-weight:700;font-size:15px}
+h1{font-size:clamp(60px,10vw,132px);line-height:.88;letter-spacing:-.04em}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:20px;height:20px}
+.white{background:#fff;color:var(--bg)}
+.ghost{border:1.5px solid rgba(255,255,255,.45)}
+.gigs{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:48px;padding:72px 0}
+.label{color:var(--pink);font-weight:600;font-size:15px;margin-bottom:18px}
+.count{display:flex;gap:10px}
+.count div{width:80px;padding:16px 0;border-radius:14px;background:var(--card);display:grid;justify-items:center;gap:4px}
+.count b{font-size:40px;line-height:1}
+.count span{font-size:13px;color:#9d95b0}
+.note{color:var(--soft);font-size:16px;margin-top:18px}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:24px;align-items:center;padding:22px 0;border-top:1px solid var(--line)}
+.list li:last-child{border-bottom:1px solid var(--line)}
+.list b{font-size:18px}
+.list span{color:#d9d3e3;font-size:18px}
+.pill{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid #4a4157;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.pill.on{background:var(--pink);border-color:var(--pink);color:var(--bg);font-weight:700}
+footer{border-top:1px solid var(--line);color:#9d95b0;font-size:14px}
+footer .w{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding:28px 0}
+@media(max-width:860px){.gigs{grid-template-columns:minmax(0,1fr)}.hero{min-height:480px}}
+@media(max-width:560px){.list li{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}.list li span{grid-column:1/-1;grid-row:2}.links{display:none}}
+</style>
+</head>
+<body>
+<aside class="demo-bar" aria-label="Demo notice"><span>Demo of the Encore template, for bands and artists. The Low Tide Ramblers are made up, and nothing here works.</span><a href="../../">Back to the website service</a></aside>
+<div class="w"><nav class="top" aria-label="Main"><a class="logo" href="./">THE LOW TIDE RAMBLERS</a><div class="links"><a href="#gigs">Gigs</a><a href="#listen">Listen</a><a href="#gigs">Photos</a><a href="#gigs">Book us</a></div></nav></div>
+<main>
+ <div class="hero">
+  <span class="tag">New single out now</span>
+  <h1>Salt in<br>the Wires</h1>
+  <div class="ctas"><a class="btn white" href="#listen" id="listen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Listen</a><a class="btn ghost" href="#gigs">Next gig</a></div>
+ </div>
+ <section class="gigs w" id="gigs">
+  <div>
+   <p class="label">Next show in</p>
+   <div class="count" aria-label="19 days, 6 hours and 42 minutes"><div><b>19</b><span>days</span></div><div><b>06</b><span>hours</span></div><div><b>42</b><span>mins</span></div></div>
+   <p class="note">On a real site the countdown updates itself, and a gig posted from your phone shows up here.</p>
+  </div>
+  <ul class="list" aria-label="Upcoming gigs">
+   <li><b>Sat 10 Jan</b><span>Lady Bay Hotel, Warrnambool</span><a class="pill on" href="#gigs">Tickets</a></li>
+   <li><b>Fri 23 Jan</b><span>Koroit Theatre</span><a class="pill" href="#gigs">Free entry</a></li>
+   <li><b>Sun 8 Feb</b><span>Port Fairy foreshore</span><a class="pill" href="#gigs">Details</a></li>
+  </ul>
+ </section>
+</main>
+<footer><div class="w"><span>Demo template. The Low Tide Ramblers are a made-up band, and these gigs aren't real. Photo from Unsplash.</span><span>Privacy · Accessibility</span></div></footer>
+</body>
+</html>
