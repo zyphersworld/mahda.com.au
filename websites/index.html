@@ -147,6 +147,23 @@ section{padding:clamp(72px,9vw,120px) 0}
 @media(max-width:1000px){.tpls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.tpls{grid-template-columns:minmax(0,1fr)}}
 
+/* Featured client */
+#client{padding-bottom:0}
+.client{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.client .txt{padding:clamp(28px,4vw,48px);display:flex;flex-direction:column;gap:16px;justify-content:center}
+.client h2{font-size:clamp(30px,3.4vw,42px)}
+.client p{color:var(--muted)}
+.client ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.client li{display:flex;gap:12px;font-size:16px}
+.client li svg{width:20px;height:20px;color:var(--accent-ink);flex:none;margin-top:2px}
+.client .btn{align-self:flex-start;background:var(--ink);color:#fff}
+.onair{position:relative;min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:clamp(28px,4vw,48px);background:radial-gradient(420px 260px at 80% 20%,rgba(255,91,46,.45),transparent 70%),linear-gradient(135deg,#1a1033,#0b2a2f);color:#fff}
+.onair .live{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:8px;background:#e11d48;font-weight:700;font-size:14px;letter-spacing:.08em}
+.onair .live::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
+.onair b{font-family:var(--display);font-size:clamp(34px,4vw,52px);line-height:1;letter-spacing:-.03em}
+.onair span{color:#d7e5e2;font-size:18px}
+@media(max-width:860px){.client{grid-template-columns:minmax(0,1fr)}.onair{min-height:240px}}
+
 /* Includes */
 .dark{background:var(--deep);color:var(--foam)}
 .dark .head p{color:var(--soft)}
@@ -224,7 +241,7 @@ footer a:hover{color:#fff}
    South West Sites
   </a>
   <nav class="links" aria-label="Main">
-   <a href="#how">How it works</a><a href="#plans">Plans</a><a href="#templates">Templates</a><a href="#questions">Questions</a>
+   <a href="#client">Clients</a><a href="#how">How it works</a><a href="#plans">Plans</a><a href="#templates">Templates</a><a href="#questions">Questions</a>
    <a class="btn" href="#plans">See the plans</a>
   </nav>
  </div>
@@ -256,6 +273,24 @@ footer a:hover{color:#fff}
 </div>
 
 <div class="strip"><ul class="wrap"><li>From $29 a month</li><li>No lock-in contract</li><li>Messages go straight to you</li><li>A real person in town</li></ul></div>
+
+<section id="client">
+ <div class="wrap">
+  <div class="client">
+   <div class="onair" aria-hidden="true"><span class="live">ON AIR</span><b>Aussie As with Aunty Tracey</b><span>Wednesdays 10am · 3WAY FM 103.7</span></div>
+   <div class="txt">
+    <p class="eyebrow" style="margin:0">First site on the service</p>
+    <h2>Aunty Tracey's radio show, online.</h2>
+    <p>Aussie As with Aunty Tracey goes out on 3WAY FM 103.7 every Wednesday at 10am. Her site is the first one built and looked after on this service.</p>
+    <ul>
+     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Listen live and play past replays</li>
+     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Hosted on the same secure setup as every plan</li>
+    </ul>
+    <a class="btn" href="https://auntytracey.com/" rel="noopener">Visit auntytracey.com</a>
+   </div>
+  </div>
+ </div>
+</section>
 
 <section id="how">
  <div class="wrap">
