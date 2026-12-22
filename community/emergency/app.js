@@ -1,7 +1,7 @@
 // Fire and emergency monitor. Reads VicEmergency's public feed straight from
 // the browser (it allows cross-site reads), every minute by default, and shows
 // what is near the chosen area. No server of our own, no cookies.
-import { AREAS, RADII, INTERVALS } from './areas.js?v=3';
+import { AREAS, RADII, INTERVALS } from './areas.js?v=4';
 import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=3';
 import { countPageView } from '../js/analytics.js?v=d0c2bbff35';
 
