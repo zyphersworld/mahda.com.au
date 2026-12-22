@@ -9,6 +9,7 @@ import { mountMap } from './mapview.js?v=972c27a654';
 import { rankResources } from './rank.js?v=0dc7e9689b';
 import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=2e6cc17904';
 import { countPageView } from './analytics.js?v=d0c2bbff35';
+import { startInterest, noteView, notePlace } from './interest.js?v=5f11c167ea';
 import { mountEmergency } from './emergency.js?v=8596918121';
 
 const $ = (s) => document.querySelector(s);
@@ -660,6 +661,7 @@ async function showPlace(sel, opts = {}) {
     return;
   }
   if (token !== placeToken) return;
+  notePlace(place.ref, place.resources.length);
   // Blend community votes into the order, if the vote service is running.
   // Waits a moment at most; a slow or missing service keeps the starting order.
   let paused = null;
@@ -1020,6 +1022,8 @@ async function main() {
   renderList(base.catalog);
   if (!knownPlace && !hash.q) renderNational(false);
   $('#map-status').textContent = 'Loading the map…';
+  let interestTimer = 0;
+  startInterest();
   mapApi = await mountMap($('#map'), {
     theme,
     glow,
@@ -1040,7 +1044,10 @@ async function main() {
       showPin(leaves[0]);
       say(`${leaves.length} places share this point. Showing ${leaves[0].name}.`);
     },
-    onMove: () => { writeHash(); ensureTowns(false); if (mapApi && mapApi.view().zoom >= 10) ensureAmenities(); renderRail(); if (emergencyApi) emergencyApi.setMap(); },
+    onMove: () => {
+      clearTimeout(interestTimer);
+      interestTimer = setTimeout(() => { if (mapApi) noteView(mapApi.view(), mapApi.countsInView(), PIN_CATS); }, 3000);
+      writeHash(); ensureTowns(false); if (mapApi && mapApi.view().zoom >= 10) ensureAmenities(); renderRail(); if (emergencyApi) emergencyApi.setMap(); },
     onCounts: () => renderRail(),
   });
   mapApi.readyCatalog(base.catalog);
