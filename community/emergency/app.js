@@ -296,7 +296,7 @@ function renderRoads() {
   if (!roads.ok && !roads.fetched) { ol.append(el('li', { class: 'empty', text: 'Road closures could not load just now. Check VicTraffic.' })); return; }
   if (!roads.items.length) { ol.append(el('li', { class: 'empty', text: `No unplanned road closures or disruptions within ${state.radius} km at ${clock.format(roads.fetched)}.` })); return; }
   // The feed writes road and place names in capitals; show them in normal case.
-  const soft = (v) => String(v || '').replace(/\b[A-Z][A-Z'-]+\b/g, (w) => w[0] + w.slice(1).toLowerCase());
+  const soft = (v) => String(v || '').replace(/\b[A-Z][A-Z']+\b/g, (w) => w[0] + w.slice(1).toLowerCase());
   for (const r of roads.items) {
     const closed = /clos/i.test(`${r.type} ${r.impact}`);
     r.road = soft(r.road); r.near = soft(r.near); r.locality = soft(r.locality);
