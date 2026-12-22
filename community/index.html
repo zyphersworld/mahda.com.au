@@ -21,7 +21,7 @@ try {
 } catch (e) { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.glow = 'cool'; }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%230c5c4a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=0bbdf76878">
+<link rel="stylesheet" href="style.css?v=ec11e2ec2f">
 <!-- Share previews (link cards on Facebook, Messenger, X, Signal and the like) -->
 <link rel="canonical" href="https://mahda.com.au/community/">
 <meta property="og:type" content="website">
@@ -108,7 +108,6 @@ try {
   </header>
 
   <p class="sos" role="note">In an emergency call <a href="tel:000">000</a></p>
-  <a class="emerg-link" href="emergency/">Fire and emergency monitor</a>
 
   <!-- Old alerts tab, kept hidden: emergencies now live at the top of the Info panel. -->
   <div id="em-banner" class="em-pill" hidden>
@@ -131,7 +130,7 @@ try {
         <li><b>Layers:</b> turn kinds of places and the words on pins on or off in Layers, or with the labelled buttons along the bottom.</li>
         <li><b>Local Resources:</b> open a place, then this tab lists what's nearby. See on map shows it on the map, Useful? Yes or No helps sort the list for everyone, and Save keeps it in Your resources on this device.</li>
         <li><b>Map look:</b> the sun, moon and flame button switches between Light, Cool neon and Warm neon.</li>
-        <li><b>Emergencies:</b> off until you turn on <b>Emergency discovery</b> at the top of the Info panel. Then the map shows official warnings and incidents in Victoria, NSW, the ACT, South Australia and Queensland, the Info panel lists the ones near the shire you chose (or South-West Victoria if you haven't chosen one), and the Info button shows a red number when that area has warnings. None listed is not an all-clear: the Fire and emergency monitor button always opens the full monitor. Always check official sources, and call 000 in a life-threatening emergency.</li>
+        <li><b>Emergencies:</b> off until you turn on <b>Emergency discovery</b> at the top of the Info panel. Then the map shows official warnings and incidents in Victoria, NSW, the ACT, South Australia and Queensland, the Info panel lists the ones near the shire you chose (or South-West Victoria if you haven't chosen one), and the Info button shows a red number when that area has warnings. None listed is not an all-clear: the Info panel always links to the full Fire and emergency monitor. Always check official sources, and call 000 in a life-threatening emergency.</li>
       </ul>
       <p class="help-note">This isn't a government service. In an emergency call <a href="tel:000">000</a>.</p>
       <p class="help-note">Made by <a href="/">mahda.com.au</a>.</p>
@@ -163,10 +162,13 @@ try {
         <h2 id="em-info-title" class="em-info-title">Emergencies</h2>
         <label class="em-switch"><input type="checkbox" role="switch" id="em-discovery"> <span>Emergency discovery</span></label>
       </div>
-      <p id="em-info-summary" class="em-info-summary">Off. Turn on to see official warnings and incidents on the map and here.</p>
-      <div id="em-info-fire" class="em-info-fire"></div>
-      <div id="em-info-list" class="em-info-list"></div>
-      <p id="em-info-time" class="hint"></p>
+      <details id="em-info-more" class="em-info-more">
+        <summary id="em-info-summary" class="em-info-summary">Off. Turn on to see official warnings and incidents on the map and here.</summary>
+        <div id="em-info-fire" class="em-info-fire"></div>
+        <ul id="em-info-list" class="em-info-list"></ul>
+        <p id="em-info-time" class="hint"></p>
+      </details>
+      <p class="em-info-links"><a href="emergency/">Open the full fire and emergency monitor</a> · In an emergency call <a href="tel:000">000</a></p>
     </section>
     <h2 id="drawer-title" tabindex="-1"></h2>
     <p class="lead" id="drawer-lead"></p>
@@ -254,6 +256,6 @@ try {
   <p>Shire outlines: Australian Bureau of Statistics ASGS, CC BY 4.0. Towns, places, amenities and the basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Clustering: <a href="vendor/leaflet.markercluster/MIT-LICENCE.txt">leaflet.markercluster</a>, MIT. Pin name font: <a href="fonts/Silkscreen-OFL.txt">Silkscreen</a>, SIL Open Font License.</p>
 </footer>
 
-<script type="module" src="js/boot.js?v=c9a93b28e1"></script>
+<script type="module" src="js/boot.js?v=5f3f5ab7f9"></script>
 </body>
 </html>

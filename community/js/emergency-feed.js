@@ -191,8 +191,6 @@ export function featureInMapScope(feature, scope) {
   if (scope.town) names.push(scope.town);
   if (scope.lga) names.push(scope.lga);
   if (scope.district) names.push(scope.district);
-  const region = scope.lga ? regionForLga(scope.lga) : null;
-  if (region) names.push(...region.places, ...region.lgas);
   if (scope.fireDistrict) names.push(scope.fireDistrict);
   return textMentions(locationBlob(props), names);
 }
@@ -207,14 +205,21 @@ export function officialItemUrl(props) {
   return VICEMERGENCY_HOME;
 }
 
+// Some feed rows start their place with "Unknown -"; drop that so the place reads cleanly.
+export function cleanPlace(v) {
+  return String(v || '').replace(/^\s*unknown\s*-?\s*,?\s*/i, '').trim();
+}
+
 function itemTitle(props, level) {
   if (level) {
     const kind = props.category2 || props.cap && props.cap.event || '';
     return [level, kind].filter(Boolean).join(' · ');
   }
   const sourceTitle = String(props.sourceTitle || '').trim();
-  if (sourceTitle && !/^undefined$/i.test(sourceTitle)) return sourceTitle;
-  return props.name || props.category2 || props.category1 || props.location || 'Incident';
+  if (sourceTitle && !/^(undefined|unknown)\b/i.test(sourceTitle)) return sourceTitle;
+  const place = cleanPlace(props.location);
+  const kind = props.category2 || props.category1 || 'Incident';
+  return place ? `${kind} near ${place}` : kind;
 }
 
 export function normaliseFeature(feature, index) {
@@ -236,7 +241,7 @@ export function normaliseFeature(feature, index) {
     title: itemTitle(props, level),
     category1: props.category1 || '',
     category2: props.category2 || '',
-    location: props.location || '',
+    location: cleanPlace(props.location),
     status: props.status || '',
     action: props.action || '',
     created: props.created || '',
