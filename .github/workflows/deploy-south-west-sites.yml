@@ -1,0 +1,61 @@
+name: Copy the site to South West Sites
+
+# Puts main on Mahda's South West Sites Worker (site-mahda), the hosting his client sites use.
+# Until the live switch it only updates site-mahda.<account>.workers.dev; GitHub Pages still
+# serves mahda.com.au. It does nothing until Mahda adds two repository secrets:
+#   CLOUDFLARE_API_TOKEN   a token with "Workers Scripts: Edit" on his Cloudflare account
+#   CLOUDFLARE_ACCOUNT_ID  that account's ID
+# Feed commits made by Actions don't start push workflows, so it also runs after each feed build.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_run:
+    workflows:
+      - Build cyber watch feed
+      - Build cyber watch threat intel
+      - Build cyber watch council contacts
+      - Build cyber watch local listings
+      - Build cyber watch postcode lookup
+      - Build cyber watch street maps
+      - Build news feed
+    types: [ completed ]
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-south-west-sites
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Wait for the Cloudflare secrets
+        id: ready
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipped: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID aren't set yet, so nothing was copied."
+          fi
+      - name: Check out main
+        if: steps.ready.outputs.go == 'yes'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'yes'
+        with:
+          node-version: '22'
+      - name: Upload to the Worker (only changed files are sent)
+        if: steps.ready.outputs.go == 'yes'
+        run: npx --yes wrangler@4.177.0 deploy

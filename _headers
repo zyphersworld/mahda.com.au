@@ -1,4 +1,8 @@
-# Read by Cloudflare Pages only; GitHub Pages ignores this file.
+# Read by Cloudflare (Pages and the South West Sites Worker); GitHub Pages ignores this file.
 # Keeps preview.mahda.com.au out of search results.
 https://preview.mahda.com.au/*
+  X-Robots-Tag: noindex, nofollow
+
+# Keeps the South West Sites copy (before the live switch) out of search results too.
+https://site-mahda.:account.workers.dev/*
   X-Robots-Tag: noindex, nofollow
