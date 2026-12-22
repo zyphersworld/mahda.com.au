@@ -134,7 +134,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p>The plaques need JavaScript to open. Here are the sections directly:</p>
       <ul>
         <li><a href="/bio/A_Life_Gathered_excerpt.html">The Memoir: read an excerpt</a></li>
-        <li><a href="/s2/play/">SCREAM 2: play in your browser</a> (the game needs JavaScript)</li>
+        <li><a href="/s2/">SCREAM 2: the game's own site</a> (playing it needs JavaScript)</li>
         <li><a href="/gasc/">The Pitstop: Grand Annual Sprintcar Classic</a></li>
         <li><a href="/cyber/">Cyber Watch</a></li>
         <li><a href="/community/">Community Map</a> (the map needs JavaScript; emergency and service links work without it)</li>
@@ -322,10 +322,10 @@ const runeWidget=(g,cls)=>`<m-widget kind="rune" class="${cls}" glyph="${esc(g)}
 function renderPlaques(){
   const host=$('#plaques');
   host.innerHTML=PAGES.map((p,i)=>{
-    const goesOut=!!p.ext;
+    const goesOut=!!p.ext, offSite=goesOut&&isExternal(p.ext);
     const tag=goesOut?'a':'button';
     const attrs=goesOut
-      ? `href="${esc(p.ext)}" target="_blank" rel="noopener"`
+      ? `href="${esc(p.ext)}"${offSite?' target="_blank" rel="noopener"':''}`
       : `type="button" data-goto="${esc(p.id)}"`;
     return `<${tag} class="plaque" style="--i:${i}" ${attrs}>
       <span class="glare" aria-hidden="true"></span>
@@ -333,7 +333,7 @@ function renderPlaques(){
       <span class="p-kicker">${esc(p.kicker||'')}</span>
       <span class="p-title">${esc(p.title||'')}</span>
       <span class="p-desc">${esc(p.desc||'')}</span>
-      ${goesOut?'<span class="p-ext">Opens ↗</span>':''}
+      ${goesOut?`<span class="p-ext">${offSite?'Opens ↗':'Opens its own site →'}</span>`:''}
     </${tag}>`;
   }).join('');
   $$('.plaque[data-goto]',host).forEach(b=>b.addEventListener('click',()=>goto(b.dataset.goto)));
@@ -367,25 +367,20 @@ function renderLeaf(p){
 }
 
 /* ---------- click-to-load embeds ----------
-   Nothing from YouTube, SoundCloud or the game loads until it is asked for.
-   .facade[data-src]        a video or audio player
-   .game-poster[data-game]  the SCREAM build */
+   Nothing from YouTube or SoundCloud loads until it is asked for.
+   .facade[data-src]        a video or audio player */
 function wireFacades(scope){
-  $$('.facade[data-src],.game-poster[data-game]',scope).forEach(g=>{
+  $$('.facade[data-src]',scope).forEach(g=>{
     const load=()=>{
-      const isGame=g.classList.contains('game-poster');
-      const url=isGame?g.dataset.game:g.dataset.src;if(!url)return;
+      const url=g.dataset.src;if(!url)return;
       const f=document.createElement('iframe');
       f.src=url;f.title=g.dataset.title||g.getAttribute('aria-label')||'Embedded player';
-      f.setAttribute('allow',isGame?'fullscreen; autoplay; gamepad; xr-spatial-tracking':'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write');
+      f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write');
       f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
-      if(!isGame)f.className='fc-frame'+(g.classList.contains('tall')?' tall':'');
+      f.className='fc-frame'+(g.classList.contains('tall')?' tall':'');
       g.replaceWith(f);
-      if(isGame){try{dataLayer.push({event:'game_load',game:'scream2'});}catch(e){}}
-      else{
-        try{dataLayer.push({event:'media_load',media:f.title});}catch(e){}
-        $$('m-widget[kind="vinyl"]').forEach(w=>w.setAttribute('playing',''));
-      }
+      try{dataLayer.push({event:'media_load',media:f.title});}catch(e){}
+      $$('m-widget[kind="vinyl"]').forEach(w=>w.setAttribute('playing',''));
     };
     g.addEventListener('click',load);
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();load();}});
@@ -424,6 +419,8 @@ function route({initial=false}={}){
   if(galTimer){clearInterval(galTimer);galTimer=null;}
   const id=(location.hash.replace(/^#\/?/,'')||'').trim();
   const p=id&&PAGES.find(x=>x.id===id);
+  // A plaque that now has its own site (e.g. #/scream -> /s2/): old shared links follow it.
+  if(p&&p.ext&&!p.body&&!isExternal(p.ext)){location.replace(p.ext);return;}
   if(!p||!p.body){
     const back=lastLeafId;lastLeafId='';
     const plaque=plaqueFor(back);
