@@ -157,7 +157,7 @@ export const REGIONS = [
 ];
 
 export const DEFAULT_REGION_ID = 'sw-vic';
-export const DEFAULT_SCOPE = 'region';
+export const DEFAULT_SCOPE = 'map'; // follows the shire chosen on the map, else the default region
 
 export const regionById = (id) => REGIONS.find((r) => r.id === id) || REGIONS[0];
 
