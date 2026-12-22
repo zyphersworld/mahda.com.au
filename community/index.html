@@ -21,7 +21,7 @@ try {
 } catch (e) { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.glow = 'cool'; }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%230c5c4a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=507dcceddd">
+<link rel="stylesheet" href="style.css?v=3782acc693">
 <!-- Share previews (link cards on Facebook, Messenger, X, Signal and the like) -->
 <link rel="canonical" href="https://mahda.com.au/community/">
 <meta property="og:type" content="website">
@@ -156,14 +156,12 @@ try {
     <div class="drawer-head">
     <div class="drawer-bar">
       <p class="kicker" id="drawer-kicker"></p>
+      <label class="em-switch"><input type="checkbox" role="switch" id="em-discovery" aria-describedby="em-info-summary"> <span>Emergencies</span></label>
+      <a class="em-chip-link" href="emergency/">Monitor</a>
       <button type="button" id="drawer-close">Close</button>
     </div>
     <section id="em-info" class="em-info" aria-labelledby="em-info-title">
-      <div class="em-info-head">
-        <h2 id="em-info-title" class="em-info-title">Emergencies</h2>
-        <label class="em-switch"><input type="checkbox" role="switch" id="em-discovery"> <span>Discovery</span></label>
-        <a class="em-chip-link" href="emergency/">Full monitor</a>
-      </div>
+      <h2 id="em-info-title" class="vh">Emergencies</h2>
       <details id="em-info-more" class="em-info-more">
         <summary id="em-info-summary" class="em-info-summary">Off. Turn on to see official warnings and incidents on the map and here.</summary>
         <div class="em-info-pop">

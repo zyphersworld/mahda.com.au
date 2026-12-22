@@ -473,11 +473,13 @@ a { color: var(--accent); }
 .drawer .tabs button { min-height: 38px; }
 
 /* Emergencies: one compact row; the list opens as an overlay over the panel */
-.em-info { margin: 4px 12px 2px; padding: 2px 10px 4px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel); }
+.em-info { margin: 4px 12px 2px; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel); }
 .em-info.is-on { border-color: var(--sos); }
 .em-info-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .drawer .em-info-title { margin: 0; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
-.em-switch { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 14px; font-weight: 650; cursor: pointer; margin-left: auto; }
+.em-switch { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 650; cursor: pointer; margin-left: auto; }
+.drawer-bar .em-chip-link { margin-right: 2px; }
+.drawer-bar .kicker { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .em-switch input { width: 20px; height: 20px; accent-color: var(--sos); }
 .em-chip-link { display: inline-flex; align-items: center; min-height: 30px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; font-weight: 700; text-decoration: none; }
 .em-chip-link.sos-chip { color: var(--sos); border-color: var(--sos); }
