@@ -1,0 +1,534 @@
+// Live emergency banner, panel, polling and ABC radio for the Community Map.
+// Feed strings are written with textContent. Links are https: or tel: only.
+
+import {
+  FEED_PRIMARY, FEED_FALLBACK, POLL_MS, STALE_MS, HOTLINES, REGIONS,
+  DEFAULT_REGION_ID, DEFAULT_SCOPE, HLS_JS_SRC, VICEMERGENCY_HOME,
+  VICEMERGENCY_FEED_NOTICE, regionById, fireDistrictForLga, regionForLga,
+} from './emergency-config.js?v=32bdf1daea';
+import {
+  parseFeed, filterScope, melbourneStamp, formatFeedTime,
+} from './emergency-feed.js?v=a2d2f93591';
+
+const $ = (s, root = document) => root.querySelector(s);
+
+export function safeHttps(u) {
+  const s = String(u || '').trim();
+  if (!s || /[\s"'<>]/.test(s)) return '';
+  try {
+    const url = new URL(s, VICEMERGENCY_HOME);
+    return url.protocol === 'https:' ? url.href : '';
+  } catch { return ''; }
+}
+
+export function telHrefSafe(p) {
+  const digits = String(p || '').replace(/[^\d+]/g, '');
+  return digits ? `tel:${digits}` : '';
+}
+
+function el(tag, attrs = {}, text) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function clear(node) {
+  while (node && node.firstChild) node.removeChild(node.firstChild);
+}
+
+function httpsLink(href, label, extraClass) {
+  const url = safeHttps(href);
+  if (!url) return el('span', { class: extraClass || '' }, label);
+  const a = el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: extraClass || '' });
+  a.textContent = label;
+  const vh = el('span', { class: 'vh' }, ' (opens in a new tab)');
+  a.appendChild(vh);
+  return a;
+}
+
+function telLink(tel, label, className) {
+  const href = telHrefSafe(tel);
+  const a = el('a', { class: className || 'em-hotline', href: href || undefined });
+  a.textContent = label;
+  return a;
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if ([...document.scripts].some((s) => s.src === src)) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error(src));
+    document.head.appendChild(s);
+  });
+}
+
+async function fetchJson(url) {
+  const res = await fetch(url, { cache: 'no-store', credentials: 'omit' });
+  if (!res.ok) throw new Error(`${url} ${res.status}`);
+  return res.json();
+}
+
+export async function fetchEmergencyFeed() {
+  const urls = [FEED_PRIMARY, `${FEED_PRIMARY}?_=${Date.now()}`, FEED_FALLBACK];
+  let lastErr = null;
+  for (const url of urls) {
+    try {
+      return { geojson: await fetchJson(url), source: url.startsWith(FEED_FALLBACK) ? FEED_FALLBACK : FEED_PRIMARY };
+    } catch (err) { lastErr = err; }
+  }
+  throw lastErr || new Error('feed');
+}
+
+function severityClass(item) {
+  if (!item) return 'incident';
+  if (item.level === 'Emergency Warning') return 'emergency';
+  if (item.level === 'Watch and Act') return 'watch';
+  if (item.level === 'Advice' || item.level === 'Community Update') return 'advice';
+  return 'incident';
+}
+
+function fireBadgeText(fire) {
+  const lead = fire && fire.lead;
+  if (!lead) return '';
+  const bits = [];
+  if (lead.fdr) bits.push(lead.fdr);
+  if (lead.ban) bits.push('Total Fire Ban');
+  if (!bits.length) return '';
+  return `${bits.join(' · ')} — ${lead.district}`;
+}
+
+export function mountEmergency(opts = {}) {
+  const banner = $('#em-banner');
+  const panel = $('#em-panel');
+  if (!banner || !panel) return { refresh() {}, setMap() {}, destroy() {} };
+
+  const state = {
+    scope: DEFAULT_SCOPE,
+    regionId: DEFAULT_REGION_ID,
+    parsed: null,
+    filtered: null,
+    fetchedAt: 0,
+    source: '',
+    error: '',
+    loading: true,
+    panelOpen: false,
+    layerOn: true,
+    selectedId: '',
+    timer: 0,
+    hls: null,
+    playing: false,
+  };
+
+  const say = (text) => { if (opts.say) opts.say(text); };
+  const mapApi = () => (typeof opts.mapApi === 'function' ? opts.mapApi() : opts.mapApi);
+
+  function currentRegion() {
+    if (state.scope === 'vic') return regionById('vic');
+    if (state.scope === 'map') {
+      const sel = opts.getSelected && opts.getSelected();
+      const fromLga = sel && sel.lga ? regionForLga(sel.lga) : null;
+      return fromLga || regionById(state.regionId);
+    }
+    return regionById(state.regionId);
+  }
+
+  function currentScope() {
+    const region = currentRegion();
+    if (state.scope === 'vic') {
+      return { kind: 'vic', districts: Object.keys((state.parsed && state.parsed.conditions.fdr) || {}) };
+    }
+    if (state.scope === 'map') {
+      const sel = opts.getSelected && opts.getSelected() || null;
+      const api = mapApi();
+      const view = api && api.view ? api.view() : null;
+      const bounds = view && view.bounds;
+      const bbox = bounds
+        ? [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
+        : (region && region.bbox);
+      const lga = sel && sel.st === 'VIC' ? sel.lga : '';
+      return {
+        kind: 'map',
+        bbox,
+        lga,
+        town: sel && sel.town || '',
+        district: sel && sel.district || '',
+        fireDistrict: lga ? fireDistrictForLga(lga) : (region && region.fireDistrict) || '',
+        region,
+        districts: lga ? [fireDistrictForLga(lga)].filter(Boolean) : (region && region.fireDistrict ? [region.fireDistrict] : []),
+      };
+    }
+    return { kind: 'region', region, districts: region.fireDistrict ? [region.fireDistrict] : [] };
+  }
+
+  function applyFilter() {
+    if (!state.parsed) { state.filtered = null; return; }
+    state.filtered = filterScope(state.parsed, currentScope());
+  }
+
+  function stale() {
+    if (!state.fetchedAt) return true;
+    return Date.now() - state.fetchedAt > STALE_MS;
+  }
+
+  function paintBanner() {
+    const fireEl = $('#em-fire', banner);
+    const countEl = $('#em-count', banner);
+    const timeEl = $('#em-time', banner);
+    const statusEl = $('#em-status', banner);
+    const openBtn = $('#em-open', banner);
+    banner.hidden = false;
+    document.querySelector('.stage')?.classList.add('has-em-banner');
+
+    const filtered = state.filtered;
+    const alert = !!(filtered && filtered.alert);
+    banner.classList.toggle('is-alert', alert);
+    banner.classList.toggle('is-clear', !alert && !state.error);
+    banner.classList.toggle('is-stale', !!(state.error || (state.fetchedAt && stale())));
+    banner.dataset.level = filtered && filtered.leadWarning ? severityClass(filtered.leadWarning) : (alert ? 'watch' : 'clear');
+
+    if (state.loading && !state.parsed) {
+      fireEl.textContent = 'Live Alerts';
+      countEl.textContent = 'Checking VicEmergency…';
+      timeEl.textContent = '';
+      statusEl.textContent = '';
+    } else if (state.error && !state.parsed) {
+      fireEl.textContent = 'Live Alerts';
+      countEl.textContent = 'Could not load the live feed';
+      timeEl.textContent = '';
+      statusEl.textContent = 'Offline — check VicEmergency and call 000 if you are in danger.';
+    } else {
+      const fireText = fireBadgeText(filtered && filtered.fire);
+      fireEl.textContent = fireText || (alert ? 'Live Alerts' : 'Live Alerts: All clear / Check VicEmergency');
+      const warnN = filtered ? filtered.warningCount : 0;
+      const incN = filtered ? filtered.incidentCount : 0;
+      const counts = `${warnN} warning${warnN === 1 ? '' : 's'} · ${incN} incident${incN === 1 ? '' : 's'}`;
+      if (filtered && filtered.leadWarning) {
+        const warn = filtered.leadWarning;
+        const incidentBit = filtered.leadIncident
+          ? ` · Incident ${filtered.leadIncident.status || 'active'}: ${filtered.leadIncident.location || filtered.leadIncident.title}`
+          : '';
+        countEl.textContent = `${counts} · ${warn.level}: ${warn.location || warn.title}${incidentBit}`;
+      } else if (filtered && filtered.incidentCount) {
+        countEl.textContent = counts;
+      } else if (alert) {
+        countEl.textContent = fireText ? `${counts} · Fire danger / ban in this area` : counts;
+      } else {
+        countEl.textContent = 'No current warnings in this area';
+      }
+      const checked = state.fetchedAt ? melbourneStamp(new Date(state.fetchedAt)) : '';
+      timeEl.textContent = checked ? `Checked ${checked}` : '';
+      if (state.error) statusEl.textContent = 'Last refresh failed. Showing the previous feed. Check VicEmergency.';
+      else if (stale()) statusEl.textContent = 'Feed may be stale. Refresh or open VicEmergency.';
+      else statusEl.textContent = '';
+    }
+    if (openBtn) openBtn.setAttribute('aria-expanded', state.panelOpen ? 'true' : 'false');
+    if (opts.onPad) opts.onPad();
+  }
+
+  function paintScopeButtons() {
+    panel.querySelectorAll('[data-em-scope]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.emScope === state.scope ? 'true' : 'false');
+    });
+  }
+
+  function cardFor(item) {
+    const card = el('article', { class: `em-card em-${severityClass(item)}`, 'data-em-id': item.id });
+    if (state.selectedId === item.id) card.classList.add('is-selected');
+    const kicker = el('p', { class: 'em-kicker' });
+    kicker.textContent = item.kind === 'warning' ? (item.level || 'Warning') : (item.category2 || item.category1 || 'Incident');
+    const title = el('h3');
+    title.textContent = item.title;
+    card.append(kicker, title);
+    if (item.location) {
+      const loc = el('p', { class: 'em-loc' });
+      loc.textContent = item.location;
+      card.appendChild(loc);
+    }
+    const meta = [];
+    if (item.status) meta.push(`Status: ${item.status}`);
+    if (item.relatedStatus) meta.push(`Incident: ${item.relatedStatus}`);
+    if (item.action) meta.push(item.action);
+    if (item.updated) meta.push(`Updated ${formatFeedTime(item.updated)}`);
+    if (meta.length) {
+      const p = el('p', { class: 'em-meta' });
+      p.textContent = meta.join(' · ');
+      card.appendChild(p);
+    }
+    const actions = el('p', { class: 'em-actions' });
+    if (item.center) {
+      const zoom = el('button', { type: 'button', class: 'row-btn', 'data-em-zoom': item.id });
+      zoom.textContent = 'See on map';
+      actions.appendChild(zoom);
+    }
+    actions.appendChild(httpsLink(item.url, 'VicEmergency'));
+    card.appendChild(actions);
+    return card;
+  }
+
+  function paintRadio(region) {
+    const radio = (region && region.radio) || {};
+    $('#em-abc-name').textContent = radio.abcName || 'ABC Local Radio';
+    $('#em-abc-note').textContent = radio.abcNote || '';
+    const fallback = $('#em-abc-fallback');
+    const href = safeHttps(radio.abcFallback) || 'https://www.abc.net.au/listen';
+    fallback.href = href;
+    const links = $('#em-radio-links');
+    clear(links);
+    for (const link of region.links || []) {
+      const li = el('li');
+      li.appendChild(httpsLink(link.href, link.label, 'em-ext'));
+      links.appendChild(li);
+    }
+  }
+
+  function paintPanel() {
+    paintScopeButtons();
+    const region = currentRegion();
+    const scope = currentScope();
+    const title = $('#em-panel-title');
+    const lead = $('#em-panel-lead');
+    if (state.scope === 'vic') {
+      title.textContent = 'All Victoria';
+      lead.textContent = 'Warnings, incidents and fire danger across Victoria.';
+    } else if (state.scope === 'map') {
+      const sel = opts.getSelected && opts.getSelected();
+      title.textContent = (sel && (sel.town || sel.lga)) || 'Map view';
+      lead.textContent = sel && sel.lga
+        ? `Following ${sel.town || sel.lga}${scope.fireDistrict ? ` · ${scope.fireDistrict} fire district` : ''}.`
+        : 'Following the area currently on the map.';
+    } else {
+      title.textContent = region.name;
+      lead.textContent = 'Warrnambool, Moyne, Woolsthorpe, Koroit, Kirkstall, Winslow, Port Fairy, Hamilton, Glenelg, Corangamite and Southern Grampians.';
+    }
+
+    const fireBox = $('#em-panel-fire');
+    clear(fireBox);
+    const fire = state.filtered && state.filtered.fire;
+    if (fire && fire.rows.length) {
+      for (const row of fire.rows) {
+        const chip = el('span', { class: `em-chip${row.severe || row.ban ? ' is-hot' : ''}` });
+        const bits = [row.district];
+        if (row.fdr) bits.push(row.fdr);
+        if (row.ban) bits.push('Total Fire Ban');
+        else if (row.tfb) bits.push(row.tfb);
+        chip.textContent = bits.join(' · ');
+        fireBox.appendChild(chip);
+      }
+    }
+
+    const list = $('#em-list');
+    clear(list);
+    if (state.loading && !state.parsed) {
+      list.appendChild(el('p', { class: 'hint' }, 'Loading live VicEmergency data…'));
+    } else if (state.error && !state.parsed) {
+      list.appendChild(el('p', { class: 'hint' }, 'The live feed could not be loaded. Open VicEmergency and call 000 in a life-threatening emergency.'));
+    } else {
+      const warnings = (state.filtered && state.filtered.warnings) || [];
+      const incidents = (state.filtered && state.filtered.incidents) || [];
+      if (!warnings.length && !incidents.length) {
+        list.appendChild(el('p', { class: 'hint' }, 'No current warnings or active incidents in this area. Always check VicEmergency.'));
+      }
+      if (warnings.length) {
+        list.appendChild(el('h3', { class: 'cat-h' }, 'Official warnings'));
+        for (const item of warnings) list.appendChild(cardFor(item));
+      }
+      if (incidents.length) {
+        list.appendChild(el('h3', { class: 'cat-h' }, 'Incidents'));
+        for (const item of incidents) list.appendChild(cardFor(item));
+      }
+    }
+
+    const stamp = $('#em-panel-time');
+    if (state.error && state.parsed) stamp.textContent = `Last good check ${melbourneStamp(new Date(state.fetchedAt))}. Refresh failed.`;
+    else if (state.fetchedAt) stamp.textContent = `Last checked ${melbourneStamp(new Date(state.fetchedAt))}. Source: State of Victoria, Australia (VicEmergency).`;
+    else stamp.textContent = '';
+
+    paintRadio(region);
+    paintMap();
+  }
+
+  function paintMap() {
+    const api = mapApi();
+    if (!api || !api.setAlerts) return;
+    const items = state.layerOn && state.filtered ? state.filtered.items.filter((i) => i.kind !== 'tfb' && i.geometry) : [];
+    api.setAlerts(items, { onSelect: (id) => focusItem(id, false) });
+  }
+
+  function setPanel(open) {
+    state.panelOpen = !!open;
+    panel.hidden = !state.panelOpen;
+    panel.classList.toggle('open', state.panelOpen);
+    document.querySelector('.stage')?.classList.toggle('em-panel-open', state.panelOpen);
+    $('#em-open')?.setAttribute('aria-expanded', state.panelOpen ? 'true' : 'false');
+    if (state.panelOpen) {
+      paintPanel();
+      $('#em-panel-title')?.focus();
+    }
+    if (opts.onPad) opts.onPad();
+  }
+
+  function focusItem(id, fly) {
+    state.selectedId = id;
+    const item = state.parsed && state.parsed.items.find((row) => row.id === id);
+    if (fly && item && item.center) {
+      const api = mapApi();
+      if (api && api.flyToAlert) api.flyToAlert(item);
+      else if (api && api.flyToPin) api.flyToPin(item.center.lng, item.center.lat, 12);
+    }
+    if (!state.panelOpen) setPanel(true);
+    else paintPanel();
+    const card = panel.querySelector(`[data-em-id="${CSS.escape(id)}"]`);
+    if (card) card.scrollIntoView({ block: 'nearest' });
+  }
+
+  async function refresh(manual) {
+    state.loading = true;
+    if (manual) paintBanner();
+    try {
+      const { geojson, source } = await fetchEmergencyFeed();
+      state.parsed = parseFeed(geojson);
+      state.source = source;
+      state.fetchedAt = Date.now();
+      state.error = '';
+      applyFilter();
+      if (manual) say('Live alerts refreshed.');
+    } catch (err) {
+      state.error = 'fetch-failed';
+      if (manual) say('Live alerts could not be refreshed. Check VicEmergency.');
+    } finally {
+      state.loading = false;
+      paintBanner();
+      if (state.panelOpen) paintPanel();
+      else paintMap();
+    }
+  }
+
+  function schedule() {
+    clearTimeout(state.timer);
+    if (document.visibilityState !== 'visible') return;
+    state.timer = setTimeout(() => { refresh(false).finally(schedule); }, POLL_MS);
+  }
+
+  async function playAbc() {
+    const region = currentRegion();
+    const radio = region.radio || {};
+    const audio = $('#em-audio');
+    const note = $('#em-audio-note');
+    const hlsUrl = safeHttps(radio.abcHls);
+    if (!audio || !hlsUrl) {
+      note.textContent = 'Open ABC Listen for this area.';
+      return;
+    }
+    note.textContent = '';
+    try {
+      if (audio.canPlayType('application/vnd.apple.mpegurl')) {
+        audio.src = hlsUrl;
+      } else {
+        await loadScript(HLS_JS_SRC);
+        const Hls = window.Hls;
+        if (!Hls || !Hls.isSupported()) throw new Error('hls');
+        if (state.hls) { state.hls.destroy(); state.hls = null; }
+        state.hls = new Hls({ enableWorker: true });
+        state.hls.loadSource(hlsUrl);
+        state.hls.attachMedia(audio);
+        await new Promise((resolve, reject) => {
+          state.hls.on(Hls.Events.MANIFEST_PARSED, resolve);
+          state.hls.on(Hls.Events.ERROR, (_, data) => { if (data && data.fatal) reject(new Error('hls-fatal')); });
+        });
+      }
+      await audio.play();
+      state.playing = true;
+      $('#em-abc-play').textContent = 'Pause ABC South West Vic';
+    } catch {
+      state.playing = false;
+      note.textContent = 'Playback failed. Use the ABC Listen link.';
+      $('#em-abc-fallback').hidden = false;
+    }
+  }
+
+  function pauseAbc() {
+    const audio = $('#em-audio');
+    if (audio) audio.pause();
+    state.playing = false;
+    const btn = $('#em-abc-play');
+    if (btn) btn.textContent = 'Listen Live — ABC South West Vic';
+  }
+
+  function wire() {
+    $('#em-open').addEventListener('click', () => setPanel(!state.panelOpen));
+    $('#em-refresh').addEventListener('click', () => refresh(true));
+    $('#em-close').addEventListener('click', () => setPanel(false));
+    panel.addEventListener('click', (e) => {
+      const scopeBtn = e.target.closest('[data-em-scope]');
+      if (scopeBtn) {
+        state.scope = scopeBtn.dataset.emScope;
+        applyFilter();
+        paintBanner();
+        paintPanel();
+        return;
+      }
+      const zoom = e.target.closest('[data-em-zoom]');
+      if (zoom) focusItem(zoom.dataset.emZoom, true);
+    });
+    $('#em-abc-play').addEventListener('click', () => {
+      if (state.playing) pauseAbc();
+      else playAbc();
+    });
+    $('#em-audio').addEventListener('error', () => {
+      $('#em-audio-note').textContent = 'Playback failed. Use the ABC Listen link.';
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refresh(false).finally(schedule);
+      } else {
+        clearTimeout(state.timer);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.panelOpen) {
+        setPanel(false);
+        $('#em-open')?.focus();
+      }
+    });
+  }
+
+  // Hotlines are static official numbers, filled once with tel: links.
+  const hot = $('#em-hotlines');
+  if (hot && !hot.childElementCount) {
+    for (const row of HOTLINES) {
+      const li = el('li');
+      const a = telLink(row.tel, `${row.label} ${row.display}`);
+      li.appendChild(a);
+      hot.appendChild(li);
+    }
+  }
+  const notice = $('#em-source-link');
+  if (notice) notice.href = safeHttps(VICEMERGENCY_FEED_NOTICE) || VICEMERGENCY_HOME;
+
+  wire();
+  paintBanner();
+  refresh(false).finally(schedule);
+
+  return {
+    refresh,
+    setMap() { applyFilter(); paintBanner(); if (state.panelOpen) paintPanel(); else paintMap(); },
+    setLayer(on) { state.layerOn = !!on; paintMap(); },
+    layerOn() { return state.layerOn; },
+    panelOpen() { return state.panelOpen; },
+    closePanel() { setPanel(false); },
+    destroy() {
+      clearTimeout(state.timer);
+      pauseAbc();
+      if (state.hls) state.hls.destroy();
+    },
+  };
+}

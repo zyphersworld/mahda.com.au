@@ -21,7 +21,7 @@ try {
 } catch (e) { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.glow = 'cool'; }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%230c5c4a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=17dfa1f5cd">
+<link rel="stylesheet" href="style.css?v=c72059d9d4">
 <!-- Share previews (link cards on Facebook, Messenger, X, Signal and the like) -->
 <link rel="canonical" href="https://mahda.com.au/community/">
 <meta property="og:type" content="website">
@@ -108,6 +108,19 @@ try {
   <p class="sos" role="note">In an emergency call <a href="tel:000">000</a></p>
   <a class="emerg-link" href="emergency/">Live fire and emergency monitor: Koroit and district</a>
 
+  <div id="em-banner" class="em-banner" hidden>
+    <div class="em-banner-main">
+      <p class="em-fire" id="em-fire">Live Alerts</p>
+      <p class="em-count" id="em-count">Checking VicEmergency…</p>
+      <p class="em-time" id="em-time"></p>
+      <p class="em-status" id="em-status" role="status"></p>
+    </div>
+    <div class="em-banner-actions">
+      <button type="button" id="em-refresh" class="chip-btn">Refresh</button>
+      <button type="button" id="em-open" class="chip-btn" aria-expanded="false" aria-controls="em-panel">Live alerts</button>
+    </div>
+  </div>
+
   <dialog id="help" class="help" aria-labelledby="help-title">
     <div class="help-body">
       <h2 id="help-title">How this map works</h2>
@@ -117,6 +130,7 @@ try {
         <li><b>Layers:</b> turn kinds of places and the words on pins on or off in Layers, or with the labelled buttons along the bottom.</li>
         <li><b>Local Resources:</b> open a place, then this tab lists what's nearby. See on map shows it on the map, Useful? Yes or No helps sort the list for everyone, and Save keeps it in Your resources on this device.</li>
         <li><b>Map look:</b> the sun, moon and flame button switches between Light, Cool neon and Warm neon.</li>
+        <li><b>Live alerts:</b> the banner shows VicEmergency warnings for South-West Victoria. Open Live alerts for the list, ABC radio and hotlines. Always check official sources, and call 000 in a life-threatening emergency.</li>
       </ul>
       <p class="help-note">This isn't a government service. In an emergency call <a href="tel:000">000</a>.</p>
       <form method="dialog"><button type="submit" class="help-ok" autofocus>Got it</button></form>
@@ -176,6 +190,37 @@ try {
     <button type="button" id="pin-close">Close</button>
   </div>
 
+  <aside id="em-panel" class="em-panel" role="dialog" aria-labelledby="em-panel-title" hidden>
+    <div class="em-panel-bar">
+      <p class="kicker">Live emergency</p>
+      <button type="button" id="em-close">Close</button>
+    </div>
+    <h2 id="em-panel-title" tabindex="-1">South-West Vic</h2>
+    <p class="lead" id="em-panel-lead">Warrnambool, Moyne, Woolsthorpe, Koroit, Kirkstall, Winslow, Port Fairy, Hamilton, Glenelg, Corangamite and Southern Grampians.</p>
+    <div class="em-scope" role="group" aria-label="Alert area">
+      <button type="button" class="row-btn" data-em-scope="region" aria-pressed="true">South-West Vic</button>
+      <button type="button" class="row-btn" data-em-scope="map" aria-pressed="false">Map view / selected shire</button>
+      <button type="button" class="row-btn" data-em-scope="vic" aria-pressed="false">All Victoria</button>
+    </div>
+    <div id="em-panel-fire" class="em-chips"></div>
+    <p class="em-panel-time" id="em-panel-time"></p>
+    <div id="em-list" class="em-list"></div>
+    <section class="em-radio" aria-labelledby="em-radio-title">
+      <h3 id="em-radio-title">Live emergency radio and hotlines</h3>
+      <p class="em-abc-name" id="em-abc-name">ABC South West Victoria</p>
+      <p class="hint" id="em-abc-note">Official emergency broadcaster · 1602 AM / 94.1 FM</p>
+      <p class="em-audio-row">
+        <button type="button" id="em-abc-play" class="row-btn">Listen Live — ABC South West Vic</button>
+        <a id="em-abc-fallback" href="https://www.abc.net.au/listen/live/southwestvic" target="_blank" rel="noopener noreferrer">ABC Listen<span class="vh"> (opens in a new tab)</span></a>
+      </p>
+      <audio id="em-audio" controls preload="none"></audio>
+      <p class="hint" id="em-audio-note" role="status"></p>
+      <ul id="em-radio-links" class="em-link-list"></ul>
+      <ul id="em-hotlines" class="em-hotlines"></ul>
+    </section>
+    <p class="em-disclaimer">Live feed from VicEmergency — always rely on multiple official sources and call 000 in life-threatening emergencies. Data: State of Victoria, Australia. <a id="em-source-link" href="https://www.emv.vic.gov.au/responsibilities/victorias-warning-system/emergency-data" target="_blank" rel="noopener noreferrer">Emergency data notice</a>. <a href="emergency/">Koroit and district monitor</a>.</p>
+  </aside>
+
   <p class="map-credit">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
   <div id="live" class="vh" aria-live="polite"></div>
   <p id="map-status" class="vh" role="status">Loading the map…</p>
@@ -196,6 +241,6 @@ try {
   <p>Shire outlines: Australian Bureau of Statistics ASGS, CC BY 4.0. Towns, places, amenities and the basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Clustering: <a href="vendor/leaflet.markercluster/MIT-LICENCE.txt">leaflet.markercluster</a>, MIT. Pin name font: <a href="fonts/Silkscreen-OFL.txt">Silkscreen</a>, SIL Open Font License.</p>
 </footer>
 
-<script type="module" src="js/boot.js?v=d68ec55129"></script>
+<script type="module" src="js/boot.js?v=ed30913e19"></script>
 </body>
 </html>
