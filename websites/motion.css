@@ -1,0 +1,63 @@
+/* South West Sites motion (pairs with motion.js). Every hidden state sits under .m-on, which
+   motion.js only adds when the visitor hasn't asked for less motion, so without the script,
+   or with reduced motion, the page is shown exactly as written. */
+:root{
+  --m-ease:cubic-bezier(.16,1,.3,1);
+  --m-spring:cubic-bezier(.34,1.56,.64,1);
+  --m-rise:1.1em;
+}
+.m-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Hero: the heading rises word by word, then the words and buttons after it, then the card. */
+.m-on .m-split .m-w{display:inline-block;animation:m-word .8s var(--m-ease) both;animation-delay:calc(var(--i) * 70ms + 120ms)}
+.m-on .m-follow{animation:m-up .8s var(--m-ease) both;animation-delay:var(--d,0ms)}
+.m-on .m-from-side{animation-name:m-side}
+@keyframes m-word{from{opacity:0;transform:translateY(var(--m-rise)) rotate(2deg);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes m-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes m-side{from{opacity:0;transform:translateX(48px) scale(.97)}to{opacity:1;transform:none}}
+
+/* Sections ease in as they reach the screen, list items one after another. */
+.m-on .m-reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--m-ease),transform .8s var(--m-ease);transition-delay:calc(var(--i,0) * 80ms)}
+.m-on .m-reveal.m-in{opacity:1;transform:none}
+
+/* Small touches: cards lift and buttons press. */
+.m-on .card,.m-on .cards > li{transition:transform .35s var(--m-ease),box-shadow .35s var(--m-ease)}
+.m-on .card:hover,.m-on .cards > li:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(0,0,0,.14)}
+.m-on .m-reveal.m-in.card:hover,.m-on .cards > li.m-reveal.m-in:hover{transform:translateY(-4px)}
+.m-on a.button,.m-on .btn{transition:transform .2s var(--m-ease),filter .2s}
+.m-on a.button:hover,.m-on .btn:hover{transform:translateY(-2px)}
+.m-on a.button:active,.m-on .btn:active{transform:translateY(1px) scale(.98)}
+
+/* Lively: springier, and a live dot beside the hero card's label (opening hours, next gig). */
+[data-motion="lively"].m-on .m-reveal{transition-timing-function:var(--m-spring),var(--m-spring)}
+[data-motion="lively"].m-on .m-from-side{animation-timing-function:var(--m-spring)}
+[data-motion="lively"].m-on .hero-card-label::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.45em;border-radius:50%;background:currentColor;vertical-align:.05em;animation:m-pulse 2s ease-out infinite}
+@keyframes m-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}70%{box-shadow:0 0 0 .6em transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* Cinematic: letterbox bars open on the hero, the heading tracks in from wide letter spacing,
+   and sections come up out of soft focus. */
+.m-rel{position:relative}
+.m-bar{position:absolute;left:0;right:0;z-index:3;height:0;background:#000;pointer-events:none}
+.m-on .m-bar-top{top:0;animation:m-bar 1.6s var(--m-ease) both}
+.m-on .m-bar-bottom{bottom:0;animation:m-bar 1.6s var(--m-ease) both}
+@keyframes m-bar{from{height:50%}60%{height:9%}to{height:0}}
+[data-motion="cinematic"].m-on .m-split .m-w{animation-name:m-track;animation-duration:1.2s;animation-delay:calc(var(--i) * 60ms + 650ms)}
+@keyframes m-track{from{opacity:0;letter-spacing:.45em;filter:blur(10px)}to{opacity:1;letter-spacing:inherit;filter:none}}
+[data-motion="cinematic"].m-on .m-reveal{filter:blur(8px);transition-property:opacity,transform,filter;transition-duration:.9s,.9s,.9s}
+[data-motion="cinematic"].m-on .m-reveal.m-in{filter:none}
+
+/* Moving between pages: the page eases across while the header stays put. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .site-header{view-transition-name:m-header}
+  ::view-transition-old(root){animation:m-leave .22s ease both}
+  ::view-transition-new(root){animation:m-arrive .5s var(--m-ease) both}
+}
+@keyframes m-leave{to{opacity:0;transform:translateY(-10px)}}
+@keyframes m-arrive{from{opacity:0;transform:translateY(16px)}}
+
+@media (prefers-reduced-motion:reduce){
+  .m-on *,.m-on *::before{animation:none!important;transition:none!important}
+  .m-on .m-reveal{opacity:1;transform:none;filter:none}
+  .m-bar{display:none}
+}
