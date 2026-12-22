@@ -203,8 +203,11 @@
     if (h === cmapAt) return;
     cmapAt = h;
     // The Community Map reads its place from the address when it loads, so a new place means a reload.
-    try { f.contentWindow.location.replace('/community/' + (h ? '#' + h : '')); f.contentWindow.location.reload(); }
-    catch { f.src = `/community/?p=${Date.now().toString(36)}` + (h ? '#' + h : ''); }
+    // Always change only the part after # (even to an empty one for all of Australia): that switch happens at once,
+    // so the reload straight after it opens the new place. A switch to a plain /community/ would still be under way
+    // when the reload ran, and the old place would come back.
+    try { f.contentWindow.location.replace('/community/#' + h); f.contentWindow.location.reload(); }
+    catch { f.src = `/community/?p=${Date.now().toString(36)}#` + h; }
   }
   function paintStateChips() {
     const box = $('#cm-states'); if (!box) return;
@@ -498,7 +501,7 @@
   function countUp(root) {
     for (const el of root.querySelectorAll('[data-count]')) {
       const end = +el.dataset.count, t0 = performance.now();
-      const f = t => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); };
+      const f = t => { const k = Math.max(0, Math.min(1, (t - t0) / 900)); /* a frame time from before t0 must not count below 0 */ el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); };
       requestAnimationFrame(f);
     }
   }
