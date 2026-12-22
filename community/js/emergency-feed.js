@@ -198,6 +198,8 @@ export function featureInMapScope(feature, scope) {
 }
 
 export function officialItemUrl(props) {
+  // Other states' items carry their agency's own page, checked when the feed was read.
+  if (props && props.state && props.state !== 'VIC' && /^https:\/\//.test(String(props.url || ''))) return props.url;
   const id = props && (props.sourceId || props.id);
   if (props && props.feedType === 'warning' && id != null && String(id).match(/^\d+$/)) {
     return `https://www.emergency.vic.gov.au/respond/#/warning/${encodeURIComponent(id)}`;

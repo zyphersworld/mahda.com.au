@@ -10,7 +10,7 @@ import { rankResources } from './rank.js?v=0dc7e9689b';
 import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=6e5e7c5d29';
 import { countPageView } from './analytics.js?v=d0c2bbff35';
 import { startInterest, noteView, notePlace } from './interest.js?v=5f11c167ea';
-import { mountEmergency } from './emergency.js?v=8596918121';
+import { mountEmergency } from './emergency.js?v=e28b7f0a06';
 
 const $ = (s) => document.querySelector(s);
 const reduce = reduceMotion();

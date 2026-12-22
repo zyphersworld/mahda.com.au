@@ -8,7 +8,8 @@ import {
 } from './emergency-config.js?v=7213e407b7';
 import {
   parseFeed, filterScope, melbourneStamp, formatFeedTime,
-} from './emergency-feed.js?v=af953bb905';
+} from './emergency-feed.js?v=dd551121ab';
+import { STATE_SOURCES, loadNearby } from '../emergency/states.js?v=1';
 
 const $ = (s, root = document) => root.querySelector(s);
 
@@ -126,6 +127,7 @@ export function mountEmergency(opts = {}) {
     timer: 0,
     hls: null,
     playing: false,
+    others: [],
   };
 
   const say = (text) => { if (opts.say) opts.say(text); };
@@ -150,7 +152,8 @@ export function mountEmergency(opts = {}) {
       const sel = opts.getSelected && opts.getSelected() || null;
       // No Victorian shire chosen yet: watch the default region rather than
       // whatever the zoomed-out map happens to show.
-      if (!(sel && sel.st === 'VIC' && sel.lga)) {
+      const covered = sel && sel.lga && (sel.st === 'VIC' || STATE_SOURCES.some((x) => x.state === sel.st));
+      if (!covered) {
         return { kind: 'region', region, districts: region.fireDistrict ? [region.fireDistrict] : [] };
       }
       const api = mapApi();
@@ -159,16 +162,18 @@ export function mountEmergency(opts = {}) {
       const bbox = bounds
         ? [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
         : (region && region.bbox);
-      const lga = sel && sel.st === 'VIC' ? sel.lga : '';
+      const lga = sel ? sel.lga : '';
+      const vicLga = sel && sel.st === 'VIC' ? sel.lga : '';
       return {
         kind: 'map',
         bbox,
         lga,
         town: sel && sel.town || '',
         district: sel && sel.district || '',
-        fireDistrict: lga ? fireDistrictForLga(lga) : (region && region.fireDistrict) || '',
+        st: sel ? sel.st : 'VIC',
+        fireDistrict: vicLga ? fireDistrictForLga(vicLga) : '',
         region,
-        districts: lga ? [fireDistrictForLga(lga)].filter(Boolean) : (region && region.fireDistrict ? [region.fireDistrict] : []),
+        districts: vicLga ? [fireDistrictForLga(vicLga)].filter(Boolean) : [],
       };
     }
     return { kind: 'region', region, districts: region.fireDistrict ? [region.fireDistrict] : [] };
@@ -273,7 +278,7 @@ export function mountEmergency(opts = {}) {
       zoom.textContent = 'See on map';
       actions.appendChild(zoom);
     }
-    actions.appendChild(httpsLink(item.url, 'VicEmergency'));
+    actions.appendChild(httpsLink(item.url, (item.raw && item.raw.via) || 'VicEmergency'));
     card.appendChild(actions);
     return card;
   }
@@ -307,8 +312,10 @@ export function mountEmergency(opts = {}) {
       const sel = opts.getSelected && opts.getSelected();
       title.textContent = scope.kind === 'map' ? (sel.town || sel.lga) : region.name;
       lead.textContent = scope.kind === 'map'
-        ? `Following ${sel.town || sel.lga}${scope.fireDistrict ? ` · ${scope.fireDistrict} fire district` : ''}.`
-        : `Choose a Victorian shire on the map to follow it. Until then this shows ${region.name}.`;
+        ? `Following ${sel.town || sel.lga}${scope.fireDistrict ? ` · ${scope.fireDistrict} fire district` : ''}.${scope.st && scope.st !== 'VIC' ? ` Shows ${(STATE_SOURCES.find((x) => x.state === scope.st) || {}).name || 'the state agency'} as well as VicEmergency. Check their site for fire danger and bans.` : ''}`
+        : sel && sel.st && sel.st !== 'VIC'
+          ? `Live alerts here cover Victoria, NSW, the ACT and South Australia. ${sel.lga || 'This shire'} is outside them, so check your state's emergency service. Until then this shows ${region.name}.`
+          : `Choose a shire on the map to follow it. Until then this shows ${region.name}.`;
     } else {
       title.textContent = region.name;
       lead.textContent = 'Warrnambool, Moyne, Woolsthorpe, Koroit, Kirkstall, Winslow, Port Fairy, Hamilton, Glenelg, Corangamite and Southern Grampians.';
@@ -353,7 +360,7 @@ export function mountEmergency(opts = {}) {
 
     const stamp = $('#em-panel-time');
     if (state.error && state.parsed) stamp.textContent = `Last good check ${melbourneStamp(new Date(state.fetchedAt))}. Refresh failed.`;
-    else if (state.fetchedAt) stamp.textContent = `Last checked ${melbourneStamp(new Date(state.fetchedAt))}. Source: State of Victoria, Australia (VicEmergency).`;
+    else if (state.fetchedAt) stamp.textContent = `Last checked ${melbourneStamp(new Date(state.fetchedAt))}. Source: State of Victoria, Australia (VicEmergency)${state.others.length ? `, plus ${state.others.map((f) => `${f.source.short}${f.ok ? '' : ' (could not load)'}`).join(', ')}` : ''}.`;
     else stamp.textContent = '';
 
     paintRadio(region);
@@ -399,6 +406,20 @@ export function mountEmergency(opts = {}) {
     if (manual) paintBanner();
     try {
       const { geojson, source } = await fetchEmergencyFeed();
+      // Other states' official feeds, only when a shire is chosen near or in them.
+      state.others = [];
+      const sel = opts.getSelected && opts.getSelected();
+      const api = mapApi();
+      const view = sel && sel.lga && api && api.view ? api.view() : null;
+      if (view) {
+        const b = view.bounds;
+        const km = Math.max(25, Math.round(b.getNorthEast().distanceTo(b.getSouthWest()) / 2000));
+        try {
+          const near = await loadNearby([view.lat, view.lng], km);
+          if (near.features.length) geojson.features = geojson.features.concat(near.features);
+          state.others = near.feeds;
+        } catch { /* Victoria still shows */ }
+      }
       state.parsed = parseFeed(geojson);
       state.source = source;
       state.fetchedAt = Date.now();
@@ -524,7 +545,13 @@ export function mountEmergency(opts = {}) {
 
   return {
     refresh,
-    setMap() { applyFilter(); paintBanner(); if (state.panelOpen) paintPanel(); else paintMap(); },
+    setMap() {
+      applyFilter(); paintBanner(); if (state.panelOpen) paintPanel(); else paintMap();
+      // A newly chosen shire may sit in or near another state: fetch its feed now, not at the next poll.
+      const sel = opts.getSelected && opts.getSelected();
+      const key = sel && sel.lga ? `${sel.st}|${sel.lga}` : '';
+      if (key && key !== state.othersKey) { state.othersKey = key; clearTimeout(state.timer); refresh(false).finally(schedule); }
+    },
     setLayer(on) { state.layerOn = !!on; paintMap(); },
     layerOn() { return state.layerOn; },
     panelOpen() { return state.panelOpen; },
