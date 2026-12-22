@@ -142,6 +142,22 @@ function renderIncidents(list) {
   btn.textContent = state.showAllIncidents ? 'Hide finished incidents' : `Show ${hidden} finished incident${hidden === 1 ? '' : 's'}`;
 }
 
+function renderHero(warnings, incidents) {
+  const hero = $('hero');
+  const top = warnings[0];
+  $('hero-kick').textContent = `Highest warning near ${placeWord()}`;
+  if (top) {
+    hero.className = `hero ${top.level === 'Met' ? 'info' : levelClass(top.level)}`;
+    $('hero-big').textContent = levelWord(top);
+    $('hero-act').textContent = [top.location, warningWords(top.level)].filter(Boolean).join('. ').replace(/\.\./g, '.');
+  } else {
+    const going = incidents.filter((i) => statusClass(i.status) === 'active').length;
+    hero.className = 'hero none';
+    $('hero-big').textContent = 'No warnings';
+    $('hero-act').textContent = `No VicEmergency warnings within ${state.radius} km in the feed from ${clock.format(new Date(state.lastOk))}${going ? `, but ${going} incident${going === 1 ? ' is' : 's are'} still going` : ''}. That is not an all-clear.`;
+  }
+}
+
 function renderConditions(fc) {
   const box = $('conditions');
   const { fdr, tfb } = conditionsFor(fc, state.area.district);
@@ -152,7 +168,7 @@ function renderConditions(fc) {
   }
   box.hidden = false;
   box.replaceChildren(
-    fdr ? el('p', { class: `fdr ${fdrClass(fdr)}` }, el('span', { text: `Fire danger, ${state.area.district} district` }), el('b', { text: fdr }), fdrWords(fdr) ? el('span', { class: 'what', text: fdrWords(fdr) }) : null) : null,
+    fdr ? el('p', { class: `fdr ${fdrClass(fdr)}` }, el('span', { text: `Fire danger today, ${state.area.district}` }), el('b', { text: fdr }), fdrWords(fdr) ? el('span', { class: 'what', text: fdrWords(fdr) }) : null) : null,
     tfb ? el('p', { class: `tfb ${tfbOn(tfb) ? 'on' : ''}` }, el('span', { text: 'Total Fire Ban' }), el('b', { text: tfb })) : null,
     el('p', { class: 'src' }, 'From the VicEmergency feed. Ratings and bans: ', el('a', { href: 'https://www.cfa.vic.gov.au/warnings-and-restrictions/fire-bans-ratings-and-restrictions/total-fire-bans-fire-danger-ratings', text: 'CFA' }), '. What warning levels mean: ', el('a', { href: 'https://www.australianwarningsystem.com.au/', text: 'Australian Warning System' }), '.'),
   );
@@ -182,6 +198,7 @@ function renderStatus() {
     stale.hidden = false;
     stale.textContent = `VicEmergency's feed has not changed since ${clock.format(state.feedTime)}. Check VicEmergency directly.`;
   } else stale.hidden = true;
+  $('live-dot').className = `live-dot ${!state.lastOk ? 'wait' : stale.hidden ? 'ok' : 'old'}`;
 }
 
 function renderAll() {
@@ -192,6 +209,7 @@ function renderAll() {
   for (const it of [...warnings, ...incidents]) it.fresh = freshIds.has(it.id);
   if (state.seen && fresh.length) announce(fresh);
   state.seen = seen;
+  renderHero(warnings, incidents);
   renderConditions(state.data);
   renderWarnings(warnings);
   renderIncidents(incidents);
