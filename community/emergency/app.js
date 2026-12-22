@@ -1,0 +1,324 @@
+// Fire and emergency monitor. Reads VicEmergency's public feed straight from
+// the browser (it allows cross-site reads), every minute by default, and shows
+// what is near the chosen area. No server of our own, no cookies.
+import { AREAS, RADII, INTERVALS } from './areas.js?v=1';
+import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=1';
+import { countPageView } from '../js/analytics.js?v=d0c2bbff35';
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('emerg.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('emerg.' + k, JSON.stringify(v)); } catch { /* private mode */ } },
+};
+
+const params = new URLSearchParams(location.search);
+const state = {
+  area: AREAS.find((a) => a.id === params.get('area')) || AREAS.find((a) => a.id === store.get('area')) || AREAS[0],
+  radius: Number(params.get('r')) || store.get('radius', null),
+  every: store.get('every', 60),
+  alerts: store.get('alerts', false),
+  mine: null,              // [lat, lon] when "Use my location" is on (never stored)
+  data: null,
+  lastOk: 0,
+  lastTry: 0,
+  feedTime: null,
+  seen: null,
+  timer: 0,
+  busy: false,
+  showAllIncidents: false,
+};
+if (!RADII.includes(state.radius)) state.radius = state.area.radiusKm;
+if (!INTERVALS.includes(state.every)) state.every = 60;
+
+// ---------- time words ----------
+const TZ = 'Australia/Melbourne';
+const clock = new Intl.DateTimeFormat('en-AU', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+const clockSec = new Intl.DateTimeFormat('en-AU', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit' });
+const dayClock = new Intl.DateTimeFormat('en-AU', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+function ago(d) {
+  if (!d) return '';
+  const m = Math.round((Date.now() - d.getTime()) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} h ${m % 60} min ago`;
+  return dayClock.format(d);
+}
+const when = (d) => (d ? `${Date.now() - d.getTime() > 20 * 3600e3 ? dayClock.format(d) : clock.format(d)} (${ago(d)})` : 'time not given');
+
+// ---------- small DOM helper (text only, never HTML from the feed) ----------
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+
+const centre = () => state.mine || state.area.centre;
+const placeWord = () => (state.mine ? 'you' : state.area.name.replace(/ and district$/, ''));
+const awayWord = (it) => (it.inside ? 'covers this area' : it.km != null ? `${Math.round(it.km)} km ${it.dir} of ${placeWord()}`.replace(/ +of/, ' of') : '');
+
+// ---------- rendering ----------
+function renderWarnings(list) {
+  const ol = $('warnings');
+  ol.replaceChildren();
+  $('w-title').textContent = list.length ? `Warnings (${list.length})` : 'Warnings';
+  if (!list.length) {
+    ol.append(el('li', { class: 'empty', text: `No VicEmergency warnings within ${state.radius} km at the last check.` }));
+    return;
+  }
+  for (const w of list) {
+    const cls = levelClass(w.level);
+    const body = w.body ? el('details', {}, el('summary', { text: 'Read the full warning' }), el('p', { class: 'body', text: w.body })) : null;
+    ol.append(el('li', { class: `item warn ${cls}${w.fresh ? ' fresh' : ''}` },
+      el('p', { class: 'badge', text: [w.level, w.type].filter(Boolean).join(' · ') }),
+      el('h3', { text: w.location || w.name || 'Location not given' }),
+      el('p', { class: 'meta', text: [awayWord(w), `Updated ${when(w.updated)}`].filter(Boolean).join(' · ') }),
+      body,
+      el('p', { class: 'src' }, `Source: ${w.org || 'VicEmergency'} via `, el('a', { href: w.link, text: 'VicEmergency' })),
+    ));
+  }
+}
+
+function renderIncidents(list) {
+  const ol = $('incidents');
+  const btn = $('more-incidents');
+  ol.replaceChildren();
+  $('i-title').textContent = list.length ? `Incidents within ${state.radius} km (${list.length})` : `Incidents within ${state.radius} km`;
+  if (!list.length) {
+    ol.append(el('li', { class: 'empty', text: `No VicEmergency incidents within ${state.radius} km at the last check.` }));
+    btn.hidden = true;
+    return;
+  }
+  // Finished incidents (safe, complete) are folded away until asked for.
+  const active = list.filter((i) => statusClass(i.status) !== 'done');
+  const shown = state.showAllIncidents || !active.length ? list : active;
+  for (const i of shown) {
+    const facts = [i.status, i.size && `${i.size} size`, i.resources != null && `${i.resources} vehicles or crews`].filter(Boolean).join(' · ');
+    ol.append(el('li', { class: `item inc ${statusClass(i.status)}${i.fresh ? ' fresh' : ''}` },
+      el('p', { class: 'badge', text: [i.level, i.type !== i.level && i.type].filter(Boolean).join(' · ') }),
+      el('h3', { text: i.location || i.name || 'Location not given' }),
+      el('p', { class: 'meta', text: [facts, awayWord(i)].filter(Boolean).join(' · ') }),
+      el('p', { class: 'meta', text: `Updated ${when(i.updated)}` }),
+      el('p', { class: 'src' }, `Source: ${i.org || 'VicEmergency'} via `, el('a', { href: i.link, text: 'VicEmergency' })),
+    ));
+  }
+  const hidden = list.length - shown.length;
+  btn.hidden = !(hidden > 0 || state.showAllIncidents) || active.length === list.length;
+  btn.textContent = state.showAllIncidents ? 'Hide finished incidents' : `Show ${hidden} finished incident${hidden === 1 ? '' : 's'}`;
+}
+
+function renderConditions(fc) {
+  const box = $('conditions');
+  const { fdr, tfb } = conditionsFor(fc, state.area.district);
+  if (!fdr && !tfb) { box.hidden = true; return; }
+  box.hidden = false;
+  box.replaceChildren(
+    fdr ? el('p', { class: `fdr ${fdrClass(fdr)}` }, el('span', { text: `Fire danger, ${state.area.district} district` }), el('b', { text: fdr })) : null,
+    tfb ? el('p', { class: `tfb ${tfbOn(tfb) ? 'on' : ''}` }, el('span', { text: 'Total Fire Ban' }), el('b', { text: tfb })) : null,
+    el('p', { class: 'src' }, 'From the VicEmergency feed. Ratings and bans: ', el('a', { href: 'https://www.cfa.vic.gov.au/warnings-and-restrictions/fire-bans-ratings-and-restrictions/total-fire-bans-fire-danger-ratings', text: 'CFA' }), '.'),
+  );
+}
+
+function renderStatus() {
+  const line = $('status-line');
+  const parts = [];
+  if (state.lastOk) parts.push(`Checked ${clockSec.format(new Date(state.lastOk))}`);
+  if (state.feedTime) parts.push(`feed updated ${clock.format(state.feedTime)} (${ago(state.feedTime)})`);
+  const next = state.timer ? Math.max(0, Math.round((state.lastTry + state.every * 1000 - Date.now()) / 1000)) : null;
+  if (state.busy) parts.push('checking now…');
+  else if (next != null && !document.hidden) parts.push(`next check in ${next}s`);
+  line.textContent = parts.length ? parts.join(' · ') : 'Checking VicEmergency…';
+  const stale = $('stale');
+  const age = state.lastOk ? Date.now() - state.lastOk : Infinity;
+  const feedAge = state.feedTime ? Date.now() - state.feedTime.getTime() : 0;
+  if (state.lastTry && age > Math.max(3, state.every / 60 * 2.5) * 60000) {
+    stale.hidden = false;
+    stale.textContent = state.lastOk
+      ? `This page could not reach VicEmergency since ${clock.format(new Date(state.lastOk))}. What you see may be out of date. Check VicEmergency directly.`
+      : 'This page could not reach VicEmergency. Check VicEmergency directly, or the text-only page linked below.';
+  } else if (feedAge > 15 * 60000) {
+    stale.hidden = false;
+    stale.textContent = `VicEmergency's feed has not changed since ${clock.format(state.feedTime)}. Check VicEmergency directly.`;
+  } else stale.hidden = true;
+}
+
+function renderAll() {
+  if (!state.data) return;
+  const { warnings, incidents } = selectItems(state.data, { centre: centre(), radiusKm: state.radius, towns: state.mine ? [] : state.area.towns });
+  const { seen, fresh } = changes(state.seen, [...warnings, ...incidents]);
+  const freshIds = new Set(fresh.map((f) => f.id));
+  for (const it of [...warnings, ...incidents]) it.fresh = freshIds.has(it.id);
+  if (state.seen && fresh.length) announce(fresh);
+  state.seen = seen;
+  renderConditions(state.data);
+  renderWarnings(warnings);
+  renderIncidents(incidents);
+  drawMap(warnings, incidents);
+  document.title = `${warnings.length ? `(${warnings.length}) ` : ''}Fire and emergency monitor — ${state.area.name}`;
+}
+
+// ---------- alerts ----------
+function announce(fresh) {
+  const words = fresh.slice(0, 3).map((f) => `${f.kind === 'warning' ? f.level : `${f.level} ${f.status}`.trim()}: ${f.location}`);
+  $('announce').textContent = `New or changed: ${words.join('; ')}`;
+  if (!state.alerts) return;
+  try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch { /* not supported */ }
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const title = fresh.length === 1 ? words[0] : `${fresh.length} new or changed items near ${placeWord()}`;
+  const opts = { body: 'Check VicEmergency for the official warning. Tap to open the monitor.', tag: 'emerg-' + fresh[0].id, renotify: true };
+  navigator.serviceWorker?.getRegistration?.('./').then((reg) => {
+    if (reg) return reg.showNotification(title, opts);
+    new Notification(title, opts); // desktop browsers
+  }).catch(() => { try { new Notification(title, opts); } catch { /* phones without a worker */ } });
+}
+
+async function toggleAlerts() {
+  if (state.alerts) { state.alerts = false; store.set('alerts', false); paintAlerts(); return; }
+  if ('Notification' in window && Notification.permission !== 'granted') {
+    try { await Notification.requestPermission(); } catch { /* old Safari */ }
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  state.alerts = true;
+  store.set('alerts', true);
+  paintAlerts();
+}
+function paintAlerts() {
+  const b = $('alerts');
+  b.setAttribute('aria-pressed', String(state.alerts));
+  const denied = 'Notification' in window && Notification.permission === 'denied';
+  b.textContent = state.alerts ? 'Alerts on: tap to turn off' : 'Alert me about new warnings';
+  $('alerts-note').textContent = state.alerts && denied
+    ? 'Your browser blocks notifications for this site, so alerts will only show on the page and vibrate. They only work while this page is open.'
+    : 'Alerts only work while this page is open on your phone or computer. They are not a replacement for the VicEmergency app, which can alert you when it is closed.';
+}
+
+// ---------- fetching ----------
+async function check() {
+  if (state.busy) return;
+  state.busy = true;
+  state.lastTry = Date.now();
+  renderStatus();
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 25000);
+    const res = await fetch(FEED_URL, { cache: 'no-store', signal: ctl.signal, credentials: 'omit' });
+    clearTimeout(t);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const fc = await res.json();
+    if (!fc || !Array.isArray(fc.features)) throw new Error('unexpected feed');
+    state.data = fc;
+    state.lastOk = Date.now();
+    const lu = fc.properties && fc.properties.lastUpdated ? new Date(fc.properties.lastUpdated) : null;
+    state.feedTime = lu && !Number.isNaN(lu.getTime()) ? lu : null;
+    renderAll();
+  } catch {
+    if (!state.data) {
+      for (const id of ['warnings', 'incidents']) $(id).replaceChildren(el('li', { class: 'empty', text: 'Could not load VicEmergency just now. Trying again shortly.' }));
+    }
+  } finally {
+    state.busy = false;
+    schedule();
+    renderStatus();
+  }
+}
+
+function schedule() {
+  clearTimeout(state.timer);
+  state.timer = document.hidden ? 0 : setTimeout(check, state.every * 1000);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { clearTimeout(state.timer); state.timer = 0; return; }
+  if (Date.now() - state.lastTry > 15000) check(); else schedule();
+});
+window.addEventListener('online', () => check());
+setInterval(() => { if (!document.hidden) renderStatus(); }, 1000);
+// Re-draw "x min ago" words once a minute even between checks.
+setInterval(() => { if (!document.hidden && state.data) { const s = state.seen; renderAll(); state.seen = s; } }, 60000);
+
+// ---------- map (Leaflet, loaded after the lists) ----------
+let map = null, layer = null, ring = null, leafletLoading = null;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (leafletLoading) return leafletLoading;
+  leafletLoading = new Promise((ok, fail) => {
+    document.head.append(el('link', { rel: 'stylesheet', href: '../vendor/leaflet/leaflet.css' }));
+    const s = el('script', { src: '../vendor/leaflet/leaflet.js' });
+    s.onload = ok; s.onerror = fail;
+    document.head.append(s);
+  });
+  return leafletLoading;
+}
+const COLOURS = { emergency: '#c92a2a', watch: '#e8590c', advice: '#f0b400', info: '#4c6ef5', active: '#e03131', controlling: '#f76707', controlled: '#2f9e44', done: '#868e96' };
+async function drawMap(warnings, incidents) {
+  try { await loadLeaflet(); } catch { $('map').textContent = 'The map could not load. The lists above are complete.'; return; }
+  const L = window.L;
+  if (!map) {
+    map = L.map('map', { scrollWheelZoom: false, tap: true, zoomControl: true });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '' }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+  }
+  layer.clearLayers();
+  if (ring) ring.remove();
+  ring = L.circle(centre(), { radius: state.radius * 1000, color: '#555', weight: 1, dashArray: '4 6', fill: false, interactive: false }).addTo(map);
+  for (const w of [...warnings].reverse()) {
+    const c = COLOURS[levelClass(w.level)];
+    for (const s of w.shapes) L.polygon(s, { color: c, weight: 2, fillOpacity: 0.18 }).bindPopup(`${w.level}: ${w.location}`.replace(/[<>&]/g, '')).addTo(layer);
+  }
+  for (const i of incidents) {
+    if (!i.point) continue;
+    const c = COLOURS[statusClass(i.status)];
+    L.circleMarker(i.point, { radius: 8, color: '#111', weight: 1.5, fillColor: c, fillOpacity: 0.95 })
+      .bindPopup(`${i.level} · ${i.status}: ${i.location}`.replace(/[<>&]/g, '')).addTo(layer);
+  }
+  L.circleMarker(centre(), { radius: 5, color: '#111', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(layer);
+  if (!map._fitted || map._fitKey !== `${centre()}|${state.radius}`) {
+    map.fitBounds(ring.getBounds(), { padding: [8, 8] });
+    map._fitted = true;
+    map._fitKey = `${centre()}|${state.radius}`;
+  }
+}
+
+// ---------- controls ----------
+function fillSelect(sel, values, current, word) {
+  sel.replaceChildren(...values.map((v) => el('option', { value: v.value ?? v, selected: String(v.value ?? v) === String(current), text: v.label ?? word(v) })));
+}
+fillSelect($('area'), AREAS.map((a) => ({ value: a.id, label: a.name })), state.area.id);
+fillSelect($('radius'), RADII, state.radius, (r) => `${r} km`);
+fillSelect($('every'), INTERVALS, state.every, (s) => (s < 60 ? `${s} seconds` : s === 60 ? '1 minute' : `${s / 60} minutes`));
+
+$('area').addEventListener('change', (e) => {
+  state.area = AREAS.find((a) => a.id === e.target.value) || AREAS[0];
+  state.mine = null; $('near').textContent = 'Use my location';
+  store.set('area', state.area.id);
+  state.seen = null;
+  renderAll();
+});
+$('radius').addEventListener('change', (e) => { state.radius = Number(e.target.value); store.set('radius', state.radius); state.seen = null; renderAll(); });
+$('every').addEventListener('change', (e) => { state.every = Number(e.target.value); store.set('every', state.every); schedule(); renderStatus(); });
+$('refresh').addEventListener('click', () => check());
+$('alerts').addEventListener('click', toggleAlerts);
+$('more-incidents').addEventListener('click', () => { state.showAllIncidents = !state.showAllIncidents; const s = state.seen; renderAll(); state.seen = s; });
+$('near').addEventListener('click', () => {
+  if (state.mine) { state.mine = null; $('near').textContent = 'Use my location'; state.seen = null; renderAll(); return; }
+  if (!navigator.geolocation) return;
+  $('near').textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition((p) => {
+    state.mine = [p.coords.latitude, p.coords.longitude];
+    $('near').textContent = 'Stop using my location';
+    state.seen = null;
+    renderAll();
+  }, () => { $('near').textContent = 'Location not available'; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+});
+
+paintAlerts();
+if (state.alerts && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+check();
+countPageView();
