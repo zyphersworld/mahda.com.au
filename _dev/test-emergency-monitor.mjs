@@ -72,3 +72,10 @@ test('colour classes', () => {
   assert.equal(statusClass('Complete'), 'done');
   assert.ok(Math.abs(distanceKm(KOROIT, [-38.382, 142.484]) - 14) < 2);
 });
+
+test('weather warnings from the Bureau are listed with warnings', () => {
+  const met = { type: 'FeatureCollection', features: [{ geometry: pt(-38.3, 142.4), properties: { id: 'm1', feedType: 'incident', category1: 'Met', category2: 'Strong Wind', status: 'Warning', location: 'West Coast', sourceOrg: 'AU/BOM' } }] };
+  const { warnings, incidents } = selectItems(met, { centre: KOROIT, radiusKm: 25 });
+  assert.deepEqual(warnings.map((w) => w.id), ['m1']);
+  assert.equal(incidents.length, 0);
+});

@@ -175,9 +175,11 @@ export function selectItems(fc, { centre, radiusKm, towns = [] }) {
     const named = mentionsTown(p.location, towns);
     if (!(near <= radiusKm) && !named) continue;
     const pt = mainPoint(f);
+    // Bureau of Meteorology warnings arrive as "incidents" with category1 Met.
+    const kind = p.feedType === 'warning' || p.category1 === 'Met' ? 'warning' : 'incident';
     const item = {
       id: String(p.id ?? p.sourceId ?? `${p.feedType}-${p.location}-${p.created}`),
-      kind: p.feedType,
+      kind,
       level: p.category1 || '',
       type: p.category2 || '',
       status: p.status || '',
@@ -188,15 +190,16 @@ export function selectItems(fc, { centre, radiusKm, towns = [] }) {
       size: p.sizeFmt || '',
       resources: Number.isFinite(p.resources) ? p.resources : null,
       org: p.sourceOrg || '',
-      body: p.feedType === 'warning' ? htmlToText(p.webBody || p.text || '') : '',
+      body: kind === 'warning' ? htmlToText(p.webBody || p.text || '') : '',
       link: safeLink(p.url),
       point: pt,
       shapes: shapes(f),
       km: pt ? distanceKm(centre, pt) : (Number.isFinite(near) ? near : null),
       dir: pt ? compass(bearingDeg(centre, pt)) : '',
       inside: near === 0,
+      edgeKm: Number.isFinite(near) ? near : null,
     };
-    (p.feedType === 'warning' ? warnings : incidents).push(item);
+    (kind === 'warning' ? warnings : incidents).push(item);
   }
   const byTime = (a, b) => (b.updated ? b.updated.getTime() : 0) - (a.updated ? a.updated.getTime() : 0);
   warnings.sort((a, b) => warningRank(a.level) - warningRank(b.level) || byTime(a, b));

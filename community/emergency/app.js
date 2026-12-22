@@ -1,8 +1,8 @@
 // Fire and emergency monitor. Reads VicEmergency's public feed straight from
 // the browser (it allows cross-site reads), every minute by default, and shows
 // what is near the chosen area. No server of our own, no cookies.
-import { AREAS, RADII, INTERVALS } from './areas.js?v=1';
-import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=1';
+import { AREAS, RADII, INTERVALS } from './areas.js?v=2';
+import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=2';
 import { countPageView } from '../js/analytics.js?v=d0c2bbff35';
 
 const $ = (id) => document.getElementById(id);
@@ -62,7 +62,12 @@ function el(tag, props = {}, ...kids) {
 
 const centre = () => state.mine || state.area.centre;
 const placeWord = () => (state.mine ? 'you' : state.area.name.replace(/ and district$/, ''));
-const awayWord = (it) => (it.inside ? 'covers this area' : it.km != null ? `${Math.round(it.km)} km ${it.dir} of ${placeWord()}`.replace(/ +of/, ' of') : '');
+function awayWord(it) {
+  if (it.inside) return state.mine ? 'covers where you are' : `covers ${placeWord()}`;
+  if (it.shapes.length && it.edgeKm != null) return `edge ${Math.max(1, Math.round(it.edgeKm))} km from ${placeWord()}`;
+  return it.km != null ? `${Math.round(it.km)} km ${it.dir} of ${placeWord()}` : '';
+}
+const levelWord = (it) => (it.level === 'Met' ? 'Weather warning' : it.level);
 
 // ---------- rendering ----------
 function renderWarnings(list) {
@@ -77,7 +82,7 @@ function renderWarnings(list) {
     const cls = levelClass(w.level);
     const body = w.body ? el('details', {}, el('summary', { text: 'Read the full warning' }), el('p', { class: 'body', text: w.body })) : null;
     ol.append(el('li', { class: `item warn ${cls}${w.fresh ? ' fresh' : ''}` },
-      el('p', { class: 'badge', text: [w.level, w.type].filter(Boolean).join(' · ') }),
+      el('p', { class: 'badge', text: [levelWord(w), w.type].filter(Boolean).join(' · ') }),
       el('h3', { text: w.location || w.name || 'Location not given' }),
       el('p', { class: 'meta', text: [awayWord(w), `Updated ${when(w.updated)}`].filter(Boolean).join(' · ') }),
       body,
@@ -166,7 +171,7 @@ function renderAll() {
 
 // ---------- alerts ----------
 function announce(fresh) {
-  const words = fresh.slice(0, 3).map((f) => `${f.kind === 'warning' ? f.level : `${f.level} ${f.status}`.trim()}: ${f.location}`);
+  const words = fresh.slice(0, 3).map((f) => `${f.kind === 'warning' ? levelWord(f) : `${f.level} ${f.status}`.trim()}: ${f.location}`);
   $('announce').textContent = `New or changed: ${words.join('; ')}`;
   if (!state.alerts) return;
   try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch { /* not supported */ }
@@ -261,7 +266,7 @@ async function drawMap(warnings, incidents) {
   try { await loadLeaflet(); } catch { $('map').textContent = 'The map could not load. The lists above are complete.'; return; }
   const L = window.L;
   if (!map) {
-    map = L.map('map', { scrollWheelZoom: false, tap: true, zoomControl: true });
+    map = L.map('map', { scrollWheelZoom: false, zoomControl: true }).setView(centre(), 10);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '' }).addTo(map);
     layer = L.layerGroup().addTo(map);
   }
@@ -280,7 +285,7 @@ async function drawMap(warnings, incidents) {
   }
   L.circleMarker(centre(), { radius: 5, color: '#111', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(layer);
   if (!map._fitted || map._fitKey !== `${centre()}|${state.radius}`) {
-    map.fitBounds(ring.getBounds(), { padding: [8, 8] });
+    map.fitBounds(L.latLng(centre()).toBounds(state.radius * 2000), { padding: [8, 8] });
     map._fitted = true;
     map._fitKey = `${centre()}|${state.radius}`;
   }
