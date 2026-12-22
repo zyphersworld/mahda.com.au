@@ -61,6 +61,14 @@ export const PROJ_K = Math.cos((26 * Math.PI) / 180) * 20;
 export const LAYER_STORE = 'mahda.map.layers';
 export const THEME_STORE = 'mahda.theme';
 export const GLOW_STORE = 'mahda.glow';
+// Scroll-wheel and trackpad zoom speed: pixels of scrolling per zoom level.
+// Bigger is gentler. Leaflet's own default is 60, which felt jumpy.
+export const WHEEL_STORE = 'mahda.zoomSpeed';
+export const ZOOM_SPEEDS = [
+  { id: 'slow', name: 'Slow', px: 220 },
+  { id: 'normal', name: 'Normal', px: 130 },
+  { id: 'fast', name: 'Fast', px: 70 },
+];
 export const HELP_STORE = 'mahda.map.helpSeen';
 export const GROUP_STORE = 'mahda.map.groups';
 export const DRAWER_STORE = 'mahda.drawer';

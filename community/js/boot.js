@@ -1,13 +1,13 @@
-import { createSavedResources, resourceSnapshot, savedResourceId, isInSavedScope, SAVED_RESOURCES_KEY } from './saved-resources.js?v=b0ce511c44';
+import { createSavedResources, resourceSnapshot, savedResourceId, isInSavedScope, SAVED_RESOURCES_KEY } from './saved-resources.js?v=79eb238bc1';
 import {
   STATES, STATE_NAMES, PIN_CATS, AMENITY_GROUPS, AMENITY_STYLE, CAT_STYLE,
-  LAYER_STORE, THEME_STORE, GLOW_STORE, HELP_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
+  LAYER_STORE, THEME_STORE, GLOW_STORE, WHEEL_STORE, ZOOM_SPEEDS, HELP_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
   pinTag,
-} from './config.js?v=5d2847941c';
-import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js?v=e3fea1cb99';
-import { mountMap } from './mapview.js?v=972c27a654';
+} from './config.js?v=dfbddbb236';
+import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js?v=ac43048408';
+import { mountMap } from './mapview.js?v=a154754ace';
 import { rankResources } from './rank.js?v=0dc7e9689b';
-import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=2e6cc17904';
+import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=6e5e7c5d29';
 import { countPageView } from './analytics.js?v=d0c2bbff35';
 import { mountEmergency } from './emergency.js?v=8596918121';
 
@@ -57,6 +57,17 @@ function readFlag(key, fallback) {
     const p = JSON.parse(v);
     return typeof p === 'boolean' ? p : fallback;
   } catch { return fallback; }
+}
+function readZoomSpeed() {
+  try { const v = String(localStorage.getItem(WHEEL_STORE) || ''); return ZOOM_SPEEDS.some((z) => z.id === v) ? v : 'normal'; } catch { return 'normal'; }
+}
+let zoomSpeed = readZoomSpeed();
+function setZoomSpeed(id) {
+  if (!ZOOM_SPEEDS.some((z) => z.id === id)) return;
+  zoomSpeed = id;
+  try { localStorage.setItem(WHEEL_STORE, id); } catch { /* private mode */ }
+  if (mapApi) mapApi.setZoomSpeed(id);
+  say(`Scroll zoom speed: ${ZOOM_SPEEDS.find((z) => z.id === id).name}.`);
 }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 const layerOn = (id) => (Object.prototype.hasOwnProperty.call(layerChoice, id) ? !!layerChoice[id] : defaultOn(id));
@@ -231,7 +242,8 @@ function renderLayers() {
   const tags = `<div class="layer-group"><p class="layer-note">Small category names under pins, such as Library or Food relief, when you zoom in close.</p><label class="layer-row"><input type="checkbox" id="pin-tags-toggle" ${pinTagsOn ? 'checked' : ''}><i class="swatch tag-swatch" aria-hidden="true"><svg><use href="#i-tag"></use></svg></i><span class="name">Names on pins</span></label></div>`;
   const looks = `<fieldset class="layer-group look-group"><legend class="layer-note">Map look</legend>${LOOKS.map((l) => `<label class="look-row"><input type="radio" name="map-look" value="${l.id}" ${l.id === lookNow() ? 'checked' : ''}><span class="look-swatch ${l.id}" aria-hidden="true"></span><span class="name">${esc(l.name)}</span></label>`).join('')}</fieldset>`;
   const alerts = `<div class="layer-group"><p class="layer-note">Official VicEmergency warnings and incidents. Separate from Local Resources pins.</p><label class="layer-row"><input type="checkbox" id="alerts-toggle" ${alertsLayerOn ? 'checked' : ''}><i class="swatch" style="--c:#c44858" aria-hidden="true"><svg><use href="#i-siren"></use></svg></i><span class="name">Live Alerts</span></label></div>`;
-  root.innerHTML = `<h2>Layers</h2>` + looks + tags + alerts + groups.filter((g) => g.layers.length).map((g) => {
+  const speeds = `<fieldset class="layer-group look-group"><legend class="layer-note">Scroll zoom speed (mouse wheel and trackpad)</legend>${ZOOM_SPEEDS.map((z) => `<label class="look-row"><input type="radio" name="zoom-speed" value="${z.id}" ${z.id === zoomSpeed ? 'checked' : ''}><span class="name">${esc(z.name)}</span></label>`).join('')}</fieldset>`;
+  root.innerHTML = `<h2>Layers</h2>` + looks + speeds + tags + alerts + groups.filter((g) => g.layers.length).map((g) => {
     const open = groupsOpen[g.id] !== false && (groupsOpen[g.id] === true || g.id === 'resources' || g.id === 'essentials');
     const rows = g.layers.map((l) => {
       const glyph = l.icon ? `<svg aria-hidden="true"><use href="#i-${esc(l.icon)}"></use></svg>` : esc(l.mark || '•');
@@ -806,6 +818,7 @@ function wire() {
       return;
     }
     if (e.target.name === 'map-look') { setLook(e.target.value); return; }
+    if (e.target.name === 'zoom-speed') { setZoomSpeed(e.target.value); return; }
     const input = e.target.closest('input[data-layer]');
     if (!input) return;
     setLayer(input.dataset.layer, input.checked);
@@ -1028,6 +1041,7 @@ async function main() {
     catalog: base.catalog,
     layersOn: layerOn,
     pinTags: pinTagsOn,
+    zoomSpeed,
     onPlace: (p) => { returnFocus = document.activeElement; showPlace(p, { user: true, focus: true }); },
     onPin: showPin,
     onShire: (sel) => {
