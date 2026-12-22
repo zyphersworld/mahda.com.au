@@ -8,7 +8,7 @@ import {
 } from './emergency-config.js?v=7213e407b7';
 import {
   parseFeed, filterScope, melbourneStamp, formatFeedTime,
-} from './emergency-feed.js?v=d0bf9d6956';
+} from './emergency-feed.js?v=93fe9ea553';
 import { STATE_SOURCES, loadNearby, sourcesNear } from '../emergency/states.js?v=2';
 
 const $ = (s, root = document) => root.querySelector(s);
@@ -205,8 +205,6 @@ export function mountEmergency(opts = {}) {
     // Emergencies now live at the top of the Info panel; the old tab stays hidden.
     paintInfo();
     banner.hidden = true;
-    const quietLink = document.querySelector('.emerg-link');
-    if (quietLink) quietLink.hidden = false;
     if (opts.onPad) opts.onPad();
     if (banner.hidden) return;
     const active = !!(filtered && (filtered.warningCount || filtered.incidentCount));
@@ -252,6 +250,23 @@ export function mountEmergency(opts = {}) {
     if (opts.onPad) opts.onPad();
   }
 
+  // One tidy line per item in the Info panel: level, title, place and time, then Map and source.
+  function infoRow(item) {
+    const sev = severityClass(item);
+    const li = el('li', { class: `em-row em-${sev}`, 'data-em-id': item.id });
+    if (state.selectedId === item.id) li.classList.add('is-selected');
+    const main = el('div', { class: 'em-row-main' });
+    main.appendChild(el('span', { class: 'em-row-level' }, item.kind === 'warning' ? (item.level || 'Warning') : (item.status || 'Incident')));
+    main.appendChild(el('strong', { class: 'em-row-title' }, item.kind === 'warning' ? (item.category2 || item.title) : item.title));
+    const meta = [item.kind === 'warning' ? item.location : '', item.updated ? formatFeedTime(item.updated) : ''].filter(Boolean).join(' · ');
+    if (meta) main.appendChild(el('span', { class: 'em-row-meta' }, meta));
+    const acts = el('div', { class: 'em-row-acts' });
+    if (item.center) acts.appendChild(el('button', { type: 'button', class: 'em-row-btn', 'data-em-zoom': item.id, 'aria-label': `Show ${item.title} on the map` }, 'Map'));
+    acts.appendChild(httpsLink(item.url, (item.raw && item.raw.via) || 'VicEmergency', 'em-row-src'));
+    li.append(main, acts);
+    return li;
+  }
+
   // The Emergencies section at the top of the Info panel, and the red number on the Info button.
   function paintInfo() {
     const box = $('#em-info');
@@ -285,9 +300,11 @@ export function mountEmergency(opts = {}) {
     const bits = [];
     if (warnN) bits.push(`${warnN} warning${warnN === 1 ? '' : 's'}`);
     if (incN) bits.push(`${incN} active incident${incN === 1 ? '' : 's'}`);
+    const top = f && f.leadWarning ? ` · highest: ${f.leadWarning.level || 'Warning'}` : '';
     summary.textContent = bits.length
-      ? `${bits.join(' and ')} near ${place}.`
+      ? `${bits.join(' and ')} near ${place}${top}`
       : `No current warnings or active incidents near ${place}. That is not an all-clear.`;
+    summary.dataset.level = f && f.leadWarning ? severityClass(f.leadWarning) : (incN ? 'incident' : 'clear');
     if (state.error) summary.textContent += ' The last check failed, so this may be out of date.';
     for (const row of (f && f.fire && f.fire.rows) || []) {
       if (!row.severe && !row.ban && !row.fdr) continue;
@@ -295,8 +312,11 @@ export function mountEmergency(opts = {}) {
       chip.textContent = [row.district, row.fdr, row.ban ? 'Total Fire Ban' : ''].filter(Boolean).join(' · ');
       fireBox.appendChild(chip);
     }
-    for (const item of (f ? f.warnings : []).concat(f ? f.incidents : []).slice(0, 12)) list.appendChild(cardFor(item));
-    if (f && f.warnings.length + f.incidents.length > 12) list.appendChild(el('p', { class: 'hint' }, 'More on the Fire and emergency monitor.'));
+    const rows = (f ? f.warnings : []).concat(f ? f.incidents : []);
+    for (const item of rows.slice(0, 20)) list.appendChild(infoRow(item));
+    if (rows.length > 20) list.appendChild(el('li', { class: 'hint' }, `${rows.length - 20} more on the Fire and emergency monitor.`));
+    const more = $('#em-info-more');
+    if (more && !more.dataset.touched) more.open = false;
     if (state.fetchedAt) {
       const extra = state.others.length ? `, plus ${state.others.map((x) => `${x.source.short}${x.ok ? '' : ' (could not load)'}`).join(', ')}` : '';
       stamp.textContent = `Last checked ${melbourneStamp(new Date(state.fetchedAt))}. Source: State of Victoria (VicEmergency)${extra}. Always check official sources.`;
@@ -573,6 +593,8 @@ export function mountEmergency(opts = {}) {
       const zoom = e.target.closest('[data-em-zoom]');
       if (zoom) focusItem(zoom.dataset.emZoom, true);
     });
+    const more = $('#em-info-more');
+    if (more) more.addEventListener('toggle', () => { more.dataset.touched = '1'; });
     const info = $('#em-info');
     if (info) info.addEventListener('click', (e) => {
       const zoom = e.target.closest('[data-em-zoom]');
