@@ -1,0 +1,103 @@
+/* The client's page as drawn in the studio. Sizes follow the preview frame (container
+   queries), so Phone view behaves like a real phone. Presence levels add on top. */
+.site {
+  --brand: #1f6b45; --ink: #16302a; --paper: #f4f1ea; --accent: #f4b740;
+  --type: 1;
+  color: var(--ink); background: var(--paper);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.site .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.site a { color: var(--brand); }
+.site [data-edit] { border-radius: 4px; cursor: text; transition: box-shadow .15s; }
+.site [data-edit]:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent); }
+.site [data-edit]:focus-visible { outline: 3px solid #ffd35a; outline-offset: 3px; }
+.site [data-edit].editing { box-shadow: 0 0 0 3px #ffb020; background: color-mix(in srgb, #ffb020 10%, transparent); cursor: text; outline: none; }
+.site .motion-word { display: inline-block; }
+.site .motion-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.site-header { display: flex; align-items: center; gap: 18px; padding: 14px 4%; background: var(--paper); border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); position: relative; z-index: 3; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--ink) !important; }
+.mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--brand); color: var(--paper); font-size: 14px; }
+.site-header nav { margin-left: auto; }
+.site-header ul { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; }
+.site-header nav a { color: var(--ink); text-decoration: none; }
+.button { display: inline-block; padding: 10px 18px; border-radius: 999px; background: var(--brand); color: var(--paper) !important; text-decoration: none; font-weight: 600; }
+.button.big { padding: 14px 26px; font-size: 1.05em; }
+
+.scene { position: relative; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 56px 5%; position: relative; z-index: 1; }
+.alt { background: color-mix(in srgb, var(--brand) 7%, var(--paper)); }
+.site h1, .site h2, .site h3 { line-height: 1.1; margin: 0 0 .4em; letter-spacing: -0.01em; }
+.site h1 { font-size: calc(clamp(2.2rem, 6cqi, 4.2rem) * var(--type)); }
+.site h2 { font-size: calc(clamp(1.6rem, 3.4cqi, 2.4rem) * var(--type)); }
+.intro, .lede { font-size: 1.12em; max-width: 46ch; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 22px; }
+.card { background: var(--paper); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 14px; padding: 18px; }
+.card.featured { border: 2px solid var(--brand); }
+.price { font-weight: 700; color: var(--brand); }
+.contact-list { list-style: none; padding: 0; font-size: 1.1em; }
+.site-footer { padding: 26px 5%; font-size: .9em; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+
+/* Hero and its backdrop stack */
+.hero { min-height: 62cqi; display: grid; align-items: end; overflow: hidden; isolation: isolate; background: color-mix(in srgb, var(--brand) 85%, #000); color: #fff; }
+.hero .backdrop { position: absolute; inset: 0; z-index: -1; }
+.hero .photo { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(.6); }
+.hero .photo.empty { background: radial-gradient(120% 90% at 80% 10%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 60%), linear-gradient(160deg, color-mix(in srgb, var(--brand) 90%, #000), #0b0d10); filter: none; }
+.hero .material-host { position: absolute; inset: 0; }
+.hero .material { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; opacity: 0; transition: opacity .8s; }
+.site.has-material .hero .material { opacity: 1; }
+.hero-copy { padding: 10cqi 5% 7cqi; max-width: 900px; position: relative; z-index: 1; }
+.hero .eyebrow { text-transform: uppercase; letter-spacing: .16em; font-size: .8em; font-weight: 700; color: var(--accent); margin: 0 0 .6em; }
+.hero h1 { color: #fff; }
+.hero .lede { color: color-mix(in srgb, #fff 88%, transparent); }
+.hero .button { background: var(--accent); color: #111 !important; }
+.photo-slot { position: absolute; top: 14px; right: 14px; z-index: 4; border-radius: 999px; padding: 6px 14px; background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.4); font-size: 13px; cursor: pointer; }
+.letterbox { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height .6s cubic-bezier(.2,.7,.1,1); z-index: 2; }
+.letterbox.top { top: 0; } .letterbox.bottom { bottom: 0; }
+
+/* Layers: free placement inside the scene on wide screens, stacked in order on phones. */
+.layers { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.layer { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); z-index: var(--z, 1); pointer-events: auto; display: flex; align-items: center; overflow: hidden; }
+.layer:focus-visible { outline: 3px solid #ffd35a; }
+.directing .layer:not(.auto) { cursor: grab; box-shadow: 0 0 0 1px rgba(255,211,90,.55); }
+.directing .layer.selected { box-shadow: 0 0 0 2px #ffd35a; }
+.layer .fit { margin: 0; width: 100%; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.4); }
+.layer-lowerThird .lt-bar { display: grid; background: color-mix(in srgb, var(--brand) 92%, #000); color: #fff; padding: .5em 1.1em; border-left: .4em solid var(--accent); font-size: clamp(12px, 1.8cqi, 22px); max-width: 100%; }
+.layer-lowerThird strong { font-size: 1.3em; letter-spacing: .02em; text-transform: uppercase; }
+.layer-ticker { background: rgba(0,0,0,.78); color: #fff; font-weight: 600; white-space: nowrap; }
+.tk-track { display: flex; gap: 4em; padding-left: 100%; animation: tk calc(var(--chars) * .22s) linear infinite; }
+@keyframes tk { to { transform: translateX(-100%); } }
+.layer-bug { justify-content: center; }
+.layer-bug p { margin: 0; background: #b3261e; color: #fff; font-weight: 800; letter-spacing: .14em; font-size: clamp(10px, 1.2cqi, 14px); padding: .35em .8em; border-radius: 4px; }
+.layer-countdown { flex-direction: column; align-items: flex-start; justify-content: center; background: rgba(0,0,0,.55); color: #fff; padding: .5em 1em; border-radius: 10px; }
+.layer-countdown p { margin: 0; }
+.cd-label { font-size: .8em; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
+.cd-time { font-size: clamp(16px, 2.6cqi, 34px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.scene:not(.hero) .layer .fit { color: var(--ink); text-shadow: none; }
+
+@container (max-width: 640px) {
+  .site-header nav { display: none; }
+  .site-header .button { margin-left: auto; padding: 8px 12px; font-size: .9em; }
+  .layers { position: static; display: grid; gap: 8px; padding: 0 5% 16px; }
+  .layer { position: static; width: auto; height: auto; min-height: 44px; }
+  .layer .fit { font-size: 2rem !important; }
+  .layer-ticker { overflow: hidden; }
+  .hero { min-height: 120cqi; }
+}
+
+/* Presence levels */
+.site[data-presence="0"] .tk-track { animation: none; padding-left: 0; }
+.site[data-presence="2"], .site[data-presence="3"] { --type: 1.28; }
+.site[data-presence="2"] .hero, .site[data-presence="3"] .hero { min-height: 80cqi; }
+.site[data-presence="2"] .letterbox, .site[data-presence="3"] .letterbox { height: 5cqi; }
+.site[data-presence="3"] .hero h1 { text-transform: uppercase; letter-spacing: -0.03em; }
+.site[data-presence="3"] .hero .eyebrow { background: var(--accent); color: #111; display: inline-block; padding: .2em .6em; }
+.site[data-presence="3"] .wrap h2 { border-left: .18em solid var(--accent); padding-left: .4em; }
+
+/* Still version: everything visible at once, nothing moving */
+.site[data-reduced="true"] .tk-track { animation: none; padding-left: 0; }
+.site[data-reduced="true"] .letterbox, .site[data-reduced="true"] .material { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .site .tk-track { animation: none; padding-left: 0; }
+  .site .letterbox, .site .material, .site [data-edit] { transition: none; }
+}
