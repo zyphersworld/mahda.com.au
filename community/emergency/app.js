@@ -3,6 +3,7 @@
 // what is near the chosen area. No server of our own, no cookies.
 import { AREAS, RADII, INTERVALS } from './areas.js?v=4';
 import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=3';
+import { warningWords, fdrWords } from './levels.js?v=1';
 import { countPageView } from '../js/analytics.js?v=d0c2bbff35';
 
 const $ = (id) => document.getElementById(id);
@@ -85,6 +86,7 @@ function renderWarnings(list) {
     ol.append(el('li', { class: `item warn ${cls}${w.fresh ? ' fresh' : ''}` },
       el('p', { class: 'badge', text: [levelWord(w), w.type].filter(Boolean).join(' · ') }),
       el('h3', { text: w.location || w.name || 'Location not given' }),
+      warningWords(w.level) ? el('p', { class: 'what', text: warningWords(w.level) }) : null,
       el('p', { class: 'meta', text: [awayWord(w), `Updated ${when(w.updated)}`].filter(Boolean).join(' · ') }),
       body,
       el('p', { class: 'src' }, `Source: ${w.org || 'VicEmergency'} via `, el('a', { href: w.link, text: 'VicEmergency' })),
@@ -126,9 +128,9 @@ function renderConditions(fc) {
   if (!fdr && !tfb) { box.hidden = true; return; }
   box.hidden = false;
   box.replaceChildren(
-    fdr ? el('p', { class: `fdr ${fdrClass(fdr)}` }, el('span', { text: `Fire danger, ${state.area.district} district` }), el('b', { text: fdr })) : null,
+    fdr ? el('p', { class: `fdr ${fdrClass(fdr)}` }, el('span', { text: `Fire danger, ${state.area.district} district` }), el('b', { text: fdr }), fdrWords(fdr) ? el('span', { class: 'what', text: fdrWords(fdr) }) : null) : null,
     tfb ? el('p', { class: `tfb ${tfbOn(tfb) ? 'on' : ''}` }, el('span', { text: 'Total Fire Ban' }), el('b', { text: tfb })) : null,
-    el('p', { class: 'src' }, 'From the VicEmergency feed. Ratings and bans: ', el('a', { href: 'https://www.cfa.vic.gov.au/warnings-and-restrictions/fire-bans-ratings-and-restrictions/total-fire-bans-fire-danger-ratings', text: 'CFA' }), '.'),
+    el('p', { class: 'src' }, 'From the VicEmergency feed. Ratings and bans: ', el('a', { href: 'https://www.cfa.vic.gov.au/warnings-and-restrictions/fire-bans-ratings-and-restrictions/total-fire-bans-fire-danger-ratings', text: 'CFA' }), '. What warning levels mean: ', el('a', { href: 'https://www.australianwarningsystem.com.au/', text: 'Australian Warning System' }), '.'),
   );
 }
 
