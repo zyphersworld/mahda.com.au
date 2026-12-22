@@ -3,7 +3,7 @@
 
 import {
   VIC_BBOX, regionById, fireDistrictForLga, regionForLga, VICEMERGENCY_HOME,
-} from './emergency-config.js?v=32bdf1daea';
+} from './emergency-config.js?v=7213e407b7';
 
 const WARNING_RANK = {
   'Emergency Warning': 0,

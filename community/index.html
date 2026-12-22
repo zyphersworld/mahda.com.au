@@ -21,7 +21,7 @@ try {
 } catch (e) { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.glow = 'cool'; }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%230c5c4a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=c72059d9d4">
+<link rel="stylesheet" href="style.css?v=d03346dc4e">
 <!-- Share previews (link cards on Facebook, Messenger, X, Signal and the like) -->
 <link rel="canonical" href="https://mahda.com.au/community/">
 <meta property="og:type" content="website">
@@ -106,7 +106,7 @@ try {
   </header>
 
   <p class="sos" role="note">In an emergency call <a href="tel:000">000</a></p>
-  <a class="emerg-link" href="emergency/">Live fire and emergency monitor: Koroit and district</a>
+  <a class="emerg-link" href="emergency/">Fire and emergency monitor</a>
 
   <div id="em-banner" class="em-banner" hidden>
     <div class="em-banner-main">
@@ -130,7 +130,7 @@ try {
         <li><b>Layers:</b> turn kinds of places and the words on pins on or off in Layers, or with the labelled buttons along the bottom.</li>
         <li><b>Local Resources:</b> open a place, then this tab lists what's nearby. See on map shows it on the map, Useful? Yes or No helps sort the list for everyone, and Save keeps it in Your resources on this device.</li>
         <li><b>Map look:</b> the sun, moon and flame button switches between Light, Cool neon and Warm neon.</li>
-        <li><b>Live alerts:</b> the banner shows VicEmergency warnings for South-West Victoria. Open Live alerts for the list, ABC radio and hotlines. Always check official sources, and call 000 in a life-threatening emergency.</li>
+        <li><b>Live alerts:</b> a banner appears when VicEmergency has a warning or an active incident in the shire you chose (or South-West Victoria if you haven't chosen one), or if the live feed can't be checked. No banner is not an all-clear: the Fire and emergency monitor button always opens the full monitor. Open Live alerts for the list, ABC radio and hotlines. Always check official sources, and call 000 in a life-threatening emergency.</li>
       </ul>
       <p class="help-note">This isn't a government service. In an emergency call <a href="tel:000">000</a>.</p>
       <form method="dialog"><button type="submit" class="help-ok" autofocus>Got it</button></form>
@@ -198,8 +198,8 @@ try {
     <h2 id="em-panel-title" tabindex="-1">South-West Vic</h2>
     <p class="lead" id="em-panel-lead">Warrnambool, Moyne, Woolsthorpe, Koroit, Kirkstall, Winslow, Port Fairy, Hamilton, Glenelg, Corangamite and Southern Grampians.</p>
     <div class="em-scope" role="group" aria-label="Alert area">
-      <button type="button" class="row-btn" data-em-scope="region" aria-pressed="true">South-West Vic</button>
-      <button type="button" class="row-btn" data-em-scope="map" aria-pressed="false">Map view / selected shire</button>
+      <button type="button" class="row-btn" data-em-scope="region" aria-pressed="false">South-West Vic</button>
+      <button type="button" class="row-btn" data-em-scope="map" aria-pressed="true">Selected shire</button>
       <button type="button" class="row-btn" data-em-scope="vic" aria-pressed="false">All Victoria</button>
     </div>
     <div id="em-panel-fire" class="em-chips"></div>
@@ -241,6 +241,6 @@ try {
   <p>Shire outlines: Australian Bureau of Statistics ASGS, CC BY 4.0. Towns, places, amenities and the basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Clustering: <a href="vendor/leaflet.markercluster/MIT-LICENCE.txt">leaflet.markercluster</a>, MIT. Pin name font: <a href="fonts/Silkscreen-OFL.txt">Silkscreen</a>, SIL Open Font License.</p>
 </footer>
 
-<script type="module" src="js/boot.js?v=ed30913e19"></script>
+<script type="module" src="js/boot.js?v=08f7c35c2b"></script>
 </body>
 </html>

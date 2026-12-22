@@ -5,10 +5,10 @@ import {
   FEED_PRIMARY, FEED_FALLBACK, POLL_MS, STALE_MS, HOTLINES, REGIONS,
   DEFAULT_REGION_ID, DEFAULT_SCOPE, HLS_JS_SRC, VICEMERGENCY_HOME,
   VICEMERGENCY_FEED_NOTICE, regionById, fireDistrictForLga, regionForLga,
-} from './emergency-config.js?v=32bdf1daea';
+} from './emergency-config.js?v=7213e407b7';
 import {
   parseFeed, filterScope, melbourneStamp, formatFeedTime,
-} from './emergency-feed.js?v=a2d2f93591';
+} from './emergency-feed.js?v=af953bb905';
 
 const $ = (s, root = document) => root.querySelector(s);
 
@@ -148,6 +148,11 @@ export function mountEmergency(opts = {}) {
     }
     if (state.scope === 'map') {
       const sel = opts.getSelected && opts.getSelected() || null;
+      // No Victorian shire chosen yet: watch the default region rather than
+      // whatever the zoomed-out map happens to show.
+      if (!(sel && sel.st === 'VIC' && sel.lga)) {
+        return { kind: 'region', region, districts: region.fireDistrict ? [region.fireDistrict] : [] };
+      }
       const api = mapApi();
       const view = api && api.view ? api.view() : null;
       const bounds = view && view.bounds;
@@ -185,10 +190,24 @@ export function mountEmergency(opts = {}) {
     const timeEl = $('#em-time', banner);
     const statusEl = $('#em-status', banner);
     const openBtn = $('#em-open', banner);
-    banner.hidden = false;
-    document.querySelector('.stage')?.classList.add('has-em-banner');
-
     const filtered = state.filtered;
+    // Show the banner only when the area chosen on the map has a warning or an
+    // active incident, or when the feed can't be trusted (failed or stale), so
+    // silence never stands in for an all-clear. The small monitor link on the
+    // map stays visible either way.
+    const active = !!(filtered && (filtered.warningCount || filtered.incidentCount));
+    const failing = !!(state.error || (state.fetchedAt && stale()));
+    const show = active || failing;
+    banner.hidden = !show;
+    document.querySelector('.stage')?.classList.toggle('has-em-banner', show);
+    const link = document.querySelector('.emerg-link');
+    if (link) link.classList.toggle('is-quiet', !show && !!state.parsed);
+    if (!show) {
+      if (openBtn) openBtn.setAttribute('aria-expanded', state.panelOpen ? 'true' : 'false');
+      if (opts.onPad) opts.onPad();
+      return;
+    }
+
     const alert = !!(filtered && filtered.alert);
     banner.classList.toggle('is-alert', alert);
     banner.classList.toggle('is-clear', !alert && !state.error);
