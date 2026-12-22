@@ -387,7 +387,8 @@ function useTown(r) {
   state.seen = null;
   fillAreas();
   $('town').value = '';
-  $('town-msg').textContent = `Watching ${townLabel(r)}.`;
+  $('town-msg').textContent = '';
+  $('town-pick').open = false;
   renderAll();
 }
 $('town').addEventListener('focus', async () => {

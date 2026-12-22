@@ -125,3 +125,14 @@ h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: v
 .warn.emergency { background: color-mix(in srgb, var(--emergency) 18%, var(--panel)); }
 .warn.advice { --c: #9a7400; }
 @media (prefers-color-scheme: dark) { .warn.advice { --c: var(--advice); } .warn.watch { --c: #ffa94d; } .warn.emergency { --c: #ff8f8f; } }
+.top { gap: 8px; }
+.top h1 { flex-basis: 100%; order: 0; }
+.back { order: -1; flex-basis: 100%; }
+.area-pick { flex: 1 1 auto; }
+.area-pick select { width: 100%; }
+.town-pick { flex: 0 0 auto; }
+.town-pick summary { list-style: none; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-weight: 650; }
+.town-pick summary::-webkit-details-marker { display: none; }
+.town-pick[open] { flex-basis: 100%; }
+.town-pick[open] summary { margin-bottom: 8px; }
+@media (min-width: 641px) { .top h1 { flex-basis: auto; } .back { flex-basis: auto; } .area-pick { flex: 0 1 auto; } }

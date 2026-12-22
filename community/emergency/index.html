@@ -16,20 +16,22 @@
 <meta property="og:description" content="Live warnings and incidents near Koroit and the south-west from VicEmergency's public feed. Not an official warning service. In an emergency call 000.">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://emergency.vic.gov.au" crossorigin>
-<link rel="stylesheet" href="emergency.css?v=7">
+<link rel="stylesheet" href="emergency.css?v=8">
 </head>
 <body>
 <header class="top">
   <a class="back" href="/community/">← Community map</a>
   <h1>Fire and emergency monitor</h1>
   <label class="area-pick"><span class="vh">Area</span><select id="area"></select></label>
+  <details class="town-pick" id="town-pick"><summary>Other town</summary>
   <form id="town-form" class="town-form" role="search">
-    <label for="town">Or any Victorian town</label>
+    <label for="town">Any Victorian town</label>
     <input id="town" list="town-list" autocomplete="off" enterkeyhint="go" placeholder="Start typing a town">
     <datalist id="town-list"></datalist>
     <button type="submit">Watch</button>
     <span id="town-msg" class="town-msg" role="status"></span>
   </form>
+  </details>
 </header>
 
 <main>
@@ -108,6 +110,6 @@
   <p>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Map library: <a href="../vendor/leaflet/LICENSE">Leaflet</a>, BSD-2-Clause.</p>
 </footer>
 <div id="announce" class="vh" aria-live="assertive"></div>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>
