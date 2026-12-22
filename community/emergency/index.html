@@ -16,7 +16,9 @@
 <meta property="og:description" content="Live warnings and incidents near Koroit and the south-west from VicEmergency's public feed. Not an official warning service. In an emergency call 000.">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://emergency.vic.gov.au" crossorigin>
-<link rel="stylesheet" href="emergency.css?v=8">
+<!-- Road closures: off while empty. Set to the emergency-roads Worker address once it runs (see workers/emergency-roads/README.md). -->
+<meta name="roads-api" content="">
+<link rel="stylesheet" href="emergency.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -65,6 +67,12 @@
     <button type="button" id="more-incidents" class="link-btn" hidden></button>
   </section>
 
+  <section aria-labelledby="r2-title" id="roads-box" hidden>
+    <h2 id="r2-title">Road closures</h2>
+    <ol id="roads" class="items"></ol>
+    <p class="hint">From the Department of Transport and Planning's Unplanned Disruptions - Road feed (CC BY 4.0). Check <a href="https://traffic.vicroads.vic.gov.au/">VicTraffic</a> before you travel.</p>
+  </section>
+
   <section aria-labelledby="m-title" class="map-box">
     <h2 id="m-title">Map</h2>
     <div id="map" class="map" role="region" aria-label="Map of warnings and incidents in this area"></div>
@@ -111,6 +119,6 @@
   <p>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Map library: <a href="../vendor/leaflet/LICENSE">Leaflet</a>, BSD-2-Clause.</p>
 </footer>
 <div id="announce" class="vh" aria-live="assertive"></div>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

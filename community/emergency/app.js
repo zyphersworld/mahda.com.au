@@ -272,6 +272,42 @@ function paintAlerts() {
     : 'Alerts only work while this page is open on your phone or computer. They are not a replacement for the VicEmergency app, which can alert you when it is closed.';
 }
 
+// ---------- road closures (only when the roads-api meta tag is filled in) ----------
+const ROADS_API = (document.querySelector('meta[name="roads-api"]')?.content || '').replace(/\/+$/, '');
+let roads = { items: [], fetched: null, ok: false };
+async function checkRoads() {
+  if (!ROADS_API) return;
+  try {
+    const c = centre();
+    const res = await fetch(`${ROADS_API}/roads?lat=${c[0].toFixed(4)}&lon=${c[1].toFixed(4)}&r=${state.radius}`, { cache: 'no-store', credentials: 'omit' });
+    if (!res.ok) throw new Error(String(res.status));
+    const body = await res.json();
+    roads = { items: Array.isArray(body.items) ? body.items : [], fetched: body.fetched ? new Date(body.fetched) : new Date(), ok: true };
+  } catch {
+    roads = { ...roads, ok: false };
+  }
+  renderRoads();
+}
+function renderRoads() {
+  if (!ROADS_API) return;
+  $('roads-box').hidden = false;
+  const ol = $('roads');
+  ol.replaceChildren();
+  if (!roads.ok && !roads.fetched) { ol.append(el('li', { class: 'empty', text: 'Road closures could not load just now. Check VicTraffic.' })); return; }
+  if (!roads.items.length) { ol.append(el('li', { class: 'empty', text: `No unplanned road closures or disruptions within ${state.radius} km at ${clock.format(roads.fetched)}.` })); return; }
+  for (const r of roads.items) {
+    const closed = /clos/i.test(`${r.type} ${r.impact}`);
+    ol.append(el('li', { class: `item road${closed ? ' closed' : ''}` },
+      el('p', { class: 'badge', text: [r.type, r.subType].filter(Boolean).join(' · ') || 'Road disruption' }),
+      el('h3', { text: [r.road, r.locality].filter(Boolean).join(', ') || 'Road not named' }),
+      r.near ? el('p', { class: 'what', text: r.near }) : null,
+      el('p', { class: 'meta', text: [r.impact, r.direction, r.status].filter(Boolean).join(' · ') }),
+      r.description ? el('p', { class: 'meta', text: r.description }) : null,
+      el('p', { class: 'src', text: `Updated ${when(r.updated ? new Date(r.updated) : null)}${roads.ok ? '' : ' · last check failed'}` }),
+    ));
+  }
+}
+
 // ---------- fetching ----------
 async function check() {
   if (state.busy) return;
@@ -291,6 +327,7 @@ async function check() {
     const lu = fc.properties && fc.properties.lastUpdated ? new Date(fc.properties.lastUpdated) : null;
     state.feedTime = lu && !Number.isNaN(lu.getTime()) ? lu : null;
     renderAll();
+    checkRoads();
   } catch {
     state.lastFail = Date.now();
     if (!state.data) {
