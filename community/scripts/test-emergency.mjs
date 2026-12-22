@@ -103,3 +103,12 @@ test('emergency UI never assigns feed HTML with innerHTML', () => {
   assert.match(page, /Listen Live — ABC South West Vic/);
   assert.doesNotMatch(page, /mediaserviceslive\.akamaized\.net|mediahubaustralia\.com/);
 });
+
+test('a shire outside Victoria shows no Victorian fire danger or ban', async () => {
+  const { filterScope } = await import('../js/emergency-feed.js');
+  const parsed = { items: [], conditions: { fdr: { Central: 'HIGH', 'South West': 'EXTREME' }, tfb: { Central: 'YES - TOTAL FIRE BAN IN FORCE' } } };
+  const out = filterScope(parsed, { kind: 'map', st: 'NSW', lga: 'Wentworth', districts: [] });
+  assert.equal(out.fire.rows.length, 0);
+  assert.equal(out.fire.ban, false);
+  assert.equal(out.alert, false);
+});

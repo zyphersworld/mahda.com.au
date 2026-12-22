@@ -8,7 +8,7 @@ import {
 } from './emergency-config.js?v=7213e407b7';
 import {
   parseFeed, filterScope, melbourneStamp, formatFeedTime,
-} from './emergency-feed.js?v=dd551121ab';
+} from './emergency-feed.js?v=d0bf9d6956';
 import { STATE_SOURCES, loadNearby } from '../emergency/states.js?v=2';
 
 const $ = (s, root = document) => root.querySelector(s);
