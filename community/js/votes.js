@@ -5,7 +5,7 @@
 // either is empty nothing here fetches, loads or shows anything.
 // The service itself is in workers/votes/ (see its README for setup).
 
-import { norm } from './config.js?v=5d2847941c';
+import { norm } from './config.js?v=dfbddbb236';
 
 const KEY_RE = /^(NSW|VIC|QLD|SA|WA|TAS|NT|ACT)\|[^|\u0000-\u001f]{0,80}\|[^|\u0000-\u001f]{1,120}\|[^|\u0000-\u001f]{0,80}$/;
 const DEVICE_STORE = 'cm-voter';

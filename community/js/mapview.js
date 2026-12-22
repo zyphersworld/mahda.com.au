@@ -1,5 +1,5 @@
-import { STATES, STATE_NAMES, AMENITY_STYLE, styleOf, pinTag, reduceMotion, esc, SHIRE_ZOOM } from './config.js?v=5d2847941c';
-import { loadAmenityIndex, pinsForState } from './data.js?v=e3fea1cb99';
+import { STATES, STATE_NAMES, AMENITY_STYLE, styleOf, pinTag, reduceMotion, esc, SHIRE_ZOOM, ZOOM_SPEEDS } from './config.js?v=dfbddbb236';
+import { loadAmenityIndex, pinsForState } from './data.js?v=ac43048408';
 import { labelStyle, layoutLabels } from './map-labels.js?v=7742fe5bd1';
 import { PIN_TAG_ZOOM, TAG_FONT_PX, layoutPinTags, shortName } from './pin-labels.js?v=4cc6402add';
 
@@ -44,6 +44,7 @@ export async function mountMap(container, opts) {
   let tagTimer = 0;
   let tagFont = null;
 
+  function wheelPx(id) { return (ZOOM_SPEEDS.find((z) => z.id === id) || ZOOM_SPEEDS[1]).px; }
   const map = L.map(container, {
     zoomControl: false,
     attributionControl: false,
@@ -53,6 +54,11 @@ export async function mountMap(container, opts) {
     markerZoomAnimation: !reduce,
     minZoom: 3,
     maxZoom: 18,
+    // Smooth zoom: land on quarter steps instead of whole levels, so one wheel
+    // notch or a short trackpad swipe no longer doubles the scale.
+    zoomSnap: 0.25,
+    wheelPxPerZoomLevel: wheelPx(opts.zoomSpeed),
+    wheelDebounceTime: 60,
   });
   map.setView(opts.center ? [opts.center[1], opts.center[0]] : [-25.7, 134.2], opts.zoom || 4.15);
   const dimPane = map.createPane('dim');
@@ -911,6 +917,7 @@ export async function mountMap(container, opts) {
   }
 
   function padding(next) { pad = next; }
+  function setZoomSpeed(id) { map.options.wheelPxPerZoomLevel = wheelPx(id); }
   function zoomBy(delta) {
     const current = map.getZoom();
     const zoom = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), current + delta));
@@ -977,5 +984,5 @@ export async function mountMap(container, opts) {
   container.dataset.ready = '1';
   publishShire();
   loadAllOutlines();
-  return { map, setTheme, go, restoreSelection, padding, zoomBy, australia, flyToPin, setLayers, setPinTags, refreshPinTags, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect, countsInView, setAlerts, flyToAlert };
+  return { map, setZoomSpeed, setTheme, go, restoreSelection, padding, zoomBy, australia, flyToPin, setLayers, setPinTags, refreshPinTags, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect, countsInView, setAlerts, flyToAlert };
 }
