@@ -13,6 +13,26 @@ const store = {
 };
 
 const params = new URLSearchParams(location.search);
+
+// Fire weather district by council area, where it is certain. Other towns
+// still get warnings and incidents; fire danger then links to CFA.
+const DISTRICT_BY_COUNCIL = { Glenelg: 'South West', 'Southern Grampians': 'South West', Moyne: 'South West', Warrnambool: 'South West', Corangamite: 'South West' };
+let townRows = null;
+async function loadTowns() {
+  if (townRows) return townRows;
+  const res = await fetch('vic-towns.json?v=1');
+  townRows = (await res.json()).towns;
+  return townRows;
+}
+const townLabel = (r) => `${r[0]} (${r[1]})`;
+function areaFromTown(r) {
+  return { id: `town:${r[0]}|${r[1]}`, name: `${r[0]} and district`, centre: [r[2], r[3]], radiusKm: 25, district: DISTRICT_BY_COUNCIL[r[1]] || '', towns: [r[0]], custom: true };
+}
+function findTown(rows, text) {
+  const q = String(text || '').trim().toLowerCase();
+  if (!q) return null;
+  return rows.find((r) => townLabel(r).toLowerCase() === q) || rows.find((r) => r[0].toLowerCase() === q) || null;
+}
 const state = {
   area: AREAS.find((a) => a.id === params.get('area')) || AREAS.find((a) => a.id === store.get('area')) || AREAS[0],
   radius: Number(params.get('r')) || store.get('radius', null),
@@ -125,7 +145,11 @@ function renderIncidents(list) {
 function renderConditions(fc) {
   const box = $('conditions');
   const { fdr, tfb } = conditionsFor(fc, state.area.district);
-  if (!fdr && !tfb) { box.hidden = true; return; }
+  if (!fdr && !tfb) {
+    box.hidden = false;
+    box.replaceChildren(el('p', { class: 'src' }, `Fire danger and Total Fire Ban for ${placeWord()}: see `, el('a', { href: 'https://www.cfa.vic.gov.au/warnings-and-restrictions/fire-bans-ratings-and-restrictions/total-fire-bans-fire-danger-ratings', text: 'CFA ratings and bans by district' }), '.'));
+    return;
+  }
   box.hidden = false;
   box.replaceChildren(
     fdr ? el('p', { class: `fdr ${fdrClass(fdr)}` }, el('span', { text: `Fire danger, ${state.area.district} district` }), el('b', { text: fdr }), fdrWords(fdr) ? el('span', { class: 'what', text: fdrWords(fdr) }) : null) : null,
@@ -302,12 +326,19 @@ async function drawMap(warnings, incidents) {
 function fillSelect(sel, values, current, word) {
   sel.replaceChildren(...values.map((v) => el('option', { value: v.value ?? v, selected: String(v.value ?? v) === String(current), text: v.label ?? word(v) })));
 }
-fillSelect($('area'), AREAS.map((a) => ({ value: a.id, label: a.name })), state.area.id);
+function fillAreas() {
+  const list = AREAS.map((a) => ({ value: a.id, label: a.name }));
+  if (state.area.custom) list.unshift({ value: state.area.id, label: state.area.name });
+  fillSelect($('area'), list, state.area.id);
+}
+fillAreas();
 fillSelect($('radius'), RADII, state.radius, (r) => `${r} km`);
 fillSelect($('every'), INTERVALS, state.every, (s) => (s < 60 ? `${s} seconds` : s === 60 ? '1 minute' : `${s / 60} minutes`));
 
 $('area').addEventListener('change', (e) => {
+  if (state.area.custom && e.target.value === state.area.id) return;
   state.area = AREAS.find((a) => a.id === e.target.value) || AREAS[0];
+  fillAreas();
   state.mine = null; $('near').textContent = 'Use my location';
   store.set('area', state.area.id);
   state.seen = null;
@@ -329,6 +360,41 @@ $('near').addEventListener('click', () => {
     renderAll();
   }, () => { $('near').textContent = 'Location not available'; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
 });
+
+function useTown(r) {
+  state.area = areaFromTown(r);
+  state.radius = RADII.includes(state.radius) ? state.radius : 25;
+  state.mine = null; $('near').textContent = 'Use my location';
+  store.set('area', state.area.id);
+  state.seen = null;
+  fillAreas();
+  $('town').value = '';
+  $('town-msg').textContent = `Watching ${townLabel(r)}.`;
+  renderAll();
+}
+$('town').addEventListener('focus', async () => {
+  if ($('town-list').children.length) return;
+  try {
+    const rows = await loadTowns();
+    $('town-list').replaceChildren(...rows.map((r) => el('option', { value: townLabel(r) })));
+  } catch { /* the form still says when a town can't be found */ }
+}, { once: true });
+$('town-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const r = findTown(await loadTowns(), $('town').value);
+    if (r) useTown(r);
+    else $('town-msg').textContent = 'No Victorian town by that name in the list. Try the nearest bigger town.';
+  } catch { $('town-msg').textContent = 'The town list could not load. Try again.'; }
+});
+$('town').addEventListener('change', async () => {
+  try { const r = findTown(await loadTowns(), $('town').value); if (r) useTown(r); } catch { /* submit handles errors */ }
+});
+// A town from the address (?town=Name) or from last time.
+{
+  const want = params.get('town') || (!params.get('area') && String(store.get('area', '')).startsWith('town:') ? store.get('area').slice(5).replace('|', ' (') + ')' : '');
+  if (want) loadTowns().then((rows) => { const r = findTown(rows, want); if (r) useTown(r); }).catch(() => {});
+}
 
 paintAlerts();
 if (state.alerts && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
