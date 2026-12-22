@@ -61,3 +61,6 @@
   .m-on .m-reveal{opacity:1;transform:none;filter:none}
   .m-bar{display:none}
 }
+/* A hero that has scrolled away rests in place; taking .m-rest off plays its entrance again.
+   Last in the file and scoped to :root so it outranks each look's own animation rules. */
+:root.m-on .m-rest,:root.m-on .m-rest .m-w{animation:none}
