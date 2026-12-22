@@ -79,3 +79,9 @@ details summary { cursor: pointer; font-weight: 650; color: var(--link); min-hei
 .quick { font-weight: 700; }
 .item .what { font-weight: 600; font-size: 16px; margin: 2px 0 4px; }
 .conditions .what { font-size: 15px; color: var(--ink); font-weight: 600; margin-top: 2px; }
+.town-form { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.town-form label { font-size: 15px; color: var(--muted); }
+.town-form input { flex: 1 1 160px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; font: inherit; padding: 6px 10px; }
+.town-msg { flex: 1 1 100%; font-size: 14px; color: var(--muted); }
+.town-msg:empty { display: none; }
+@media (max-width: 640px) { .top { position: static; } }
