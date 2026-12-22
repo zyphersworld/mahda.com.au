@@ -9,15 +9,15 @@
   <meta property="og:description" content="Edit your own website by touching it. One dial from plain to broadcast. Your whole site in one file you keep.">
   <meta property="og:url" content="https://mahda.com.au/websites/studio/">
   <link rel="canonical" href="https://mahda.com.au/websites/studio/">
-  <link rel="stylesheet" href="studio.css">
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="studio.css?v=487ff5c">
+  <link rel="stylesheet" href="site.css?v=487ff5c">
   <!-- Scoped to .asset-* (studio-lab/assets). -->
-  <link rel="stylesheet" href="lib/assets/assets.css">
+  <link rel="stylesheet" href="lib/assets/assets.css?v=487ff5c">
   <!-- Material surface styles from studio-lab/shaders (scoped to .material-surface). Motion's
        two word rules are copied into site.css, as its README asks: motion.css itself is the
        motion lab's page stylesheet and restyles .stage, .track, buttons and headings. -->
-  <link rel="stylesheet" href="lib/shaders/material.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="lib/shaders/material.css?v=487ff5c">
+  <script type="module" src="app.js?v=487ff5c"></script>
 </head>
 <body data-mode="simple">
   <a class="skip" href="#page-start">Skip to your page</a>
@@ -67,6 +67,7 @@
 
     <main id="stage" class="stage" data-device="desktop">
       <h2 id="page-start" class="vh" tabindex="-1">Your page</h2>
+      <p id="motion-off" class="motion-off" role="status" hidden>Your computer is set to reduce motion, so the preview stays still. To watch the animations, turn animation effects back on in your system settings (on Windows: Settings, Accessibility, Visual effects, Animation effects), then reload.</p>
       <div class="frame">
         <div id="site" class="site" aria-label="Your page, editable"></div>
       </div>
@@ -74,6 +75,12 @@
 
     <aside class="panel right" aria-label="Details">
       <section id="inspector" class="director-only" aria-live="polite"></section>
+
+      <section class="more-tools" aria-labelledby="more-tools-h">
+        <h2 id="more-tools-h">More tools</h2>
+        <p>3D objects, cards and pictures, ten moving backdrops, motion sequences, handles to resize, turn and slant, and the cue timeline are in Director mode.</p>
+        <button type="button" id="open-director" class="primary">Open Director mode</button>
+      </section>
 
       <section class="look">
         <h2>Look</h2>
