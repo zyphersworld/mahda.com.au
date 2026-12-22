@@ -180,8 +180,44 @@
     $('#plain').innerHTML = txt;
   }
 
+  /* ---------- Community Map embed: when the page has no map of its own (#map), the Community Map
+     (/community/) sits in an iframe and follows the place picked here ---------- */
+  const OWN_MAP = !!document.getElementById('map');
+  const CM_VIEW = { WA: [5, -25.5, 122], NT: [5, -19.5, 133.5], SA: [5, -30.5, 135.5], QLD: [5, -21, 144.5], NSW: [6, -32.5, 147], VIC: [7, -36.9, 144.6], TAS: [7, -42, 146.6], ACT: [9, -35.45, 149.05] };
+  const ACT_LGA = 'Australian Capital Territory';
+  function cmapHash() {
+    if (view.state && view.lga) {
+      const enc = encodeURIComponent;
+      if (view.state === 'ACT') return `places/ACT/${enc(ACT_LGA)}/district/${enc(view.lga)}`;
+      return `places/${view.state}/${enc(view.lga)}${view.town ? '/' + enc(view.town.n) : ''}`;
+    }
+    const v = view.state && CM_VIEW[view.state];
+    return v ? `map/${v.join('/')}` : '';
+  }
+  let cmapAt = null;
+  function syncCmap() {
+    const f = $('#cmap'); if (!f) return;
+    const h = cmapHash();
+    const open = $('#cm-open'); if (open) open.href = '/community/' + (h ? '#' + h : '');
+    if (cmapAt === null) { cmapAt = h; if (h) f.src = '/community/#' + h; return; }   // first paint: just point it there
+    if (h === cmapAt) return;
+    cmapAt = h;
+    // The Community Map reads its place from the address when it loads, so a new place means a reload.
+    try { f.contentWindow.location.replace('/community/' + (h ? '#' + h : '')); f.contentWindow.location.reload(); }
+    catch { f.src = `/community/?p=${Date.now().toString(36)}` + (h ? '#' + h : ''); }
+  }
+  function paintStateChips() {
+    const box = $('#cm-states'); if (!box) return;
+    const order = ['WA', 'NT', 'SA', 'QLD', 'NSW', 'VIC', 'TAS', 'ACT'];
+    box.innerHTML = `<button type="button" class="cm-st" data-go="" aria-pressed="${!view.state}">Australia</button>` + order.map(s => {
+      const n = stateIncidents(s);
+      return `<button type="button" class="cm-st" data-go="${s}" aria-pressed="${view.state === s}" title="${esc(STATES[s].n)}: ${n} confirmed incident${n === 1 ? '' : 's'} in 30 days">${s}${n ? ` <b>${n}</b>` : ''}</button>`;
+    }).join('');
+  }
+
   /* ---------- map ---------- */
   function drawMap() {
+    if (!OWN_MAP) return;
     const g = $('#states'), lab = $('#labels');
     const order = ['WA', 'NT', 'SA', 'QLD', 'NSW', 'VIC', 'TAS', 'ACT'];
     g.innerHTML = order.map(s => `<path class="st" data-st="${s}" d="${MAP[s].d}" tabindex="0" role="button" aria-label="${esc(STATES[s].n)}"></path>`).join('');
@@ -242,7 +278,7 @@
     const sc = $('#scope'); if (!sc) return;
     const h = [...sc.querySelectorAll('h4')].find(x => /^(Groups on|Local groups)/.test(x.textContent)); if (!h) return;
     const stacked = matchMedia('(max-width:760px)').matches;
-    if (stacked) {
+    if (stacked && OWN_MAP) {
       // on phones the contacts sit below the map: offer a button rather than jumping the page away from the map
       const stage = $('.map-stage'); let pill = $('#see-contacts');
       if (!pill) { stage.insertAdjacentHTML('beforeend', '<button type="button" class="see-contacts" id="see-contacts"></button>'); pill = $('#see-contacts'); pill.addEventListener('click', () => { const t = [...$('#scope').querySelectorAll('h4')].find(x => /^(Groups on|Local groups)/.test(x.textContent)); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); pill.hidden = true; }); }
@@ -254,6 +290,7 @@
   }
   /* ---------- free zoom and pan: wheel, drag, pinch, buttons ---------- */
   function setupPanZoom() {
+    if (!OWN_MAP) return;
     const svg = $('#map'), stage = $('.map-stage'), tip = $('#tip');
     stage.insertAdjacentHTML('beforeend', `<div class="map-zoom" role="group" aria-label="Zoom the map"><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset the map view" title="Reset view">⟲</button></div><span class="map-zoom-hint" aria-hidden="true">Scroll or pinch to zoom · drag to move</span>`);
     let redraw = 0;
@@ -317,7 +354,7 @@
         .then(j => { LIST[st] = j; if (view.state === st && view.lga) renderScope(); })
         .catch(() => { LIST[st] = { councils: {} }; });
     }
-    if (st && !SHAPES[st] && !shapeLoad[st]) {
+    if (OWN_MAP && st && !SHAPES[st] && !shapeLoad[st]) {
       shapeLoad[st] = fetch(`data/lga/${st}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
         .then(j => { SHAPES[st] = j.lgas || {}; if (view.state === st) { if (!view.lga && location.hash.split('/')[2]) { readHash(); render(); } else drawLgas(); zoomTo(false); } })
         .catch(() => { SHAPES[st] = {}; });
@@ -325,6 +362,7 @@
     drawLgas(); drawTowns();
   }
   function drawLgas() {
+    if (!OWN_MAP) return;
     const g = $('#lgas'), lab = $('#lga-label'), svg = $('#map');
     const st = view.state, S = st && SHAPES[st];
     if (!S || !Object.keys(S).length) { g.innerHTML = ''; lab.innerHTML = ''; g.dataset.st = ''; svg.classList.remove('zoom-lga'); return; }
@@ -350,6 +388,7 @@
     return [cx - m / 2, cy - m / 2, cx + m / 2, cy + m / 2];
   }
   function drawTowns() {
+    if (!OWN_MAP) return;
     const g = $('#towns');
     const cs = view.lga && SHAPES[view.state] && SHAPES[view.state][view.lga];
     const L = view.lga ? local(view.state, view.lga) : null;
@@ -389,6 +428,7 @@
     g.innerHTML = h;
   }
   function paintMap() {
+    if (!OWN_MAP) { paintStateChips(); syncCmap(); return; }
     const counts = Object.fromEntries(Object.keys(STATES).map(s => [s, stateIncidents(s)]));
     const max = Math.max(1, ...Object.values(counts));
     for (const p of $$('.st')) {
@@ -404,6 +444,7 @@
     $('#map-back').textContent = view.town ? `← All of ${view.lga}` : view.lga ? `← All of ${STATES[view.state].n}` : '← All of Australia';
   }
   function zoomTo(instant) {
+    if (!OWN_MAP) return;
     let target = VB;
     const cs = view.lga && SHAPES[view.state] && SHAPES[view.state][view.lga];
     if (cs) {
@@ -624,7 +665,7 @@
       h = `<span class="kick">${esc(view.lga)} · ${esc(S.n)}</span><h3 class="title">${esc(t.n)}</h3>
         <p>${kinds[t.k]} in ${esc(view.lga)}${t.pop ? `, home to about <b>${t.pop.toLocaleString('en-AU')}</b> people <span class="muted small">(${esc(t.popSrc)})</span>` : ''}.</p>
         <ul class="links">${t.wp ? `<li><a href="${esc(safe(t.wp))}" target="_blank" rel="noopener">About ${esc(t.n)} on Wikipedia<small>en.wikipedia.org</small></a></li>` : ''}${t.web && /^https:/.test(t.web) ? `<li><a href="${esc(t.web)}" target="_blank" rel="noopener nofollow">${esc(t.n)} community website<small>${esc(host(t.web))} · recorded in OpenStreetMap</small></a></li>` : ''}</ul>
-        ${pdfBtn(t.n)}<button class="pdf-btn sm-btn" type="button" data-street="${esc(t.n)}"><span aria-hidden="true">🗺</span> Street map of ${esc(t.n)} <small>supermarkets, fuel, ATMs, toilets and more</small></button>` + communityBlock(view.state, view.lga, t.n) +
+        ${pdfBtn(t.n)}<button class="pdf-btn sm-btn" type="button" data-street="${esc(t.n)}"><span aria-hidden="true">🗺</span> ${OWN_MAP ? `Street map of ${esc(t.n)}` : `${esc(t.n)} on the Community Map`} <small>supermarkets, fuel, ATMs, toilets and more</small></button>` + communityBlock(view.state, view.lga, t.n) +
         `<h4>News mentioning ${esc(t.n)}</h4><ol class="feed compact">${list(news, `No current news mentions ${t.n}. That's good.`)}</ol>` +
         councilContacts(view.state, view.lga) + `<p class="small muted">Councils never text you a payment link. Pay rates and fines only through the council's own website.</p>`;
     } else {
@@ -1368,6 +1409,11 @@
   }
   function openStreets(st, lga, t) {
     if (!t) return;
+    if (!OWN_MAP) {   // the Community Map shows the town, with its shops, fuel, ATMs and toilets, once zoomed in
+      if (!view.town || view.town.n !== t.n || view.lga !== lga) go(st, lga, t.n);
+      const m = $('.ov-map'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
     let box = $('#streets');
     const stage = $('.map-stage');
     if (!box) {
@@ -1655,6 +1701,7 @@
   setupFullscreen();
   // start loading a town's street map as soon as a finger or pointer lands on it
   document.addEventListener('pointerover', e => {
+    if (!OWN_MAP) return;
     const g = e.target.closest && e.target.closest('#towns .town, [data-town][data-lga], [data-street]'); if (!g || !view.state) return;
     const lga = g.dataset.lga || view.lga, n = g.dataset.town || g.dataset.street, t = n && townsOf(view.state, lga).find(x => x.n === n);
     if (t && smIdx[view.state + '|' + lga]) smIdx[view.state + '|' + lga].then(ix => { if (ix && (ix.towns || []).some(x => x.n === t.n)) smGet(view.state, lga, t); });

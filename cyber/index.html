@@ -25,7 +25,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261221b">
+<link rel="stylesheet" href="style.css?v=20261222">
 <!-- Share previews (link cards on Facebook, Messenger, X, Signal and the like) -->
 <link rel="canonical" href="https://mahda.com.au/cyber/">
 <meta property="og:type" content="website">
@@ -90,24 +90,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </div>
 
       <div class="ov-map" role="region" aria-labelledby="cr-title">
-        <div class="map-head"><div class="cr-row"><h2 class="cr-title" id="cr-title">Community Resources</h2><button type="button" class="cr-full" id="cr-full" aria-pressed="false" title="Open Community Resources in fullscreen"><span aria-hidden="true">⛶</span> Fullscreen</button></div><nav class="crumbs" id="crumbs" aria-label="Location"></nav><span class="map-hint">Tap a state, your council, then a town for its street map</span></div>
-        <div class="map-stage">
-          <svg id="map" viewBox="0 0 760 700" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Map of Australia">
-            <defs>
-              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-              <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" class="gridline"/></pattern>
-            </defs>
-            <rect x="-400" y="-400" width="1560" height="1500" fill="url(#grid)"/>
-            <g id="states"></g>
-            <g id="lgas"></g>
-            <g id="towns"></g>
-            <g id="pings"></g>
-            <g id="labels"></g>
-            <g id="lga-label"></g>
-          </svg>
-          <div class="tip" id="tip" hidden></div>
-          <button class="map-back" id="map-back" hidden>← All of Australia</button>
-          <div class="legend" aria-hidden="true"><span>fewer</span><i></i><span>more confirmed incidents, 30 days</span></div>
+        <div class="map-head"><div class="cr-row"><h2 class="cr-title" id="cr-title">Community Map</h2><a class="cr-full" href="/community/" id="cm-open" target="_blank" rel="noopener">Open full map ↗</a></div><nav class="crumbs" id="crumbs" aria-label="Location"></nav><div class="cm-states" id="cm-states" role="group" aria-label="Show news and incidents for a state"></div></div>
+        <div class="map-stage cmap">
+          <iframe id="cmap" src="/community/" title="Community Map: local resources, warnings and contacts" loading="lazy" allow="geolocation"></iframe>
         </div>
       </div>
 
@@ -249,7 +234,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <footer class="foot mono">A community dashboard by <a href="/">Mahda Greene</a>, not a government service · headlines are each publisher's claims and tags are automatic · map and council outlines: ABS, CC BY 4.0 · towns and local contacts: OpenStreetMap contributors (ODbL) and Wikidata · emergency 000</footer>
 
 <script src="pdf.js" defer></script>
-<script src="harm.js?v=20261221b" defer></script>
-<script src="app.js?v=20261221b" defer></script>
+<script src="harm.js?v=20261222" defer></script>
+<script src="app.js?v=20261222" defer></script>
 </body>
 </html>
