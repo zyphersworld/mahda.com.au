@@ -513,3 +513,12 @@ a { color: var(--accent); }
 .em-info-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 .em-info-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #d2232a; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; }
 .em-info-badge[hidden] { display: none; }
+
+/* Phones: keep the place name and tabs inside the 30% header */
+@media (max-width: 800px) {
+  .drawer .drawer-bar { padding-top: 4px; }
+  .drawer .drawer-bar button, .drawer .drawer-bar .em-switch { min-height: 36px; }
+  .drawer .lead { display: none; }
+  .drawer .tabs { padding-bottom: 4px; }
+  .drawer .tabs button { min-height: 32px; }
+}
