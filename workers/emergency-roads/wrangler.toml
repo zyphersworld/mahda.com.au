@@ -1,0 +1,10 @@
+# Road closures for the fire and emergency monitor. See README.md for setup.
+# No secrets live here: VIC_TRANSPORT_KEY is added with `npx wrangler secret put`
+# or in the Cloudflare dashboard.
+name = "emergency-roads"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://mahda.com.au,https://www.mahda.com.au"
