@@ -469,6 +469,14 @@ function syncTopHeight() {
 }
 addEventListener('resize', syncTopHeight);
 
+// Narrow phones: a shorter search hint, so it fits beside the 000 pill.
+{
+  const narrow = matchMedia('(max-width: 480px)');
+  const hint = () => { const q = $('#q'); if (q) q.placeholder = narrow.matches ? 'Town or shire' : 'Town, suburb or shire'; };
+  hint();
+  narrow.addEventListener('change', hint);
+}
+
 function syncPad() {
   syncTopHeight();
   if (!mapApi) return;
