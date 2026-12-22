@@ -10,7 +10,7 @@ import { rankResources } from './rank.js?v=0dc7e9689b';
 import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=c1c0313996';
 import { countPageView } from './analytics.js?v=d0c2bbff35';
 import { startInterest, noteView, notePlace } from './interest.js?v=5f11c167ea';
-import { mountEmergency } from './emergency.js?v=320189f4a5';
+import { mountEmergency } from './emergency.js?v=50151e8406';
 
 const $ = (s) => document.querySelector(s);
 const reduce = reduceMotion();
@@ -1091,12 +1091,19 @@ async function main() {
     onBadge: (n) => { if (n !== emergencyWarnings) { emergencyWarnings = n; syncDrawerButton(drawerWanted); } },
   });
   emergencyApi.setLayer(alertsLayerOn);
-  $('#em-discovery').addEventListener('change', (e) => {
-    emergenciesOn = e.target.checked;
+  // Two switches, one setting: the "Show emergencies" box on the map and the
+  // Emergencies switch in the Info panel stay in step.
+  const setDiscovery = (on) => {
+    emergenciesOn = !!on;
     save(EMERG_STORE, emergenciesOn);
+    for (const id of ['em-discovery', 'em-map-discovery']) { const box = document.getElementById(id); if (box) box.checked = emergenciesOn; }
     emergencyApi.setEnabled(emergenciesOn);
-    say(emergenciesOn ? 'Emergency discovery on: official warnings and incidents on the map and in Info.' : 'Emergency discovery off.');
-  });
+    say(emergenciesOn ? 'Emergencies shown: official warnings and incidents on the map and in Info.' : 'Emergencies hidden.');
+  };
+  for (const id of ['em-discovery', 'em-map-discovery']) {
+    const box = document.getElementById(id);
+    if (box) { box.checked = emergenciesOn; box.addEventListener('change', (e) => setDiscovery(e.target.checked)); }
+  }
   $('#map-status').textContent = 'Map ready. Search for a place, or choose one from the list.';
   say('Community map ready.');
   syncPad();

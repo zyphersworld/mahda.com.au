@@ -271,8 +271,7 @@ export function mountEmergency(opts = {}) {
   function paintInfo() {
     const box = $('#em-info');
     if (!box) return;
-    const sw = $('#em-discovery');
-    if (sw) sw.checked = state.enabled;
+    for (const id of ['#em-discovery', '#em-map-discovery']) { const sw = $(id); if (sw) sw.checked = state.enabled; }
     const summary = $('#em-info-summary');
     const fireBox = $('#em-info-fire');
     const list = $('#em-info-list');
