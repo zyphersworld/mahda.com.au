@@ -21,7 +21,7 @@ try {
 } catch (e) { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.glow = 'cool'; }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%230c5c4a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=083585e7b5">
+<link rel="stylesheet" href="style.css?v=e208bb77cb">
 <!-- Share previews (link cards on Facebook, Messenger, X, Signal and the like) -->
 <link rel="canonical" href="https://mahda.com.au/community/">
 <meta property="og:type" content="website">
@@ -95,6 +95,10 @@ try {
       <input id="q" type="search" placeholder="Town, suburb or shire" autocomplete="off" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" aria-activedescendant="">
       <ul id="suggest" class="suggest" role="listbox" hidden></ul>
     </form>
+    <div class="sos" role="group" aria-label="Emergencies">
+      <a class="sos-call" href="tel:000" aria-label="In an emergency, call 000" title="In an emergency, call 000"><span class="sos-word">Call</span>000</a>
+      <label class="em-map-toggle" title="Show official warnings and incidents on the map"><input type="checkbox" id="em-map-discovery" aria-label="Show emergencies on the map"> <span>Emergencies</span></label>
+    </div>
     <div class="top-actions">
       <button type="button" id="drawer-toggle" class="chip-btn" aria-expanded="false" aria-controls="drawer">Info<span id="em-info-badge" class="em-info-badge" hidden></span></button>
       <button type="button" id="layers-btn" class="chip-btn" aria-expanded="false" aria-controls="layers">Layers</button>
@@ -106,8 +110,6 @@ try {
       <button type="button" id="help-btn" class="chip-btn" aria-haspopup="dialog" aria-controls="help" aria-label="Help: how to use this map" title="Help">?</button>
     </div>
   </header>
-
-  <p class="sos" role="note">In an emergency call <a href="tel:000">000</a> <label class="em-map-toggle"><input type="checkbox" id="em-map-discovery"> <span>Show emergencies</span></label></p>
 
   <!-- Old alerts tab, kept hidden: emergencies now live at the top of the Info panel. -->
   <div id="em-banner" class="em-pill" hidden>
@@ -130,7 +132,7 @@ try {
         <li><b>Layers:</b> turn kinds of places and the words on pins on or off in Layers, or with the labelled buttons along the bottom.</li>
         <li><b>Local Resources:</b> open a place, then this tab lists what's nearby. See on map shows it on the map, Useful? Yes or No helps sort the list for everyone, and Save keeps it in Your resources on this device.</li>
         <li><b>Map look:</b> the sun, moon and flame button switches between Light, Cool neon and Warm neon.</li>
-        <li><b>Emergencies:</b> off until you turn on <b>Emergency discovery</b> at the top of the Info panel. Then the map shows official warnings and incidents in Victoria, NSW, the ACT, South Australia and Queensland, the Info panel lists the ones near the shire you chose (or South-West Victoria if you haven't chosen one), and the Info button shows a red number when that area has warnings. None listed is not an all-clear: the Info panel always links to the full Fire and emergency monitor. Always check official sources, and call 000 in a life-threatening emergency.</li>
+        <li><b>Emergencies:</b> off until you tick <b>Emergencies</b> beside the search box, or turn on the switch at the top of the Info panel. Then the map shows official warnings and incidents in Victoria, NSW, the ACT, South Australia and Queensland, the Info panel lists the ones near the shire you chose (or South-West Victoria if you haven't chosen one), and the Info button shows a red number when that area has warnings. None listed is not an all-clear: the Info panel always links to the full Fire and emergency monitor. Always check official sources, and call 000 in a life-threatening emergency.</li>
       </ul>
       <p class="help-note">This isn't a government service. In an emergency call <a href="tel:000">000</a>.</p>
       <p class="help-note">Made by <a href="/">mahda.com.au</a>.</p>
@@ -259,6 +261,6 @@ try {
   <p>Shire outlines: Australian Bureau of Statistics ASGS, CC BY 4.0. Towns, places, amenities and the basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Clustering: <a href="vendor/leaflet.markercluster/MIT-LICENCE.txt">leaflet.markercluster</a>, MIT. Pin name font: <a href="fonts/Silkscreen-OFL.txt">Silkscreen</a>, SIL Open Font License.</p>
 </footer>
 
-<script type="module" src="js/boot.js?v=76d041f1bc"></script>
+<script type="module" src="js/boot.js?v=bf0906b0b0"></script>
 </body>
 </html>
