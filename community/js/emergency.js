@@ -127,6 +127,7 @@ export function mountEmergency(opts = {}) {
     timer: 0,
     hls: null,
     playing: false,
+    enabled: opts.enabled !== false,
     others: [],
     othersKey: '',
   };
@@ -201,6 +202,13 @@ export function mountEmergency(opts = {}) {
     // active incident, or when the feed can't be trusted (failed or stale), so
     // silence never stands in for an all-clear. The small monitor link on the
     // map stays visible either way.
+    if (!state.enabled) {
+      banner.hidden = true;
+      const quietLink = document.querySelector('.emerg-link');
+      if (quietLink) quietLink.hidden = false;
+      if (opts.onPad) opts.onPad();
+      return;
+    }
     const active = !!(filtered && (filtered.warningCount || filtered.incidentCount));
     const failing = !!(state.error || (state.fetchedAt && stale()));
     const show = active || failing;
@@ -373,7 +381,7 @@ export function mountEmergency(opts = {}) {
     if (!api || !api.setAlerts) return;
     // The map shows every current warning and active incident from every feed, wherever it is;
     // the tab and drawer stay with the chosen area.
-    const items = state.layerOn && state.parsed ? state.parsed.items.filter((i) => i.kind !== 'tfb' && i.geometry && (i.kind === 'warning' || i.active)) : [];
+    const items = state.enabled && state.layerOn && state.parsed ? state.parsed.items.filter((i) => i.kind !== 'tfb' && i.geometry && (i.kind === 'warning' || i.active)) : [];
     api.setAlerts(items, { onSelect: (id) => focusItem(id, false) });
   }
 
@@ -450,7 +458,7 @@ export function mountEmergency(opts = {}) {
 
   function schedule() {
     clearTimeout(state.timer);
-    if (document.visibilityState !== 'visible') return;
+    if (!state.enabled || document.visibilityState !== 'visible') return;
     state.timer = setTimeout(() => { refresh(false).finally(schedule); }, POLL_MS);
   }
 
@@ -524,7 +532,7 @@ export function mountEmergency(opts = {}) {
     });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        refresh(false).finally(schedule);
+        if (state.enabled) refresh(false).finally(schedule);
       } else {
         clearTimeout(state.timer);
       }
@@ -552,14 +560,26 @@ export function mountEmergency(opts = {}) {
 
   wire();
   paintBanner();
-  refresh(false).finally(schedule);
+  if (state.enabled) refresh(false).finally(schedule);
 
   return {
     refresh,
+    // Emergencies on or off (the "Show emergencies" button). Off stops checking the feeds,
+    // hides the alerts tab and drawer and clears the dots and areas from the map.
+    setEnabled(on) {
+      state.enabled = !!on;
+      if (state.enabled) { refresh(true).finally(schedule); return; }
+      clearTimeout(state.timer);
+      if (state.panelOpen) setPanel(false);
+      pauseAbc();
+      paintBanner();
+      paintMap();
+    },
+    enabled() { return state.enabled; },
     setMap() {
       applyFilter(); paintBanner(); if (state.panelOpen) paintPanel(); else paintMap();
       // The map moved onto a state whose feed isn't loaded yet: fetch it now, not at the next poll.
-      const reach = othersReach();
+      const reach = state.enabled ? othersReach() : null;
       if (reach && reach.key && !reach.key.split(',').every((id) => state.othersKey.split(',').includes(id))) {
         state.othersKey = reach.key;
         clearTimeout(state.timer);
