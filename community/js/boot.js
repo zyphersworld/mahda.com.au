@@ -5,10 +5,11 @@ import {
   pinTag,
 } from './config.js?v=5d2847941c';
 import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js?v=e3fea1cb99';
-import { mountMap } from './mapview.js?v=7060ef179c';
+import { mountMap } from './mapview.js?v=972c27a654';
 import { rankResources } from './rank.js?v=0dc7e9689b';
 import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=2e6cc17904';
 import { countPageView } from './analytics.js?v=d0c2bbff35';
+import { mountEmergency } from './emergency.js?v=1fa7935742';
 
 const $ = (s) => document.querySelector(s);
 const reduce = reduceMotion();
@@ -34,6 +35,8 @@ let placeCounts = {};
 let railMore = false;
 let drawerWanted = readFlag(DRAWER_STORE, true);
 let pinTagsOn = readFlag(PIN_TAG_STORE, true);
+let emergencyApi = null;
+let alertsLayerOn = true;
 let mode = 'national';
 let placeToken = 0;
 let paintTimer = 0;
@@ -227,7 +230,8 @@ function renderLayers() {
   ];
   const tags = `<div class="layer-group"><p class="layer-note">Small category names under pins, such as Library or Food relief, when you zoom in close.</p><label class="layer-row"><input type="checkbox" id="pin-tags-toggle" ${pinTagsOn ? 'checked' : ''}><i class="swatch tag-swatch" aria-hidden="true"><svg><use href="#i-tag"></use></svg></i><span class="name">Names on pins</span></label></div>`;
   const looks = `<fieldset class="layer-group look-group"><legend class="layer-note">Map look</legend>${LOOKS.map((l) => `<label class="look-row"><input type="radio" name="map-look" value="${l.id}" ${l.id === lookNow() ? 'checked' : ''}><span class="look-swatch ${l.id}" aria-hidden="true"></span><span class="name">${esc(l.name)}</span></label>`).join('')}</fieldset>`;
-  root.innerHTML = `<h2>Layers</h2>` + looks + tags + groups.filter((g) => g.layers.length).map((g) => {
+  const alerts = `<div class="layer-group"><p class="layer-note">Official VicEmergency warnings and incidents. Separate from Local Resources pins.</p><label class="layer-row"><input type="checkbox" id="alerts-toggle" ${alertsLayerOn ? 'checked' : ''}><i class="swatch" style="--c:#c44858" aria-hidden="true"><svg><use href="#i-siren"></use></svg></i><span class="name">Live Alerts</span></label></div>`;
+  root.innerHTML = `<h2>Layers</h2>` + looks + tags + alerts + groups.filter((g) => g.layers.length).map((g) => {
     const open = groupsOpen[g.id] !== false && (groupsOpen[g.id] === true || g.id === 'resources' || g.id === 'essentials');
     const rows = g.layers.map((l) => {
       const glyph = l.icon ? `<svg aria-hidden="true"><use href="#i-${esc(l.icon)}"></use></svg>` : esc(l.mark || '•');
@@ -437,8 +441,9 @@ function syncPad() {
   if (!mapApi) return;
   const drawer = $('#drawer');
   const mobile = matchMedia('(max-width: 800px)').matches;
+  const bannerPad = document.querySelector('.stage')?.classList.contains('has-em-banner') ? (mobile ? 0 : 72) : 0;
   if (!drawerWanted) {
-    mapApi.padding({ top: mobile ? 118 : 84, left: mobile ? 16 : 64, right: 16, bottom: mobile ? 120 : 48 });
+    mapApi.padding({ top: (mobile ? 118 : 84) + bannerPad, left: mobile ? 16 : 64, right: 16, bottom: mobile ? 120 : 48 });
   } else if (mobile) {
     // The bottom sheet covers different amounts of the map on different
     // phones. Aim above it *and* the layer strip, not a fixed 280px inset.
@@ -448,7 +453,7 @@ function syncPad() {
     const bottom = Math.min(Math.max(0, innerHeight - top - 65), Math.ceil(cover) + 120);
     mapApi.padding({ top, left: 16, right: 16, bottom });
   } else {
-    mapApi.padding({ top: 84, left: 64, right: 430, bottom: 48 });
+    mapApi.padding({ top: 84 + bannerPad, left: emergencyApi && emergencyApi.panelOpen() ? 430 : 64, right: 430, bottom: 48 });
   }
 }
 
@@ -599,6 +604,7 @@ function renderNational(animate) {
   }, animate);
   renderRail();
   writeHash();
+  if (emergencyApi) emergencyApi.setMap();
 }
 
 async function flyToSelection(sel) {
@@ -694,6 +700,7 @@ async function showPlace(sel, opts = {}) {
   if (fly) await flyToSelection(sel);
   if (token !== placeToken) return;
   writeHash();
+  if (emergencyApi) emergencyApi.setMap();
 }
 
 function pinDetails(p) {
@@ -792,6 +799,12 @@ function wire() {
   });
   $('#layers').addEventListener('change', (e) => {
     if (e.target.id === 'pin-tags-toggle') { setPinTags(e.target.checked); return; }
+    if (e.target.id === 'alerts-toggle') {
+      alertsLayerOn = e.target.checked;
+      if (emergencyApi) emergencyApi.setLayer(alertsLayerOn);
+      say(alertsLayerOn ? 'Live alerts shown on the map.' : 'Live alerts hidden on the map.');
+      return;
+    }
     if (e.target.name === 'map-look') { setLook(e.target.value); return; }
     const input = e.target.closest('input[data-layer]');
     if (!input) return;
@@ -873,6 +886,7 @@ function wire() {
     if (!$('#suggest').hidden) return;
     if (!$('#pin-card').hidden) { showPin(null); return; }
     if (!$('#layers').hidden) { $('#layers').hidden = true; $('#layers-btn').setAttribute('aria-expanded', 'false'); $('#layers-btn').focus(); return; }
+    if (emergencyApi && emergencyApi.panelOpen()) { emergencyApi.closePanel(); return; }
     if (e.target && e.target.closest && e.target.closest('input, textarea')) return;
     if ($('#drawer').classList.contains('open')) setDrawer(false, { focusToggle: true });
   });
@@ -1019,13 +1033,14 @@ async function main() {
     onShire: (sel) => {
       if (!sel) { renderNational(true); return; }
       showPlace({ st: sel.st, lga: sel.lga, town: '', district: '' }, { fly: false, user: false, focus: false });
+      if (emergencyApi) emergencyApi.setMap();
     },
     onCluster: (leaves) => {
       if (!leaves.length) return;
       showPin(leaves[0]);
       say(`${leaves.length} places share this point. Showing ${leaves[0].name}.`);
     },
-    onMove: () => { writeHash(); ensureTowns(false); if (mapApi && mapApi.view().zoom >= 10) ensureAmenities(); renderRail(); },
+    onMove: () => { writeHash(); ensureTowns(false); if (mapApi && mapApi.view().zoom >= 10) ensureAmenities(); renderRail(); if (emergencyApi) emergencyApi.setMap(); },
     onCounts: () => renderRail(),
   });
   mapApi.readyCatalog(base.catalog);
@@ -1033,6 +1048,13 @@ async function main() {
   syncPad();
   ensureTowns(false);
   if (mapApi.view().zoom >= 10) ensureAmenities();
+  emergencyApi = mountEmergency({
+    mapApi: () => mapApi,
+    getSelected: () => selected,
+    say,
+    onPad: syncPad,
+  });
+  emergencyApi.setLayer(alertsLayerOn);
   $('#map-status').textContent = 'Map ready. Search for a place, or choose one from the list.';
   say('Community map ready.');
   syncPad();

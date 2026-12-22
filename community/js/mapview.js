@@ -58,6 +58,8 @@ export async function mountMap(container, opts) {
   const dimPane = map.createPane('dim');
   dimPane.style.zIndex = '350';
   dimPane.style.pointerEvents = 'none';
+  const alertPane = map.createPane('alerts');
+  alertPane.style.zIndex = '450';
   const labelPane = map.createPane('labels');
   labelPane.style.zIndex = '680';
   labelPane.style.pointerEvents = 'none';
@@ -158,6 +160,90 @@ export async function mountMap(container, opts) {
   }).addTo(map);
   const shireLayer = L.layerGroup().addTo(map);
   const townLayer = L.layerGroup().addTo(map);
+  const alertLayer = L.layerGroup().addTo(map);
+  const alertById = new Map();
+  let alertSelect = null;
+
+  function alertColor(item) {
+    if (item && item.level === 'Emergency Warning') return '#c81e1e';
+    if (item && item.level === 'Watch and Act') return '#d97706';
+    if (item && item.kind === 'warning') return '#ca8a04';
+    return '#475569';
+  }
+  function alertIcon(item) {
+    const color = alertColor(item);
+    return L.divIcon({
+      className: 'em-pin',
+      html: `<button type="button" class="em-badge" style="--c:${color}" aria-label="Live alert"></button>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+    });
+  }
+  function popupNode(item) {
+    const wrap = document.createElement('div');
+    wrap.className = 'em-popup';
+    const kicker = document.createElement('p');
+    kicker.className = 'em-kicker';
+    kicker.textContent = item.kind === 'warning' ? (item.level || 'Warning') : (item.status || 'Incident');
+    const title = document.createElement('strong');
+    title.textContent = item.title || 'Alert';
+    wrap.append(kicker, title);
+    if (item.location) {
+      const loc = document.createElement('p');
+      loc.textContent = item.location;
+      wrap.appendChild(loc);
+    }
+    return wrap;
+  }
+  function setAlerts(items, optsAlert = {}) {
+    alertLayer.clearLayers();
+    alertById.clear();
+    alertSelect = optsAlert.onSelect || null;
+    for (const item of items || []) {
+      if (!item || !item.geometry) continue;
+      const color = alertColor(item);
+      const group = L.featureGroup();
+      const geo = L.geoJSON(item.geometry, {
+        pane: 'alerts',
+        style: () => ({ color, weight: 2, fillColor: color, fillOpacity: 0.18, opacity: 0.95 }),
+        pointToLayer: (f, latlng) => L.marker(latlng, { icon: alertIcon(item), keyboard: true, pane: 'alerts', title: 'Live alert' }),
+        onEachFeature: (f, layer) => {
+          layer.bindPopup(popupNode(item));
+          layer.on('click', (e) => {
+            L.DomEvent.stopPropagation(e);
+            if (alertSelect) alertSelect(item.id);
+          });
+        },
+      });
+      geo.addTo(group);
+      if (item.center && item.geometry.type !== 'Point') {
+        const marker = L.marker([item.center.lat, item.center.lng], { icon: alertIcon(item), keyboard: true, pane: 'alerts', title: 'Live alert' });
+        marker.bindPopup(popupNode(item));
+        marker.on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+          if (alertSelect) alertSelect(item.id);
+        });
+        marker.addTo(group);
+      }
+      group.addTo(alertLayer);
+      alertById.set(item.id, group);
+    }
+  }
+  function flyToAlert(item) {
+    if (!item) return;
+    const group = alertById.get(item.id);
+    const d = duration();
+    if (group && group.getBounds && group.getBounds().isValid() && item.geometry && item.geometry.type !== 'Point') {
+      skipAuto += 1;
+      map.flyToBounds(group.getBounds(), {
+        paddingTopLeft: [pad.left + 24, pad.top + 16],
+        paddingBottomRight: [pad.right + 16, pad.bottom + 16],
+        duration: d, animate: d > 0, maxZoom: 13,
+      });
+      return;
+    }
+    if (item.center) flyToPin(item.center.lng, item.center.lat, 13);
+  }
   function dotIcon(cluster, amenity) {
     const n = cluster.getChildCount();
     const z = map.getZoom();
@@ -891,5 +977,5 @@ export async function mountMap(container, opts) {
   container.dataset.ready = '1';
   publishShire();
   loadAllOutlines();
-  return { map, setTheme, go, restoreSelection, padding, zoomBy, australia, flyToPin, setLayers, setPinTags, refreshPinTags, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect, countsInView };
+  return { map, setTheme, go, restoreSelection, padding, zoomBy, australia, flyToPin, setLayers, setPinTags, refreshPinTags, readyCatalog, setTowns, view, refreshView, ensurePins, clearSelect, countsInView, setAlerts, flyToAlert };
 }
