@@ -35,6 +35,8 @@
     if (!i || i > 12) return 0;
     const said = d.createElement('span');
     said.className = 'm-sr'; said.textContent = h1.textContent.replace(/\s+/g, ' ').trim();
+    // Hidden inline too, so a visitor whose browser still holds an older mahda.css never sees the title twice.
+    said.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap';
     const wrap = d.createElement('span');
     wrap.setAttribute('aria-hidden', 'true');
     wrap.append(...shown.childNodes);
