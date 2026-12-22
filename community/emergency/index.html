@@ -2,36 +2,101 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>South-west Victoria emergency information | mahda.com.au</title>
-<meta name="description" content="Official emergency warnings, VicEmergency watch zones and ABC Local Radio for Koroit, Kirkstall, Woolsthorpe and Winslow.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fire and emergency monitor — Koroit and district | mahda.com.au</title>
+<meta name="description" content="Live fire and emergency warnings and incidents near Koroit, Kirkstall, Woolsthorpe, Winslow, Warrnambool and Port Fairy, from VicEmergency's public feed. Not an official warning service. In an emergency call 000.">
+<meta name="theme-color" content="#1a0d0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23d9480f'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://mahda.com.au/community/emergency/">
-<style>
-:root{color-scheme:light dark}body{font:1.0625rem/1.55 system-ui,sans-serif;margin:0 auto;max-width:42rem;padding:1rem}h1{line-height:1.15}a{color:LinkText}a:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}.warning-link{display:inline-block;border:2px solid currentColor;border-radius:.5rem;padding:.55rem .75rem;font-weight:700}details{border-top:1px solid GrayText;padding:.8rem 0}summary{cursor:pointer;font-weight:700}
-</style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mahda Christopher Greene">
+<meta property="og:locale" content="en_AU">
+<meta property="og:url" content="https://mahda.com.au/community/emergency/">
+<meta property="og:title" content="Fire and emergency monitor — Koroit and district">
+<meta property="og:description" content="Live warnings and incidents near Koroit and the south-west from VicEmergency's public feed. Not an official warning service. In an emergency call 000.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://emergency.vic.gov.au" crossorigin>
+<link rel="stylesheet" href="emergency.css?v=3">
 </head>
 <body>
+<header class="top">
+  <a class="back" href="/community/">← Community map</a>
+  <h1>Fire and emergency monitor</h1>
+  <label class="area-pick"><span class="vh">Area</span><select id="area"></select></label>
+</header>
+
 <main>
-<h1>South-west Victoria emergency information</h1>
-<p>Koroit, Kirkstall, Woolsthorpe and Winslow</p>
-<p><strong>If you are in immediate danger, call <a href="tel:000">000</a>.</strong></p>
-<p><a class="warning-link" href="https://emergency.vic.gov.au/respond/">Check current VicEmergency warnings</a></p>
-<p><a href="https://emergency.vic.gov.au/public/textonly.html">VicEmergency text-only warnings and incidents</a> (no map).</p>
-<p>Follow the current instructions for your location on VicEmergency. This community page does not display live incident status or send alerts. A missing warning here is not an all-clear.</p>
-<details>
-<summary>Get local notifications</summary>
-<p><a href="https://support.emergency.vic.gov.au/hc/en-gb/articles/235478427-How-do-I-create-a-watch-zone">Set up a watch zone in the VicEmergency app</a> and enable notifications for your area.</p>
-</details>
-<details>
-<summary>Listen to ABC South West Victoria</summary>
-<p><a href="https://www.abc.net.au/listen/live/southwestvic">Listen live on ABC listen</a>. On a radio, try <strong>1602 AM</strong> in the Warrnambool and Port Fairy area. Radio is another source for updates, not a continuous incident feed.</p>
-</details>
-<details>
-<summary>Phone information and other official sources</summary>
-<p>VicEmergency Hotline (information only): <a href="tel:1800226226">1800 226 226</a>.</p>
-<p><a href="https://www.cfa.vic.gov.au/warnings-and-restrictions/fire-bans-ratings-and-restrictions/total-fire-bans-fire-danger-ratings">CFA fire bans and fire danger ratings</a> are separate from incident warnings.</p>
-</details>
-<p><a href="/community/">Back to the Community Map</a></p>
+  <section class="authority" aria-label="Where to get official warnings">
+    <p class="call">If your life is at risk, call <a href="tel:000">000</a>.</p>
+    <p>This page is not an official warning service. It shows VicEmergency's public feed and can lag behind it. Always follow <a href="https://emergency.vic.gov.au/respond/">VicEmergency</a>, the VicEmergency app, emergency broadcasters, and the VicEmergency Hotline <a href="tel:1800226226">1800 226 226</a>. No warning here is not an all-clear.</p>
+    <p class="quick"><a href="https://emergency.vic.gov.au/respond/">VicEmergency warnings</a> · <a href="https://emergency.vic.gov.au/public/textonly.html">text-only version</a></p>
+  </section>
+  <noscript><p class="stale">The live list needs JavaScript. Use the VicEmergency links above, and the radio and phone links below.</p></noscript>
+
+  <section class="status" aria-label="Feed status">
+    <p id="status-line" role="status">Checking VicEmergency…</p>
+    <button type="button" id="refresh">Check now</button>
+  </section>
+  <p id="stale" class="stale" hidden></p>
+
+  <section id="conditions" class="conditions" aria-label="Fire danger today" hidden></section>
+
+  <section aria-labelledby="w-title">
+    <h2 id="w-title">Warnings</h2>
+    <ol id="warnings" class="items"><li class="empty">Loading…</li></ol>
+  </section>
+
+  <section aria-labelledby="i-title">
+    <h2 id="i-title">Incidents</h2>
+    <ol id="incidents" class="items"><li class="empty">Loading…</li></ol>
+    <button type="button" id="more-incidents" class="link-btn" hidden></button>
+  </section>
+
+  <section aria-labelledby="m-title" class="map-box">
+    <h2 id="m-title">Map</h2>
+    <div id="map" class="map" role="region" aria-label="Map of warnings and incidents in this area"></div>
+    <p class="hint">Coloured shapes are warning areas. Dots are incidents: red going, orange being controlled, green under control, grey finished. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+  </section>
+
+  <section aria-labelledby="s-title" class="settings">
+    <h2 id="s-title">Settings</h2>
+    <div class="row">
+      <label for="radius">Watch within</label>
+      <select id="radius"></select>
+      <button type="button" id="near">Use my location</button>
+    </div>
+    <div class="row">
+      <label for="every">Check every</label>
+      <select id="every"></select>
+    </div>
+    <div class="row">
+      <button type="button" id="alerts" aria-pressed="false">Alert me about new warnings</button>
+    </div>
+    <p class="hint" id="alerts-note">Alerts only work while this page is open on your phone or computer. They are not a replacement for the VicEmergency app, which can alert you when it is closed.</p>
+  </section>
+
+  <section aria-labelledby="r-title" class="listen">
+    <h2 id="r-title">Listen and follow</h2>
+    <ul class="links">
+      <li><b>ABC Local Radio, the emergency broadcaster:</b> 594 AM, 774 AM or 1602 AM around Warrnambool, Koroit and Port Fairy. <a href="https://www.abc.net.au/listen/live/southwestvic">Listen live to ABC South West Victoria</a>, <a href="https://www.abc.net.au/emergency/how-to-listen-to-abc-radio-in-an-emergency/101555584">other ways to listen</a> or use the <a href="https://www.abc.net.au/listen">ABC listen app</a>.</li>
+      <li><b>Also emergency broadcasters for Warrnambool:</b> Coast FM 95.3 and 3YB 94.5.</li>
+      <li><b>Local community radio:</b> 3WAY FM 103.7.</li>
+      <li><b>VicEmergency without the map:</b> <a href="https://emergency.vic.gov.au/public/textonly.html">text-only warnings and incidents</a>, quicker on a weak signal. For alerts when this page is closed, <a href="https://support.emergency.vic.gov.au/hc/en-gb/articles/235478427-How-do-I-create-a-watch-zone">set a watch zone in the VicEmergency app</a>.</li>
+      <li><b>ABC Emergency:</b> <a href="https://www.abc.net.au/emergency/incidentsearch/vic">Victorian incidents</a>.</li>
+      <li><b>Fire service radio scanner:</b> <a href="https://www.broadcastify.com/listen/feed/40024" rel="noopener">CFA and FRV dispatch for south-west Victoria on Broadcastify</a>. Run by volunteers, unofficial and sometimes offline. Radio talk is not a warning.</li>
+      <li><b>Weather warnings:</b> <a href="https://www.bom.gov.au/vic/warnings/">Bureau of Meteorology, Victoria</a>.</li>
+      <li><b>Roads:</b> <a href="https://traffic.vicroads.vic.gov.au/">VicTraffic</a>.</li>
+    </ul>
+  </section>
 </main>
+
+<footer class="foot">
+  <p>Warnings, incidents and fire danger: VicEmergency public data feed, © State of Victoria, Australia, <a href="https://www.emv.vic.gov.au/responsibilities/victorias-warning-system/emergency-data">CC BY 3.0 AU</a>. The time each item and the feed were last updated is shown with it.</p>
+  <p>A community page by <a href="/">Mahda Greene</a>, not a government service. In an emergency call <a href="tel:000">000</a>.</p>
+  <p>Privacy: this page counts visits with Google Analytics. It sends Google one page view per visit, with the page address, the site that linked you here, and your screen size and language. It never sends your location, the area you pick or what you click, and it sets no cookies. If you use your location, it stays on your device. Settings stay on this device.</p>
+  <p>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Map library: <a href="../vendor/leaflet/LICENSE">Leaflet</a>, BSD-2-Clause.</p>
+</footer>
+<div id="announce" class="vh" aria-live="assertive"></div>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
