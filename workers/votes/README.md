@@ -17,6 +17,21 @@ The site shows no vote buttons and makes no calls until the two meta tags in
 - `limits`: a count per network per day, keyed by a hash of the IP address with
   a salt that changes daily. Deleted after two days by the daily clean-up.
 - `paused`: rows whose votes you have paused.
+- `interest`: per map square (a zoom-11 tile, about 15 km across) and day, how
+  many networks looked at it while it showed few places, or opened a place there
+  with few entries. Kept 90 days. No search words, positions, ids or IPs.
+- `interest_seen`: which daily-salted network hash already counted a square
+  today, so each network counts once. Deleted after two days.
+
+`GET /interest/top` lists the busiest squares of the last seven days, and only
+squares that five or more networks counted. The weekly auto-fill and the
+most-wanted page read it.
+
+### Adding the interest tables to a running service
+
+Run the two `CREATE TABLE` blocks for `interest` and `interest_seen` (and the
+`interest_day` index) from `schema.sql` in the D1 console, then deploy the new
+`src/index.js`. Nothing else changes; votes keep working throughout.
 
 Old votes fade: a vote counts half after a year and a quarter after two, so
 the order keeps up with what people find useful now.
@@ -124,6 +139,10 @@ about 50,000 votes a day. Reading a state's totals reads every vote row in
 that state, and the Worker keeps the result for two minutes, so reads stay
 low until a state has many thousands of votes. If it ever gets close, the fix
 is a running-totals table; open an Issue and an agent can add it.
+
+Interest counts cost at most four row writes per square, and each network can
+count 30 squares a day, so they stay well under the write limit. The limits
+are per Cloudflare account and shared with votes, which is why the caps exist.
 
 ## Tests
 

@@ -34,7 +34,7 @@ function makeD1() {
   const stmt = (sql, args = []) => ({
     sql, args,
     bind: (...a) => stmt(sql, a),
-    run: async () => { db.prepare(sql).run(...args); return { success: true }; },
+    run: async () => { const r = db.prepare(sql).run(...args); return { success: true, meta: { changes: Number(r.changes) } }; },
     all: async () => ({ results: db.prepare(sql).all(...args) }),
     first: async () => db.prepare(sql).get(...args) ?? null,
   });
@@ -294,4 +294,45 @@ test('the human check shows right under the row being voted on, then goes back',
     Object.assign(globalThis, { document: saved.doc, turnstile: saved.ts, fetch: saved.fetch,
       localStorage: saved.ls, sessionStorage: saved.ss });
   }
+});
+
+// --- Interest counts -----------------------------------------------------
+
+test('interest counts each network once per square per day, nothing more', async () => {
+  const e = env();
+  const tiles = [{ t: '11/1843/1263', k: 'l' }, { t: '11/1843/1263', k: 'f' }, { t: '11/9999/1263' }, { t: 'bad' }];
+  let r = await call(e, post('/interest', { tiles }));
+  assert.equal(r.status, 200);
+  assert.equal(r.body.counted, 1, 'one good square; out-of-range and bad ones dropped');
+  r = await call(e, post('/interest', { tiles }));
+  assert.equal(r.body.counted, 0, 'same network, same day: not counted again');
+  r = await call(e, post('/interest', { tiles }, { 'CF-Connecting-IP': '203.0.113.10' }));
+  assert.equal(r.body.counted, 1, 'another network counts');
+  const row = e.DB.raw.prepare('SELECT * FROM interest').get();
+  assert.deepEqual({ look: row.look, find: row.find }, { look: 0, find: 2 }, 'a find wins over a look');
+  const dump = JSON.stringify([...e.DB.raw.prepare('SELECT * FROM interest').all(), ...e.DB.raw.prepare('SELECT * FROM interest_seen').all()]);
+  assert.ok(!dump.includes('203.0.113'), 'no IP stored');
+});
+
+test('interest needs the site origin and caps squares per network', async () => {
+  const e = env();
+  let r = await call(e, post('/interest', { tiles: [{ t: '11/1843/1263' }] }, { Origin: 'https://evil.example' }));
+  assert.equal(r.status, 403);
+  let counted = 0;
+  for (let i = 0; i < 5; i++) {
+    const tiles = Array.from({ length: 10 }, (_, j) => ({ t: `11/1800/${1100 + i * 10 + j}` }));
+    r = await call(e, post('/interest', { tiles }));
+    counted += r.body.counted || 0;
+  }
+  assert.equal(counted, 30, 'daily cap of 30 squares');
+  assert.equal(r.status, 429);
+});
+
+test('the top list hides squares fewer than 5 networks counted', async () => {
+  const e = env();
+  for (let n = 1; n <= 5; n++) await call(e, post('/interest', { tiles: [{ t: '11/1843/1263' }] }, { 'CF-Connecting-IP': `198.51.100.${n}` }));
+  for (let n = 1; n <= 4; n++) await call(e, post('/interest', { tiles: [{ t: '11/1844/1263' }] }, { 'CF-Connecting-IP': `198.51.100.${n}` }));
+  const r = await call(e, get('/interest/top'));
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.tiles.map((t) => t.tile), ['11/1843/1263']);
 });

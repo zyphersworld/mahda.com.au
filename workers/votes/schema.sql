@@ -31,3 +31,25 @@ CREATE TABLE IF NOT EXISTS limits (
   n    INTEGER NOT NULL,
   PRIMARY KEY (iph, day)
 );
+
+-- Interest counts: which map squares people look at when few places show.
+-- A square is a zoom-11 map tile ("11/x/y", about 15 km across in Victoria).
+-- Each network counts once per square per day. Nothing else is kept: no
+-- search words, no position inside the square, no browser id, no IP.
+CREATE TABLE IF NOT EXISTS interest (
+  tile  TEXT NOT NULL,              -- "11/x/y"
+  day   TEXT NOT NULL,              -- YYYY-MM-DD (UTC)
+  look  INTEGER NOT NULL DEFAULT 0, -- networks that looked at a sparse view
+  find  INTEGER NOT NULL DEFAULT 0, -- networks that opened a place with few entries
+  PRIMARY KEY (tile, day)
+);
+CREATE INDEX IF NOT EXISTS interest_day ON interest (day);
+
+-- Which (daily-salted) network already counted a square today. Deleted after
+-- two days, like limits.
+CREATE TABLE IF NOT EXISTS interest_seen (
+  tile TEXT NOT NULL,
+  day  TEXT NOT NULL,
+  iph  TEXT NOT NULL,
+  PRIMARY KEY (tile, day, iph)
+);
