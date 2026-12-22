@@ -103,7 +103,7 @@ function renderWarnings(list) {
   for (const w of list) {
     const cls = levelClass(w.level);
     const body = w.body ? el('details', {}, el('summary', { text: 'Read the full warning' }), el('p', { class: 'body', text: w.body })) : null;
-    ol.append(el('li', { class: `item warn ${cls}${w.fresh ? ' fresh' : ''}` },
+    ol.append(el('li', { class: `item warn ${cls}${w.fresh ? ' fresh' : ''}`, 'data-id': w.id },
       el('p', { class: 'badge', text: [levelWord(w), w.type].filter(Boolean).join(' · ') }),
       el('h3', { text: w.location || w.name || 'Location not given' }),
       warningWords(w.level) ? el('p', { class: 'what', text: warningWords(w.level) }) : null,
@@ -129,7 +129,7 @@ function renderIncidents(list) {
   const shown = state.showAllIncidents || !active.length ? list : active;
   for (const i of shown) {
     const facts = [i.status, i.size && `${i.size} size`, i.resources != null && `${i.resources} vehicles or crews`].filter(Boolean).join(' · ');
-    ol.append(el('li', { class: `item inc ${statusClass(i.status)}${i.fresh ? ' fresh' : ''}` },
+    ol.append(el('li', { class: `item inc ${statusClass(i.status)}${i.fresh ? ' fresh' : ''}`, 'data-id': i.id },
       el('p', { class: 'badge', text: [i.level, i.type !== i.level && i.type].filter(Boolean).join(' · ') }),
       el('h3', { text: i.location || i.name || 'Location not given' }),
       el('p', { class: 'meta', text: [facts, awayWord(i)].filter(Boolean).join(' · ') }),
@@ -201,8 +201,27 @@ function renderStatus() {
   $('live-dot').className = `live-dot ${!state.lastOk ? 'wait' : stale.hidden ? 'ok' : 'old'}`;
 }
 
+// Lists are rebuilt on every check, so keep what the reader had open or focused.
+function keepPlace() {
+  const open = new Set([...document.querySelectorAll('.items li[data-id] details[open]')].map((d) => d.closest('li').dataset.id));
+  const f = document.activeElement;
+  const li = f && f.closest ? f.closest('.items li[data-id]') : null;
+  const focus = li ? { id: li.dataset.id, tag: f.tagName } : null;
+  return () => {
+    for (const id of open) {
+      const d = document.querySelector(`.items li[data-id="${CSS.escape(id)}"] details`);
+      if (d) d.open = true;
+    }
+    if (focus) {
+      const again = document.querySelector(`.items li[data-id="${CSS.escape(focus.id)}"] ${focus.tag === 'A' ? 'a' : 'summary'}`);
+      if (again) again.focus({ preventScroll: true });
+    }
+  };
+}
+
 function renderAll() {
   if (!state.data) return;
+  const restore = keepPlace();
   const { warnings, incidents } = selectItems(state.data, { centre: centre(), radiusKm: state.radius, towns: state.mine ? [] : state.area.towns });
   const { seen, fresh } = changes(state.seen, [...warnings, ...incidents]);
   const freshIds = new Set(fresh.map((f) => f.id));
@@ -213,6 +232,7 @@ function renderAll() {
   renderConditions(state.data);
   renderWarnings(warnings);
   renderIncidents(incidents);
+  restore();
   drawMap(warnings, incidents);
   document.title = `${warnings.length ? `(${warnings.length}) ` : ''}Fire and emergency monitor — ${state.area.name}`;
 }

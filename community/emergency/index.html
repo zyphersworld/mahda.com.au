@@ -42,7 +42,7 @@
     <div class="fresh"><span class="live-dot" id="live-dot" aria-hidden="true"></span><p id="status-line" role="status">Checking VicEmergency…</p><button type="button" id="refresh">Check now</button></div>
   </section>
   <p id="stale" class="stale" hidden></p>
-  <noscript><p class="stale">The live list needs JavaScript. Use the VicEmergency links below.</p></noscript>
+  <noscript><p class="stale">The live list needs JavaScript. Use the VicEmergency links and phone numbers below.</p><style>#hero, .town-pick, .area-pick, #w-title, #warnings, #i-title, #incidents, .map-box, .settings { display: none !important; }</style></noscript>
 
   <a class="official" href="https://emergency.vic.gov.au/respond/">Open the official warnings on VicEmergency ›</a>
 
@@ -78,6 +78,7 @@
       <select id="radius"></select>
       <button type="button" id="near">Use my location</button>
     </div>
+    <p class="hint">Your location stays on your device, but the map then loads map pictures around you from OpenStreetMap, which can tell roughly where you are looking.</p>
     <div class="row">
       <label for="every">Check every</label>
       <select id="every"></select>
@@ -110,6 +111,6 @@
   <p>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Map library: <a href="../vendor/leaflet/LICENSE">Leaflet</a>, BSD-2-Clause.</p>
 </footer>
 <div id="announce" class="vh" aria-live="assertive"></div>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
