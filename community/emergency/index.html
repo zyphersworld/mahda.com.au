@@ -16,7 +16,7 @@
 <meta property="og:description" content="Live warnings and incidents near Koroit and the south-west from VicEmergency's public feed. Not an official warning service. In an emergency call 000.">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://emergency.vic.gov.au" crossorigin>
-<link rel="stylesheet" href="emergency.css?v=1">
+<link rel="stylesheet" href="emergency.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -28,8 +28,10 @@
 <main>
   <section class="authority" aria-label="Where to get official warnings">
     <p class="call">If your life is at risk, call <a href="tel:000">000</a>.</p>
-    <p>This page is not an official warning service. It shows VicEmergency's public feed and can lag behind it. Always follow <a href="https://emergency.vic.gov.au/respond/">VicEmergency</a>, the VicEmergency app, emergency broadcasters, and the VicEmergency Hotline <a href="tel:1800226226">1800 226 226</a>.</p>
+    <p>This page is not an official warning service. It shows VicEmergency's public feed and can lag behind it. Always follow <a href="https://emergency.vic.gov.au/respond/">VicEmergency</a>, the VicEmergency app, emergency broadcasters, and the VicEmergency Hotline <a href="tel:1800226226">1800 226 226</a>. No warning here is not an all-clear.</p>
+    <p class="quick"><a href="https://emergency.vic.gov.au/respond/">VicEmergency warnings</a> · <a href="https://emergency.vic.gov.au/public/textonly.html">text-only version</a></p>
   </section>
+  <noscript><p class="stale">The live list needs JavaScript. Use the VicEmergency links above, and the radio and phone links below.</p></noscript>
 
   <section class="status" aria-label="Feed status">
     <p id="status-line" role="status">Checking VicEmergency…</p>
@@ -76,7 +78,7 @@
   <section aria-labelledby="r-title" class="listen">
     <h2 id="r-title">Listen and follow</h2>
     <ul class="links">
-      <li><b>ABC Local Radio, the emergency broadcaster:</b> 594 AM, 774 AM or 1602 AM around Warrnambool, Koroit and Port Fairy. <a href="https://www.abc.net.au/emergency/how-to-listen-to-abc-radio-in-an-emergency/101555584">How to listen online</a> or use the <a href="https://www.abc.net.au/listen">ABC listen app</a>.</li>
+      <li><b>ABC Local Radio, the emergency broadcaster:</b> 594 AM, 774 AM or 1602 AM around Warrnambool, Koroit and Port Fairy. <a href="https://www.abc.net.au/listen/live/southwestvic">Listen live to ABC South West Victoria</a>, <a href="https://www.abc.net.au/emergency/how-to-listen-to-abc-radio-in-an-emergency/101555584">other ways to listen</a> or use the <a href="https://www.abc.net.au/listen">ABC listen app</a>.</li>
       <li><b>Also emergency broadcasters for Warrnambool:</b> Coast FM 95.3 and 3YB 94.5.</li>
       <li><b>Local community radio:</b> 3WAY FM 103.7.</li>
       <li><b>VicEmergency without the map:</b> <a href="https://emergency.vic.gov.au/public/textonly.html">text-only warnings and incidents</a>, quicker on a weak signal. For alerts when this page is closed, <a href="https://support.emergency.vic.gov.au/hc/en-gb/articles/235478427-How-do-I-create-a-watch-zone">set a watch zone in the VicEmergency app</a>.</li>
@@ -95,6 +97,6 @@
   <p>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Map library: <a href="../vendor/leaflet/LICENSE">Leaflet</a>, BSD-2-Clause.</p>
 </footer>
 <div id="announce" class="vh" aria-live="assertive"></div>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

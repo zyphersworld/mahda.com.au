@@ -79,3 +79,13 @@ test('weather warnings from the Bureau are listed with warnings', () => {
   assert.deepEqual(warnings.map((w) => w.id), ['m1']);
   assert.equal(incidents.length, 0);
 });
+
+test('a long warning edge passing near the centre counts, even with far corners', () => {
+  // Edge runs west to east 2 km south of the centre; its ends are over 10 km away.
+  const lat = KOROIT[0] - 2 / 110.574;
+  const ring = [[142.20, lat], [142.54, lat], [142.54, lat - 0.2], [142.20, lat - 0.2], [142.20, lat]];
+  const f = { type: 'FeatureCollection', features: [{ geometry: { type: 'Polygon', coordinates: [ring] }, properties: { id: 'long', feedType: 'warning', category1: 'Advice', location: 'Far away' } }] };
+  const { warnings } = selectItems(f, { centre: KOROIT, radiusKm: 10 });
+  assert.deepEqual(warnings.map((w) => w.id), ['long']);
+  assert.ok(Math.abs(warnings[0].edgeKm - 2) < 0.1);
+});

@@ -1,8 +1,8 @@
 // Fire and emergency monitor. Reads VicEmergency's public feed straight from
 // the browser (it allows cross-site reads), every minute by default, and shows
 // what is near the chosen area. No server of our own, no cookies.
-import { AREAS, RADII, INTERVALS } from './areas.js?v=2';
-import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=2';
+import { AREAS, RADII, INTERVALS } from './areas.js?v=3';
+import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=3';
 import { countPageView } from '../js/analytics.js?v=d0c2bbff35';
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +21,7 @@ const state = {
   data: null,
   lastOk: 0,
   lastTry: 0,
+  lastFail: 0,
   feedTime: null,
   seen: null,
   timer: 0,
@@ -75,7 +76,7 @@ function renderWarnings(list) {
   ol.replaceChildren();
   $('w-title').textContent = list.length ? `Warnings (${list.length})` : 'Warnings';
   if (!list.length) {
-    ol.append(el('li', { class: 'empty', text: `No VicEmergency warnings within ${state.radius} km at the last check.` }));
+    ol.append(el('li', { class: 'empty', text: `No VicEmergency warnings within ${state.radius} km in the feed from ${clock.format(new Date(state.lastOk))}. That is not an all-clear.` }));
     return;
   }
   for (const w of list) {
@@ -97,7 +98,7 @@ function renderIncidents(list) {
   ol.replaceChildren();
   $('i-title').textContent = list.length ? `Incidents within ${state.radius} km (${list.length})` : `Incidents within ${state.radius} km`;
   if (!list.length) {
-    ol.append(el('li', { class: 'empty', text: `No VicEmergency incidents within ${state.radius} km at the last check.` }));
+    ol.append(el('li', { class: 'empty', text: `No VicEmergency incidents within ${state.radius} km in the feed from ${clock.format(new Date(state.lastOk))}.` }));
     btn.hidden = true;
     return;
   }
@@ -141,13 +142,16 @@ function renderStatus() {
   else if (next != null && !document.hidden) parts.push(`next check in ${next}s`);
   line.textContent = parts.length ? parts.join(' · ') : 'Checking VicEmergency…';
   const stale = $('stale');
-  const age = state.lastOk ? Date.now() - state.lastOk : Infinity;
-  const feedAge = state.feedTime ? Date.now() - state.feedTime.getTime() : 0;
-  if (state.lastTry && age > Math.max(3, state.every / 60 * 2.5) * 60000) {
+  const failedLast = state.lastFail > state.lastOk;
+  const feedAge = state.feedTime ? Date.now() - state.feedTime.getTime() : null;
+  if (failedLast) {
     stale.hidden = false;
     stale.textContent = state.lastOk
-      ? `This page could not reach VicEmergency since ${clock.format(new Date(state.lastOk))}. What you see may be out of date. Check VicEmergency directly.`
-      : 'This page could not reach VicEmergency. Check VicEmergency directly, or the text-only page linked below.';
+      ? `The last check failed at ${clockSec.format(new Date(state.lastFail))}. The lists show VicEmergency's feed from ${clock.format(new Date(state.lastOk))} and may be out of date. Check VicEmergency directly.`
+      : 'This page could not reach VicEmergency. Use the VicEmergency links above.';
+  } else if (state.lastOk && feedAge == null) {
+    stale.hidden = false;
+    stale.textContent = "VicEmergency's feed did not say when it was last updated, so it may be out of date. Check VicEmergency directly.";
   } else if (feedAge > 15 * 60000) {
     stale.hidden = false;
     stale.textContent = `VicEmergency's feed has not changed since ${clock.format(state.feedTime)}. Check VicEmergency directly.`;
@@ -224,6 +228,7 @@ async function check() {
     state.feedTime = lu && !Number.isNaN(lu.getTime()) ? lu : null;
     renderAll();
   } catch {
+    state.lastFail = Date.now();
     if (!state.data) {
       for (const id of ['warnings', 'incidents']) $(id).replaceChildren(el('li', { class: 'empty', text: 'Could not load VicEmergency just now. Trying again shortly.' }));
     }

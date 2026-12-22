@@ -105,15 +105,28 @@ function pointInRing(pt, ring) {
   return inside;
 }
 
+// Distance in km from the centre to the straight edge a-b, using a flat
+// projection around the centre (accurate to well under 1% at these distances).
+function edgeKm(centre, a, b) {
+  const kx = 111.32 * Math.cos(centre[0] * Math.PI / 180), ky = 110.574;
+  const ax = (a[1] - centre[1]) * kx, ay = (a[0] - centre[0]) * ky;
+  const bx = (b[1] - centre[1]) * kx, by = (b[0] - centre[0]) * ky;
+  const dx = bx - ax, dy = by - ay;
+  const len2 = dx * dx + dy * dy;
+  const t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+  return Math.hypot(ax + t * dx, ay + t * dy);
+}
+
 // Closest distance from the centre to the feature: 0 if the centre is inside
-// one of its shapes, otherwise the nearest point or shape corner.
+// one of its shapes, otherwise the nearest point or the nearest part of a
+// shape's edge (not just its corners, so a long thin warning area counts).
 export function nearestKm(feature, centre) {
   const gs = geometries(feature && feature.geometry);
   let best = Infinity;
   for (const g of gs) if (g.type === 'Point') best = Math.min(best, distanceKm(centre, [g.coordinates[1], g.coordinates[0]]));
   for (const ring of shapes(feature)) {
     if (pointInRing(centre, ring)) return 0;
-    for (const c of ring) best = Math.min(best, distanceKm(centre, c));
+    for (let i = 1; i < ring.length; i++) best = Math.min(best, edgeKm(centre, ring[i - 1], ring[i]));
   }
   return best;
 }
