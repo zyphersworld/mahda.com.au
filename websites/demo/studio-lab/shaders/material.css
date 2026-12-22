@@ -1,0 +1,13 @@
+/* Reusable decorative material surface. Provide your own semantic content and contrast backing. */
+.material-surface { position:relative; isolation:isolate; overflow:hidden; --base:#142638; --mid:#1c748b; --high:#647bc7; background-color:var(--base); background-image:linear-gradient(130deg,var(--base),var(--mid)); }
+.material-surface[data-palette="slate"] { --base:#14202b;--mid:#405a68;--high:#6b8c83; }
+.material-surface[data-palette="ocean"] { --base:#102839;--mid:#096f86;--high:#526fae; }
+.material-surface[data-palette="gold"] { --base:#332113;--mid:#956122;--high:#b89146; }
+.material-surface[data-palette="plum"] { --base:#2b1a39;--mid:#894078;--high:#646aaf; }
+.material-surface[data-preset="studio"] { background-image:radial-gradient(ellipse at 90% 10%,var(--mid),transparent 66%),linear-gradient(100deg,var(--base),var(--base)); }
+.material-surface[data-preset="tide"] { background-image:linear-gradient(158deg,var(--base) 15%,var(--mid) 46%,var(--high) 53%,var(--mid) 58%,var(--base) 85%); }
+.material-surface[data-preset="aurora"] { background-image:radial-gradient(ellipse at 90% 20%,var(--high),transparent 40%),radial-gradient(ellipse at 65% 70%,var(--mid),transparent 58%); }
+.material-surface[data-preset="signal"] { background-image:linear-gradient(125deg,var(--base) 14%,var(--mid) 49%,var(--high) 51%,var(--mid) 53%,var(--base) 83%); }
+.material-surface > canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-2; opacity:0; }
+.material-surface[data-webgl="on"] > canvas { opacity:1; }
+@media(forced-colors:active) { .material-surface > canvas { display:none; } }

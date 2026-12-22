@@ -1,0 +1,356 @@
+// South West Websites studio lab. Version 1 is a data-only single-file draft.
+// This module does not render, fetch, execute, publish or persist anything.
+export const FORMAT = 'sww-site';
+export const VERSION = 1;
+export const EXTENSION = '.json'; // Lab payload only. Client project files use Claude's SING container.
+const MiB = 1024 * 1024;
+export const LIMITS = Object.freeze({ fileBytes: 24 * MiB, assetBytes: 5 * MiB, totalAssetBytes: 16 * MiB, assets: 64, items: 500, textLength: 32000, configBytes: MiB });
+const TYPES = Object.freeze({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' });
+const own = (o, k) => Object.hasOwn(o, k);
+const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x) && (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null);
+const fail = (path, reason) => { throw new Error(path + ': ' + reason); };
+const str = 'string', bool = 'boolean', number = 'number';
+const links = [{ label: str, url: 'https' }];
+// The template's existing field vocabulary. New properties need an explicit migration;
+// unknown fields are rejected, never silently discarded. No arbitrary scripts/CSS/HTML nodes.
+const CONFIG = {
+  demo: bool, preview: bool, tier: ['community', 'business', 'business-plus', 'enum'],
+  schemaType: str, siteUrl: 'https', name: str, tagline: str, description: str, cta: str,
+  headerPhone: bool, abn: str,
+  location: { street: str, town: str, state: str, postcode: str, mapsUrl: 'https' },
+  contact: { email: str, phone: str }, contactIntro: str, replyTime: str,
+  social: links, links,
+  theme: { brand: 'colour', text: 'colour', background: 'colour', accent: 'colour', font: str, headingFont: str, header: str },
+  hero: { image: 'picture', eyebrow: str, heading: str, credit: str },
+  about: { heading: str, body: [str] }, servicesIntro: str,
+  services: [{ title: str, body: str, price: str, featured: bool }],
+  events: [{ date: str, title: str, venue: str, note: str, url: 'https' }],
+  gallery: [{ src: 'picture', alt: str, caption: str, width: number, height: number }],
+  hours: [{ days: [str], opens: str, closes: str, closed: bool }],
+  news: [{ slug: str, date: str, title: str, summary: str, body: [str] }],
+  // These public, non-secret identifiers already exist in the template. The studio
+  // must never execute them; deployment settings are always approved separately.
+  forms: { turnstileSiteKey: str },
+  analytics: { cloudflareToken: str },
+  provider: { name: str, url: 'https' }, privacyUpdated: str,
+  favicon: 'picture', ogImage: 'picture',
+};
+const safePath = p => typeof p === 'string' && /^\/(?:[a-z0-9_-]+\/)*[a-z0-9_-][a-z0-9_.-]*\.[a-z0-9]+$/i.test(p) && !p.includes('..') && !p.includes('//');
+function validHttps(s) {
+  if (!/^https:\/\//i.test(s) || /[\s\\\u0000-\u001f\u007f]/u.test(s)) return false;
+  try { const u = new URL(s); return u.protocol === 'https:' && !!u.hostname && !u.username && !u.password; }
+  catch { return false; }
+}
+function check(value, rule, path) {
+  if (Array.isArray(rule)) {
+    if (rule.at(-1) === 'enum') {
+      if (!rule.slice(0, -1).includes(value)) fail(path, 'unsupported value');
+      return value;
+    }
+    if (!Array.isArray(value) || value.length > LIMITS.items) fail(path, 'expected bounded array');
+    return value.map((v, i) => check(v, rule[0], path + '[' + i + ']'));
+  }
+  if (plain(rule)) {
+    if (!plain(value)) fail(path, 'expected object');
+    const out = {};
+    for (const k of Object.keys(value)) {
+      if (!own(rule, k)) fail(path + '.' + k, 'unknown field; not imported');
+      out[k] = check(value[k], rule[k], path + '.' + k);
+    }
+    return out;
+  }
+  if (rule === bool) {
+    if (typeof value !== bool) fail(path, 'expected boolean');
+    return value;
+  }
+  if (rule === number) {
+    if (!Number.isInteger(value) || value < 1 || value > 16384) fail(path, 'expected dimension 1–16384');
+    return value;
+  }
+  if (typeof value !== str || value.length > LIMITS.textLength) fail(path, 'expected bounded text');
+  // Empty string is useful in an unfinished document. Publication will check required fields.
+  if (value !== '' && rule === 'https' && !validHttps(value)) fail(path, 'use an HTTPS address without credentials');
+  if (value !== '' && rule === 'picture' && !validHttps(value) && !safePath(value)) fail(path, 'use a safe site-relative picture path or HTTPS address');
+  if (value !== '' && rule === 'colour' && !/^#[0-9a-f]{6}$/i.test(value)) fail(path, 'expected six-digit hex colour');
+  return value;
+}
+const byteLength = text => new TextEncoder().encode(text).byteLength;
+export function checkConfig(config) {
+  const checked = check(config, CONFIG, 'config');
+  if (byteLength(JSON.stringify(checked)) > LIMITS.configBytes) fail('config', 'too large');
+  return checked;
+}
+function checkEnvelope(value, allowed, path) {
+  if (!plain(value)) fail(path, 'expected object');
+  for (const k of Object.keys(value)) if (!allowed.includes(k)) fail(path + '.' + k, 'unknown field; not imported');
+}
+const rangedInteger = (value, min, max, path) => {
+  if (!Number.isInteger(value) || value < min || value > max) fail(path, 'integer outside supported range');
+  return value;
+};
+function checkMotion(value) {
+  checkEnvelope(value, ['cues'], 'creative.motion');
+  if (!Array.isArray(value.cues) || value.cues.length > 24) fail('creative.motion.cues', 'expected at most 24 cues');
+  const seen = new Set();
+  return { cues: value.cues.map((c, i) => {
+    const p = 'creative.motion.cues[' + i + ']';
+    checkEnvelope(c, ['target', 'preset', 'startMs', 'durationMs', 'staggerMs', 'split', 'easing'], p);
+    if (typeof c.target !== 'string' || !/^[a-z][a-z0-9_-]{0,63}$/.test(c.target) || seen.has(c.target)) fail(p + '.target', 'expected unique trusted target ID, not selector');
+    seen.add(c.target);
+    const out = { target: c.target, preset: check(c.preset, ['lift','reveal','settle','fade','enum'], p + '.preset'),
+      startMs: rangedInteger(c.startMs, 0, 10000, p + '.startMs'),
+      durationMs: rangedInteger(c.durationMs, 100, 3000, p + '.durationMs') };
+    if (own(c, 'split')) out.split = check(c.split, ['none','words','enum'], p + '.split');
+    if (own(c, 'staggerMs')) {
+      if (out.split !== 'words') fail(p + '.staggerMs', 'requires word split');
+      out.staggerMs = rangedInteger(c.staggerMs, 0, 120, p + '.staggerMs');
+    }
+    if (own(c, 'easing')) out.easing = check(c.easing, ['gentle','cinematic','spring','linear','enum'], p + '.easing');
+    return out;
+  }) };
+}
+function checkMaterial(value) {
+  checkEnvelope(value, ['version', 'preset', 'palette', 'intensity', 'speed', 'motion'], 'creative.material');
+  if (value.version !== 1) fail('creative.material', 'unsupported material version');
+  const range = (v, key) => {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 1) fail('creative.material.' + key, 'expected 0–1');
+    return v;
+  };
+  return { version: 1, preset: check(value.preset, ['studio','tide','aurora','signal','enum'], 'creative.material.preset'),
+    palette: check(value.palette, ['slate','ocean','gold','plum','enum'], 'creative.material.palette'),
+    intensity: range(value.intensity, 'intensity'), speed: range(value.speed, 'speed'),
+    motion: check(value.motion, bool, 'creative.material.motion') };
+}
+function checkLayers(layers, path) {
+  if (!Array.isArray(layers) || layers.length > 100) fail(path, 'expected at most 100 layers');
+  const known = new Set(), edges = ['x','y','w','h','z'];
+  const geometry = (g, p, partial) => {
+    checkEnvelope(g, edges, p);
+    const out = {};
+    for (const k of edges) {
+      if (partial && !own(g, k)) continue;
+      out[k] = rangedInteger(g[k], k === 'w' || k === 'h' ? 1 : 0, k === 'z' ? 999 : 10000, p + '.' + k);
+    }
+    return out;
+  };
+  return layers.map((l, i) => {
+    const p = path + '[' + i + ']';
+    checkEnvelope(l, ['id','base','overrides'], p);
+    if (typeof l.id !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(l.id) || known.has(l.id)) fail(p, 'expected unique stable layer ID');
+    known.add(l.id);
+    const base = geometry(l.base, p + '.base', false);
+    const out = { id:l.id, base };
+    if (own(l,'overrides')) {
+      checkEnvelope(l.overrides, ['compact','medium','wide'], p + '.overrides');
+      out.overrides = {};
+      for (const b of ['compact','medium','wide']) if (own(l.overrides,b)) {
+        const override = geometry(l.overrides[b], p + '.overrides.' + b, true);
+        out.overrides[b] = override;
+      }
+    }
+    return out;
+  });
+}
+function checkScenes(value) {
+  if (!plain(value) || Object.keys(value).length > 64) fail('creative.scenes', 'expected at most 64 named scenes');
+  const out = {};
+  for (const [id, scene] of Object.entries(value)) {
+    const p = 'creative.scenes.' + id;
+    if (!/^[a-z][a-z0-9_-]{0,63}$/.test(id) || id === 'constructor' || id === 'prototype') fail('creative.scenes', 'invalid stable scene ID');
+    checkEnvelope(scene, ['material','layers','cues'], p);
+    const checked = {};
+    if (own(scene,'material')) checked.material = checkMaterial(scene.material);
+    if (own(scene,'layers')) checked.layers = checkLayers(scene.layers, p + '.layers');
+    if (own(scene,'cues')) checked.cues = checkMotion({cues:scene.cues}).cues;
+    out[id] = checked;
+  }
+  return out;
+}
+function checkCreative(value) {
+  checkEnvelope(value, ['version', 'mode', 'presence', 'motion', 'material', 'scenes'], 'creative');
+  if (value.version !== 1) fail('creative', 'unsupported extension version; keep the original file');
+  const out = { version: 1 };
+  if (own(value, 'mode')) out.mode = check(value.mode, ['everyday','director','enum'], 'creative.mode');
+  if (own(value, 'motion')) out.motion = checkMotion(value.motion);
+  if (own(value, 'material')) out.material = checkMaterial(value.material);
+  if (own(value, 'presence')) out.presence = rangedInteger(value.presence, 0, 3, 'creative.presence');
+  if (own(value, 'scenes')) out.scenes = checkScenes(value.scenes);
+  return out;
+}
+function assetType(path, mime) {
+  if (!safePath(path) || !/^\/images\//.test(path)) fail('asset.path', 'only safe /images/ raster picture paths allowed');
+  const ext = path.split('.').at(-1).toLowerCase();
+  if (!own(TYPES, ext) || TYPES[ext] !== mime) fail('asset.mime', 'extension and approved MIME type must match');
+}
+function matches(bytes, offset, expected) { return expected.every((v, i) => bytes[offset + i] === v); }
+function verifySignature(bytes, mime) {
+  const chars = s => [...s].map(c => c.charCodeAt(0));
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let width = 0, height = 0;
+  // Header/dimension gate. A trusted raster decoder is still required when rendering.
+  if (mime === 'image/png' && bytes.length >= 33 && matches(bytes, 0, [137, 80, 78, 71, 13, 10, 26, 10]) && view.getUint32(8) === 13 && matches(bytes, 12, chars('IHDR'))) {
+    width = view.getUint32(16); height = view.getUint32(20);
+    for (let off = 8; off + 12 <= bytes.length;) {
+      const length = view.getUint32(off);
+      if (length > bytes.length - off - 12) fail('asset', 'invalid PNG chunk');
+      if (matches(bytes, off + 4, chars('acTL'))) fail('asset', 'animated PNG is not supported');
+      off += length + 12;
+    }
+  } else if (mime === 'image/jpeg' && bytes.length >= 12 && matches(bytes, 0, [255, 216, 255])) {
+    // Read dimensions from the first SOF segment, without decompressing pixels.
+    for (let off = 2; off + 3 < bytes.length;) {
+      if (bytes[off++] !== 255) break;
+      while (bytes[off] === 255) off++;
+      const marker = bytes[off++];
+      if (marker === 0xda || marker === 0xd9 || off + 2 > bytes.length) break;
+      const length = view.getUint16(off);
+      if (length < 2 || off + length > bytes.length) break;
+      if ([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(marker) && length >= 8) {
+        height = view.getUint16(off + 3); width = view.getUint16(off + 5); break;
+      }
+      off += length;
+    }
+  } else if (mime === 'image/webp' && bytes.length >= 30 && matches(bytes, 0, chars('RIFF')) && matches(bytes, 8, chars('WEBP')) && view.getUint32(4, true) === bytes.length - 8) {
+    const u24 = o => bytes[o] + 256 * bytes[o+1] + 65536 * bytes[o+2];
+    if (matches(bytes, 12, chars('VP8X'))) {
+      if (bytes[20] & 2) fail('asset', 'animated WebP is not supported');
+      width = 1 + u24(24); height = 1 + u24(27);
+    } else if (matches(bytes, 12, chars('VP8 ')) && matches(bytes, 23, [157,1,42])) {
+      width = view.getUint16(26, true) & 16383; height = view.getUint16(28, true) & 16383;
+    } else if (matches(bytes, 12, chars('VP8L')) && bytes[20] === 47) {
+      const v = view.getUint32(21, true);
+      width = 1 + (v & 16383); height = 1 + ((v >>> 14) & 16383);
+    }
+  }
+  if (!width || !height) fail('asset', 'bytes do not match the declared raster format or header');
+  if (width > 8192 || height > 8192 || width * height > 24_000_000) fail('asset', 'picture dimensions exceed safe preview limits');
+}
+function toBase64(bytes) {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(binary);
+}
+function fromBase64(encoded) {
+  if (typeof encoded !== 'string' || !encoded.length || encoded.length > Math.ceil(LIMITS.assetBytes / 3) * 4 || encoded.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) fail('asset.base64', 'invalid or oversized base64');
+  let b; try { b = Uint8Array.from(atob(encoded), c => c.charCodeAt(0)); }
+  catch { fail('asset.base64', 'invalid base64'); }
+  if (b.length > LIMITS.assetBytes || toBase64(b) !== encoded) fail('asset.base64', 'non-canonical or oversized base64');
+  return b;
+}
+async function digest(bytes) {
+  if (!globalThis.crypto?.subtle) fail('asset', 'Web Crypto unavailable; use a secure context');
+  return [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes))].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function checkAssetList(list) {
+  if (!Array.isArray(list) || list.length > LIMITS.assets) fail('assets', 'expected bounded list');
+}
+function account(paths, path, size, total) {
+  // Case folding prevents collisions when a client's file later moves to Windows.
+  if (paths.has(path.toLowerCase())) fail('asset.path', 'duplicate path');
+  paths.add(path.toLowerCase());
+  if (!size || size > LIMITS.assetBytes || total + size > LIMITS.totalAssetBytes) fail('assets', 'asset byte limit exceeded');
+  return total + size;
+}
+const envelope = (config, assets, creative) => ({ format: FORMAT, version: VERSION, config, assets, ...(creative === undefined ? {} : { creative }) });
+// Accepts bytes from an explicit file picker; no URL, path resolution or filesystem access.
+export async function createDocument(config, assetInputs = [], creative) {
+  const checkedConfig = checkConfig(config);
+  const checkedCreative = creative === undefined ? undefined : checkCreative(creative);
+  checkAssetList(assetInputs);
+  const assets = [], paths = new Set();
+  let total = 0;
+  for (const a of assetInputs) {
+    checkEnvelope(a, ['path', 'mime', 'bytes'], 'asset');
+    assetType(a.path, a.mime);
+    if (!(a.bytes instanceof Uint8Array)) fail('asset.bytes', 'expected Uint8Array');
+    total = account(paths, a.path, a.bytes.length, total);
+    const bytes = new Uint8Array(a.bytes);
+    verifySignature(bytes, a.mime);
+    assets.push({ path: a.path, mime: a.mime, bytes: bytes.length, sha256: await digest(bytes), base64: toBase64(bytes) });
+  }
+  return envelope(checkedConfig, assets, checkedCreative);
+}
+// A string or (browser File/Blob) is accepted. It never writes or replaces a project;
+// the caller swaps editor state ONLY after this promise succeeds.
+export async function reopenDocument(source, { legacy = false } = {}) {
+  if (typeof source !== 'string') {
+    if (!(source instanceof Blob) || source.size > LIMITS.fileBytes) fail('document', 'expected a bounded text file');
+    source = new TextDecoder('utf-8', { fatal: true }).decode(await source.arrayBuffer());
+  }
+  if (source.length > LIMITS.fileBytes || byteLength(source) > LIMITS.fileBytes) fail('document', 'file too large');
+  let input;
+  try { input = JSON.parse(source); } catch { fail('document', 'invalid JSON'); }
+  if (legacy && plain(input) && !own(input, 'format') && !own(input, 'version')) {
+    return createDocument(input); // Explicit version-zero migration: bare template JSON.
+  }
+  checkEnvelope(input, ['format', 'version', 'config', 'assets', 'creative'], 'document');
+  if (input.format !== FORMAT || input.version !== VERSION) fail('document', 'unknown format/version; keep original and upgrade the editor');
+  const config = checkConfig(input.config);
+  const creative = own(input, 'creative') ? checkCreative(input.creative) : undefined;
+  checkAssetList(input.assets);
+  const paths = new Set(), assets = [];
+  let total = 0;
+  for (const a of input.assets) {
+    checkEnvelope(a, ['path', 'mime', 'bytes', 'sha256', 'base64'], 'asset');
+    assetType(a.path, a.mime);
+    if (!Number.isInteger(a.bytes) || a.bytes < 1 || a.bytes > LIMITS.assetBytes) fail('asset.bytes', 'invalid byte count');
+    total = account(paths, a.path, a.bytes, total);
+    const expectedLength = Math.ceil(a.bytes / 3) * 4;
+    if (typeof a.base64 !== 'string' || a.base64.length !== expectedLength) fail('asset.bytes', 'declared size mismatch');
+    const bytes = fromBase64(a.base64);
+    if (bytes.length !== a.bytes) fail('asset.bytes', 'declared size mismatch');
+    verifySignature(bytes, a.mime);
+    if (!/^[a-f0-9]{64}$/.test(a.sha256 ?? '') || a.sha256 !== await digest(bytes)) fail('asset.sha256', 'checksum mismatch');
+    assets.push({ path: a.path, mime: a.mime, bytes: a.bytes, sha256: a.sha256, base64: a.base64 });
+  }
+  return envelope(config, assets, creative);
+}
+// Saving validates again so later mutation cannot bypass the importer constraints.
+export async function serialiseDocument(doc) {
+  // Bail before stringifying an unexpected/unbounded object (normal editor data is trusted structure).
+  checkEnvelope(doc, ['format', 'version', 'config', 'assets', 'creative'], 'document');
+  checkConfig(doc.config);
+  if (own(doc, 'creative')) checkCreative(doc.creative);
+  checkAssetList(doc.assets);
+  if (doc.format !== FORMAT || doc.version !== VERSION) fail('document', 'unknown format/version');
+  let totalEncoded = 0;
+  for (const a of doc.assets) {
+    checkEnvelope(a, ['path', 'mime', 'bytes', 'sha256', 'base64'], 'asset');
+    assetType(a.path, a.mime);
+    if (!Number.isInteger(a.bytes) || a.bytes < 1 || a.bytes > LIMITS.assetBytes || typeof a.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(a.sha256)) fail('asset', 'invalid metadata');
+    if (typeof a.base64 !== 'string' || a.base64.length > Math.ceil(LIMITS.assetBytes / 3) * 4) fail('asset', 'too large');
+    totalEncoded += a.base64.length;
+    if (totalEncoded > LIMITS.fileBytes - LIMITS.configBytes) fail('assets', 'aggregate limit exceeded');
+  }
+  const checked = await reopenDocument(JSON.stringify(doc));
+  const text = JSON.stringify(checked, null, 2) + '\n';
+  if (byteLength(text) > LIMITS.fileBytes) fail('document', 'file too large');
+  return text;
+}
+export function assetBytes(asset) { return fromBase64(asset.base64); }
+// A project can be reopened with broken/missing references; report them explicitly.
+// This is a reference audit, not a network request or claim that an image decodes.
+export function auditReferences(doc) {
+  const source = doc.config;
+  const bundled = new Set(doc.assets.map(a => a.path));
+  const refs = [
+    ['hero.image', source.hero?.image], ['favicon', source.favicon], ['ogImage', source.ogImage],
+    ...(source.gallery ?? []).map((g, i) => ['gallery[' + i + '].src', g.src])
+  ].filter(([, url]) => url);
+  return refs.map(([field, url]) => ({ field, url, status: bundled.has(url) ? 'bundled' : validHttps(url) ? 'external-not-bundled' : 'local-not-bundled' }));
+}
+
+// Higher-level SING archive adapters: validated JSON payload, not archive parser.
+// Async because the underlying SHA-256 checks use Web Crypto.
+export async function validateDocument(doc) {
+  try {
+    await serialiseDocument(doc);
+    const warnings = auditReferences(doc).filter(x => x.status !== 'bundled').map(x => x.field + ': ' + x.status);
+    return { ok:true, errors:[], warnings };
+  } catch (error) { return { ok:false, errors:[String(error?.message ?? error)], warnings:[] }; }
+}
+export async function migrate(doc) {
+  if (typeof doc === 'string' || doc instanceof Blob) return reopenDocument(doc,{legacy:true});
+  if (plain(doc) && !own(doc,'format') && !own(doc,'version')) return createDocument(doc);
+  return reopenDocument(await serialiseDocument(doc));
+}
