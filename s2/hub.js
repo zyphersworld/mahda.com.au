@@ -2,8 +2,8 @@
 if (new URLSearchParams(location.search).has('room')) location.replace('play/' + location.search + location.hash);
 
 // SCREAM 2 hub. Motion and backdrops come from the South West Sites studio modules in vendor/studio.
-import { createDirector } from './vendor/studio/director.mjs?v=39c21f4';
-import { mountMaterial } from './vendor/studio/material.mjs?v=39c21f4';
+import { createDirector } from './vendor/studio/director.mjs?v=97b799a';
+import { mountMaterial } from './vendor/studio/material.mjs?v=97b799a';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const saveData = !!(navigator.connection && navigator.connection.saveData);
@@ -14,45 +14,58 @@ try {
   mountMaterial(hero, { material: { version: 1, preset: 'embers', palette: 'gold', intensity: 0.6, speed: 0.45, motion: true }, lowPower: saveData });
 } catch (e) { /* the CSS gradient stays as the backdrop */ }
 
-// Attract-mode opener for the marquee.
+// Every section plays its studio animation each time it comes into view, scrolling down or back up,
+// and resets to its first frame once it has left the screen, ready to play again.
 const heroCues = [
   { target: 'eyebrow', preset: 'slide-left', startMs: 0, durationMs: 450, easing: 'cubic-out' },
   { target: 'headline', preset: 'elastic', startMs: 120, durationMs: 1100, split: 'graphemes', staggerMs: 45, easing: 'cinematic' },
   { target: 'tagline', preset: 'reveal', startMs: 700, durationMs: 650, easing: 'gentle' },
   { target: 'copy', preset: 'focus', startMs: 950, durationMs: 700, easing: 'gentle' },
 ];
-try { createDirector(document.getElementById('heroScene'), heroCues).play(); } catch (e) {}
-
-// Section headings play once as they come into view, each with its own studio preset.
 const looks = [['bounce', 'back-out'], ['flip-x', 'cubic-out'], ['drop', 'spring'], ['settle', 'gentle']];
-const scenes = [...document.querySelectorAll('[data-scene]')];
-const seen = new IntersectionObserver((entries) => {
+const scenes = new Map();
+const heroScene = document.getElementById('heroScene');
+const ctas = document.querySelector('.ctas');
+try { scenes.set(heroScene, createDirector(heroScene, heroCues)); } catch (e) {}
+document.querySelectorAll('[data-scene]').forEach((el, i) => {
+  const [preset, easing] = looks[i % looks.length];
+  try {
+    scenes.set(el, createDirector(el, [
+      { target: 'kick', preset: 'fade', startMs: 0, durationMs: 400, easing: 'gentle' },
+      { target: 'head', preset, startMs: 80, durationMs: 850, split: 'words', staggerMs: 90, easing },
+    ]));
+  } catch (e) {}
+});
+const replay = (el) => { el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); };
+const sceneWatch = new IntersectionObserver((entries) => {
   for (const en of entries) {
-    if (!en.isIntersecting) continue;
-    seen.unobserve(en.target);
-    const [preset, easing] = looks[scenes.indexOf(en.target) % looks.length];
-    try {
-      createDirector(en.target, [
-        { target: 'kick', preset: 'fade', startMs: 0, durationMs: 400, easing: 'gentle' },
-        { target: 'head', preset, startMs: 80, durationMs: 850, split: 'words', staggerMs: 90, easing },
-      ]).play();
-    } catch (e) {}
+    const d = scenes.get(en.target);
+    if (!d) continue;
+    if (en.isIntersecting) {
+      if (!en.target.dataset.playing) { en.target.dataset.playing = '1'; d.play(); if (en.target === heroScene && ctas) replay(ctas); }
+    } else {
+      delete en.target.dataset.playing;
+      d.seek(0);
+    }
   }
-}, { rootMargin: '0px 0px 12% 0px' });
-scenes.forEach((s) => seen.observe(s));
+}, { threshold: 0 });
+scenes.forEach((d, el) => { if (el !== heroScene) d.seek(0); sceneWatch.observe(el); });
 
-// Mode cards pop in one after another.
+// Mode cards and links pop in one after another, and again each time they come back into view.
 if (!reduce.matches && 'IntersectionObserver' in window) {
-  const cards = [...document.querySelectorAll('.card, .links li')];
-  cards.forEach((c) => c.classList.add('reveal'));
+  const pops = [...document.querySelectorAll('.card, .links li')];
+  pops.forEach((c) => c.classList.add('reveal'));
   const pop = new IntersectionObserver((entries) => {
     entries.filter((en) => en.isIntersecting).forEach((en, i) => {
       en.target.style.transitionDelay = (i * 80) + 'ms';
       en.target.classList.add('in');
-      pop.unobserve(en.target);
     });
-  }, { threshold: 0.15 });
-  cards.forEach((c) => pop.observe(c));
+    entries.filter((en) => !en.isIntersecting).forEach((en) => {
+      en.target.style.transitionDelay = '0ms';
+      en.target.classList.remove('in');
+    });
+  }, { threshold: 0 });
+  pops.forEach((c) => pop.observe(c));
 }
 
 // Phone menu.
