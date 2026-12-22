@@ -4,6 +4,7 @@
 import { AREAS, RADII, INTERVALS } from './areas.js?v=4';
 import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=3';
 import { warningWords, fdrWords } from './levels.js?v=1';
+import { radioFor } from './radio.js?v=1';
 import { countPageView } from '../js/analytics.js?v=d0c2bbff35';
 
 const $ = (id) => document.getElementById(id);
@@ -219,7 +220,21 @@ function keepPlace() {
   };
 }
 
+// ---------- radio for the chosen area ----------
+let lastRadio = null;
+function renderRadio() {
+  if (lastRadio === state.area.id) return;
+  lastRadio = state.area.id;
+  $('radio-title').textContent = `Emergency radio near ${state.area.name.replace(/ and district$/, '')}:`;
+  $('radio').replaceChildren(...radioFor(state.area.id).map((s) => el('li', { class: `station ${s.role}` },
+    el('span', { class: 'st-name' }, el('b', { text: s.name }), ' ',
+      el('span', { class: 'st-role', text: s.role === 'emergency' ? 'emergency broadcaster' : 'community radio' })),
+    el('span', { class: 'st-freq', text: s.freq || 'Frequency not confirmed here, see the station' }),
+    el('a', { class: 'st-go', href: s.href, rel: 'noopener', text: s.cta }))));
+}
+
 function renderAll() {
+  renderRadio();
   if (!state.data) return;
   const restore = keepPlace();
   const { warnings, incidents } = selectItems(state.data, { centre: centre(), radiusKm: state.radius, towns: state.mine ? [] : state.area.towns });
@@ -477,5 +492,6 @@ $('town').addEventListener('change', async () => {
 
 paintAlerts();
 if (state.alerts && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+renderRadio();
 check();
 countPageView();
