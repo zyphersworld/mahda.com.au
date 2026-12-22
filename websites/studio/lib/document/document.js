@@ -97,15 +97,16 @@ function checkMotion(value) {
     checkEnvelope(c, ['target', 'preset', 'startMs', 'durationMs', 'staggerMs', 'split', 'easing'], p);
     if (typeof c.target !== 'string' || !/^[a-z][a-z0-9_-]{0,63}$/.test(c.target) || seen.has(c.target)) fail(p + '.target', 'expected unique trusted target ID, not selector');
     seen.add(c.target);
-    const out = { target: c.target, preset: check(c.preset, ['lift','reveal','settle','fade','enum'], p + '.preset'),
+    const out = { target: c.target, preset: check(c.preset, ['lift','reveal','settle','fade','slide-left','slide-right','drop','zoom','focus','flip-x','flip-y','orbit','tilt','roll','dolly','bounce','elastic','swing','pulse','shake','turntable','spotlight','enum'], p + '.preset'),
       startMs: rangedInteger(c.startMs, 0, 10000, p + '.startMs'),
       durationMs: rangedInteger(c.durationMs, 100, 3000, p + '.durationMs') };
-    if (own(c, 'split')) out.split = check(c.split, ['none','words','enum'], p + '.split');
+    if (own(c, 'split')) out.split = check(c.split, ['none','words','graphemes','enum'], p + '.split');
     if (own(c, 'staggerMs')) {
-      if (out.split !== 'words') fail(p + '.staggerMs', 'requires word split');
       out.staggerMs = rangedInteger(c.staggerMs, 0, 120, p + '.staggerMs');
+      // Forge normalises unsplit sequence cues to an explicit zero stagger.
+      if (out.staggerMs > 0 && out.split !== 'words' && out.split !== 'graphemes') fail(p + '.staggerMs', 'positive stagger requires word or grapheme split');
     }
-    if (own(c, 'easing')) out.easing = check(c.easing, ['gentle','cinematic','spring','linear','enum'], p + '.easing');
+    if (own(c, 'easing')) out.easing = check(c.easing, ['gentle','cinematic','spring','linear','smooth','ease-in','ease-out','ease-in-out','sine-in','sine-out','sine-in-out','quad-in','quad-out','quad-in-out','cubic-in','cubic-out','cubic-in-out','quart-in','quart-out','quart-in-out','quint-in','quint-out','quint-in-out','expo-in','expo-out','expo-in-out','circ-in','circ-out','circ-in-out','back-in','back-out','back-in-out','enum'], p + '.easing');
     return out;
   }) };
 }
@@ -116,10 +117,88 @@ function checkMaterial(value) {
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 1) fail('creative.material.' + key, 'expected 0–1');
     return v;
   };
-  return { version: 1, preset: check(value.preset, ['studio','tide','aurora','signal','enum'], 'creative.material.preset'),
+  return { version: 1, preset: check(value.preset, ['studio','tide','aurora','signal','prism','contour','embers','nebula','waveform','sunburst','enum'], 'creative.material.preset'),
     palette: check(value.palette, ['slate','ocean','gold','plum','enum'], 'creative.material.palette'),
     intensity: range(value.intensity, 'intensity'), speed: range(value.speed, 'speed'),
     motion: check(value.motion, bool, 'creative.material.motion') };
+}
+const LAYER_FIELDS = Object.freeze({
+  title: ['text'], lowerThird: ['title','subtitle'], ticker: ['text'], bug: ['text'], countdown: ['label','to'],
+});
+// These names refer only to fixed local/semantic renderer presets, never arbitrary code.
+const OBJECT_ASSETS = ['object-cube','object-orb','object-torus','object-prism'];
+const WEB_ASSETS = ['web-callout','web-quote','web-card','web-link'];
+const MEDIA_ASSETS = ['media-image','media-audio','media-video'];
+const TARGET = /^[a-z][a-z0-9_-]{0,63}$/;
+const DIGEST = /^[a-f0-9]{64}$/;
+function shortText(value, max, path, required = false) {
+  if (typeof value !== 'string' || value.length > max || (required && !value.trim())) fail(path, 'expected ' + (required ? 'nonempty ' : '') + 'plain text (max ' + max + ')');
+  return value;
+}
+function checkLayerContent(content, path) {
+  if (!plain(content) || typeof content.kind !== 'string') fail(path, 'expected a known layer content kind');
+  if (content.kind === 'asset') {
+    const id = content.assetId;
+    const object = OBJECT_ASSETS.includes(id), web = WEB_ASSETS.includes(id), media = MEDIA_ASSETS.includes(id);
+    if (!(object || web || media)) fail(path + '.assetId', 'unknown curated asset');
+    const fields = ['kind','assetId','title','text'];
+    if (object) fields.push('motion');
+    if (id === 'web-link') fields.push('href');
+    if (media) fields.push('digest');
+    if (id === 'media-image') fields.push('alt');
+    checkEnvelope(content, fields, path);
+    const out = { kind: 'asset', assetId: id };
+    const audioVideo = id === 'media-audio' || id === 'media-video';
+    if (own(content,'title') || id === 'web-link' || audioVideo) out.title = shortText(content.title,300,path+'.title',id === 'web-link' || audioVideo);
+    if (own(content,'text') || audioVideo) out.text = shortText(content.text,1200,path+'.text',audioVideo);
+    if (id === 'web-link') {
+      if (typeof content.href !== 'string' || content.href.length > 2048 || !validHttps(content.href)) fail(path + '.href', 'expected HTTPS link without credentials');
+      out.href = content.href;
+    }
+    if (media) {
+      if (typeof content.digest !== 'string' || !DIGEST.test(content.digest)) fail(path + '.digest', 'expected SHA-256 digest');
+      out.digest = content.digest;
+    }
+    if (id === 'media-image') out.alt = shortText(content.alt,300,path+'.alt',true);
+    if (object && own(content,'motion')) out.motion = check(content.motion, bool, path+'.motion');
+    return out;
+  }
+  if (!own(LAYER_FIELDS, content.kind)) fail(path + '.kind','unknown layer kind');
+  checkEnvelope(content, ['kind', ...LAYER_FIELDS[content.kind]], path);
+  const out = { kind:content.kind };
+  for (const k of LAYER_FIELDS[content.kind]) if (own(content,k)) {
+    out[k] = shortText(content[k], 300, path+'.'+k);
+    if (k === 'to' && out[k] && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(out[k])) fail(path+'.to','countdown date must look like 2027-01-06T10:00');
+  }
+  return out;
+}
+function checkTransform(value, path) {
+  checkEnvelope(value, ['rotation','skewX','skewY'], path);
+  const out = {};
+  for (const k of ['rotation','skewX','skewY']) if (own(value,k)) {
+    const max = k === 'rotation' ? 180 : 45;
+    out[k] = rangedInteger(value[k], -max,max,path+'.'+k);
+  }
+  return out;
+}
+function checkTypography(value, path) {
+  checkEnvelope(value, ['font','size','align','weight','italic','underline'], path);
+  const out = {};
+  if (own(value,'font')) out.font = check(value.font,['sans','serif','archivo','instrument','grotesk','dm','nunito','manrope','inter','enum'],path+'.font');
+  if (own(value,'size')) out.size = rangedInteger(value.size,10,160,path+'.size');
+  if (own(value,'align')) out.align = check(value.align,['start','center','end','justify','enum'],path+'.align');
+  if (own(value,'weight')) out.weight = check(value.weight,[400,500,600,700,800,'enum'],path+'.weight');
+  for (const k of ['italic','underline']) if (own(value,k)) out[k] = check(value[k], bool, path+'.'+k);
+  return out;
+}
+function checkTextStyles(value,path) {
+  if (!plain(value) || Object.keys(value).length > 150) fail(path,'expected at most 150 named text styles');
+  const out = {};
+  for (const [id,style] of Object.entries(value)) {
+    if (!TARGET.test(id) || id === 'constructor' || id === 'prototype') fail(path,'expected trusted target ID, not selector');
+    out[id] = checkTypography(style,path+'.'+id);
+  }
+  return out;
 }
 function checkLayers(layers, path) {
   if (!Array.isArray(layers) || layers.length > 100) fail(path, 'expected at most 100 layers');
@@ -135,11 +214,14 @@ function checkLayers(layers, path) {
   };
   return layers.map((l, i) => {
     const p = path + '[' + i + ']';
-    checkEnvelope(l, ['id','base','overrides'], p);
+    checkEnvelope(l, ['id','base','overrides','content','transform','typography'], p);
     if (typeof l.id !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(l.id) || known.has(l.id)) fail(p, 'expected unique stable layer ID');
     known.add(l.id);
     const base = geometry(l.base, p + '.base', false);
     const out = { id:l.id, base };
+    if (own(l,'content')) out.content = checkLayerContent(l.content,p+'.content');
+    if (own(l,'transform')) out.transform = checkTransform(l.transform,p+'.transform');
+    if (own(l,'typography')) out.typography = checkTypography(l.typography,p+'.typography');
     if (own(l,'overrides')) {
       checkEnvelope(l.overrides, ['compact','medium','wide'], p + '.overrides');
       out.overrides = {};
@@ -157,11 +239,12 @@ function checkScenes(value) {
   for (const [id, scene] of Object.entries(value)) {
     const p = 'creative.scenes.' + id;
     if (!/^[a-z][a-z0-9_-]{0,63}$/.test(id) || id === 'constructor' || id === 'prototype') fail('creative.scenes', 'invalid stable scene ID');
-    checkEnvelope(scene, ['material','layers','cues'], p);
+    checkEnvelope(scene, ['material','layers','cues','textStyles'], p);
     const checked = {};
     if (own(scene,'material')) checked.material = checkMaterial(scene.material);
     if (own(scene,'layers')) checked.layers = checkLayers(scene.layers, p + '.layers');
     if (own(scene,'cues')) checked.cues = checkMotion({cues:scene.cues}).cues;
+    if (own(scene,'textStyles')) checked.textStyles = checkTextStyles(scene.textStyles,p+'.textStyles');
     out[id] = checked;
   }
   return out;
@@ -337,7 +420,18 @@ export function auditReferences(doc) {
     ['hero.image', source.hero?.image], ['favicon', source.favicon], ['ogImage', source.ogImage],
     ...(source.gallery ?? []).map((g, i) => ['gallery[' + i + '].src', g.src])
   ].filter(([, url]) => url);
-  return refs.map(([field, url]) => ({ field, url, status: bundled.has(url) ? 'bundled' : validHttps(url) ? 'external-not-bundled' : 'local-not-bundled' }));
+  const result = refs.map(([field, url]) => ({ field, url, status: bundled.has(url) ? 'bundled' : validHttps(url) ? 'external-not-bundled' : 'local-not-bundled' }));
+  for (const [sceneId,scene] of Object.entries(doc.creative?.scenes ?? {})) {
+    for (const layer of scene.layers ?? []) {
+      const c = layer.content;
+      if (c?.kind !== 'asset' || !MEDIA_ASSETS.includes(c.assetId)) continue;
+      const field = 'creative.scenes.' + sceneId + '.layers.' + layer.id + '.content.digest';
+      const match = doc.assets.find(a => a.sha256 === c.digest);
+      const status = c.assetId !== 'media-image' ? 'media-type-not-supported' : !match ? 'local-not-bundled' : match.mime.startsWith('image/') ? 'bundled' : 'digest-type-mismatch';
+      result.push({field, digest:c.digest, status});
+    }
+  }
+  return result;
 }
 
 // Higher-level SING archive adapters: validated JSON payload, not archive parser.

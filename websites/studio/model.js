@@ -1,6 +1,8 @@
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Presence dial. No DOM here, so Node tests can run it.
 
+import { FONTS } from './lib/src/fonts.js';
+
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
   { level: 1, name: 'Polished', blurb: 'Gentle reveals as people scroll.' },
@@ -134,9 +136,45 @@ export function clampBase(g) {
   return { x: c(g.x, 0, 10000 - w), y: c(g.y, 0, 10000 - h), w, h, z: c(g.z ?? 1, 0, 999) };
 }
 
-// Checks for layer words, the one part studio-lab/document doesn't cover yet.
+// Library pieces from studio-lab/assets, placed as layers: content is
+// { kind: 'asset', assetId, title?, text?, alt?, href?, digest?, motion? } (studio-lab/assets README).
+// Starting words are plain placeholders for the client to replace; nothing is claimed for them.
+const ASSET_FIELDS = { title: 300, text: 1200, alt: 300, href: 2048, digest: 64 };
+const ASSET_START = {
+  'web-callout': { title: 'Your announcement', text: 'Say it in a sentence or two.' },
+  'web-quote': { text: 'Your quote goes here.', title: 'Who said it' },
+  'web-card': { title: 'Your heading', text: 'A line or two about it.' },
+  'web-link': { title: 'Your link', href: 'https://example.com/' },
+};
+export function assetBase(assetId) {
+  if (assetId.startsWith('object-')) return { x: 6800, y: 1200, w: 2400, h: 4200 };
+  if (assetId === 'media-image') return { x: 5600, y: 1500, w: 3600, h: 5000 };
+  return { x: 5600, y: 1800, w: 3800, h: 3200 };
+}
+export function addAssetLayer(doc, sceneId, assetId, extra = {}) {
+  const s = scene(doc, sceneId);
+  const content = { kind: 'asset', assetId, ...(assetId.startsWith('object-') ? { motion: true } : {}), ...(ASSET_START[assetId] || {}), ...extra };
+  checkLayerContent(content);
+  const id = `${assetId}-${Date.now().toString(36)}${(seq++).toString(36)}`;
+  const layer = { id, base: { ...assetBase(assetId), z: s.layers.length + 1 }, content };
+  s.layers.push(layer);
+  return layer;
+}
+
+// Checks for layer words, used when studio-lab/document isn't there to check the whole file.
 export function checkLayerContent(content) {
   if (!content || typeof content !== 'object' || Array.isArray(content)) throw new Error('A layer has no content');
+  if (content.kind === 'asset') {
+    if (typeof content.assetId !== 'string' || !/^(object|web|media)-[a-z]+$/.test(content.assetId)) throw new Error('A library piece is of an unknown kind');
+    for (const k of Object.keys(content)) {
+      if (k === 'kind' || k === 'assetId') continue;
+      if (k === 'motion') { if (typeof content.motion !== 'boolean') throw new Error('Motion is on or off'); continue; }
+      if (!(k in ASSET_FIELDS)) throw new Error(`A library piece has an unknown field: ${k}`);
+      if (typeof content[k] !== 'string' || content[k].length > ASSET_FIELDS[k]) throw new Error('Library text must be short plain text');
+    }
+    if (content.href !== undefined && !/^https:\/\/[^\s\\]+$/.test(content.href)) throw new Error('A link must start with https://');
+    return;
+  }
   const def = LAYER_KINDS[content.kind];
   if (!def) throw new Error('A layer is of an unknown kind');
   for (const k of Object.keys(content)) {
@@ -147,14 +185,88 @@ export function checkLayerContent(content) {
   if (content.to && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(content.to)) throw new Error('A countdown date must look like 2027-01-06T10:00');
 }
 
-// Split a document into the part studio-lab/document checks and the layer words checked here.
+// Text styles and layer turns, in the shapes Saoirse (Scout) proposed on agents#15:
+//   layer.typography / scene.textStyles[motionId] = { font, size, align, weight, italic, underline }
+//   layer.transform = { rotation, skewX, skewY }
+// A style covers a whole field, never part of one, and is data only: no CSS, no font URLs.
+export const TEXT_FONTS = Object.keys(FONTS);
+export const ALIGNS = ['start', 'center', 'end', 'justify'];
+export const WEIGHTS = [400, 500, 600, 700, 800];
+const TYPO_KEYS = ['font', 'size', 'align', 'weight', 'italic', 'underline'];
+export const TRANSFORM_LIMITS = { rotation: 180, skewX: 45, skewY: 45 };
+const TARGET = /^[a-z][a-z0-9_-]{0,63}$/;
+const plain = (o) => o && typeof o === 'object' && !Array.isArray(o) && [Object.prototype, null].includes(Object.getPrototypeOf(o));
+
+export function checkTypography(t) {
+  if (t === undefined) return;
+  if (!plain(t)) throw new Error('A text style must be a plain record');
+  for (const k of Object.keys(t)) if (!TYPO_KEYS.includes(k)) throw new Error(`A text style has an unknown setting: ${k}`);
+  if (t.font !== undefined && !TEXT_FONTS.includes(t.font)) throw new Error('A text style uses a font the sites don\'t have');
+  if (t.size !== undefined && !(Number.isInteger(t.size) && t.size >= 10 && t.size <= 160)) throw new Error('Text size must be a whole number from 10 to 160');
+  if (t.align !== undefined && !ALIGNS.includes(t.align)) throw new Error('Unknown text alignment');
+  if (t.weight !== undefined && !WEIGHTS.includes(t.weight)) throw new Error('Unknown text weight');
+  for (const k of ['italic', 'underline']) if (t[k] !== undefined && typeof t[k] !== 'boolean') throw new Error(`Text ${k} must be on or off`);
+}
+
+// Tidy a style after an edit: drop unset values, and return null when nothing is left.
+export function cleanTypography(t) {
+  const out = {};
+  for (const k of TYPO_KEYS) {
+    const v = t?.[k];
+    if (v === undefined || v === null || v === '' || v === false) continue;
+    out[k] = v;
+  }
+  checkTypography(out);
+  return Object.keys(out).length ? out : null;
+}
+
+export function checkTransform(tr) {
+  if (tr === undefined) return;
+  if (!plain(tr)) throw new Error('A layer turn must be a plain record');
+  for (const [k, v] of Object.entries(tr)) {
+    if (!(k in TRANSFORM_LIMITS)) throw new Error(`A layer turn has an unknown setting: ${k}`);
+    if (!Number.isInteger(v) || Math.abs(v) > TRANSFORM_LIMITS[k]) throw new Error(`Layer ${k} must be a whole number from -${TRANSFORM_LIMITS[k]} to ${TRANSFORM_LIMITS[k]}`);
+  }
+}
+
+// Whole degrees inside the limits; rotation wraps round, slant stops at its limit. Null if flat.
+export function clampTransform(tr) {
+  const out = {};
+  for (const [k, lim] of Object.entries(TRANSFORM_LIMITS)) {
+    let v = Math.round(Number(tr?.[k]) || 0);
+    if (k === 'rotation') v = ((((v + 180) % 360) + 360) % 360) - 180;
+    else v = Math.max(-lim, Math.min(lim, v));
+    if (v) out[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+// Check the parts of a document only the studio knows yet (layer words, text styles, turns).
+export function checkStudioExtras(extras) {
+  for (const c of extras.contents) checkLayerContent(c);
+  for (const t of extras.typography) checkTypography(t);
+  for (const tr of extras.transforms) checkTransform(tr);
+  for (const map of extras.textStyles) {
+    if (!plain(map)) throw new Error('Text styles must be a plain record');
+    const keys = Object.keys(map);
+    if (keys.length > 100) throw new Error('Too many text styles in one scene');
+    for (const k of keys) { if (!TARGET.test(k)) throw new Error('A text style names an unknown field'); checkTypography(map[k]); }
+  }
+}
+
+// Split a document into the part studio-lab/document checks and the parts checked here.
 export function splitLayerContent(doc) {
   const copy = structuredClone(doc);
-  const contents = [];
+  const extras = { contents: [], typography: [], transforms: [], textStyles: [] };
   for (const s of Object.values(copy.creative?.scenes || {})) {
-    for (const l of s.layers || []) { contents.push(l.content); delete l.content; }
+    if (s.textStyles !== undefined) { extras.textStyles.push(s.textStyles); delete s.textStyles; }
+    for (const l of s.layers || []) {
+      extras.contents.push(l.content); delete l.content;
+      if (l.typography !== undefined) { extras.typography.push(l.typography); delete l.typography; }
+      if (l.transform !== undefined) { extras.transforms.push(l.transform); delete l.transform; }
+    }
   }
-  return { doc: copy, contents };
+  return { doc: copy, contents: extras.contents, extras };
 }
 
 // The cues the Presence dial adds by itself, in studio-lab/motion's cue shape. They are worked

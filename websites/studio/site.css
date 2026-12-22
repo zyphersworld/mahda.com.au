@@ -57,13 +57,13 @@
 
 /* Layers: free placement inside the scene on wide screens, stacked in order on phones. */
 .layers { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-.layer { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); z-index: var(--z, 1); pointer-events: auto; display: flex; align-items: center; overflow: hidden; }
+.layer { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); z-index: var(--z, 1); pointer-events: auto; display: flex; align-items: center; overflow: hidden; transform: rotate(var(--rot, 0deg)) skew(var(--skx, 0deg), var(--sky, 0deg)); transform-origin: 50% 50%; }
 .layer:focus-visible { outline: 3px solid #ffd35a; }
 .directing .layer:not(.auto) { cursor: grab; box-shadow: 0 0 0 1px rgba(255,211,90,.55); }
 .directing .layer.selected { box-shadow: 0 0 0 2px #ffd35a; }
 .layer .fit { margin: 0; width: 100%; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.4); }
 .layer-lowerThird .lt-bar { display: grid; background: color-mix(in srgb, var(--brand) 92%, #000); color: #fff; padding: .5em 1.1em; border-left: .4em solid var(--accent); font-size: clamp(12px, 1.8cqi, 22px); max-width: 100%; }
-.layer-lowerThird strong { font-size: 1.3em; letter-spacing: .02em; text-transform: uppercase; }
+.layer-lowerThird .lt-name { margin: 0; font-weight: 700;  font-size: 1.3em; letter-spacing: .02em; text-transform: uppercase; }
 .layer-ticker { background: rgba(0,0,0,.78); color: #fff; font-weight: 600; white-space: nowrap; }
 .tk-track { display: flex; gap: 4em; padding-left: 100%; animation: tk calc(var(--chars) * .22s) linear infinite; }
 @keyframes tk { to { transform: translateX(-100%); } }
@@ -79,7 +79,8 @@
   .site-header nav { display: none; }
   .site-header .button { margin-left: auto; padding: 8px 12px; font-size: .9em; }
   .layers { position: static; display: grid; gap: 8px; padding: 0 5% 16px; }
-  .layer { position: static; width: auto; height: auto; min-height: 44px; }
+  .layer { position: static; width: auto; height: auto; min-height: 44px; transform: none; }
+  .handle { display: none; }
   .layer .fit { font-size: 2rem !important; }
   .layer-ticker { overflow: hidden; }
   .hero { min-height: 120cqi; }
@@ -101,3 +102,36 @@
   .site .tk-track { animation: none; padding-left: 0; }
   .site .letterbox, .site .material, .site [data-edit] { transition: none; }
 }
+
+/* Theme fonts and whole-field text styles (render.js applyTypography). */
+.site { font-family: var(--font-body, inherit); }
+.site h1, .site h2, .site h3, .site .brand { font-family: var(--font-head, inherit); }
+.site [data-tx-font] { font-family: var(--tx-font); }
+.site [data-tx-size] { font-size: var(--tx-size); }
+.site [data-tx-align] { text-align: var(--tx-align); }
+.site [data-tx-weight] { font-weight: var(--tx-weight); }
+.site [data-tx-italic] { font-style: var(--tx-style); }
+.site [data-tx-underline] { text-decoration: var(--tx-deco); }
+
+/* Handles on the selected layer (Director mode). Pointer only; the inspector has numbers. */
+.directing .layer.selected { overflow: visible; }
+.handle { position: absolute; width: 12px; height: 12px; background: #fff; border: 2px solid #b3261e; border-radius: 2px; z-index: 5; touch-action: none; box-sizing: border-box; }
+.handle[data-handle="nw"] { left: -6px; top: -6px; cursor: nwse-resize; }
+.handle[data-handle="n"] { left: calc(50% - 6px); top: -6px; cursor: ns-resize; }
+.handle[data-handle="ne"] { right: -6px; top: -6px; cursor: nesw-resize; }
+.handle[data-handle="e"] { right: -6px; top: calc(50% - 6px); cursor: ew-resize; }
+.handle[data-handle="se"] { right: -6px; bottom: -6px; cursor: nwse-resize; }
+.handle[data-handle="s"] { left: calc(50% - 6px); bottom: -6px; cursor: ns-resize; }
+.handle[data-handle="sw"] { left: -6px; bottom: -6px; cursor: nesw-resize; }
+.handle[data-handle="w"] { left: -6px; top: calc(50% - 6px); cursor: ew-resize; }
+.handle[data-handle="rot"] { left: calc(50% - 8px); top: -40px; width: 16px; height: 16px; border-radius: 50%; background: #ffd35a; cursor: grab; }
+.handle[data-handle="rot"]::after { content: ""; position: absolute; left: 5px; top: 14px; width: 2px; height: 20px; background: #ffd35a; }
+.handle[data-handle="skx"] { left: calc(75% - 6px); top: -22px; transform: rotate(45deg); background: #7fd1ff; border-color: #0b4f75; cursor: ew-resize; }
+.handle[data-handle="sky"] { right: -24px; top: calc(25% - 6px); transform: rotate(45deg); background: #7fd1ff; border-color: #0b4f75; cursor: ns-resize; }
+
+/* Library pieces placed as layers */
+.layer-asset { align-items: stretch; justify-content: center; }
+.layer-asset .asset-host { width: 100%; height: 100%; display: grid; place-items: stretch; }
+/* The piece takes the layer's whole box, so its art (sized as a share of it) never collapses to nothing. */
+.layer-asset .asset-specimen { width: 100%; height: 100%; align-content: center; overflow: hidden; }
+.scene:not(.hero) .layer-asset .asset-specimen { color: var(--ink); }

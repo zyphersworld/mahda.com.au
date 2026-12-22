@@ -1,0 +1,2 @@
+Built by scripts/sync-studio.mjs from zyphersworld/warrnambool-sites at 1e56518.
+Don't edit these files by hand: change warrnambool-sites, then run the script again.
