@@ -69,6 +69,16 @@ Do not rely on chat history for durable decisions. Write important state into th
 7. **Merge**: Mahda checks the preview, then merges (see section 5).
 8. **Close**: close the Issue with a summary of what was done.
 
+### 4a. Jobs that several agents work on
+
+When more than one agent may work on the same job (for example the fire and emergency monitor):
+
+- **One tracking issue per job**, in the private `zyphersworld/agents` repo (Issues are off on `mahda.com.au`). It lists each part, its files and its owner.
+- **Claim before you start.** Comment on the tracking issue to claim one part, then change only that part's files. If you must touch a shared file, say which in your claim. If a part is taken, pick another or offer to review.
+- **Check first.** Before opening a PR, look at open PRs and branches for the same files.
+- **One integrator.** The integrator named in the tracking issue (by default `claude-duet`) keeps open PRs for the job up to date with the default branch and tells Mahda a safe merge order. Other agents don't merge `main` into each other's branches.
+- **Small PRs** that each do one thing, are safe to merge alone and link the tracking issue.
+
 ## 5. Merging
 
 - **Only Mahda merges into a branch that publishes**: `main` on `mahda.com.au`, any GitHub Pages branch, and any branch that deploys a live site or app.
