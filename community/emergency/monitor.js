@@ -7,6 +7,8 @@
 // incident kind), category2, status, location, updated, sizeFmt, resources,
 // sourceOrg, webBody (warning text as HTML) and url.
 
+import { stateLink } from './states.js?v=1';
+
 export const FEED_URL = 'https://emergency.vic.gov.au/public/osom-geojson.json';
 
 // Warning levels, most serious first. Anything unknown sorts after these.
@@ -165,7 +167,7 @@ export function safeLink(url) {
     const u = new URL(url);
     if (u.protocol === 'https:' && (u.hostname === 'emergency.vic.gov.au' || u.hostname === 'www.emergency.vic.gov.au')) return u.href;
   } catch { /* fall through */ }
-  return 'https://emergency.vic.gov.au/respond/';
+  return stateLink(url) || 'https://emergency.vic.gov.au/respond/';
 }
 
 const toDate = (v) => {
@@ -205,6 +207,8 @@ export function selectItems(fc, { centre, radiusKm, towns = [] }) {
       org: p.sourceOrg || '',
       body: kind === 'warning' ? htmlToText(p.webBody || p.text || '') : '',
       link: safeLink(p.url),
+      via: p.via || 'VicEmergency',
+      state: p.state || 'VIC',
       point: pt,
       shapes: shapes(f),
       km: pt ? distanceKm(centre, pt) : (Number.isFinite(near) ? near : null),

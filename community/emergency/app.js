@@ -2,7 +2,8 @@
 // the browser (it allows cross-site reads), every minute by default, and shows
 // what is near the chosen area. No server of our own, no cookies.
 import { AREAS, RADII, INTERVALS } from './areas.js?v=4';
-import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=3';
+import { loadNearby } from './states.js?v=1';
+import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=4';
 import { warningWords, fdrWords } from './levels.js?v=1';
 import { radioFor } from './radio.js?v=1';
 import { countPageView } from '../js/analytics.js?v=d0c2bbff35';
@@ -110,7 +111,7 @@ function renderWarnings(list) {
       warningWords(w.level) ? el('p', { class: 'what', text: warningWords(w.level) }) : null,
       el('p', { class: 'meta', text: [awayWord(w), `Updated ${when(w.updated)}`].filter(Boolean).join(' · ') }),
       body,
-      el('p', { class: 'src' }, `Source: ${w.org || 'VicEmergency'} via `, el('a', { href: w.link, text: 'VicEmergency' })),
+      el('p', { class: 'src' }, `Source: ${w.org || w.via} via `, el('a', { href: w.link, text: w.via })),
     ));
   }
 }
@@ -135,7 +136,7 @@ function renderIncidents(list) {
       el('h3', { text: i.location || i.name || 'Location not given' }),
       el('p', { class: 'meta', text: [facts, awayWord(i)].filter(Boolean).join(' · ') }),
       el('p', { class: 'meta', text: `Updated ${when(i.updated)}` }),
-      el('p', { class: 'src' }, `Source: ${i.org || 'VicEmergency'} via `, el('a', { href: i.link, text: 'VicEmergency' })),
+      el('p', { class: 'src' }, `Source: ${i.org || i.via} via `, el('a', { href: i.link, text: i.via })),
     ));
   }
   const hidden = list.length - shown.length;
@@ -183,6 +184,7 @@ function renderStatus() {
   const next = state.timer ? Math.max(0, Math.round((state.lastTry + state.every * 1000 - Date.now()) / 1000)) : null;
   if (state.busy) parts.push('checking now…');
   else if (next != null && !document.hidden) parts.push(`next check in ${next}s`);
+  for (const f of state.otherFeeds || []) parts.push(`${f.source.short} ${f.ok ? 'checked' : 'could not load'}`);
   line.textContent = parts.length ? parts.join(' · ') : 'Checking VicEmergency…';
   const stale = $('stale');
   const failedLast = state.lastFail > state.lastOk;
@@ -340,6 +342,12 @@ async function check() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const fc = await res.json();
     if (!fc || !Array.isArray(fc.features)) throw new Error('unexpected feed');
+    // Neighbouring states' official feeds, only when the watched area reaches them.
+    try {
+      const near = await loadNearby(centre(), state.radius);
+      if (near.features.length) fc.features = fc.features.concat(near.features);
+      state.otherFeeds = near.feeds;
+    } catch { state.otherFeeds = []; }
     state.data = fc;
     state.lastOk = Date.now();
     const lu = fc.properties && fc.properties.lastUpdated ? new Date(fc.properties.lastUpdated) : null;
