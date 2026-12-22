@@ -1,19 +1,19 @@
 // South West Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=487ff5c';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, TRANSFORM_LIMITS,
-} from './model.js';
-import { renderSite, countdownText, applyTypography, applyTransform } from './render.js';
-import { loadFonts, fontsIn } from './fonts.js';
-import { FONTS } from './lib/fonts.js';
-import { keepFitted } from './fit.js';
-import { loadModules } from './modules.js';
-import { contrast } from './lib/color.js';
+} from './model.js?v=487ff5c';
+import { renderSite, countdownText, applyTypography, applyTransform } from './render.js?v=487ff5c';
+import { loadFonts, fontsIn } from './fonts.js?v=487ff5c';
+import { FONTS } from './lib/fonts.js?v=487ff5c';
+import { keepFitted } from './fit.js?v=487ff5c';
+import { loadModules } from './modules.js?v=487ff5c';
+import { contrast } from './lib/color.js?v=487ff5c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -209,6 +209,7 @@ function renderChrome() {
   $('#budget').dataset.tone = b.seconds > 6 ? 'warn' : 'ok';
   $('#motion-note').textContent = reduced() ? stillReason() : 'Visitors who turn motion off get the still version';
   $('#motion-note').dataset.tone = media.matches ? 'warn' : '';
+  $('#motion-off').hidden = !media.matches;
   $('#using').textContent = `Motion: ${mods.using.motion} · Shaders: ${mods.using.shaders} · Checks: ${mods.using.document}`;
 
   renderLook();
@@ -887,7 +888,8 @@ function renderTimeline() {
   $('#tl-scene').textContent = `Scene: ${sceneId}`;
   const tracks = $('#tl-tracks');
   tracks.replaceChildren();
-  const nameOf = (t) => (t.startsWith('layer-') ? 'Layer' : labelFor(Object.entries({ 'hero-eyebrow': 'hero.eyebrow', 'hero-heading': 'hero.heading', 'hero-tagline': 'tagline', 'about-heading': 'about.heading', 'services-intro': 'servicesIntro', 'contact-intro': 'contactIntro' }).find(([k]) => k === t)?.[1] || t));
+  const layerName = (t) => { const l = (scene(state.doc, sceneId).layers || []).find((x) => `layer-${x.id}` === t) || presenceLayers(level(), state.doc).find((x) => `layer-${x.id}` === t); return l ? layerLabel(l) : 'Layer'; };
+  const nameOf = (t) => (t.startsWith('layer-') ? layerName(t) : labelFor(Object.entries({ 'hero-eyebrow': 'hero.eyebrow', 'hero-heading': 'hero.heading', 'hero-tagline': 'tagline', 'about-heading': 'about.heading', 'services-intro': 'servicesIntro', 'contact-intro': 'contactIntro' }).find(([k]) => k === t)?.[1] || t));
   for (const c of rows) {
     const row = document.createElement('li');
     row.className = `track${c.auto ? ' auto' : ''}`;
@@ -1123,7 +1125,7 @@ async function start() {
     if (saved) { await openBytes(saved, 'your last session'); opened = Boolean(state.doc); }
   } catch { /* no saved copy */ }
   if (!opened) {
-    const res = await fetch('./demo/business.json');
+    const res = await fetch('./demo/business.json?v=487ff5c');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -1198,6 +1200,7 @@ function wire() {
   $('#tl-scrub').addEventListener('input', (e) => scrubTo(Number(e.target.value)));
   $('#tl-play').addEventListener('click', playScene);
   $('#replay').addEventListener('click', replayAll);
+  $('#open-director').addEventListener('click', () => { endEdit(true); state.mode = 'director'; render(); $('[data-mode-btn="director"]').focus(); say('Director mode: pick a scene on the left to see its library, backdrops and motion sequences'); });
   $('#export').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(state.doc.config, null, 2)], { type: 'application/json' }));

@@ -1,7 +1,7 @@
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Presence dial. No DOM here, so Node tests can run it.
 
-import { FONTS } from './lib/fonts.js';
+import { FONTS } from './lib/fonts.js?v=487ff5c';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
