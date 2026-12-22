@@ -199,6 +199,10 @@ export async function mountMap(container, opts) {
       loc.textContent = item.location;
       wrap.appendChild(loc);
     }
+    const src = document.createElement('p');
+    src.className = 'em-src';
+    src.textContent = `Source: ${(item.raw && item.raw.via) || 'VicEmergency'}`;
+    wrap.appendChild(src);
     return wrap;
   }
   function setAlerts(items, optsAlert = {}) {

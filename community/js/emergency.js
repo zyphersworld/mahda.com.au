@@ -9,7 +9,7 @@ import {
 import {
   parseFeed, filterScope, melbourneStamp, formatFeedTime,
 } from './emergency-feed.js?v=d0bf9d6956';
-import { STATE_SOURCES, loadNearby } from '../emergency/states.js?v=2';
+import { STATE_SOURCES, loadNearby, sourcesNear } from '../emergency/states.js?v=2';
 
 const $ = (s, root = document) => root.querySelector(s);
 
@@ -128,6 +128,7 @@ export function mountEmergency(opts = {}) {
     hls: null,
     playing: false,
     others: [],
+    othersKey: '',
   };
 
   const say = (text) => { if (opts.say) opts.say(text); };
@@ -370,7 +371,9 @@ export function mountEmergency(opts = {}) {
   function paintMap() {
     const api = mapApi();
     if (!api || !api.setAlerts) return;
-    const items = state.layerOn && state.filtered ? state.filtered.items.filter((i) => i.kind !== 'tfb' && i.geometry) : [];
+    // The map shows every current warning and active incident from every feed, wherever it is;
+    // the tab and drawer stay with the chosen area.
+    const items = state.layerOn && state.parsed ? state.parsed.items.filter((i) => i.kind !== 'tfb' && i.geometry && (i.kind === 'warning' || i.active)) : [];
     api.setAlerts(items, { onSelect: (id) => focusItem(id, false) });
   }
 
@@ -401,21 +404,29 @@ export function mountEmergency(opts = {}) {
     if (card) card.scrollIntoView({ block: 'nearest' });
   }
 
+  // Which other states the map view reaches, as a centre and radius for loadNearby.
+  function othersReach() {
+    const api = mapApi();
+    const view = api && api.view ? api.view() : null;
+    if (!view || !view.bounds) return null;
+    const b = view.bounds;
+    const km = Math.max(25, Math.round(b.getNorthEast().distanceTo(b.getSouthWest()) / 2000));
+    const centre = [view.lat, view.lng];
+    return { centre, km, key: sourcesNear(centre, km).map((x) => x.id).join(',') };
+  }
+
   async function refresh(manual) {
     state.loading = true;
     if (manual) paintBanner();
     try {
       const { geojson, source } = await fetchEmergencyFeed();
-      // Other states' official feeds, only when a shire is chosen near or in them.
+      // Other states' official feeds, for the states the map is showing.
       state.others = [];
-      const sel = opts.getSelected && opts.getSelected();
-      const api = mapApi();
-      const view = sel && sel.lga && api && api.view ? api.view() : null;
-      if (view) {
-        const b = view.bounds;
-        const km = Math.max(25, Math.round(b.getNorthEast().distanceTo(b.getSouthWest()) / 2000));
+      const reach = othersReach();
+      state.othersKey = reach ? reach.key : '';
+      if (reach && reach.key) {
         try {
-          const near = await loadNearby([view.lat, view.lng], km);
+          const near = await loadNearby(reach.centre, reach.km);
           if (near.features.length) geojson.features = geojson.features.concat(near.features);
           state.others = near.feeds;
         } catch { /* Victoria still shows */ }
@@ -547,10 +558,13 @@ export function mountEmergency(opts = {}) {
     refresh,
     setMap() {
       applyFilter(); paintBanner(); if (state.panelOpen) paintPanel(); else paintMap();
-      // A newly chosen shire may sit in or near another state: fetch its feed now, not at the next poll.
-      const sel = opts.getSelected && opts.getSelected();
-      const key = sel && sel.lga ? `${sel.st}|${sel.lga}` : '';
-      if (key && key !== state.othersKey) { state.othersKey = key; clearTimeout(state.timer); refresh(false).finally(schedule); }
+      // The map moved onto a state whose feed isn't loaded yet: fetch it now, not at the next poll.
+      const reach = othersReach();
+      if (reach && reach.key && !reach.key.split(',').every((id) => state.othersKey.split(',').includes(id))) {
+        state.othersKey = reach.key;
+        clearTimeout(state.timer);
+        refresh(false).finally(schedule);
+      }
     },
     setLayer(on) { state.layerOn = !!on; paintMap(); },
     layerOn() { return state.layerOn; },
