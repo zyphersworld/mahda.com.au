@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-AU">
+<html lang="en-AU" data-font-base="fonts/" data-start-presence="2">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,8 @@
   <link rel="canonical" href="https://mahda.com.au/websites/studio/">
   <link rel="stylesheet" href="studio.css">
   <link rel="stylesheet" href="site.css">
+  <!-- Scoped to .asset-* (studio-lab/assets). -->
+  <link rel="stylesheet" href="lib/assets/assets.css">
   <!-- Material surface styles from studio-lab/shaders (scoped to .material-surface). Motion's
        two word rules are copied into site.css, as its README asks: motion.css itself is the
        motion lab's page stylesheet and restyles .stage, .track, buttons and headings. -->
@@ -18,7 +20,7 @@
   <script type="module" src="app.js"></script>
 </head>
 <body data-mode="simple">
-  <a class="skip" href="#stage">Skip to your page</a>
+  <a class="skip" href="#page-start">Skip to your page</a>
   <header class="bar" aria-label="Studio controls">
     <p class="logo"><span class="tally" aria-hidden="true"></span>South West Sites <b>Studio</b></p>
 
@@ -33,6 +35,8 @@
       <datalist id="presence-steps"><option value="0" label="Plain"></option><option value="1" label="Polished"></option><option value="2" label="Cinematic"></option><option value="3" label="Broadcast"></option></datalist>
       <output for="presence" id="presence-name">Polished</output>
     </div>
+
+    <button type="button" id="replay" title="Play the page's motion again">Play motion</button>
 
     <div class="group" role="group" aria-label="Preview size">
       <button type="button" data-device-btn="desktop" aria-pressed="true">Desktop</button>
@@ -61,7 +65,8 @@
       <ul id="scene-list" class="scenes"></ul>
     </aside>
 
-    <main id="stage" class="stage" tabindex="-1" data-device="desktop">
+    <main id="stage" class="stage" data-device="desktop">
+      <h2 id="page-start" class="vh" tabindex="-1">Your page</h2>
       <div class="frame">
         <div id="site" class="site" aria-label="Your page, editable"></div>
       </div>
@@ -109,19 +114,43 @@
     <ol id="tl-tracks" class="tracks"></ol>
   </section>
 
+  <dialog id="alt-dialog" class="dialog" aria-labelledby="alt-title">
+    <form method="dialog">
+      <h2 id="alt-title">Describe this picture</h2>
+      <p class="hint">A short description for people who can't see it, such as "Our shopfront on Liebig Street".</p>
+      <label class="field"><span>Description</span><input id="alt-input" maxlength="300" required></label>
+      <div class="row"><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary">Add picture</button></div>
+    </form>
+  </dialog>
+  <input id="asset-photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+
   <div id="context-bar" class="context-bar" role="toolbar" aria-label="Editing" hidden>
     <span id="cb-label" class="cb-label"></span>
     <label><span class="vh">Animate this</span>
-      <select id="cb-animate">
-        <option value="">Animate…</option>
-        <option value="lift">Lift</option>
-        <option value="lift:words">Lift, word by word</option>
-        <option value="settle:words">Settle, word by word</option>
-        <option value="reveal">Reveal (wipe on)</option>
-        <option value="fade">Fade in</option>
-        <option value="none">Remove animation</option>
+      <select id="cb-animate"><option value="">Animate…</option></select>
+    </label>
+    <label><span class="vh">Animate it whole, word by word or letter by letter</span>
+      <select id="cb-split">
+        <option value="none">Whole</option>
+        <option value="words">By word</option>
+        <option value="graphemes">By letter</option>
       </select>
     </label>
+    <div id="cb-style" class="cb-style" role="group" aria-label="Text style">
+      <label><span class="vh">Font</span><select id="cb-font"></select></label>
+      <label class="cb-size"><span class="vh">Size in pixels (blank keeps the design's size)</span><input id="cb-size" type="number" min="10" max="160" step="1" placeholder="Size"></label>
+      <span class="seg" role="group" aria-label="Alignment">
+        <button type="button" data-align="start" aria-pressed="false">Left</button>
+        <button type="button" data-align="center" aria-pressed="false">Centre</button>
+        <button type="button" data-align="end" aria-pressed="false">Right</button>
+        <button type="button" data-align="justify" aria-pressed="false">Justify</button>
+      </span>
+      <button type="button" id="cb-bold" aria-pressed="false">Bold</button>
+      <button type="button" id="cb-italic" aria-pressed="false">Italic</button>
+      <button type="button" id="cb-underline" aria-pressed="false">Underline</button>
+      <button type="button" id="cb-clear">Clear style</button>
+    </div>
+    <span id="cb-style-off" class="cb-hint" hidden>This one keeps the theme's style</span>
     <button type="button" id="cb-done">Done</button>
     <span class="cb-hint">Enter saves · Esc cancels</span>
   </div>

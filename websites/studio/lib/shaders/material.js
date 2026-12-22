@@ -5,6 +5,12 @@ export const PRESETS = Object.freeze({
   tide: { label: 'Tidal silk', index: 1 },
   aurora: { label: 'Aurora ribbons', index: 2 },
   signal: { label: 'Broadcast signal', index: 3 },
+  prism: { label: 'Prismatic glass', index: 4 },
+  contour: { label: 'Contour map', index: 5 },
+  embers: { label: 'Floating lanterns', index: 6 },
+  nebula: { label: 'Deep space mist', index: 7 },
+  waveform: { label: 'Soundwave', index: 8 },
+  sunburst: { label: 'Solar halo', index: 9 },
 });
 export const PALETTES = Object.freeze({
   ocean: [[0.025,0.075,0.13],[0.025,0.64,0.72],[0.29,0.47,0.98]],
@@ -57,7 +63,7 @@ uniform vec3 u_high;
 float veil(float d,float width){return exp(-abs(d)/width);}
 void main(){
  vec2 uv=gl_FragCoord.xy/u_resolution;
- vec2 p=(uv-.5)*vec2(u_resolution.x/u_resolution.y,1.);
+ vec2 p=(uv-.5)*vec2(min(4.,u_resolution.x/u_resolution.y),1.);
  float t=u_time;
  float glow=0.,accent=0.;
  if(u_preset==0){
@@ -74,11 +80,53 @@ void main(){
   float r=p.y-warp+.2*p.x;
   glow=.54*veil(r+.17,.17)+.44*veil(r-.23,.23);
   accent=.63*veil(r+.02,.025)+.24*veil(r-.28,.045);
- } else {
+ } else if(u_preset==3){
   // Diagonal luminous set pieces with broad bands; no hard flashing.
   float band=p.x*.48-p.y*.79+.13*sin(t*.65);
   glow=.62*veil(band-.18,.21)+.30*veil(band+.32,.15);
   accent=.55*veil(band-.05,.018)+.18*veil(band-.26,.028);
+ } else if(u_preset==4){
+  // Prismatic glass facets: three translucent intersecting planes.
+  float a=p.y+.51*p.x+.12*sin(t*.55);
+  float b=p.y-.82*p.x+.16*cos(t*.4);
+  glow=.50*veil(a,.20)+.30*smoothstep(-.28,.30,b)*veil(a-.32,.34);
+  accent=.42*veil(b-.12,.037)+.25*veil(a+.10,.021);
+ } else if(u_preset==5){
+  // Slow topographic contours. The pattern is coarser than pixel noise.
+  vec2 q=p+vec2(.13*sin(t*.3),.12*cos(t*.6));
+  float r=length(q*vec2(.70,1.1))+.06*sin(q.x*6.)*cos(q.y*5.);
+  float ridge=sin(r*22.+t*.35);
+  glow=.41*exp(-2.1*r)+.23*(.5+.5*ridge);
+  accent=.38*smoothstep(.80,.98,ridge);
+ } else if(u_preset==6){
+  // Four drifting lanterns; no random noise, flicker or particles.
+  for(int i=0;i<4;i++){
+   float fi=float(i);
+   vec2 center=vec2((fi-1.5)*.42+.12*sin(t*.4+fi*1.5),
+     .14*sin(fi*2.2)+.19*cos(t*.35+fi*1.1));
+   float distance=length(p-center);
+   glow+=.16*exp(-9.0*distance);
+   accent+=.07*exp(-25.0*distance);
+  }
+ } else if(u_preset==7){
+  vec2 v=p+vec2(.22*sin(t*.3),.17*cos(t*.2));
+  float haze=sin(v.x*4.+cos(v.y*3.5+t*.4))*cos(v.y*5.-t*.25);
+  glow=.55*exp(-1.9*length(v-vec2(.48,.02)))*(.68+.32*haze);
+  accent=.30*exp(-3.2*length(v+vec2(.42,.12)))*(.7+.3*sin(v.y*8.+v.x*3.));
+ } else if(u_preset==8){
+  // Stylised (not audio-reactive) undulating traces.
+  float amp=.08+.07*exp(-p.x*p.x);
+  float line=p.y-amp*sin(p.x*8.-t*.9)-.04*cos(p.x*13.+t*.55);
+  glow=.60*veil(line,.13)+.14*veil(line+.18,.20);
+  accent=.52*veil(line,.015)+.19*veil(line-.14,.028);
+ } else {
+  // A soft solar corona, with intentionally broad, slow rays.
+  vec2 center=vec2(.38+.10*sin(t*.35),.06+.07*cos(t*.2));
+  vec2 d=p-center;
+  float r=length(d);
+  float ray=sin(8.*atan(d.y,d.x+.0001)+t*.45);
+  glow=.62*veil(r-.26,.15)+.16*exp(-1.8*r)*(.5+.5*ray);
+  accent=.44*veil(r-.26,.024);
  }
  float vignette=clamp(1.-length(p)*.15,.65,1.);
  vec3 color=u_base+u_intensity*vignette*(u_mid*glow+u_high*accent);

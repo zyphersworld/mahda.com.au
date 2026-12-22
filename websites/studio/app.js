@@ -4,10 +4,13 @@
 import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
-  addLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
-  checkLayerContent, splitLayerContent,
+  addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
+  checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
+  checkTypography, cleanTypography, clampTransform, TRANSFORM_LIMITS,
 } from './model.js';
-import { renderSite, countdownText } from './render.js';
+import { renderSite, countdownText, applyTypography, applyTransform } from './render.js';
+import { loadFonts, fontsIn } from './fonts.js';
+import { FONTS } from './lib/fonts.js';
 import { keepFitted } from './fit.js';
 import { loadModules } from './modules.js';
 import { contrast } from './lib/color.js';
@@ -26,11 +29,16 @@ const state = {
   selected: { scene: 'hero', layer: null },
   forceReduced: false,
   live: [],              // running timelines and materials, torn down on each render
+  motionErr: new Map(),  // scene id -> why its motion last refused to play
   fileName: 'my-site.sing',
 };
 let mods;
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => state.forceReduced || media.matches;
+// What to tell someone when the preview stays still.
+const stillReason = () => (media.matches
+  ? 'Your computer is set to reduce motion, so the preview stays still. Turn animation effects back on in your system settings to see it move.'
+  : 'Showing the still version, as visitors who turn motion off will see it.');
 const level = () => state.doc.creative?.presence ?? 0;
 
 // ---------- feedback ----------
@@ -81,6 +89,20 @@ function teardown() {
   state.live = [];
 }
 
+// Cues the runtime can play here: one per target, and only where that target is on the page
+// with words in it. An empty optional field (no eyebrow, say) must not stop the whole scene.
+function playableCues(scope, cues) {
+  const seen = new Set();
+  return cues.filter((c) => {
+    if (seen.has(c.target)) return false;
+    const els = $$('[data-motion-id]', scope).filter((e) => e.dataset.motionId === c.target);
+    if (els.length !== 1) return false;
+    if (!els[0].hasAttribute('data-motion-object') && !els[0].textContent.trim()) return false;
+    seen.add(c.target);
+    return true;
+  });
+}
+
 // Motion only runs on plain text, so editable fields stop being tab stops while their scene
 // plays, and become tab stops again when it finishes.
 function setTabStops(scope, on) {
@@ -101,7 +123,10 @@ function render() {
     if (el.dataset.editType !== 'image') el.setAttribute('aria-description', 'Press Enter to edit');
   }
   setTabStops(root, true);
-  for (const el of $$('.layer .fit', root)) keepFitted(el, { max: 160 });
+  loadFonts(fontsIn(state.doc));
+  mountLibraryPieces(root);
+  // A title with its own size keeps it; otherwise it grows to fill its box.
+  for (const el of $$('.layer .fit', root)) if (!el.hasAttribute('data-tx-size')) keepFitted(el, { max: 160 });
 
   // Backdrop material on the hero: the scene's own choice, or the one Presence suggests.
   const own = scene(state.doc, 'hero').material;
@@ -118,21 +143,37 @@ function render() {
   }
 
   // One timeline per scene. In Simple mode scenes play as they scroll into view, like the
-  // live site would. In Director mode the selected scene sits on the playhead.
+  // live site would; Play motion replays them. In Director mode the selected scene sits on
+  // the playhead, which follows the runtime's own clock.
+  state.motionErr = new Map();
   const timelines = new Map();
   for (const id of SECTIONS) {
     const el = $(`[data-scene="${id}"]`, root);
-    const onUpdate = (u) => { if (u.state === 'complete' || u.state === 'static') setTabStops(el, true); };
-    const tl = mods.timeline(el, sceneCues(state.doc, id), { reducedMotion: reduced(), onUpdate });
+    if (!el) continue;
+    const cues = playableCues(el, sceneCues(state.doc, id));
+    if (!cues.length) continue;
+    const onUpdate = (u) => {
+      if (u.state === 'complete' || u.state === 'static') setTabStops(el, true);
+      if (state.mode === 'director' && state.selected.scene === id) showPlayhead(u);
+    };
+    const onError = (e) => state.motionErr.set(id, e?.message || String(e));
+    // The runtime only animates plain text, so the scene's tab stops are off while it looks.
+    setTabStops(el, false);
+    const tl = mods.timeline(el, cues, { reducedMotion: reduced(), onUpdate, onError });
+    setTabStops(el, true);
     if (tl) { timelines.set(id, tl); state.live.push(tl); }
   }
   state.timelines = timelines;
   const playScene = (id) => {
     const tl = timelines.get(id);
-    if (!tl) return;
+    if (!tl) return false;
     const el = $(`[data-scene="${id}"]`, root);
     setTabStops(el, false);
-    if (!tl.play()) setTabStops(el, true);
+    state.motionErr.delete(id);
+    tl.seek(0);
+    const ok = tl.play() !== false;
+    if (!ok) setTabStops(el, true);
+    return ok;
   };
   state.playSceneNow = playScene;
   if (state.mode === 'simple' && !reduced()) {
@@ -166,7 +207,8 @@ function renderChrome() {
   const b = budget(state.doc, sizes);
   $('#budget').textContent = `${Math.round(b.bytes / 1024)} KB · about ${Math.max(1, Math.round(b.seconds))} s on a slow connection`;
   $('#budget').dataset.tone = b.seconds > 6 ? 'warn' : 'ok';
-  $('#motion-note').textContent = reduced() ? 'Showing the still version (reduced motion)' : 'Visitors who turn motion off get the still version';
+  $('#motion-note').textContent = reduced() ? stillReason() : 'Visitors who turn motion off get the still version';
+  $('#motion-note').dataset.tone = media.matches ? 'warn' : '';
   $('#using').textContent = `Motion: ${mods.using.motion} · Shaders: ${mods.using.shaders} · Checks: ${mods.using.document}`;
 
   renderLook();
@@ -201,7 +243,10 @@ function beginEdit(el) {
   if (!fieldRule(path)) return say("That part can't be edited here", 'warn');
   state.timelines?.forEach((tl) => tl.finish?.());
   setTabStops($('#site'), true);
-  editing = { el, path, before: getPath(state.doc.config, path) ?? el.textContent };
+  const sceneId = sceneOf(el);
+  const target = el.dataset.motionId || null;
+  const styleBefore = target ? (scene(state.doc, sceneId).textStyles?.[target] || null) : null;
+  editing = { el, path, before: getPath(state.doc.config, path) ?? el.textContent, sceneId, target, styleBefore, style: { ...(styleBefore || {}) } };
   el.textContent = editing.before; // undo any letter-splitting from motion
   try { el.contentEditable = 'plaintext-only'; } catch { el.contentEditable = 'true'; } // older browsers
   if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
@@ -215,19 +260,32 @@ function beginEdit(el) {
 
 function endEdit(keep) {
   if (!editing) return;
-  const { el, path, before } = editing;
+  const { el, path, before, sceneId, target, styleBefore, style } = editing;
   editing = null;
   el.contentEditable = 'false';
   el.removeAttribute('contenteditable');
   el.classList.remove('editing');
   hideBar();
   const value = el.innerText ?? el.textContent;
-  if (!keep || value === before) { el.textContent = before; return; }
+  let nextStyle = null;
+  try { nextStyle = cleanTypography(style); } catch { nextStyle = styleBefore; }
+  const styleChanged = JSON.stringify(nextStyle) !== JSON.stringify(styleBefore);
+  if (!keep || (value === before && !styleChanged)) { el.textContent = before; applyTypography(el, styleBefore); return; }
   try {
-    const next = setField(state.doc.config, path, value);
-    commit((d) => { d.config = next; }, 'Saved in this browser');
+    const next = value === before ? null : setField(state.doc.config, path, value);
+    // Words and style land as one undo step.
+    commit((d) => {
+      if (next) d.config = next;
+      if (styleChanged && target) {
+        const sc = scene(d, sceneId);
+        sc.textStyles = { ...(sc.textStyles || {}) };
+        if (nextStyle) sc.textStyles[target] = nextStyle; else delete sc.textStyles[target];
+        if (!Object.keys(sc.textStyles).length) delete sc.textStyles;
+      }
+    }, next ? 'Saved in this browser' : 'Text style changed');
   } catch (e) {
     el.textContent = before;
+    applyTypography(el, styleBefore);
     say(e.message, 'warn');
   }
 }
@@ -240,8 +298,45 @@ function showBar(el, path) {
   bar.hidden = false;
   bar.dataset.path = path;
   bar.dataset.scene = sceneOf(el);
+  syncStyleControls();
   place(bar, el);
 }
+
+// ---------- text style controls (context bar while editing a field) ----------
+const FONT_LABELS = { sans: 'System sans', serif: 'Serif' };
+const fontLabel = (k) => FONT_LABELS[k] || FONTS[k]?.family || k;
+function fillFontSelect(sel, emptyLabel) {
+  sel.replaceChildren();
+  for (const [v, l] of [['', emptyLabel], ...TEXT_FONTS.map((k) => [k, fontLabel(k)])]) {
+    const o = document.createElement('option'); o.value = v; o.textContent = l; sel.append(o);
+  }
+}
+function syncStyleControls() {
+  const on = Boolean(editing?.target);
+  const st = editing?.style || {};
+  $('#cb-style').hidden = !on;
+  $('#cb-style-off').hidden = on;
+  if (!on) return;
+  $('#cb-font').value = st.font || '';
+  $('#cb-size').value = st.size ?? '';
+  for (const b of $$('[data-align]', $('#cb-style'))) b.setAttribute('aria-pressed', String((st.align || '') === b.dataset.align));
+  $('#cb-bold').setAttribute('aria-pressed', String((st.weight || 0) >= 700));
+  $('#cb-italic').setAttribute('aria-pressed', String(Boolean(st.italic)));
+  $('#cb-underline').setAttribute('aria-pressed', String(Boolean(st.underline)));
+}
+function styleField(change) {
+  if (!editing?.target) return;
+  const next = { ...editing.style, ...change };
+  for (const k of Object.keys(change)) if (change[k] === undefined) delete next[k];
+  try { checkTypography(cleanTypography(next) || undefined); } catch (e) { return say(e.message, 'warn'); }
+  editing.style = next;
+  const clean = cleanTypography(next);
+  applyTypography(editing.el, clean);
+  if (clean?.font) loadFonts([clean.font]);
+  syncStyleControls();
+  place($('#context-bar'), editing.el);
+}
+
 function hideBar() { $('#context-bar').hidden = true; }
 function place(bar, el) {
   const r = el.getBoundingClientRect();
@@ -260,13 +355,12 @@ function labelFor(path) {
   return path;
 }
 
-function animateField(choice) {
+function animateField(preset, split = 'none') {
   const bar = $('#context-bar');
   const path = bar.dataset.path, sceneId = bar.dataset.scene;
   const target = motionId(path);
   endEdit(true);
   if (!target) return say(`${labelFor(path)} can't be animated (buttons and links stay still)`, 'warn');
-  const [preset, split] = choice.split(':');
   commit((d) => {
     const s = scene(d, sceneId);
     s.cues = s.cues.filter((c) => c.target !== target);
@@ -274,9 +368,10 @@ function animateField(choice) {
       const ends = sceneCues(d, sceneId).filter((c) => c.target !== target).map((c) => c.startMs + 200);
       const cue = { target, preset, startMs: Math.min(3000, Math.max(0, ...ends)), durationMs: 800, easing: 'cinematic' };
       if (split === 'words') Object.assign(cue, { split: 'words', staggerMs: 80 });
+      if (split === 'graphemes') Object.assign(cue, { split: 'graphemes', staggerMs: 35 });
       s.cues.push(cue);
     }
-  }, preset ? `${CUE_PRESETS[preset]}${split ? ' word by word' : ''} added to ${labelFor(path)}` : `Animation removed from ${labelFor(path)}`);
+  }, preset ? `${presetLabel(preset)}${splitLabel(split)} added to ${labelFor(path)}` : `Animation removed from ${labelFor(path)}`);
   state.playSceneNow?.(sceneId);
 }
 
@@ -323,7 +418,7 @@ function renderDirector() {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `layer-btn${l.auto ? ' auto' : ''}`;
-      b.textContent = `${LAYER_KINDS[l.content?.kind]?.label || 'Layer'}${l.auto ? ' (from Presence)' : ''}`;
+      b.textContent = `${layerLabel(l)}${l.auto ? ' (from Presence)' : ''}`;
       b.disabled = Boolean(l.auto);
       b.setAttribute('aria-pressed', String(state.selected.layer === l.id));
       b.addEventListener('click', () => { state.selected = { scene: id, layer: l.id }; renderChrome(); });
@@ -334,6 +429,7 @@ function renderDirector() {
     list.append(li);
   }
   for (const el of $$('#site .layer')) el.classList.toggle('selected', el.dataset.layer === state.selected.layer);
+  drawHandles();
   renderInspector();
   renderTimeline();
 }
@@ -361,11 +457,12 @@ function renderInspector() {
   const sceneId = state.selected.scene;
   const layer = selectedLayer();
   const h = document.createElement('h3');
-  h.textContent = layer ? LAYER_KINDS[layer.content.kind].label : `Scene: ${sceneId}`;
+  h.textContent = layer ? layerLabel(layer) : `Scene: ${sceneId}`;
   box.append(h);
   const edit = (fn, msg) => commit((d) => fn(scene(d, sceneId).layers.find((x) => x.id === layer.id)), msg);
   if (layer) {
-    for (const [key, label] of Object.entries(LAYER_KINDS[layer.content.kind].fields)) {
+    if (layer.content.kind === 'asset') box.append(...assetFields(layer, edit));
+    else for (const [key, label] of Object.entries(LAYER_KINDS[layer.content.kind].fields)) {
       box.append(field(label, layer.content[key], (v) => {
         const next = { ...layer.content, [key]: String(v).slice(0, 300) };
         try { checkLayerContent(next); } catch (e) { return say(e.message, 'warn'); }
@@ -382,9 +479,10 @@ function renderInspector() {
       }), { type: 'number', min: 0, max: 100, step: 0.5 }));
     }
     box.append(geo);
+    box.append(layerTextStyle(layer, edit), layerTurn(layer, edit));
     const tip = document.createElement('p');
     tip.className = 'hint';
-    tip.textContent = 'Drag it on the page, or select it and use the arrow keys (Shift moves further). On phones, layers stack in order under the scene.';
+    tip.textContent = 'Drag it on the page to move it. Drag the white squares to resize, the yellow knob to turn and the blue diamonds to slant (hold Shift to snap). On phones, layers stack upright in order under the scene.';
     box.append(tip);
     const rm = document.createElement('button');
     rm.type = 'button';
@@ -397,45 +495,385 @@ function renderInspector() {
     });
     box.append(rm);
   } else {
-    const add = document.createElement('div');
-    add.className = 'add-layer';
     const p = document.createElement('p');
-    p.textContent = 'Add a layer to this scene:';
-    add.append(p);
-    for (const [kind, def] of Object.entries(LAYER_KINDS)) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = def.label;
-      b.addEventListener('click', () => {
+    p.className = 'hint';
+    p.textContent = 'Add to this scene:';
+    box.append(p);
+    box.append(libraryPanel(sceneId), sequencePanel(sceneId));
+    if (sceneId === 'hero') box.append(backdropPanel());
+  }
+}
+
+function select(label, options, value, onChange) {
+  const wrap = document.createElement('label');
+  wrap.className = 'field';
+  const span = document.createElement('span');
+  span.textContent = label;
+  const sel = document.createElement('select');
+  for (const [v, l] of options) { const o = document.createElement('option'); o.value = String(v); o.textContent = l; o.selected = String(v) === String(value ?? ''); sel.append(o); }
+  sel.addEventListener('change', () => onChange(sel.value));
+  wrap.append(span, sel);
+  return wrap;
+}
+function check(label, on, onChange) {
+  const wrap = document.createElement('label');
+  wrap.className = 'check';
+  const box = document.createElement('input');
+  box.type = 'checkbox'; box.checked = Boolean(on);
+  box.addEventListener('change', () => onChange(box.checked));
+  wrap.append(box, ` ${label}`);
+  return wrap;
+}
+
+function layerTextStyle(layer, edit) {
+  const t = layer.typography || {};
+  const set = (change) => {
+    let next;
+    try { next = cleanTypography({ ...t, ...change }); } catch (e) { return say(e.message, 'warn'); }
+    edit((l) => { if (next) l.typography = next; else delete l.typography; }, 'Text style changed');
+  };
+  const fs = document.createElement('fieldset');
+  const lg = document.createElement('legend');
+  lg.textContent = 'Text style';
+  fs.append(lg,
+    select('Font', [['', 'Theme font'], ...TEXT_FONTS.map((k) => [k, fontLabel(k)])], t.font, (v) => set({ font: v || undefined })),
+    field('Size (px, blank fits the box)', t.size ?? '', (v) => set({ size: v === '' ? undefined : Math.round(Number(v)) }), { type: 'number', min: 10, max: 160, step: 1 }),
+    select('Alignment', [['', 'As designed'], ['start', 'Left'], ['center', 'Centre'], ['end', 'Right'], ['justify', 'Justified']], t.align, (v) => set({ align: v || undefined })),
+    select('Weight', [['', 'As designed'], ...WEIGHTS.map((w) => [w, { 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold', 800: 'Heavy' }[w]])], t.weight, (v) => set({ weight: v ? Number(v) : undefined })),
+    check('Italic', t.italic, (v) => set({ italic: v || undefined })),
+    check('Underline', t.underline, (v) => set({ underline: v || undefined })));
+  return fs;
+}
+
+function layerTurn(layer, edit) {
+  const tr = layer.transform || {};
+  const fs = document.createElement('fieldset');
+  const lg = document.createElement('legend');
+  lg.textContent = 'Turn and slant (degrees)';
+  fs.append(lg);
+  for (const [k, label] of [['rotation', 'Turn'], ['skewX', 'Slant across'], ['skewY', 'Slant down']]) {
+    const lim = TRANSFORM_LIMITS[k];
+    fs.append(field(label, tr[k] || 0, (v) => edit((l) => {
+      const next = clampTransform({ ...(l.transform || {}), [k]: Number(v) });
+      if (next) l.transform = next; else delete l.transform;
+    }, 'Layer turned'), { type: 'number', min: -lim, max: lim, step: 1 }));
+  }
+  return fs;
+}
+
+// ---------- handles on the selected layer: resize, turn, slant ----------
+const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w', 'rot', 'skx', 'sky'];
+const HANDLE_TITLES = { rot: 'Drag to turn (Shift snaps to 15°)', skx: 'Drag sideways to slant', sky: 'Drag up or down to slant' };
+function drawHandles() {
+  for (const h of $$('#site .handle')) h.remove();
+  if (state.mode !== 'director' || !state.selected.layer) return;
+  const el = $(`#site .layer[data-layer="${CSS.escape(state.selected.layer)}"]`);
+  if (!el || el.classList.contains('auto')) return;
+  for (const name of HANDLES) {
+    const h = document.createElement('span');
+    h.className = 'handle';
+    h.dataset.handle = name;
+    h.setAttribute('aria-hidden', 'true');
+    h.title = HANDLE_TITLES[name] || 'Drag to resize';
+    el.append(h);
+  }
+}
+
+function startHandle(e, handle) {
+  const el = handle.closest('.layer');
+  const { sceneId, layer } = layerFromEl(el);
+  if (!layer) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const kind = handle.dataset.handle;
+  const box = el.parentElement.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const g0 = { ...layer.base };
+  const t0 = { rotation: 0, skewX: 0, skewY: 0, ...(layer.transform || {}) };
+  const x0 = e.clientX, y0 = e.clientY;
+  const rad = (t0.rotation * Math.PI) / 180;
+  const deg = (a) => (a * 180) / Math.PI;
+  // A pointer move, turned into the layer's own unrotated directions.
+  const local = (dx, dy) => [dx * Math.cos(rad) + dy * Math.sin(rad), -dx * Math.sin(rad) + dy * Math.cos(rad)];
+  handle.setPointerCapture(e.pointerId);
+  let g = g0, t = t0;
+  const move = (ev) => {
+    const dx = ev.clientX - x0, dy = ev.clientY - y0;
+    if (kind === 'rot') {
+      let a = t0.rotation + deg(Math.atan2(ev.clientY - cy, ev.clientX - cx) - Math.atan2(y0 - cy, x0 - cx));
+      if (ev.shiftKey) a = Math.round(a / 15) * 15;
+      t = { ...t0, ...(clampTransform({ ...t0, rotation: a }) || { rotation: 0 }) };
+    } else if (kind === 'skx' || kind === 'sky') {
+      const [lx, ly] = local(dx, dy);
+      const half = kind === 'skx' ? (g0.h / 10000) * box.height / 2 : (g0.w / 10000) * box.width / 2;
+      let a = (kind === 'skx' ? t0.skewX : t0.skewY) + deg(Math.atan2(kind === 'skx' ? lx : ly, Math.max(8, half)));
+      if (ev.shiftKey) a = Math.round(a / 5) * 5;
+      t = { ...t0, [kind === 'skx' ? 'skewX' : 'skewY']: Math.max(-45, Math.min(45, Math.round(a))) };
+    } else {
+      const [lx, ly] = local(dx, dy);
+      const bx = (lx / box.width) * 10000, by = (ly / box.height) * 10000;
+      const n = { ...g0 };
+      if (kind.includes('e')) n.w = g0.w + bx;
+      if (kind.includes('w')) { n.x = g0.x + bx; n.w = g0.w - bx; }
+      if (kind.includes('s')) n.h = g0.h + by;
+      if (kind.includes('n')) { n.y = g0.y + by; n.h = g0.h - by; }
+      g = clampBase(n);
+      for (const k of ['x', 'y', 'w', 'h']) el.style.setProperty(`--${k}`, `${g[k] / 100}%`);
+    }
+    applyTransform(el, t);
+  };
+  const up = () => {
+    handle.removeEventListener('pointermove', move);
+    handle.removeEventListener('pointerup', up);
+    handle.removeEventListener('pointercancel', up);
+    // One undo step for the whole gesture.
+    commit((d) => {
+      const l = scene(d, sceneId).layers.find((x) => x.id === layer.id);
+      l.base = g;
+      const next = clampTransform(t);
+      if (next) l.transform = next; else delete l.transform;
+    }, kind === 'rot' ? `Turned to ${t.rotation || 0}°` : kind.startsWith('sk') ? 'Layer slanted' : 'Layer resized');
+  };
+  handle.addEventListener('pointermove', move);
+  handle.addEventListener('pointerup', up);
+  handle.addEventListener('pointercancel', up);
+}
+
+// ---------- the libraries: pieces, backdrops, motion ----------
+const presetLabel = (p) => mods.library.presets[p] || CUE_PRESETS[p] || p;
+const splitLabel = (sp) => (sp === 'words' ? ', word by word' : sp === 'graphemes' ? ', letter by letter' : '');
+function assetInfo(id) { return mods.assets?.list().find((a) => a.id === id) || null; }
+function layerLabel(l) {
+  if (l.content?.kind === 'asset') return assetInfo(l.content.assetId)?.label || 'Library piece';
+  return LAYER_KINDS[l.content?.kind]?.label || 'Layer';
+}
+
+function fillAnimateSelect() {
+  const sel = $('#cb-animate');
+  sel.replaceChildren();
+  const add = (v, t, parent = sel) => { const o = document.createElement('option'); o.value = v; o.textContent = t; parent.append(o); };
+  add('', 'Animate…');
+  const groups = { Entrances: [], '3D': [], 'Lively': [] };
+  for (const [id, label] of Object.entries(mods.library.presets)) {
+    (label.startsWith('3D') ? groups['3D'] : ['bounce', 'elastic', 'swing', 'pulse', 'shake', 'spotlight'].includes(id) ? groups.Lively : groups.Entrances).push([id, label]);
+  }
+  for (const [name, items] of Object.entries(groups)) {
+    if (!items.length) continue;
+    const g = document.createElement('optgroup'); g.label = name;
+    for (const [id, label] of items) add(id, label, g);
+    sel.append(g);
+  }
+  add('none', 'Remove animation');
+}
+
+// Library pieces (studio-lab/assets) are mounted into their empty hosts after each render and
+// destroyed with everything else on the next one. Pictures come only from the file's own bytes.
+function resolveAsset(digest, assetId) {
+  const meta = state.doc.assets.find((a) => a.sha256 === digest);
+  if (!meta || assetId !== 'media-image') return null;
+  const url = assetUrl(meta.path);
+  return url ? { url, mime: meta.mime } : null;
+}
+function mountLibraryPieces(root) {
+  for (const el of $$('.layer-asset', root)) {
+    const host = $('.asset-host', el);
+    const s = scene(state.doc, el.dataset.sceneOf);
+    const layer = (s.layers || []).find((l) => l.id === el.dataset.layer);
+    if (!layer || !host) continue;
+    if (!mods.assets) { host.textContent = 'This piece needs the studio library (studio-lab/assets).'; continue; }
+    try {
+      const piece = mods.assets.mount(host, layer.content, { resolveAsset, motionTarget: `layer-${layer.id}`, lowPower: false });
+      state.live.push(piece);
+    } catch (e) { host.textContent = `This piece couldn't be shown: ${e.message}`; }
+  }
+}
+
+function tile(label, note, onClick, attrs = {}) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.append(label);
+  if (note) { const small = document.createElement('small'); small.textContent = note; b.append(small); }
+  for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v);
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function libraryPanel(sceneId) {
+  const box = document.createElement('div');
+  box.className = 'library';
+  const h = document.createElement('h4');
+  h.textContent = 'Broadcast graphics';
+  const tv = document.createElement('div');
+  tv.className = 'add-layer';
+  for (const [kind, def] of Object.entries(LAYER_KINDS)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = def.label;
+    b.addEventListener('click', () => {
+      let made;
+      commit((d) => {
+        made = addLayer(d, sceneId, kind);
+        if (kind !== 'ticker') scene(d, sceneId).cues.push({ target: `layer-${made.id}`, preset: kind === 'lowerThird' ? 'reveal' : 'lift', startMs: 600, durationMs: 700, easing: 'cinematic' });
+      }, `${def.label} added`);
+      state.selected.layer = made.id;
+      renderChrome();
+    });
+    tv.append(b);
+  }
+  box.append(h, tv);
+  if (!mods.assets) return box;
+  const groups = [['objects', '3D objects'], ['web', 'Web pieces'], ['media', 'Your media']];
+  for (const [cat, title] of groups) {
+    const gh = document.createElement('h4');
+    gh.textContent = title;
+    const tiles = document.createElement('div');
+    tiles.className = 'tiles';
+    for (const a of mods.assets.list(cat)) {
+      if (!a.portable) {
+        tiles.append(tile(a.label, 'Coming later', () => say(`${a.label} can't be kept in a .sing file yet, so it isn't offered. Pictures work now.`, 'warn'), { 'aria-disabled': 'true' }));
+        continue;
+      }
+      tiles.append(tile(a.label, a.category === 'objects' ? 'Turns slowly' : null, () => {
+        if (a.id === 'media-image') { state.pendingPicture = sceneId; $('#asset-photo-input').click(); return; }
         let made;
         commit((d) => {
-          made = addLayer(d, sceneId, kind);
-          if (kind !== 'ticker') scene(d, sceneId).cues.push({ target: `layer-${made.id}`, preset: kind === 'lowerThird' ? 'reveal' : 'lift', startMs: 600, durationMs: 700, easing: 'cinematic' });
-        }, `${def.label} added`);
+          made = addAssetLayer(d, sceneId, a.id);
+          if (a.id.startsWith('object-')) scene(d, sceneId).cues.push({ target: `layer-${made.id}`, preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift', startMs: 300, durationMs: 900, easing: 'cinematic' });
+        }, `${a.label} added. Click it to change its words or move it.`);
         state.selected.layer = made.id;
         renderChrome();
-      });
-      add.append(b);
+      }));
     }
-    box.append(add);
-    if (sceneId === 'hero') {
-      const sel = document.createElement('label');
-      sel.className = 'field';
-      const span = document.createElement('span');
-      span.textContent = 'Backdrop';
-      const s = document.createElement('select');
-      const opts = [['', 'Follow the Presence dial'], ...(mods.shaders.listMaterials?.() || []).map((m) => [m.preset, m.label])];
-      const cur = scene(state.doc, 'hero').material?.preset || '';
-      for (const [v, l] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = l; o.selected = v === cur; s.append(o); }
-      s.addEventListener('change', () => commit((d) => {
-        const sc = scene(d, 'hero');
-        if (!s.value) delete sc.material;
-        else sc.material = { version: 1, preset: s.value, palette: sc.material?.palette || 'plum', intensity: 0.7, speed: 0.5, motion: true };
-      }, 'Backdrop changed'));
-      sel.append(span, s);
-      box.append(sel);
-    }
+    box.append(gh, tiles);
   }
+  return box;
+}
+
+// A picture placed as a layer needs a description first, so it never lands without one.
+async function addPictureLayer(file) {
+  const sceneId = state.pendingPicture || state.selected.scene;
+  state.pendingPicture = null;
+  if (!file) return;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const mime = sniffMime(bytes);
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(mime)) return say('That file is not a PNG, JPEG or WebP picture', 'warn');
+  const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[mime];
+  const stem = file.name.replace(/\.[^.]*$/, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'picture';
+  let meta;
+  try { meta = await describeAsset(bytes, mime, `/images/${stem}-${Date.now().toString(36)}.${ext}`); } catch (e) { return say(e.message, 'warn'); }
+  const alt = await askAlt();
+  if (!alt) return say('Picture not added: it needs a short description');
+  state.assets.set(meta.sha256, bytes);
+  let made;
+  commit((d) => {
+    if (!d.assets.some((x) => x.sha256 === meta.sha256)) d.assets = [...d.assets, meta];
+    made = addAssetLayer(d, sceneId, 'media-image', { digest: meta.sha256, alt });
+  }, 'Picture added');
+  state.selected.layer = made.id;
+  renderChrome();
+}
+function askAlt() {
+  const dlg = $('#alt-dialog');
+  const input = $('#alt-input');
+  input.value = '';
+  return new Promise((done) => {
+    const close = () => { dlg.removeEventListener('close', close); done(dlg.returnValue === 'ok' ? input.value.trim().slice(0, 300) : ''); };
+    dlg.addEventListener('close', close);
+    dlg.returnValue = '';
+    dlg.showModal();
+    input.focus();
+  });
+}
+
+// The words and switches a library piece has, checked by studio-lab/assets before they're kept.
+function assetFields(layer, edit) {
+  const c = layer.content;
+  const id = c.assetId;
+  const names = {
+    title: id === 'web-quote' ? 'Who said it' : id === 'media-image' ? 'Caption heading' : 'Heading',
+    text: id === 'web-quote' ? 'Quote' : 'Words',
+    alt: 'Picture description',
+    href: 'Link address (https://…)',
+  };
+  const keys = id === 'web-link' ? ['title', 'href', 'text'] : id === 'media-image' ? ['alt', 'title', 'text'] : ['title', 'text'];
+  const put = (next) => {
+    const v = mods.assets?.validate(next);
+    if (v && !v.ok) return say(v.errors[0], 'warn');
+    try { checkLayerContent(next); } catch (e) { return say(e.message, 'warn'); }
+    edit((l) => { l.content = next; }, 'Updated');
+  };
+  const out = keys.map((k) => field(names[k], c[k], (val) => {
+    const next = { ...c };
+    const v = String(val).trim();
+    if (v) next[k] = v.slice(0, k === 'text' ? 1200 : k === 'href' ? 2048 : 300); else delete next[k];
+    put(next);
+  }));
+  if (id.startsWith('object-')) out.push(check('Turn slowly on its own', c.motion, (on) => put({ ...c, motion: on })));
+  return out;
+}
+
+function backdropPanel() {
+  const box = document.createElement('div');
+  box.className = 'library';
+  const h = document.createElement('h4');
+  h.textContent = 'Backdrop behind the main heading';
+  box.append(h);
+  const own = scene(state.doc, 'hero').material;
+  const tiles = document.createElement('div');
+  tiles.className = 'tiles';
+  const setMat = (patch, msg) => commit((d) => {
+    const sc = scene(d, 'hero');
+    if (patch === null) { delete sc.material; return; }
+    sc.material = { version: 1, preset: 'aurora', palette: 'plum', intensity: 0.7, speed: 0.5, motion: true, ...(sc.material || {}), ...patch };
+  }, msg);
+  tiles.append(tile('Follow Presence', null, () => setMat(null, 'Backdrop follows the Presence dial'), { 'aria-pressed': String(!own) }));
+  for (const m of mods.shaders.listMaterials?.() || []) {
+    tiles.append(tile(m.label, null, () => setMat({ preset: m.preset }, `Backdrop: ${m.label}`), { 'aria-pressed': String(own?.preset === m.preset) }));
+  }
+  box.append(tiles);
+  if (own) {
+    const mat = (mods.shaders.listMaterials?.() || []).find((m) => m.preset === own.preset);
+    const palettes = mat?.palettes || ['slate', 'ocean', 'gold', 'plum'];
+    box.append(
+      select('Colours', palettes.map((p) => [p, p[0].toUpperCase() + p.slice(1)]), own.palette, (v) => setMat({ palette: v }, 'Backdrop colours changed')),
+      field('Strength', Math.round(own.intensity * 100), (v) => setMat({ intensity: Math.max(0, Math.min(100, Number(v))) / 100 }, 'Backdrop strength changed'), { type: 'range', min: 0, max: 100, step: 5 }),
+      field('Speed', Math.round(own.speed * 100), (v) => setMat({ speed: Math.max(0, Math.min(100, Number(v))) / 100 }, 'Backdrop speed changed'), { type: 'range', min: 0, max: 100, step: 5 }),
+      check('Moving', own.motion, (on) => setMat({ motion: on }, on ? 'Backdrop moves' : 'Backdrop holds still')));
+  }
+  return box;
+}
+
+// Prebuilt scene sequences (studio-lab/motion): the recipe's slots point at this scene's words
+// and its first 3D object, and replace the scene's own cues in one undo step.
+const SEQUENCE_SLOTS = {
+  hero: { eyebrow: 'hero-eyebrow', headline: 'hero-heading', copy: 'hero-tagline' },
+  about: { headline: 'about-heading', copy: 'about-body-0' },
+  services: { headline: 'services-intro', copy: 'service-0-title' },
+  contact: { headline: 'contact-intro' },
+};
+function sequencePanel(sceneId) {
+  const box = document.createElement('div');
+  box.className = 'library';
+  const names = Object.entries(mods.library.sequences);
+  if (!names.length || !mods.library.sequenceCues) return box;
+  const h = document.createElement('h4');
+  h.textContent = 'Motion sequences';
+  const tiles = document.createElement('div');
+  tiles.className = 'tiles';
+  for (const [name, label] of names) {
+    tiles.append(tile(label, null, () => {
+      const s = scene(state.doc, sceneId);
+      const obj = (s.layers || []).find((l) => l.content?.kind === 'asset' && l.content.assetId.startsWith('object-'));
+      const targets = { ...(SEQUENCE_SLOTS[sceneId] || {}), ...(obj ? { object: `layer-${obj.id}` } : {}) };
+      let cues;
+      try { cues = mods.library.validateCues(mods.library.sequenceCues(name, targets)).map((c) => ({ ...c })); } catch (e) { return say(`That sequence doesn't fit this scene: ${e.message}`, 'warn'); }
+      const keep = s.cues.filter((c) => !cues.some((n) => n.target === c.target));
+      commit((d) => { scene(d, sceneId).cues = [...keep, ...cues]; }, `${label} applied to ${sceneId[0].toUpperCase()}${sceneId.slice(1)}. Press Play scene to watch it.`);
+    }));
+  }
+  box.append(h, tiles);
+  return box;
 }
 
 function renderTimeline() {
@@ -455,7 +893,7 @@ function renderTimeline() {
     row.className = `track${c.auto ? ' auto' : ''}`;
     const name = document.createElement('span');
     name.className = 'track-name';
-    name.textContent = `${nameOf(c.target)} · ${CUE_PRESETS[c.preset] || c.preset}${c.split === 'words' ? ' by word' : ''}${c.auto ? ' (Presence)' : ''}`;
+    name.textContent = `${nameOf(c.target)} · ${presetLabel(c.preset)}${splitLabel(c.split)}${c.auto ? ' (Presence)' : ''}`;
     const lane = document.createElement('span');
     lane.className = 'lane';
     const bar = document.createElement('span');
@@ -469,13 +907,22 @@ function renderTimeline() {
       Object.assign(at, { type: 'number', min: 0, max: 10000, step: 50, value: c.startMs, className: 'at' });
       at.setAttribute('aria-label', `Start time in milliseconds for ${name.textContent}`);
       at.addEventListener('change', () => commit((d) => { scene(d, sceneId).cues[c.ownIndex].startMs = Math.max(0, Math.min(10000, Math.round(Number(at.value) || 0))); }));
+      const len = document.createElement('input');
+      Object.assign(len, { type: 'number', min: 100, max: 3000, step: 50, value: c.durationMs, className: 'at' });
+      len.setAttribute('aria-label', `Length in milliseconds for ${name.textContent}`);
+      len.addEventListener('change', () => commit((d) => { scene(d, sceneId).cues[c.ownIndex].durationMs = Math.max(100, Math.min(3000, Math.round(Number(len.value) || 800))); }));
+      const ease = document.createElement('select');
+      ease.className = 'at';
+      ease.setAttribute('aria-label', `Easing for ${name.textContent}`);
+      for (const e of mods.library.easings) { const o = document.createElement('option'); o.value = e; o.textContent = e; o.selected = e === (c.easing || 'gentle'); ease.append(o); }
+      ease.addEventListener('change', () => commit((d) => { scene(d, sceneId).cues[c.ownIndex].easing = ease.value; }));
       const rm = document.createElement('button');
       rm.type = 'button';
       rm.className = 'icon';
       rm.textContent = 'Remove';
       rm.setAttribute('aria-label', `Remove ${name.textContent}`);
       rm.addEventListener('click', () => commit((d) => { scene(d, sceneId).cues.splice(c.ownIndex, 1); }, 'Cue removed'));
-      row.append(at, rm);
+      row.append(at, len, ease, rm);
     }
     tracks.append(row);
   }
@@ -486,27 +933,43 @@ function renderTimeline() {
   state.tlDuration = dur;
 }
 
+function showPlayhead(u) {
+  const t = u.state === 'complete' ? (u.durationMs || state.tlDuration) : u.timeMs;
+  if (!Number.isFinite(t)) return;
+  $('#tl-scrub').value = String(t);
+  $('#tl-time').textContent = `${(t / 1000).toFixed(1)} s`;
+  $('#tl-play').textContent = u.state === 'playing' ? 'Pause' : 'Play scene';
+}
+
 function scrubTo(ms) {
-  const tl = state.timelines?.get(state.selected.scene);
-  setTabStops($(`#site [data-scene="${state.selected.scene}"]`), false);
-  tl?.seek?.(ms);
-  $('#tl-time').textContent = `${(ms / 1000).toFixed(1)} s`;
+  const id = state.selected.scene;
+  const tl = state.timelines?.get(id);
+  if (!tl) return;
+  setTabStops($(`#site [data-scene="${id}"]`), false);
+  tl.seek(ms);
+}
+
+function whyStill(id) {
+  if (reduced()) return stillReason();
+  const err = state.motionErr.get(id);
+  return err ? `This scene didn't play: ${err}` : 'This scene has nothing set to move yet. Pick some words and choose an animation, or turn Presence up.';
 }
 
 function playScene() {
-  const tl = state.timelines?.get(state.selected.scene);
-  if (!tl) return;
-  if (reduced()) return say('Motion is off (reduced motion), so the scene shows its final state');
-  tl.seek(0);
-  state.playSceneNow(state.selected.scene);
-  const start = performance.now();
-  const step = () => {
-    const t = performance.now() - start;
-    $('#tl-scrub').value = String(Math.min(t, state.tlDuration));
-    $('#tl-time').textContent = `${(Math.min(t, state.tlDuration) / 1000).toFixed(1)} s`;
-    if (t < state.tlDuration) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  const id = state.selected.scene;
+  const tl = state.timelines?.get(id);
+  if ($('#tl-play').textContent === 'Pause' && tl) { tl.pause(); $('#tl-play').textContent = 'Play scene'; return; }
+  if (reduced() || !tl || !state.playSceneNow(id)) say(whyStill(id), 'warn');
+}
+
+// Simple mode: replay every scene's motion, so the client can watch it again.
+function replayAll() {
+  if (reduced()) return say(stillReason(), 'warn');
+  const ids = [...(state.timelines?.keys() || [])];
+  const played = ids.filter((id) => state.playSceneNow(id));
+  if (played.length) return say(`Playing the motion in ${played.length} ${played.length === 1 ? 'section' : 'sections'}`);
+  const err = [...state.motionErr.values()][0];
+  say(err ? `The motion didn't play: ${err}` : 'Nothing on this page is set to move yet. Turn Presence up, or click some words and choose an animation.', 'warn');
 }
 
 // Dragging and nudging layers.
@@ -605,36 +1068,50 @@ async function saveFile() {
 async function openBytes(bytes, name) {
   try {
     const out = await decodeSing(bytes);
-    // Layer words are checked here; everything else by studio-lab/document when it is present.
-    const { doc: rest, contents } = splitLayerContent(out.doc);
-    for (const c of contents) checkLayerContent(c);
-    if (mods.document) {
-      const assets = new Map([...out.assets].map(([k, v]) => [k, v.bytes]));
-      const v = await mods.document.validateDocument(withBase64(rest, assets));
-      if (!v.ok) throw new SingError('INVALID', `The site document didn't pass its checks: ${(v.errors || []).slice(0, 2).join('; ')}`);
+    // Everything happens in temporary state first: the newest version and every older one are
+    // checked with their own bytes, and the studio only changes once the newest one passes.
+    const assets = new Map([...out.assets].map(([k, v]) => [k, v.bytes]));
+    const older = [];
+    for (const g of out.generations.slice(0, -1)) older.push({ doc: await out.loadGeneration(g.gen), savedAt: g.savedAt, label: g.label });
+    for (const g of older) for (const a of g.doc.assets || []) {
+      if (assets.has(a.sha256)) continue;
+      const got = await out.loadAsset(a.sha256);
+      if (got) assets.set(a.sha256, got.bytes);
     }
-    for (const u of state.urls.values()) URL.revokeObjectURL(u);
-    state.urls.clear();
-    state.assets = new Map([...out.assets].map(([k, v]) => [k, v.bytes]));
+    await checkDocument(out.doc, assets);
     const history = [];
-    for (const g of out.generations.slice(0, -1)) history.push({ doc: await out.loadGeneration(g.gen), savedAt: g.savedAt, label: g.label });
+    let dropped = 0;
+    for (const g of older) {
+      try { await checkDocument(g.doc, assets); history.push(g); } catch { dropped += 1; }
+    }
     const last = out.generations.at(-1);
     history.push({ doc: structuredClone(out.doc), savedAt: last.savedAt, label: last.label });
-    // Older versions may use photos the newest one dropped; keep their bytes so they reopen.
-    for (const g of history) for (const a of g.doc.assets || []) {
-      if (state.assets.has(a.sha256)) continue;
-      const got = await out.loadAsset(a.sha256);
-      if (got) state.assets.set(a.sha256, got.bytes);
-    }
+
+    for (const u of state.urls.values()) URL.revokeObjectURL(u);
+    state.urls.clear();
+    state.assets = assets;
     state.doc = out.doc;
     state.history = history;
     state.undo = []; state.redo = [];
     if (name) state.fileName = name.endsWith('.sing') ? name : `${name}.sing`;
     render();
-    say(`Opened ${name || 'your site'}${out.readOnly ? ' (read-only: made by a newer studio)' : ''}. ${history.length} saved version${history.length === 1 ? '' : 's'} inside.`, 'ok');
+    const leftOut = dropped ? ` ${dropped} older version${dropped === 1 ? " didn't" : "s didn't"} pass the checks and ${dropped === 1 ? 'was' : 'were'} left out.` : '';
+    say(`Opened ${name || 'your site'}${out.readOnly ? ' (read-only: made by a newer studio)' : ''}. ${history.length} saved version${history.length === 1 ? '' : 's'} inside.${leftOut}`, dropped ? 'warn' : 'ok');
   } catch (e) {
-    say(e instanceof SingError ? `Couldn't open that file: ${e.message}` : `Couldn't open that file: ${e.message}`, 'warn');
+    say(`Couldn't open that file: ${e.message}`, 'warn');
   }
+}
+
+// The whole document goes through studio-lab/document when it's there; without it, the studio's
+// own checks cover the parts it knows (layer words, text styles, turns).
+async function checkDocument(doc, assets) {
+  for (const a of doc.assets || []) if (!assets.has(a.sha256)) throw new SingError('INVALID', `a picture (${a.path}) is missing from the file`);
+  if (mods.document) {
+    const v = await mods.document.validateDocument(withBase64(doc, assets));
+    if (!v.ok) throw new SingError('INVALID', `The site document didn't pass its checks: ${(v.errors || []).slice(0, 2).join('; ')}`);
+    return;
+  }
+  checkStudioExtras(splitLayerContent(doc).extras);
 }
 
 // ---------- start ----------
@@ -651,6 +1128,9 @@ async function start() {
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
     state.doc = newDocument(config);
+    // A demo page can open on a livelier look: <html data-start-presence="2">.
+    const startAt = Number(document.documentElement.dataset.startPresence);
+    if (Number.isInteger(startAt) && startAt >= 0 && startAt <= 3) state.doc.creative.presence = startAt;
     state.fileName = `${String(config.name || 'my-site').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.sing`;
     render();
     say('Click any words on the page to change them. Turn the Presence dial for more or less flair.');
@@ -681,13 +1161,28 @@ function wire() {
   });
   site.addEventListener('focusout', (e) => { if (editing && e.target === editing.el && !$('#context-bar').contains(e.relatedTarget)) endEdit(true); });
   site.addEventListener('pointerdown', (e) => {
+    const handle = e.target.closest('.handle');
+    if (handle && state.mode === 'director') { startHandle(e, handle); return; }
     const layer = e.target.closest('.layer');
     if (state.mode === 'director' && layer && !layer.classList.contains('auto')) startDrag(e, layer);
   });
   site.addEventListener('dragover', (e) => e.preventDefault());
 
   $('#cb-done').addEventListener('click', () => endEdit(true));
-  $('#cb-animate').addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v) animateField(v === 'none' ? '' : v); });
+  // Buttons in the bar keep the cursor in the words (some browsers would end the edit).
+  $('#context-bar').addEventListener('pointerdown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+  fillFontSelect($('#cb-font'), 'Theme font');
+  $('#cb-font').addEventListener('change', (e) => styleField({ font: e.target.value || undefined }));
+  $('#cb-size').addEventListener('change', (e) => styleField({ size: e.target.value === '' ? undefined : Math.round(Number(e.target.value)) }));
+  for (const b of $$('[data-align]', $('#cb-style'))) b.addEventListener('click', () => styleField({ align: editing?.style.align === b.dataset.align ? undefined : b.dataset.align }));
+  $('#cb-bold').addEventListener('click', () => styleField({ weight: (editing?.style.weight || 0) >= 700 ? undefined : 700 }));
+  $('#cb-italic').addEventListener('click', () => styleField({ italic: editing?.style.italic ? undefined : true }));
+  $('#cb-underline').addEventListener('click', () => styleField({ underline: editing?.style.underline ? undefined : true }));
+  $('#cb-clear').addEventListener('click', () => styleField({ font: undefined, size: undefined, align: undefined, weight: undefined, italic: undefined, underline: undefined }));
+  fillAnimateSelect();
+  $('#cb-animate').addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v) animateField(v === 'none' ? '' : v, $('#cb-split').value); });
+  if (!mods.library.splits.includes('graphemes')) $('#cb-split option[value="graphemes"]').remove();
+  $('#asset-photo-input').addEventListener('change', async (e) => { await addPictureLayer(e.target.files[0]); e.target.value = ''; });
   $('#stage').addEventListener('scroll', () => { if (editing) place($('#context-bar'), editing.el); }, { passive: true });
 
   $('#presence').addEventListener('input', (e) => commit((d) => { d.creative.presence = Number(e.target.value); }, `Presence: ${PRESENCE[Number(e.target.value)].name}`));
@@ -702,6 +1197,7 @@ function wire() {
   $('#reduced').addEventListener('change', (e) => { state.forceReduced = e.target.checked; render(); });
   $('#tl-scrub').addEventListener('input', (e) => scrubTo(Number(e.target.value)));
   $('#tl-play').addEventListener('click', playScene);
+  $('#replay').addEventListener('click', replayAll);
   $('#export').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(state.doc.config, null, 2)], { type: 'application/json' }));
