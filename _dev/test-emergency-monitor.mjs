@@ -114,3 +114,35 @@ test('every area has radio stations with a real link', async () => {
   }
   assert.equal(radioFor('town:Nowhere')[0].name, 'ABC Local Radio');
 });
+
+test('other states: NSW, ACT and SA feeds turn into monitor items', async () => {
+  const { parseNsw, parseAct, parseSa, sourcesNear, stateLink } = await import('../community/emergency/states.js');
+  const nsw = parseNsw({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [141.887, -34.0899] },
+    properties: { category: 'Watch and Act', description: 'ALERT LEVEL: Watch and Act <br />LOCATION: RENMARK RD, WENTWORTH 2648 <br />STATUS: Being controlled <br />TYPE: Grass Fire <br />FIRE: Yes <br />SIZE: 0 ha <br />RESPONSIBLE AGENCY: Fire and Rescue NSW <br />UPDATED: 22 Dec 2026 15:20',
+      guid: 'https://incidents.rfs.nsw.gov.au/api/v1/incidents/691155', pubDate: '22/12/2026 4:20:00 AM', title: 'RENMARK RD, WENTWORTH' } }] });
+  assert.equal(nsw[0].properties.feedType, 'warning');
+  assert.equal(nsw[0].properties.category1, 'Watch and Act');
+  assert.equal(nsw[0].properties.updated, '2026-12-22T04:20:00.000Z');
+  assert.equal(nsw[0].properties.location, 'Renmark Rd, Wentworth 2648');
+  const act = parseAct('<rss><channel><item><title>AMBULANCE RESPONSE - KALEEN</title><agency>Ambulance</agency><georss:point>-35.2 149.1</georss:point></item>'
+    + '<item><title>GRASS FIRE - HOLT</title><type>GRASS FIRE</type><agency>Fire</agency><guid>1</guid><pubDate>2026-12-22 15:28 AEDT</pubDate><georss:point>-35.22 149.01</georss:point><resourceStatus>On Scene</resourceStatus></item></channel></rss>');
+  assert.equal(act.length, 1, 'ambulance calls are left out');
+  assert.deepEqual(act[0].geometry.coordinates, [149.01, -35.22]);
+  assert.equal(act[0].properties.updated, '2026-12-22T04:28:00.000Z');
+  const sa = parseSa('<feed><entry><content><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>X</identifier><status>Actual</status><msgType>Alert</msgType><incidents>F-1</incidents><info><category>Fire</category><event>Grass Fire</event>'
+    + '<effective>2026-12-22T14:38:26+10:30</effective><headline>Advice:Bushfire ROCKLEIGH - Stay Informed</headline><web>https://data.eso.sa.gov.au/notifications/prod/x.html</web>'
+    + '<parameter><valueName>WarningLevel</valueName><value>Advice</value></parameter><parameter><valueName>Location</valueName><value>BONDLEIGH, ROCKLEIGH</value></parameter><parameter><valueName>Status</valueName><value>Going</value></parameter>'
+    + '<area><areaDesc>Rockleigh</areaDesc><polygon>-35.0,139.1 -35.0,139.2 -34.9,139.2 -35.0,139.1</polygon><circle>-34.99,139.10 0.0</circle></area></info></alert></content></entry></feed>');
+  assert.equal(sa[0].properties.category1, 'Advice');
+  assert.equal(sa[0].geometry.type, 'GeometryCollection');
+  assert.equal(sa[0].properties.url, 'https://data.eso.sa.gov.au/notifications/prod/x.html');
+  // Selecting works on them like VicEmergency items.
+  const { warnings } = selectItems({ features: nsw }, { centre: [-34.18, 142.16], radiusKm: 50 });
+  assert.equal(warnings[0].via, 'NSW RFS');
+  assert.equal(warnings[0].link, 'https://www.rfs.nsw.gov.au/fire-information/fires-near-me');
+  // Only nearby states are fetched: Koroit reaches none, Casterton at 100 km reaches SA, Mildura reaches NSW.
+  assert.deepEqual(sourcesNear(KOROIT, 25).map((s) => s.id), []);
+  assert.ok(sourcesNear([-37.585, 141.404], 100).some((s) => s.id === 'sa'));
+  assert.deepEqual(sourcesNear([-34.18, 142.16], 25).map((s) => s.id), ['nsw']);
+  assert.equal(stateLink('https://evil.example/x'), null);
+});
