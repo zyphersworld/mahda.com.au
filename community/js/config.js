@@ -73,6 +73,8 @@ export const HELP_STORE = 'mahda.map.helpSeen';
 export const GROUP_STORE = 'mahda.map.groups';
 export const DRAWER_STORE = 'mahda.drawer';
 export const PIN_TAG_STORE = 'mahda.map.pinTags';
+// Live emergencies on the map (dots, areas, alerts tab). Off unless the visitor turns them on.
+export const EMERG_STORE = 'mahda.map.emergencies';
 /** Zoom at which the shire under the map centre becomes the active place. */
 export const SHIRE_ZOOM = 9;
 

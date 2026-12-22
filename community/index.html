@@ -21,7 +21,7 @@ try {
 } catch (e) { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.glow = 'cool'; }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%230c5c4a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=abd424aef7">
+<link rel="stylesheet" href="style.css?v=5a71a1c2cf">
 <!-- Share previews (link cards on Facebook, Messenger, X, Signal and the like) -->
 <link rel="canonical" href="https://mahda.com.au/community/">
 <meta property="og:type" content="website">
@@ -107,7 +107,7 @@ try {
     </div>
   </header>
 
-  <p class="sos" role="note">In an emergency call <a href="tel:000">000</a></p>
+  <p class="sos" role="note">In an emergency call <a href="tel:000">000</a> <button type="button" id="em-toggle" class="em-toggle" aria-pressed="false">Show emergencies</button></p>
   <a class="emerg-link" href="emergency/">Fire and emergency monitor</a>
 
   <!-- Live alerts: a small tab that shows only when the chosen area has a warning or active incident, or the feed fails. It opens the alerts drawer. -->
@@ -131,7 +131,7 @@ try {
         <li><b>Layers:</b> turn kinds of places and the words on pins on or off in Layers, or with the labelled buttons along the bottom.</li>
         <li><b>Local Resources:</b> open a place, then this tab lists what's nearby. See on map shows it on the map, Useful? Yes or No helps sort the list for everyone, and Save keeps it in Your resources on this device.</li>
         <li><b>Map look:</b> the sun, moon and flame button switches between Light, Cool neon and Warm neon.</li>
-        <li><b>Live alerts:</b> a banner appears when VicEmergency has a warning or an active incident in the shire you chose (or South-West Victoria if you haven't chosen one), or if the live feed can't be checked. No banner is not an all-clear: the Fire and emergency monitor button always opens the full monitor. Open Live alerts for the list, ABC radio and hotlines. Always check official sources, and call 000 in a life-threatening emergency.</li>
+        <li><b>Live alerts:</b> off until you press <b>Show emergencies</b> next to the 000 note. Then the map shows official warnings and incidents in Victoria, NSW, the ACT, South Australia and Queensland, and a tab appears when the shire you chose (or South-West Victoria if you haven't chosen one) has one, or if the live feed can't be checked. No banner is not an all-clear: the Fire and emergency monitor button always opens the full monitor. Open Live alerts for the list, ABC radio and hotlines. Always check official sources, and call 000 in a life-threatening emergency.</li>
       </ul>
       <p class="help-note">This isn't a government service. In an emergency call <a href="tel:000">000</a>.</p>
       <p class="help-note">Made by <a href="/">mahda.com.au</a>.</p>
@@ -244,6 +244,6 @@ try {
   <p>Shire outlines: Australian Bureau of Statistics ASGS, CC BY 4.0. Towns, places, amenities and the basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Clustering: <a href="vendor/leaflet.markercluster/MIT-LICENCE.txt">leaflet.markercluster</a>, MIT. Pin name font: <a href="fonts/Silkscreen-OFL.txt">Silkscreen</a>, SIL Open Font License.</p>
 </footer>
 
-<script type="module" src="js/boot.js?v=1abb5558a4"></script>
+<script type="module" src="js/boot.js?v=95723f5910"></script>
 </body>
 </html>

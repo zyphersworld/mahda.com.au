@@ -1,16 +1,16 @@
-import { createSavedResources, resourceSnapshot, savedResourceId, isInSavedScope, SAVED_RESOURCES_KEY } from './saved-resources.js?v=79eb238bc1';
+import { createSavedResources, resourceSnapshot, savedResourceId, isInSavedScope, SAVED_RESOURCES_KEY } from './saved-resources.js?v=e3de6e32de';
 import {
   STATES, STATE_NAMES, PIN_CATS, AMENITY_GROUPS, AMENITY_STYLE, CAT_STYLE,
-  LAYER_STORE, THEME_STORE, GLOW_STORE, WHEEL_STORE, ZOOM_SPEEDS, HELP_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
+  LAYER_STORE, THEME_STORE, GLOW_STORE, WHEEL_STORE, ZOOM_SPEEDS, HELP_STORE, GROUP_STORE, DRAWER_STORE, PIN_TAG_STORE, EMERG_STORE, esc, safeUrl, telHref, reduceMotion, osmUrl, styleOf, defaultOn,
   pinTag,
-} from './config.js?v=dfbddbb236';
-import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js?v=ac43048408';
-import { mountMap } from './mapview.js?v=8a97e6ec8d';
+} from './config.js?v=ef6e84e0b3';
+import { getBase, loadBase, loadTowns, loadAmenityIndex, searchPlaces, loadPlace, lgasOf, nearestTown } from './data.js?v=20cb086613';
+import { mountMap } from './mapview.js?v=89b59ae670';
 import { rankResources } from './rank.js?v=0dc7e9689b';
-import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=6e5e7c5d29';
+import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=c1c0313996';
 import { countPageView } from './analytics.js?v=d0c2bbff35';
 import { startInterest, noteView, notePlace } from './interest.js?v=5f11c167ea';
-import { mountEmergency } from './emergency.js?v=e74fb829a3';
+import { mountEmergency } from './emergency.js?v=ccca25b67d';
 
 const $ = (s) => document.querySelector(s);
 const reduce = reduceMotion();
@@ -38,6 +38,7 @@ let drawerWanted = readFlag(DRAWER_STORE, true);
 let pinTagsOn = readFlag(PIN_TAG_STORE, true);
 let emergencyApi = null;
 let alertsLayerOn = true;
+let emergenciesOn = readFlag(EMERG_STORE, false);
 let mode = 'national';
 let placeToken = 0;
 let paintTimer = 0;
@@ -252,6 +253,13 @@ function renderLayers() {
     }).join('');
     return `<div class="layer-group"><div class="layer-bar"><button type="button" class="disc" data-group="${esc(g.id)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="lg-${esc(g.id)}">${esc(g.title)}</button><button type="button" class="bulk" data-all="${esc(g.id)}" data-on="1">All on</button><button type="button" class="bulk" data-all="${esc(g.id)}" data-on="0">All off</button></div><div id="lg-${esc(g.id)}" ${open ? '' : 'hidden'}>${g.note ? `<p class="layer-note">${esc(g.note)}</p>` : ''}${rows}</div></div>`;
   }).join('');
+}
+
+function paintEmergToggle() {
+  const btn = $('#em-toggle');
+  if (!btn) return;
+  btn.setAttribute('aria-pressed', emergenciesOn ? 'true' : 'false');
+  btn.textContent = emergenciesOn ? 'Hide emergencies' : 'Show emergencies';
 }
 
 function setPinTags(on) {
@@ -1074,8 +1082,17 @@ async function main() {
     getSelected: () => selected,
     say,
     onPad: syncPad,
+    enabled: emergenciesOn,
   });
   emergencyApi.setLayer(alertsLayerOn);
+  paintEmergToggle();
+  $('#em-toggle').addEventListener('click', () => {
+    emergenciesOn = !emergenciesOn;
+    save(EMERG_STORE, emergenciesOn);
+    paintEmergToggle();
+    emergencyApi.setEnabled(emergenciesOn);
+    say(emergenciesOn ? 'Emergencies shown: live warnings and incidents on the map.' : 'Emergencies hidden.');
+  });
   $('#map-status').textContent = 'Map ready. Search for a place, or choose one from the list.';
   say('Community map ready.');
   syncPad();
