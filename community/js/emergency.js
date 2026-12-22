@@ -305,10 +305,10 @@ export function mountEmergency(opts = {}) {
       lead.textContent = 'Warnings, incidents and fire danger across Victoria.';
     } else if (state.scope === 'map') {
       const sel = opts.getSelected && opts.getSelected();
-      title.textContent = (sel && (sel.town || sel.lga)) || 'Map view';
-      lead.textContent = sel && sel.lga
+      title.textContent = scope.kind === 'map' ? (sel.town || sel.lga) : region.name;
+      lead.textContent = scope.kind === 'map'
         ? `Following ${sel.town || sel.lga}${scope.fireDistrict ? ` · ${scope.fireDistrict} fire district` : ''}.`
-        : 'Following the area currently on the map.';
+        : `Choose a Victorian shire on the map to follow it. Until then this shows ${region.name}.`;
     } else {
       title.textContent = region.name;
       lead.textContent = 'Warrnambool, Moyne, Woolsthorpe, Koroit, Kirkstall, Winslow, Port Fairy, Hamilton, Glenelg, Corangamite and Southern Grampians.';
