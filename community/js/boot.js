@@ -454,7 +454,16 @@ function clearPinCard() {
   if (slot) { slot.hidden = true; slot.innerHTML = ''; }
 }
 
+// On phones the fully raised Info panel stops just below the search box and top
+// buttons, whatever their height, instead of sliding under them.
+function syncTopHeight() {
+  const top = document.querySelector('.top');
+  if (top) document.documentElement.style.setProperty('--top-h', `${Math.ceil(top.getBoundingClientRect().bottom + 8)}px`);
+}
+addEventListener('resize', syncTopHeight);
+
 function syncPad() {
+  syncTopHeight();
   if (!mapApi) return;
   const drawer = $('#drawer');
   const mobile = matchMedia('(max-width: 800px)').matches;
