@@ -136,3 +136,5 @@ h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: v
 .town-pick[open] { flex-basis: 100%; }
 .town-pick[open] summary { margin-bottom: 8px; }
 @media (min-width: 641px) { .top h1 { flex-basis: auto; } .back { flex-basis: auto; } .area-pick { flex: 0 1 auto; } }
+.road { --c: #868e96; }
+.road.closed { --c: #e03131; }
