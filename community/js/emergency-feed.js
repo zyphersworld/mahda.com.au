@@ -292,7 +292,9 @@ export function tfbInForce(value) {
 export function conditionsForDistricts(conditions, districts) {
   const fdr = (conditions && conditions.fdr) || {};
   const tfb = (conditions && conditions.tfb) || {};
-  const names = districts && districts.length ? districts : Object.keys(fdr);
+  // An empty list means "no Victorian fire district here" (a shire in another state),
+  // not "all of them". Only a missing list falls back to every district.
+  const names = Array.isArray(districts) ? districts : Object.keys(fdr);
   const rows = names.map((name) => ({
     district: name,
     fdr: fdr[name] || '',
