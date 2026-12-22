@@ -10,7 +10,7 @@ import { rankResources } from './rank.js?v=0dc7e9689b';
 import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=c1c0313996';
 import { countPageView } from './analytics.js?v=d0c2bbff35';
 import { startInterest, noteView, notePlace } from './interest.js?v=5f11c167ea';
-import { mountEmergency } from './emergency.js?v=ccca25b67d';
+import { mountEmergency } from './emergency.js?v=19098266b2';
 
 const $ = (s) => document.querySelector(s);
 const reduce = reduceMotion();
@@ -255,12 +255,7 @@ function renderLayers() {
   }).join('');
 }
 
-function paintEmergToggle() {
-  const btn = $('#em-toggle');
-  if (!btn) return;
-  btn.setAttribute('aria-pressed', emergenciesOn ? 'true' : 'false');
-  btn.textContent = emergenciesOn ? 'Hide emergencies' : 'Show emergencies';
-}
+let emergencyWarnings = 0;
 
 function setPinTags(on) {
   pinTagsOn = !!on;
@@ -407,7 +402,8 @@ function syncDrawerButton(open) {
   const btn = $('#drawer-toggle');
   if (!btn) return;
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  btn.setAttribute('aria-label', open ? 'Hide the info panel' : 'Show the info panel');
+  const warn = emergencyWarnings ? `, ${emergencyWarnings} emergency warning${emergencyWarnings === 1 ? '' : 's'} near the chosen area` : '';
+  btn.setAttribute('aria-label', (open ? 'Hide the info panel' : 'Show the info panel') + warn);
 }
 
 function applyDrawer(open, animate) {
@@ -1083,15 +1079,14 @@ async function main() {
     say,
     onPad: syncPad,
     enabled: emergenciesOn,
+    onBadge: (n) => { if (n !== emergencyWarnings) { emergencyWarnings = n; syncDrawerButton(drawerWanted); } },
   });
   emergencyApi.setLayer(alertsLayerOn);
-  paintEmergToggle();
-  $('#em-toggle').addEventListener('click', () => {
-    emergenciesOn = !emergenciesOn;
+  $('#em-discovery').addEventListener('change', (e) => {
+    emergenciesOn = e.target.checked;
     save(EMERG_STORE, emergenciesOn);
-    paintEmergToggle();
     emergencyApi.setEnabled(emergenciesOn);
-    say(emergenciesOn ? 'Emergencies shown: live warnings and incidents on the map.' : 'Emergencies hidden.');
+    say(emergenciesOn ? 'Emergency discovery on: official warnings and incidents on the map and in Info.' : 'Emergency discovery off.');
   });
   $('#map-status').textContent = 'Map ready. Search for a place, or choose one from the list.';
   say('Community map ready.');
