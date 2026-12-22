@@ -6,6 +6,29 @@
 // (or text inside an opened .sing file) can't become markup.
 
 import { presenceLayers, LAYER_KINDS, motionId } from './model.js';
+import { FONTS } from './lib/fonts.js';
+
+// A text style becomes CSS custom properties plus one data attribute per setting, so a style
+// only changes what it sets (site.css reads them). CSSOM only: no style attributes or markup.
+const TX = { font: '--tx-font', size: '--tx-size', align: '--tx-align', weight: '--tx-weight', italic: '--tx-style', underline: '--tx-deco' };
+export function applyTypography(el, t) {
+  if (!el) return;
+  for (const [k, prop] of Object.entries(TX)) { el.style.removeProperty(prop); el.removeAttribute(`data-tx-${k}`); }
+  if (!t) return;
+  const set = (k, v) => { el.style.setProperty(TX[k], v); el.setAttribute(`data-tx-${k}`, ''); };
+  if (t.font && FONTS[t.font]) set('font', FONTS[t.font].stack);
+  if (Number.isInteger(t.size)) set('size', `${t.size}px`);
+  if (t.align) set('align', t.align);
+  if (Number.isInteger(t.weight)) set('weight', String(t.weight));
+  if (t.italic) set('italic', 'italic');
+  if (t.underline) set('underline', 'underline');
+}
+
+export function applyTransform(el, tr) {
+  el.style.setProperty('--rot', `${tr?.rotation || 0}deg`);
+  el.style.setProperty('--skx', `${tr?.skewX || 0}deg`);
+  el.style.setProperty('--sky', `${tr?.skewY || 0}deg`);
+}
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -30,6 +53,9 @@ export function renderSite(root, doc, { assetUrl, level }) {
   root.dataset.presence = String(level);
   const vars = { '--brand': t.brand, '--ink': t.text, '--paper': t.background, '--accent': t.accent || t.brand };
   for (const [k, v] of Object.entries(vars)) if (/^#[0-9a-f]{6}$/i.test(v || '')) root.style.setProperty(k, v);
+  // The theme's fonts, as the built site would use them.
+  root.style.setProperty('--font-body', (FONTS[t.font] || FONTS.sans).stack);
+  root.style.setProperty('--font-head', (FONTS[t.headingFont || t.font] || FONTS.sans).stack);
 
   const initials = String(c.name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   root.append(h('header', { class: 'site-header' },
@@ -92,6 +118,12 @@ export function renderSite(root, doc, { assetUrl, level }) {
     const own = doc.creative.scenes[sceneId].layers || [];
     const auto = sceneId === 'hero' ? presenceLayers(level, doc) : [];
     for (const layer of [...auto, ...own]) host.append(renderLayer(layer, sceneId));
+    // Whole-field text styles for the scene's own words.
+    const sceneEl = host.closest('[data-scene]');
+    for (const [target, style] of Object.entries(doc.creative.scenes[sceneId].textStyles || {})) {
+      const el = [...sceneEl.querySelectorAll('[data-motion-id]')].find((e) => e.dataset.motionId === target);
+      if (el && !el.closest('.layer')) applyTypography(el, style);
+    }
   }
   return root;
 }
@@ -99,6 +131,17 @@ export function renderSite(root, doc, { assetUrl, level }) {
 export function renderLayer(layer, sceneId) {
   const c = layer.content || {};
   const kind = c.kind;
+  if (kind === 'asset') {
+    // An empty host; app.js mounts the studio-lab/assets piece into it after rendering.
+    const el = h('div', { class: `layer layer-asset asset-${c.assetId}`, 'data-layer': layer.id, 'data-scene-of': sceneId, 'data-asset': c.assetId },
+      h('div', { class: 'asset-host' }));
+    const g = layer.base || { x: 0, y: 0, w: 3000, h: 3000 };
+    for (const k of ['x', 'y', 'w', 'h']) el.style.setProperty(`--${k}`, `${g[k] / 100}%`);
+    el.style.setProperty('--z', String(g.z ?? 1));
+    applyTransform(el, layer.transform);
+    if (layer.typography) applyTypography(el, layer.typography);
+    return el;
+  }
   const g = layer.base || LAYER_KINDS[kind]?.base || { x: 0, y: 0, w: 3000, h: 1000 };
   const el = h('div', {
     class: `layer layer-${kind}${layer.auto ? ' auto' : ''}`,
@@ -112,7 +155,7 @@ export function renderLayer(layer, sceneId) {
   el.style.setProperty('--z', String(g.z ?? 1));
   const mid = { 'data-motion-id': `layer-${layer.id}` };
   if (kind === 'title') el.append(h('p', { class: 'fit', ...mid, text: c.text || '' }));
-  else if (kind === 'lowerThird') el.append(h('div', { class: 'lt-bar' }, h('strong', { ...mid, text: c.title || '' }), h('span', { text: c.subtitle || '' })));
+  else if (kind === 'lowerThird') el.append(h('div', { class: 'lt-bar' }, h('p', { class: 'lt-name', ...mid, text: c.title || '' }), h('span', { text: c.subtitle || '' })));
   else if (kind === 'ticker') {
     // The moving copy is decorative; the full text is there once for screen readers.
     el.append(h('p', { class: 'vh', text: c.text || '' }),
@@ -120,6 +163,11 @@ export function renderLayer(layer, sceneId) {
     el.querySelector('.tk-track').style.setProperty('--chars', String((c.text || '').length || 1));
   } else if (kind === 'bug') el.append(h('p', { ...mid, text: c.text || '' }));
   else if (kind === 'countdown') el.append(h('p', { class: 'cd-label', ...mid, text: c.label || '' }), h('p', { class: 'cd-time', 'data-countdown': c.to || '', text: countdownText(c.to) }));
+  applyTransform(el, layer.transform);
+  if (layer.typography) {
+    applyTypography(el, layer.typography);
+    for (const t of el.querySelectorAll('[data-motion-id], .tk-track')) applyTypography(t, layer.typography);
+  }
   return el;
 }
 
