@@ -1,0 +1,10 @@
+# Files the South West Sites Worker must not serve. Matches what GitHub Pages leaves out:
+# folders and files starting with _ or . (except .well-known), plus this setup's own files.
+.git
+.github
+.gitignore
+.assetsignore
+_dev
+_config.yml
+wrangler.jsonc
+node_modules

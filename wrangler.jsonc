@@ -1,0 +1,21 @@
+// South West Sites hosting for mahda.com.au itself: a Cloudflare Worker serving this repo as
+// static files, the same way client sites are hosted (warrnambool-sites/scripts/launch.mjs).
+// Nothing here changes the live site. Until the live switch, the copy is only at
+// site-mahda.<account>.workers.dev. The switch (a custom domain on this Worker) is Mahda's step.
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "site-mahda",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    // Same addresses as GitHub Pages: /speedway serves speedway.html, /cyber goes to /cyber/.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
+  // Live switch, later and only on Mahda's yes:
+  // "routes": [ { "pattern": "mahda.com.au", "custom_domain": true },
+  //             { "pattern": "www.mahda.com.au", "custom_domain": true } ]
+}
