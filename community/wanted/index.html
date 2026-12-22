@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Most-wanted areas · Community Map</title>
+<meta name="interest-api" content="https://community-votes.mahda.workers.dev">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1d232a; background: #faf8f3; }
+  @media (prefers-color-scheme: dark) { body { color: #e8e6e1; background: #16191d; } a { color: #8ab4f8; } }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid #8884; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .note { color: #6b7280; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Most-wanted areas</h1>
+  <p>Areas of the <a href="../">Community Map</a> where people looked this week but found few local resources. Each area is a map square about 15 km across. Only squares that 5 or more different networks looked at are listed, and no one's searches or position are kept.</p>
+  <p>The weekly auto-fill and the agents' area jobs start from this list. If you know a place in one of these areas, it can be added once the "Add a place" form is ready.</p>
+  <p id="status">Loading…</p>
+  <table id="list" hidden>
+    <thead><tr><th>Near</th><th class="n">Looked</th><th class="n">Opened</th><th>Square</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note">Town names: © OpenStreetMap contributors, ODbL, and Wikidata, CC0.</p>
+</main>
+<script type="module" src="wanted.js"></script>
+</body>
+</html>
