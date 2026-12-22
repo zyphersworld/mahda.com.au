@@ -279,6 +279,11 @@ a { color: var(--accent); }
 .pin-slot .card { margin: 0; }
 .drawer-body { overflow: auto; padding: 0 16px 18px; min-height: 0; transition: opacity .2s ease, transform .22s ease; }
 .drawer-body.is-out { opacity: 0; transform: translateY(8px); }
+/* The whole Info panel scrolls as one, so the emergencies section at the top can never
+   squeeze the place details out of view. Scrolling stays inside the panel. */
+.drawer { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.drawer > * { flex-shrink: 0; }
+.drawer-body { overflow: visible; min-height: auto; }
 .fact { margin: 0 0 10px; }
 .links, .res-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .links a, .res-list a { font-weight: 700; }
