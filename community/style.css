@@ -334,7 +334,7 @@ a { color: var(--accent); }
   .top { flex-wrap: wrap; }
   .search { order: 3; flex: 1 1 100%; }
   .sos { top: auto; bottom: 184px; }
-  .emerg-link { top: 112px; font-size: 15px; }
+  .emerg-link { top: 180px; font-size: 15px; }
   .tools { bottom: 64px; flex-direction: row; }
   .layer-rail { left: 0; right: 0; bottom: 120px; max-width: none; overflow-x: auto; flex-wrap: nowrap; padding: 0 8px 4px; scroll-snap-type: x proximity; }
   .stage.place-open { --sheet-cover: 53.36dvh; } /* 58% of the 92dvh sheet */
@@ -457,4 +457,4 @@ a { color: var(--accent); }
 .em-panel-actions { display: inline-flex; gap: 8px; align-items: center; }
 .em-monitor { margin: 6px 16px 0; font-weight: 700; }
 .em-panel { top: 168px; }
-@media (max-width: 800px) { .em-pill { top: 112px; } .em-pill-btn { font-size: 14px; } .em-panel { top: auto; } }
+@media (max-width: 800px) { .em-pill { top: 180px; } .em-pill-btn { font-size: 14px; } .em-panel { top: auto; } }

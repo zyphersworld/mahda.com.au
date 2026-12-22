@@ -9,7 +9,7 @@ import { mountMap } from './mapview.js?v=972c27a654';
 import { rankResources } from './rank.js?v=0dc7e9689b';
 import { votesOn, loadVotes, voteKey, voteControls, castVote } from './votes.js?v=2e6cc17904';
 import { countPageView } from './analytics.js?v=d0c2bbff35';
-import { mountEmergency } from './emergency.js?v=055ec65191';
+import { mountEmergency } from './emergency.js?v=8596918121';
 
 const $ = (s) => document.querySelector(s);
 const reduce = reduceMotion();
