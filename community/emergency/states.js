@@ -12,7 +12,7 @@
 //   WA  Emergency WA data is for approved users only (SLIP, CC BY-ND); public use needs DFES's OK.
 //   TAS TasALERT says its feeds need the TasALERT team's permission.
 //   NT  PFES and SecureNT publish no public feed.
-//   QLD The bushfire feed is CC BY 4.0 but can't be read from a browser; it needs a small Worker.
+// QLD is read through our emergency-qld Worker, because its feed can't be read from a browser.
 
 export const LEVELS = ['Emergency Warning', 'Watch and Act', 'Advice'];
 
@@ -43,6 +43,15 @@ export const STATE_SOURCES = [
     hosts: ['www.cfs.sa.gov.au', 'cfs.sa.gov.au', 'data.eso.sa.gov.au'],
     credit: 'The Government of South Australia, CFS incidents and warnings, https://www.cfs.sa.gov.au/incidents/',
     licence: 'CC BY 4.0', type: 'text', parse: (body) => parseSa(body),
+  },
+  {
+    id: 'qld', state: 'QLD', name: 'Queensland Fire Department', short: 'Qld Fire',
+    bbox: [137.99, -29.18, 153.55, -9.14],
+    url: 'https://emergency-qld.mahda.workers.dev/qld',
+    home: 'https://www.fire.qld.gov.au/current-incidents',
+    hosts: ['www.fire.qld.gov.au', 'fire.qld.gov.au'],
+    credit: '© State of Queensland (Queensland Fire Department), current bushfire warnings, CC BY 4.0.',
+    licence: 'CC BY 4.0', type: 'json', parse: (body) => parseQld(body),
   },
 ];
 
@@ -180,6 +189,41 @@ export function parseSa(xml) {
         url: /^https:\/\/(data\.eso\.sa\.gov\.au|(www\.)?cfs\.sa\.gov\.au)\//.test(web) ? web : 'https://www.cfs.sa.gov.au/incidents/',
         via: 'SA CFS',
         state: 'SA',
+      },
+    });
+  }
+  return out;
+}
+
+// ---------- Queensland Fire Department bushfire warnings (GeoJSON) ----------
+// Levels are Emergency Warning, Watch and Act and Advice, plus smoke
+// "Notification" and "Information" notes, which we show as incidents.
+export function parseQld(fc) {
+  const out = [];
+  for (const f of (fc && fc.features) || []) {
+    const p = f.properties || {};
+    const g = f.geometry && f.geometry.type === 'Point'
+      ? { type: 'Point', coordinates: f.geometry.coordinates.slice(0, 2) }
+      : f.geometry;
+    if (!g) continue;
+    const level = String(p.WarningLevel || '').trim();
+    const warning = isLevel(level);
+    out.push({
+      type: 'Feature',
+      geometry: g,
+      properties: {
+        id: `qld-${p.UniqueID || p.OBJECTID}`,
+        feedType: warning ? 'warning' : 'incident',
+        category1: warning ? level : (p.EventType || 'Fire'),
+        category2: title(String(p.CallToAction || '').length <= 40 && p.CallToAction ? p.CallToAction : String(p.GroupedType || 'Fire').replace(/^FIRE /, '') + ' fire'),
+        status: warning ? '' : level,
+        location: /[a-z]/.test(p.WarningArea || '') ? p.WarningArea : title(p.WarningArea || ''),
+        sourceOrg: 'Queensland Fire Department',
+        webBody: warning ? [p.WarningTitle, p.Header].filter(Boolean).join('. ') : '',
+        updated: iso(new Date(p.ItemDateTimeLocal_ISO || p.PublishDateLocal_ISO)),
+        url: 'https://www.fire.qld.gov.au/current-incidents',
+        via: 'Qld Fire',
+        state: 'QLD',
       },
     });
   }

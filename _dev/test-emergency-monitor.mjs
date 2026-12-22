@@ -146,3 +146,17 @@ test('other states: NSW, ACT and SA feeds turn into monitor items', async () => 
   assert.deepEqual(sourcesNear([-34.18, 142.16], 25).map((s) => s.id), ['nsw']);
   assert.equal(stateLink('https://evil.example/x'), null);
 });
+
+test('Queensland bushfire warnings turn into monitor items', async () => {
+  const { parseQld } = await import('../community/emergency/states.js');
+  const out = parseQld({ type: 'FeatureCollection', features: [
+    { type: 'Feature', geometry: { type: 'Point', coordinates: [150.38, -23.60, 0] }, properties: { UniqueID: 'a', WarningLevel: 'Notification', CallToAction: 'Smoke', WarningArea: 'Baree', EventType: 'Fire', ItemDateTimeLocal_ISO: '2026-12-21T08:27:49+10:00' } },
+    { type: 'Feature', geometry: { type: 'Point', coordinates: [152.9, -27.5, 0] }, properties: { UniqueID: 'b', WarningLevel: 'Watch and Act', CallToAction: 'PREPARE TO LEAVE', WarningArea: 'Samford', WarningTitle: 'WATCH AND ACT - Samford', Header: 'A fire is burning.', ItemDateTimeLocal_ISO: '2026-12-22T14:00:00+10:00' } },
+  ] });
+  assert.equal(out[0].properties.feedType, 'incident');
+  assert.equal(out[0].properties.status, 'Notification');
+  assert.deepEqual(out[0].geometry.coordinates, [150.38, -23.60]);
+  assert.equal(out[1].properties.feedType, 'warning');
+  assert.equal(out[1].properties.category1, 'Watch and Act');
+  assert.equal(out[1].properties.updated, '2026-12-22T04:00:00.000Z');
+});
