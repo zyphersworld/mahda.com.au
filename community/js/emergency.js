@@ -9,7 +9,7 @@ import {
 import {
   parseFeed, filterScope, melbourneStamp, formatFeedTime,
 } from './emergency-feed.js?v=dd551121ab';
-import { STATE_SOURCES, loadNearby } from '../emergency/states.js?v=1';
+import { STATE_SOURCES, loadNearby } from '../emergency/states.js?v=2';
 
 const $ = (s, root = document) => root.querySelector(s);
 
@@ -314,7 +314,7 @@ export function mountEmergency(opts = {}) {
       lead.textContent = scope.kind === 'map'
         ? `Following ${sel.town || sel.lga}${scope.fireDistrict ? ` · ${scope.fireDistrict} fire district` : ''}.${scope.st && scope.st !== 'VIC' ? ` Shows ${(STATE_SOURCES.find((x) => x.state === scope.st) || {}).name || 'the state agency'} as well as VicEmergency. Check their site for fire danger and bans.` : ''}`
         : sel && sel.st && sel.st !== 'VIC'
-          ? `Live alerts here cover Victoria, NSW, the ACT and South Australia. ${sel.lga || 'This shire'} is outside them, so check your state's emergency service. Until then this shows ${region.name}.`
+          ? `Live alerts here cover VIC, ${STATE_SOURCES.map((x) => x.state).join(', ')}. ${sel.lga || 'This shire'} is outside them, so check your state's emergency service. Until then this shows ${region.name}.`
           : `Choose a shire on the map to follow it. Until then this shows ${region.name}.`;
     } else {
       title.textContent = region.name;

@@ -2,8 +2,8 @@
 // the browser (it allows cross-site reads), every minute by default, and shows
 // what is near the chosen area. No server of our own, no cookies.
 import { AREAS, RADII, INTERVALS } from './areas.js?v=4';
-import { loadNearby } from './states.js?v=1';
-import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=4';
+import { loadNearby } from './states.js?v=2';
+import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=5';
 import { warningWords, fdrWords } from './levels.js?v=1';
 import { radioFor } from './radio.js?v=1';
 import { countPageView } from '../js/analytics.js?v=d0c2bbff35';

@@ -1,0 +1,9 @@
+# Queensland bushfire warnings for the fire and emergency monitor and the
+# Community Map. See README.md. No secrets: the feed is public.
+name = "emergency-qld"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://mahda.com.au,https://www.mahda.com.au"

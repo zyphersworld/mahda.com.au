@@ -7,7 +7,7 @@
 // incident kind), category2, status, location, updated, sizeFmt, resources,
 // sourceOrg, webBody (warning text as HTML) and url.
 
-import { stateLink } from './states.js?v=1';
+import { stateLink } from './states.js?v=2';
 
 export const FEED_URL = 'https://emergency.vic.gov.au/public/osom-geojson.json';
 
