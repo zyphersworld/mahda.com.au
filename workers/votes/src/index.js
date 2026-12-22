@@ -10,6 +10,8 @@
 //   POST /admin/pause            { key, note }      (Authorization: Bearer ADMIN_TOKEN)
 //   POST /admin/unpause          { key }
 //   GET  /admin/top?st=VIC       most-voted rows, to look over for spam
+//   POST /interest               { tiles: [{ t: '11/x/y', k: 'l' | 'f' }] }  map squares with few places
+//   GET  /interest/top           busiest sparse squares this week (5+ networks)
 //
 // Spam checks: a Cloudflare Turnstile token on the first vote of a visit,
 // then a signed pass for two hours; one vote per browser per row (a change
@@ -27,6 +29,15 @@ const DAILY_CAP = 40;            // vote changes per network per day
 const PASS_SECONDS = 2 * 3600;   // a Turnstile check covers two hours of votes
 const HALF_LIFE_MONTHS = 12;     // a vote counts half after a year
 const MAX_BODY = 2048;
+const TILE_RE = /^11\/(\d{4})\/(\d{4})$/;
+const TILE_X = [1650, 1910];     // zoom-11 tiles that cover Australia
+const TILE_Y = [1040, 1360];
+const INTEREST_CAP = 30;         // squares counted per network per day
+const INTEREST_MIN = 5;          // networks a square needs before it is listed
+const INTEREST_DAYS = 7;         // window for the top list
+const INTEREST_KEEP_DAYS = 90;   // daily totals kept this long
+const TOP_TTL = 600;
+let topMemo = null;
 
 const enc = new TextEncoder();
 
@@ -183,6 +194,67 @@ async function vote(req, env, now) {
   return json({ ok: true, pass });
 }
 
+/** Count map squares that showed few places. Called by navigator.sendBeacon,
+ *  so the body arrives as text and nobody reads the answer. */
+async function interest(req, env, now) {
+  const b = await readBody(req);
+  const list = b && Array.isArray(b.tiles) ? b.tiles.slice(0, 10) : null;
+  if (!list || !list.length) return json({ ok: false, error: 'bad request' }, 400);
+  const tiles = new Map();
+  for (const it of list) {
+    const m = TILE_RE.exec(String(it && it.t || ''));
+    const k = it && it.k === 'f' ? 'find' : 'look';
+    if (!m) continue;
+    const x = Number(m[1]), y = Number(m[2]);
+    if (x < TILE_X[0] || x > TILE_X[1] || y < TILE_Y[0] || y > TILE_Y[1]) continue;
+    if (!tiles.has(it.t) || k === 'find') tiles.set(it.t, k);
+  }
+  if (!tiles.size) return json({ ok: false, error: 'bad request' }, 400);
+
+  const ip = req.headers.get('CF-Connecting-IP') || '';
+  const day = today(now);
+  const salt = await hmac(env.TURNSTILE_SECRET, 'salt|' + day);
+  const iph = await sha256hex(`${day}|${ip}|${salt}`);
+  const capKey = await sha256hex(`interest|${day}|${ip}|${salt}`);
+  const used = await env.DB.prepare('SELECT n FROM limits WHERE iph = ?1 AND day = ?2').bind(capKey, day).first();
+  const room = INTEREST_CAP - (used ? used.n : 0);
+  if (room <= 0) return json({ ok: false, error: 'daily limit' }, 429);
+
+  let counted = 0;
+  for (const [tile, kind] of [...tiles].slice(0, room)) {
+    const seen = await env.DB.prepare('INSERT OR IGNORE INTO interest_seen (tile, day, iph) VALUES (?1, ?2, ?3)')
+      .bind(tile, day, iph).run();
+    if (!seen.meta || !seen.meta.changes) continue;
+    await env.DB.prepare(
+      `INSERT INTO interest (tile, day, ${kind}) VALUES (?1, ?2, 1)
+       ON CONFLICT (tile, day) DO UPDATE SET ${kind} = ${kind} + 1`,
+    ).bind(tile, day).run();
+    counted++;
+  }
+  if (counted) {
+    await env.DB.prepare(
+      `INSERT INTO limits (iph, day, n) VALUES (?1, ?2, ?3)
+       ON CONFLICT (iph, day) DO UPDATE SET n = n + ?3`,
+    ).bind(capKey, day, counted).run();
+  }
+  return json({ ok: true, counted });
+}
+
+/** Busiest sparse squares over the last week, only squares that at least
+ *  INTEREST_MIN networks counted, so no single household shows up. */
+async function interestTop(env, now) {
+  if (topMemo && topMemo.db === env.DB && now - topMemo.at < TOP_TTL) return topMemo.data;
+  const since = today(now - (INTEREST_DAYS - 1) * 86400);
+  const r = await env.DB.prepare(
+    `SELECT tile, SUM(look) AS look, SUM(find) AS find FROM interest
+      WHERE day >= ?1 GROUP BY tile HAVING SUM(look) + SUM(find) >= ?2
+      ORDER BY SUM(look) + SUM(find) DESC LIMIT 50`,
+  ).bind(since, INTEREST_MIN).all();
+  const data = { since, min: INTEREST_MIN, tiles: r.results || [] };
+  topMemo = { at: now, db: env.DB, data };
+  return data;
+}
+
 async function admin(req, env, url, now) {
   const auth = req.headers.get('Authorization') || '';
   if (!env.ADMIN_TOKEN || String(env.ADMIN_TOKEN).length < 24 || !sameString(auth, `Bearer ${env.ADMIN_TOKEN}`)) {
@@ -230,6 +302,15 @@ export default {
         if (!STATES.includes(st)) return json({ error: 'bad state' }, 400, c);
         return json(await scores(env, st, now), 200, { ...c, 'Cache-Control': 'public, max-age=120' });
       }
+      if (req.method === 'GET' && url.pathname === '/interest/top') {
+        return json(await interestTop(env, now), 200, { ...c, 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=3600' });
+      }
+      if (req.method === 'POST' && url.pathname === '/interest') {
+        if (!c['Access-Control-Allow-Origin']) return json({ ok: false, error: 'not allowed' }, 403);
+        const res = await interest(req, env, now);
+        for (const [k, v] of Object.entries(c)) res.headers.set(k, v);
+        return res;
+      }
       if (req.method === 'POST' && url.pathname === '/vote') {
         // Votes only come from the site's own pages.
         if (!c['Access-Control-Allow-Origin']) return json({ ok: false, error: 'not allowed' }, 403);
@@ -243,9 +324,15 @@ export default {
     }
   },
 
-  // Daily: forget network counts older than two days.
+  // Daily: forget network counts older than two days, and interest totals
+  // older than INTEREST_KEEP_DAYS.
   async scheduled(event, env) {
-    const cutoff = today(Math.floor(Date.now() / 1000) - 2 * 86400);
-    await env.DB.prepare('DELETE FROM limits WHERE day < ?1').bind(cutoff).run();
+    const now = Math.floor(Date.now() / 1000);
+    const cutoff = today(now - 2 * 86400);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM limits WHERE day < ?1').bind(cutoff),
+      env.DB.prepare('DELETE FROM interest_seen WHERE day < ?1').bind(cutoff),
+      env.DB.prepare('DELETE FROM interest WHERE day < ?1').bind(today(now - INTEREST_KEEP_DAYS * 86400)),
+    ]);
   },
 };
