@@ -295,8 +295,11 @@ function renderRoads() {
   ol.replaceChildren();
   if (!roads.ok && !roads.fetched) { ol.append(el('li', { class: 'empty', text: 'Road closures could not load just now. Check VicTraffic.' })); return; }
   if (!roads.items.length) { ol.append(el('li', { class: 'empty', text: `No unplanned road closures or disruptions within ${state.radius} km at ${clock.format(roads.fetched)}.` })); return; }
+  // The feed writes road and place names in capitals; show them in normal case.
+  const soft = (v) => (v && v === v.toUpperCase() ? v.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()) : v || '');
   for (const r of roads.items) {
     const closed = /clos/i.test(`${r.type} ${r.impact}`);
+    r.road = soft(r.road); r.near = soft(r.near).replace(/ To /g, ' to '); r.locality = soft(r.locality);
     ol.append(el('li', { class: `item road${closed ? ' closed' : ''}` },
       el('p', { class: 'badge', text: [r.type, r.subType].filter(Boolean).join(' · ') || 'Road disruption' }),
       el('h3', { text: [r.road, r.locality].filter(Boolean).join(', ') || 'Road not named' }),
