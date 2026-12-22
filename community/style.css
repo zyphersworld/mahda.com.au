@@ -466,13 +466,16 @@ a { color: var(--accent); }
 @media (max-width: 800px) { .em-pill { top: 180px; } .em-pill-btn { font-size: 14px; } .em-panel { top: auto; } }
 
 /* Info panel: a compact header in the top 30%, the scrolling list in the bottom 70% */
-.drawer-head { flex: 0 1 auto; max-height: 30%; overflow-y: auto; overscroll-behavior: contain; position: static; }
-.drawer-body { flex: 1 1 70%; min-height: 70%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.drawer .drawer-bar { padding: 8px 12px 0; }
-.drawer #drawer-title { margin: 2px 16px 0; font-size: 22px; }
-.drawer .lead { margin: 2px 16px 4px; font-size: 14px; }
-.drawer .tabs { padding: 0 10px 6px; }
-.drawer .tabs button { min-height: 38px; }
+.drawer-head { flex: none; max-height: none; overflow: visible; position: static; }
+.drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.drawer .drawer-bar { padding: 6px 12px 0; }
+.drawer .drawer-bar button, .drawer .drawer-bar .em-switch { min-height: 36px; }
+.drawer #drawer-title { margin: 2px 16px 0; font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer .lead { margin: 2px 16px 4px; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.drawer .lead:empty { display: none; }
+.drawer .tabs { padding: 2px 10px 6px; }
+.drawer .tabs button { min-height: 34px; }
+.drawer .em-info { margin: 4px 12px 0; }
 
 /* Emergencies: one compact row; the list opens as an overlay over the panel */
 .em-info { margin: 4px 12px 2px; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel); }
@@ -523,4 +526,8 @@ a { color: var(--accent); }
   .drawer .lead { display: none; }
   .drawer .tabs { padding-bottom: 4px; }
   .drawer .tabs button { min-height: 32px; }
+}
+/* Short laptop screens: drop the lead so the header never needs to scroll */
+@media (min-width: 801px) and (max-height: 760px) {
+  .drawer .lead { display: none; }
 }

@@ -454,6 +454,13 @@ function clearPinCard() {
   if (slot) { slot.hidden = true; slot.innerHTML = ''; }
 }
 
+// The place name stays on one line, cut short with an ellipsis; the full name shows on hover.
+function setDrawerTitle(text) {
+  const h = $('#drawer-title');
+  h.textContent = text || '';
+  h.title = text || '';
+}
+
 // On phones the fully raised Info panel stops just below the search box and top
 // buttons, whatever their height, instead of sliding under them.
 function syncTopHeight() {
@@ -617,7 +624,7 @@ function renderNational(animate) {
     drawer.style.setProperty('--tint', '#0e6a58');
   }
   $('#drawer-kicker').textContent = 'Australia';
-  $('#drawer-title').textContent = 'National resources';
+  setDrawerTitle('National resources');
   $('#drawer-lead').textContent = 'Contacts that apply across Australia. Zoom in, or choose a shire, for local ones.';
   const items = nationalList();
   const list = `<ul class="links">${items.map(linkItem).join('') || '<li>No national contacts are listed.</li>'}</ul>`;
@@ -670,7 +677,7 @@ async function showPlace(sel, opts = {}) {
   const drawer = $('#drawer');
   if (drawer) drawer.dataset.mode = 'place';
   $('#drawer-kicker').textContent = `${sel.st} · loading`;
-  $('#drawer-title').textContent = sel.district || sel.town || sel.lga;
+  setDrawerTitle(sel.district || sel.town || sel.lga);
   $('#drawer-lead').textContent = '';
   if (user) {
     $('#panel-overview').innerHTML = skeleton();
@@ -700,7 +707,7 @@ async function showPlace(sel, opts = {}) {
   }
   if (drawer) drawer.style.setProperty('--tint', STATE_TINT[sel.st] || '#0e6a58');
   $('#drawer-kicker').textContent = `${sel.st} · ${place.kind}`;
-  $('#drawer-title').textContent = place.title;
+  setDrawerTitle(place.title);
   $('#drawer-lead').textContent = place.lead;
   const chips = [`<span>${esc(place.kind)}</span>`];
   if (place.pop) chips.push(`<span>${Number(place.pop).toLocaleString('en-AU')} people</span>`);
@@ -1145,7 +1152,7 @@ main().catch((err) => {
   if (savedResources.all().length) {
     // The site shell may be cached even if the map data is temporarily offline.
     // Do not cover the saved list with an empty place-list overlay.
-    $('#drawer-title').textContent = 'Your resources';
+    setDrawerTitle('Your resources');
     setDrawer(true, { animate: false });
     selectTab([...document.querySelectorAll('[role="tab"]')].findIndex((t) => t.id === 'tab-saved'));
     renderSavedResources();
