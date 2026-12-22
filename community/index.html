@@ -21,7 +21,7 @@ try {
 } catch (e) { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.glow = 'cool'; }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%230c5c4a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=d03346dc4e">
+<link rel="stylesheet" href="style.css?v=165662503c">
 <!-- Share previews (link cards on Facebook, Messenger, X, Signal and the like) -->
 <link rel="canonical" href="https://mahda.com.au/community/">
 <meta property="og:type" content="website">
@@ -108,17 +108,16 @@ try {
   <p class="sos" role="note">In an emergency call <a href="tel:000">000</a></p>
   <a class="emerg-link" href="emergency/">Fire and emergency monitor</a>
 
-  <div id="em-banner" class="em-banner" hidden>
-    <div class="em-banner-main">
-      <p class="em-fire" id="em-fire">Live Alerts</p>
-      <p class="em-count" id="em-count">Checking VicEmergency…</p>
-      <p class="em-time" id="em-time"></p>
-      <p class="em-status" id="em-status" role="status"></p>
-    </div>
-    <div class="em-banner-actions">
-      <button type="button" id="em-refresh" class="chip-btn">Refresh</button>
-      <button type="button" id="em-open" class="chip-btn" aria-expanded="false" aria-controls="em-panel">Live alerts</button>
-    </div>
+  <!-- Live alerts: a small tab that shows only when the chosen area has a warning or active incident, or the feed fails. It opens the alerts drawer. -->
+  <div id="em-banner" class="em-pill" hidden>
+    <button type="button" id="em-open" class="em-pill-btn" aria-expanded="false" aria-controls="em-panel">
+      <span class="em-dot" aria-hidden="true"></span>
+      <span class="em-count" id="em-count">Checking VicEmergency…</span>
+    </button>
+    <p class="em-fire vh" id="em-fire"></p>
+    <p class="em-time vh" id="em-time"></p>
+    <p class="em-status" id="em-status" role="status"></p>
+  </div>
   </div>
 
   <dialog id="help" class="help" aria-labelledby="help-title">
@@ -193,8 +192,9 @@ try {
   <aside id="em-panel" class="em-panel" role="dialog" aria-labelledby="em-panel-title" hidden>
     <div class="em-panel-bar">
       <p class="kicker">Live emergency</p>
-      <button type="button" id="em-close">Close</button>
+      <span class="em-panel-actions"><button type="button" id="em-refresh" class="row-btn">Refresh</button><button type="button" id="em-close">Close</button></span>
     </div>
+    <p class="em-monitor"><a href="emergency/">Open the full fire and emergency monitor ›</a></p>
     <h2 id="em-panel-title" tabindex="-1">South-West Vic</h2>
     <p class="lead" id="em-panel-lead">Warrnambool, Moyne, Woolsthorpe, Koroit, Kirkstall, Winslow, Port Fairy, Hamilton, Glenelg, Corangamite and Southern Grampians.</p>
     <div class="em-scope" role="group" aria-label="Alert area">
@@ -241,6 +241,6 @@ try {
   <p>Shire outlines: Australian Bureau of Statistics ASGS, CC BY 4.0. Towns, places, amenities and the basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Clustering: <a href="vendor/leaflet.markercluster/MIT-LICENCE.txt">leaflet.markercluster</a>, MIT. Pin name font: <a href="fonts/Silkscreen-OFL.txt">Silkscreen</a>, SIL Open Font License.</p>
 </footer>
 
-<script type="module" src="js/boot.js?v=08f7c35c2b"></script>
+<script type="module" src="js/boot.js?v=102e85ead7"></script>
 </body>
 </html>

@@ -199,9 +199,9 @@ export function mountEmergency(opts = {}) {
     const failing = !!(state.error || (state.fetchedAt && stale()));
     const show = active || failing;
     banner.hidden = !show;
-    document.querySelector('.stage')?.classList.toggle('has-em-banner', show);
+    // The tab replaces the monitor button while it shows, so the corner stays tidy.
     const link = document.querySelector('.emerg-link');
-    if (link) link.classList.toggle('is-quiet', !show && !!state.parsed);
+    if (link) { link.hidden = show; link.classList.toggle('is-quiet', !!state.parsed); }
     if (!show) {
       if (openBtn) openBtn.setAttribute('aria-expanded', state.panelOpen ? 'true' : 'false');
       if (opts.onPad) opts.onPad();
@@ -212,43 +212,28 @@ export function mountEmergency(opts = {}) {
     banner.classList.toggle('is-alert', alert);
     banner.classList.toggle('is-clear', !alert && !state.error);
     banner.classList.toggle('is-stale', !!(state.error || (state.fetchedAt && stale())));
-    banner.dataset.level = filtered && filtered.leadWarning ? severityClass(filtered.leadWarning) : (alert ? 'watch' : 'clear');
+    banner.dataset.level = filtered && filtered.leadWarning ? severityClass(filtered.leadWarning) : (filtered && filtered.incidentCount ? 'incident' : 'clear');
 
-    if (state.loading && !state.parsed) {
-      fireEl.textContent = 'Live Alerts';
-      countEl.textContent = 'Checking VicEmergency…';
-      timeEl.textContent = '';
+    const scope = currentScope();
+    const place = scope.kind === 'map' && scope.lga ? scope.lga : (scope.region && scope.region.name) || 'this area';
+    const warnN = filtered ? filtered.warningCount : 0;
+    const incN = filtered ? filtered.incidentCount : 0;
+    const bits = [];
+    if (warnN) bits.push(`${warnN} warning${warnN === 1 ? '' : 's'}`);
+    if (incN) bits.push(`${incN} incident${incN === 1 ? '' : 's'}`);
+    if (!state.parsed && state.error) {
+      countEl.textContent = 'Live alerts unavailable';
       statusEl.textContent = '';
-    } else if (state.error && !state.parsed) {
-      fireEl.textContent = 'Live Alerts';
-      countEl.textContent = 'Could not load the live feed';
-      timeEl.textContent = '';
-      statusEl.textContent = 'Offline — check VicEmergency and call 000 if you are in danger.';
     } else {
-      const fireText = fireBadgeText(filtered && filtered.fire);
-      fireEl.textContent = fireText || (alert ? 'Live Alerts' : 'Live Alerts: All clear / Check VicEmergency');
-      const warnN = filtered ? filtered.warningCount : 0;
-      const incN = filtered ? filtered.incidentCount : 0;
-      const counts = `${warnN} warning${warnN === 1 ? '' : 's'} · ${incN} incident${incN === 1 ? '' : 's'}`;
-      if (filtered && filtered.leadWarning) {
-        const warn = filtered.leadWarning;
-        const incidentBit = filtered.leadIncident
-          ? ` · Incident ${filtered.leadIncident.status || 'active'}: ${filtered.leadIncident.location || filtered.leadIncident.title}`
-          : '';
-        countEl.textContent = `${counts} · ${warn.level}: ${warn.location || warn.title}${incidentBit}`;
-      } else if (filtered && filtered.incidentCount) {
-        countEl.textContent = counts;
-      } else if (alert) {
-        countEl.textContent = fireText ? `${counts} · Fire danger / ban in this area` : counts;
-      } else {
-        countEl.textContent = 'No current warnings in this area';
-      }
-      const checked = state.fetchedAt ? melbourneStamp(new Date(state.fetchedAt)) : '';
-      timeEl.textContent = checked ? `Checked ${checked}` : '';
-      if (state.error) statusEl.textContent = 'Last refresh failed. Showing the previous feed. Check VicEmergency.';
-      else if (stale()) statusEl.textContent = 'Feed may be stale. Refresh or open VicEmergency.';
+      countEl.textContent = bits.length ? `${bits.join(' · ')} near ${place}` : 'Live alerts';
+      if (state.error) statusEl.textContent = 'Last refresh failed';
+      else if (stale()) statusEl.textContent = 'Feed may be out of date';
       else statusEl.textContent = '';
     }
+    fireEl.textContent = fireBadgeText(filtered && filtered.fire) || '';
+    const checked = state.fetchedAt ? melbourneStamp(new Date(state.fetchedAt)) : '';
+    timeEl.textContent = checked ? `Checked ${checked}` : '';
+    if (openBtn) openBtn.setAttribute('aria-label', `${countEl.textContent}. ${statusEl.textContent ? statusEl.textContent + '. ' : ''}Open live alerts`);
     if (openBtn) openBtn.setAttribute('aria-expanded', state.panelOpen ? 'true' : 'false');
     if (opts.onPad) opts.onPad();
   }
