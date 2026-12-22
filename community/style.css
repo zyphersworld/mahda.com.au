@@ -197,7 +197,7 @@ a { color: var(--accent); }
 .chip-btn[aria-pressed="true"], #drawer-toggle[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 /* 000 and the Emergencies box: one compact pill in the top bar, beside the search */
 .sos { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; margin: 0; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); font-weight: 650; white-space: nowrap; }
-.sos-call { display: inline-flex; align-items: center; min-height: 44px; color: var(--sos); font-weight: 800; text-decoration: none; font-size: 16px; }
+.sos-call { display: inline-flex; align-items: center; gap: .25em; min-height: 44px; color: var(--sos); font-weight: 800; text-decoration: none; font-size: 16px; }
 .em-map-toggle { display: inline-flex; align-items: center; gap: 6px; padding-left: 8px; border-left: 1px solid var(--line); font-size: 14px; font-weight: 650; cursor: pointer; min-height: 44px; }
 .em-map-toggle input { width: 18px; height: 18px; margin: 0; accent-color: var(--sos); }
 .em-toggle { margin-left: 4px; min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--sos); background: transparent; color: var(--sos); font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
