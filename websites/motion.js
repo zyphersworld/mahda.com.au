@@ -1,5 +1,5 @@
-// South West Sites motion: the hero heading rises word by word, sections ease in as they scroll
-// into view, and a "cinematic" site opens with letterbox bars. No dependencies, nothing loaded
+// South West Sites motion: the hero heading rises word by word, sections ease in each time they
+// scroll into view, and a "cinematic" site opens with letterbox bars. No dependencies, nothing loaded
 // from elsewhere. It does nothing for visitors who ask for less motion, or where the browser
 // can't watch the page scroll, and the page reads the same without it.
 // The look comes from <html data-motion="polished|lively|cinematic">; "calm" switches it off.
@@ -86,6 +86,8 @@
         host.append(bar);
       }
     }
+    const pieces = [...skip, ...stage.querySelectorAll('.m-bar')];
+    replayHero(stage, pieces.filter((el) => el !== hero));
     if (hero) skip.push(hero);
     return skip;
   }
@@ -104,20 +106,42 @@
     });
     scope.querySelectorAll('figure, img').forEach((f) => { if (!out(f) && !f.closest('li')) picks.add(f); });
     const list = [...picks].slice(0, 160);
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        e.target.classList.add('m-in');
-        io.unobserve(e.target);
-      }
+    // Each piece eases in every time it comes into view, from above or below. One watcher brings
+    // a piece in once it is a little way up the screen; the other resets it only when it has gone
+    // right off screen, so nothing fades out while it can still be seen, and scrolling back up
+    // plays it again.
+    const inView = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) e.target.classList.add('m-in');
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    const offScreen = new IntersectionObserver((entries) => {
+      for (const e of entries) if (!e.isIntersecting) e.target.classList.remove('m-in');
+    }, { threshold: 0 });
     for (const el of list) {
       // Anything already on screen is shown at once rather than hidden for a frame.
       const r = el.getBoundingClientRect();
-      if (r.top < innerHeight * 0.92 && r.bottom > 0) { el.classList.add('m-reveal', 'm-in'); continue; }
       el.classList.add('m-reveal');
-      io.observe(el);
+      if (r.top < innerHeight * 0.92 && r.bottom > 0) el.classList.add('m-in');
+      inView.observe(el);
+      offScreen.observe(el);
     }
+  }
+
+  // The hero plays again too: once it has scrolled right off screen its pieces rest in place,
+  // and when it comes back they come in as they did when the page opened.
+  function replayHero(stage, pieces) {
+    if (!stage || !pieces.length) return;
+    let gone = false;
+    new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting && !gone) {
+          gone = true;
+          pieces.forEach((el) => el.classList.add('m-rest'));
+        } else if (e.isIntersecting && gone) {
+          gone = false;
+          pieces.forEach((el) => el.classList.remove('m-rest'));
+        }
+      }
+    }, { threshold: 0 }).observe(stage);
   }
 
   function start() {
