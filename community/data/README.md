@@ -45,6 +45,19 @@ node community/scripts/refresh-amenities.mjs --from-pbf australia-latest.osm.pbf
 
 Way and relation positions are the centre of the bounding box, the same point Overpass `out center` returns. The browser never geocodes and never calls Overpass.
 
+## Licences at a glance
+
+| Data | Licence | Credit |
+| --- | --- | --- |
+| `amenities/`, OpenStreetMap places, towns and basemap | ODbL 1.0 (see `amenities/LICENCE.md`) | © OpenStreetMap contributors |
+| Shire outlines | CC BY 4.0 | Australian Bureau of Statistics ASGS |
+| National Address Points / G-NAF | CC BY 4.0 and the G-NAF end user licence | Geoscape Australia, Commonwealth of Australia |
+| Declared Public Hospitals | CC BY 4.0 | Commonwealth of Australia |
+| Vicmap Features of Interest | CC BY 4.0 | Victorian Government, Department of Transport and Planning |
+| Places people add (planned, `crowd.json`) | CC BY 4.0 | Community Map contributors |
+
+OpenStreetMap data is share-alike, so it stays in its own files. Places people add are never merged into those files, and are never copied into OpenStreetMap by this site.
+
 ## Independently researched resource locations (18 December 2026)
 
 Existing Local Resources rows gain exact address points from the following sources. The location data is additive; already-mapped entries remain unchanged and contact-only services keep their existing behaviour.
