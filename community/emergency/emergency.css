@@ -77,3 +77,5 @@ details summary { cursor: pointer; font-weight: 650; color: var(--link); min-hei
 .links li { margin: 8px 0; }
 .foot { max-width: 760px; margin: 0 auto; padding: 8px 14px 40px; color: var(--muted); font-size: 14px; }
 .quick { font-weight: 700; }
+.item .what { font-weight: 600; font-size: 16px; margin: 2px 0 4px; }
+.conditions .what { font-size: 15px; color: var(--ink); font-weight: 600; margin-top: 2px; }

@@ -89,3 +89,13 @@ test('a long warning edge passing near the centre counts, even with far corners'
   assert.deepEqual(warnings.map((w) => w.id), ['long']);
   assert.ok(Math.abs(warnings[0].edgeKm - 2) < 0.1);
 });
+
+test('plain words for warning levels and fire danger', async () => {
+  const { warningWords, fdrWords } = await import('../community/emergency/levels.js');
+  assert.match(warningWords('Watch and Act'), /action now/);
+  assert.match(warningWords('Emergency Warning'), /act now/);
+  assert.equal(warningWords('Something new'), '');
+  assert.equal(fdrWords('EXTREME'), 'Take action now to protect life and property.');
+  assert.equal(fdrWords('CATASTROPHIC'), 'For your survival, leave bushfire risk areas.');
+  assert.equal(fdrWords('NO RATING'), '');
+});
