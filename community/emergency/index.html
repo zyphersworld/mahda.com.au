@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://emergency.vic.gov.au" crossorigin>
 <!-- Road closures: off while empty. Set to the emergency-roads Worker address once it runs (see workers/emergency-roads/README.md). -->
 <meta name="roads-api" content="https://emergency-roads.mahda.workers.dev">
-<link rel="stylesheet" href="emergency.css?v=10">
+<link rel="stylesheet" href="emergency.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -100,9 +100,10 @@
   <section aria-labelledby="r-title" class="listen">
     <h2 id="r-title">Listen and follow</h2>
     <ul class="links">
-      <li><b>ABC Local Radio, the emergency broadcaster:</b> 594 AM, 774 AM or 1602 AM around Warrnambool, Koroit and Port Fairy. <a href="https://www.abc.net.au/listen/live/southwestvic">Listen live to ABC South West Victoria</a>, <a href="https://www.abc.net.au/emergency/how-to-listen-to-abc-radio-in-an-emergency/101555584">other ways to listen</a> or use the <a href="https://www.abc.net.au/listen">ABC listen app</a>.</li>
-      <li><b>Also emergency broadcasters for Warrnambool:</b> Coast FM 95.3 and 3YB 94.5.</li>
-      <li><b>Local community radio:</b> 3WAY FM 103.7.</li>
+      <li class="radio-li"><b id="radio-title">Emergency radio near Koroit:</b> ABC Local Radio is the official emergency broadcaster. <a href="https://www.abc.net.au/listen/live/southwestvic">Listen live to ABC South West Victoria</a> or find <a href="https://www.abc.net.au/emergency/how-to-listen-to-abc-radio-in-an-emergency/101555584">other ways to listen</a>.
+        <ul class="stations" id="radio"></ul>
+        <p class="hint">Buttons open each station's own site. Battery radio still works when the power and mobile network are down. Frequencies are from Emergency Management Victoria and local councils.</p>
+      </li>
       <li><b>VicEmergency without the map:</b> <a href="https://emergency.vic.gov.au/public/textonly.html">text-only warnings and incidents</a>, quicker on a weak signal. For alerts when this page is closed, <a href="https://support.emergency.vic.gov.au/hc/en-gb/articles/235478427-How-do-I-create-a-watch-zone">set a watch zone in the VicEmergency app</a>.</li>
       <li><b>ABC Emergency:</b> <a href="https://www.abc.net.au/emergency/incidentsearch/vic">Victorian incidents</a>.</li>
       <li><b>Fire service radio scanner:</b> <a href="https://www.broadcastify.com/listen/feed/40024" rel="noopener">CFA and FRV dispatch for south-west Victoria on Broadcastify</a>. Run by volunteers, unofficial and sometimes offline. Radio talk is not a warning.</li>
@@ -119,6 +120,6 @@
   <p>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Map library: <a href="../vendor/leaflet/LICENSE">Leaflet</a>, BSD-2-Clause.</p>
 </footer>
 <div id="announce" class="vh" aria-live="assertive"></div>
-<script type="module" src="app.js?v=12"></script>
+<script type="module" src="app.js?v=13"></script>
 </body>
 </html>

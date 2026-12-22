@@ -138,3 +138,12 @@ h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: v
 @media (min-width: 641px) { .top h1 { flex-basis: auto; } .back { flex-basis: auto; } .area-pick { flex: 0 1 auto; } }
 .road { --c: #868e96; }
 .road.closed { --c: #e03131; }
+
+/* Radio for the chosen area */
+.stations { list-style: none; padding: 0; margin: 10px 0 6px; display: grid; gap: 8px; }
+.station { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.station .st-name { grid-column: 1; }
+.station .st-role { font-size: 12px; font-weight: 650; color: var(--muted); }
+.station.emergency .st-role { color: var(--ink); }
+.station .st-freq { grid-column: 1; font-size: 14px; color: var(--muted); }
+.station .st-go { grid-column: 2; grid-row: 1 / span 2; padding: 9px 12px; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; }

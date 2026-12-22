@@ -99,3 +99,18 @@ test('plain words for warning levels and fire danger', async () => {
   assert.equal(fdrWords('CATASTROPHIC'), 'For your survival, leave bushfire risk areas.');
   assert.equal(fdrWords('NO RATING'), '');
 });
+
+test('every area has radio stations with a real link', async () => {
+  const { AREAS } = await import('../community/emergency/areas.js');
+  const { RADIO, radioFor } = await import('../community/emergency/radio.js');
+  for (const a of AREAS) {
+    assert.ok(RADIO[a.id], `no radio for ${a.id}`);
+    for (const s of RADIO[a.id]) {
+      assert.match(s.href, /^https?:\/\/[a-z0-9.-]+\//, s.name);
+      assert.ok(['emergency', 'community'].includes(s.role), s.name);
+      assert.ok(s.freq === null || typeof s.freq === 'string', s.name);
+    }
+    assert.equal(RADIO[a.id][0].role, 'emergency', `${a.id}: an emergency broadcaster comes first`);
+  }
+  assert.equal(radioFor('town:Nowhere')[0].name, 'ABC Local Radio');
+});
