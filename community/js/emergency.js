@@ -594,7 +594,12 @@ export function mountEmergency(opts = {}) {
       if (zoom) focusItem(zoom.dataset.emZoom, true);
     });
     const more = $('#em-info-more');
-    if (more) more.addEventListener('toggle', () => { more.dataset.touched = '1'; });
+    if (more) {
+      more.addEventListener('toggle', () => { more.dataset.touched = '1'; });
+      // The list opens over the panel; a click elsewhere or Escape closes it.
+      document.addEventListener('click', (e) => { if (more.open && !e.target.closest('#em-info')) more.open = false; });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && more.open) { more.open = false; $('#em-info-summary')?.focus(); } });
+    }
     const info = $('#em-info');
     if (info) info.addEventListener('click', (e) => {
       const zoom = e.target.closest('[data-em-zoom]');

@@ -21,7 +21,7 @@ try {
 } catch (e) { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.glow = 'cool'; }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%230c5c4a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=ec11e2ec2f">
+<link rel="stylesheet" href="style.css?v=00ec40b5d6">
 <!-- Share previews (link cards on Facebook, Messenger, X, Signal and the like) -->
 <link rel="canonical" href="https://mahda.com.au/community/">
 <meta property="og:type" content="website">
@@ -153,6 +153,7 @@ try {
   <aside id="drawer" class="drawer" role="complementary" aria-labelledby="drawer-title" hidden>
     <div class="drawer-wash" aria-hidden="true"></div>
     <div class="sheet-handle" id="sheet-handle"><span class="grab" aria-hidden="true"></span><span class="vh">Drag to resize the place card</span></div>
+    <div class="drawer-head">
     <div class="drawer-bar">
       <p class="kicker" id="drawer-kicker"></p>
       <button type="button" id="drawer-close">Close</button>
@@ -160,15 +161,18 @@ try {
     <section id="em-info" class="em-info" aria-labelledby="em-info-title">
       <div class="em-info-head">
         <h2 id="em-info-title" class="em-info-title">Emergencies</h2>
-        <label class="em-switch"><input type="checkbox" role="switch" id="em-discovery"> <span>Emergency discovery</span></label>
+        <label class="em-switch"><input type="checkbox" role="switch" id="em-discovery"> <span>Discovery</span></label>
+        <a class="em-chip-link" href="emergency/">Full monitor</a>
       </div>
       <details id="em-info-more" class="em-info-more">
         <summary id="em-info-summary" class="em-info-summary">Off. Turn on to see official warnings and incidents on the map and here.</summary>
-        <div id="em-info-fire" class="em-info-fire"></div>
-        <ul id="em-info-list" class="em-info-list"></ul>
-        <p id="em-info-time" class="hint"></p>
+        <div class="em-info-pop">
+          <div id="em-info-fire" class="em-info-fire"></div>
+          <ul id="em-info-list" class="em-info-list"></ul>
+          <p id="em-info-time" class="hint"></p>
+          <p class="em-info-links"><a class="em-chip-link" href="emergency/">Open the full fire and emergency monitor</a> <a class="em-chip-link sos-chip" href="tel:000">Call 000</a></p>
+        </div>
       </details>
-      <p class="em-info-links"><a href="emergency/">Open the full fire and emergency monitor</a> · In an emergency call <a href="tel:000">000</a></p>
     </section>
     <h2 id="drawer-title" tabindex="-1"></h2>
     <p class="lead" id="drawer-lead"></p>
@@ -178,6 +182,7 @@ try {
       <button type="button" role="tab" id="tab-nearby" aria-selected="false" aria-controls="panel-nearby" tabindex="-1">Local Resources</button>
       <button type="button" role="tab" id="tab-services" aria-selected="false" aria-controls="panel-services" tabindex="-1">Services</button>
       <button type="button" role="tab" id="tab-saved" aria-selected="false" aria-controls="panel-saved" tabindex="-1">Your resources</button>
+    </div>
     </div>
     <div class="drawer-body">
       <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview"></div>
@@ -256,6 +261,6 @@ try {
   <p>Shire outlines: Australian Bureau of Statistics ASGS, CC BY 4.0. Towns, places, amenities and the basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Clustering: <a href="vendor/leaflet.markercluster/MIT-LICENCE.txt">leaflet.markercluster</a>, MIT. Pin name font: <a href="fonts/Silkscreen-OFL.txt">Silkscreen</a>, SIL Open Font License.</p>
 </footer>
 
-<script type="module" src="js/boot.js?v=5f3f5ab7f9"></script>
+<script type="module" src="js/boot.js?v=37f1874278"></script>
 </body>
 </html>
