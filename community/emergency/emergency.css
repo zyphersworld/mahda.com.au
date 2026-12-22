@@ -2,11 +2,11 @@
   color-scheme: light dark;
   --bg: #fbf7f2; --ink: #1b1512; --muted: #5b4f47; --panel: #ffffff; --line: rgba(27, 21, 18, .14);
   --link: #a0290f; --sos: #b01d1d;
-  --emergency: #c92a2a; --watch: #e8590c; --advice: #f0b400; --info: #4c6ef5;
+  --emergency: #d2232a; --watch: #f7941d; --advice: #ffd100; --info: #4c6ef5;
   --active: #e03131; --controlling: #f76707; --controlled: #2f9e44; --done: #868e96;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #140d0b; --ink: #f6ece6; --muted: #c9b8ad; --panel: #211714; --line: rgba(246, 236, 230, .16); --link: #ffb08a; --sos: #ff8f8f; }
+  :root { --bg: #14100e; --ink: #f6ece6; --muted: #c9b8ad; --panel: #211714; --line: rgba(246, 236, 230, .16); --link: #ffb08a; --sos: #ff8f8f; }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -85,3 +85,54 @@ details summary { cursor: pointer; font-weight: 650; color: var(--link); min-hei
 .town-msg { flex: 1 1 100%; font-size: 14px; color: var(--muted); }
 .town-msg:empty { display: none; }
 @media (max-width: 640px) { .top { position: static; } }
+
+/* Redesign (Kite: Fire and emergency monitor – redesign). Big status first,
+   Australian Warning System colours: yellow Advice, orange Watch and Act,
+   red Emergency Warning. */
+.hero { border-radius: 18px; padding: 16px; margin-top: 4px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); }
+.hero p { margin: 0; }
+.hero .kick { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.hero .big { font-size: 34px; font-weight: 800; line-height: 1.05; margin: 6px 0 8px; }
+.hero .act { font-size: 18px; font-weight: 600; line-height: 1.35; }
+.hero .fresh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 12px; }
+.hero .fresh p { flex: 1 1 200px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: inherit; opacity: .9; }
+.hero .fresh button { background: rgba(255, 255, 255, .2); border-color: currentColor; color: inherit; min-height: 40px; }
+.hero.advice { background: var(--advice); color: #1b1512; border-color: transparent; }
+.hero.watch { background: var(--watch); color: #1b1512; border-color: transparent; }
+.hero.emergency { background: var(--emergency); color: #fff; border-color: transparent; }
+.hero.info { background: #364fc7; color: #fff; border-color: transparent; }
+.live-dot { width: 12px; height: 12px; border-radius: 6px; flex: none; background: #868e96; }
+.live-dot.ok { background: #2f9e44; box-shadow: 0 0 0 3px rgba(47, 158, 68, .3); }
+.live-dot.old { background: #f08c00; }
+.hero.emergency .live-dot.ok, .hero.info .live-dot.ok { background: #fff; }
+.official { display: block; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: var(--bg); font-weight: 750; font-size: 17px; text-decoration: none; }
+.hero.emergency ~ .official { background: #fff; color: #1b1512; }
+.conditions .fdr, .conditions .tfb { border: 0; }
+.fdr.moderate { background: #2b8a3e; color: #fff; box-shadow: none; }
+.fdr.high { background: #fab005; color: #1b1512; box-shadow: none; }
+.fdr.extreme { background: #e8590c; color: #fff; box-shadow: none; }
+.fdr.catastrophic { background: #a61e1e; color: #fff; box-shadow: none; }
+.tfb.on { background: #c92a2a; color: #fff; box-shadow: none; }
+.fdr:not(.none) span, .tfb.on span, .fdr:not(.none) .what, .tfb.on .what { color: inherit; opacity: .92; }
+.sos { display: flex; gap: 8px; margin-top: 12px; }
+.sos-tile { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.sos-tile b { font-size: 21px; white-space: nowrap; }
+.sos-tile span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.sos-tile.life { border-color: var(--sos); }
+.sos-tile.life b { color: var(--sos); }
+.note { font-size: 14px; color: var(--muted); }
+h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.warn.emergency { background: color-mix(in srgb, var(--emergency) 18%, var(--panel)); }
+.warn.advice { --c: #9a7400; }
+@media (prefers-color-scheme: dark) { .warn.advice { --c: var(--advice); } .warn.watch { --c: #ffa94d; } .warn.emergency { --c: #ff8f8f; } }
+.top { gap: 8px; }
+.top h1 { flex-basis: 100%; order: 0; }
+.back { order: -1; flex-basis: 100%; }
+.area-pick { flex: 1 1 auto; }
+.area-pick select { width: 100%; }
+.town-pick { flex: 0 0 auto; }
+.town-pick summary { list-style: none; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-weight: 650; }
+.town-pick summary::-webkit-details-marker { display: none; }
+.town-pick[open] { flex-basis: 100%; }
+.town-pick[open] summary { margin-bottom: 8px; }
+@media (min-width: 641px) { .top h1 { flex-basis: auto; } .back { flex-basis: auto; } .area-pick { flex: 0 1 auto; } }
