@@ -202,13 +202,13 @@ export function mountEmergency(opts = {}) {
     // active incident, or when the feed can't be trusted (failed or stale), so
     // silence never stands in for an all-clear. The small monitor link on the
     // map stays visible either way.
-    if (!state.enabled) {
-      banner.hidden = true;
-      const quietLink = document.querySelector('.emerg-link');
-      if (quietLink) quietLink.hidden = false;
-      if (opts.onPad) opts.onPad();
-      return;
-    }
+    // Emergencies now live at the top of the Info panel; the old tab stays hidden.
+    paintInfo();
+    banner.hidden = true;
+    const quietLink = document.querySelector('.emerg-link');
+    if (quietLink) quietLink.hidden = false;
+    if (opts.onPad) opts.onPad();
+    if (banner.hidden) return;
     const active = !!(filtered && (filtered.warningCount || filtered.incidentCount));
     const failing = !!(state.error || (state.fetchedAt && stale()));
     const show = active || failing;
@@ -250,6 +250,57 @@ export function mountEmergency(opts = {}) {
     if (openBtn) openBtn.setAttribute('aria-label', `${countEl.textContent}. ${statusEl.textContent ? statusEl.textContent + '. ' : ''}Open live alerts`);
     if (openBtn) openBtn.setAttribute('aria-expanded', state.panelOpen ? 'true' : 'false');
     if (opts.onPad) opts.onPad();
+  }
+
+  // The Emergencies section at the top of the Info panel, and the red number on the Info button.
+  function paintInfo() {
+    const box = $('#em-info');
+    if (!box) return;
+    const sw = $('#em-discovery');
+    if (sw) sw.checked = state.enabled;
+    const summary = $('#em-info-summary');
+    const fireBox = $('#em-info-fire');
+    const list = $('#em-info-list');
+    const stamp = $('#em-info-time');
+    clear(fireBox); clear(list); stamp.textContent = '';
+    const f = state.filtered;
+    const warnN = state.enabled && f ? f.warningCount : 0;
+    const badge = $('#em-info-badge');
+    if (badge) {
+      badge.hidden = !warnN;
+      badge.textContent = warnN ? String(warnN) : '';
+      badge.dataset.level = f && f.leadWarning ? severityClass(f.leadWarning) : '';
+    }
+    if (opts.onBadge) opts.onBadge(warnN);
+    box.classList.toggle('is-on', state.enabled);
+    if (!state.enabled) { summary.textContent = 'Off. Turn on to see official warnings and incidents on the map and here.'; return; }
+    if (state.loading && !state.parsed) { summary.textContent = 'Checking official feeds…'; return; }
+    if (state.error && !state.parsed) {
+      summary.textContent = "The live feeds could not be loaded. Check VicEmergency or your state's emergency service, and call 000 in a life-threatening emergency.";
+      return;
+    }
+    const scope = currentScope();
+    const place = scope.kind === 'map' && scope.lga ? scope.lga : (scope.region && scope.region.name) || 'this area';
+    const incN = f ? f.incidentCount : 0;
+    const bits = [];
+    if (warnN) bits.push(`${warnN} warning${warnN === 1 ? '' : 's'}`);
+    if (incN) bits.push(`${incN} active incident${incN === 1 ? '' : 's'}`);
+    summary.textContent = bits.length
+      ? `${bits.join(' and ')} near ${place}.`
+      : `No current warnings or active incidents near ${place}. That is not an all-clear.`;
+    if (state.error) summary.textContent += ' The last check failed, so this may be out of date.';
+    for (const row of (f && f.fire && f.fire.rows) || []) {
+      if (!row.severe && !row.ban && !row.fdr) continue;
+      const chip = el('span', { class: `em-chip${row.severe || row.ban ? ' is-hot' : ''}` });
+      chip.textContent = [row.district, row.fdr, row.ban ? 'Total Fire Ban' : ''].filter(Boolean).join(' · ');
+      fireBox.appendChild(chip);
+    }
+    for (const item of (f ? f.warnings : []).concat(f ? f.incidents : []).slice(0, 12)) list.appendChild(cardFor(item));
+    if (f && f.warnings.length + f.incidents.length > 12) list.appendChild(el('p', { class: 'hint' }, 'More on the Fire and emergency monitor.'));
+    if (state.fetchedAt) {
+      const extra = state.others.length ? `, plus ${state.others.map((x) => `${x.source.short}${x.ok ? '' : ' (could not load)'}`).join(', ')}` : '';
+      stamp.textContent = `Last checked ${melbourneStamp(new Date(state.fetchedAt))}. Source: State of Victoria (VicEmergency)${extra}. Always check official sources.`;
+    }
   }
 
   function paintScopeButtons() {
@@ -406,9 +457,8 @@ export function mountEmergency(opts = {}) {
       if (api && api.flyToAlert) api.flyToAlert(item);
       else if (api && api.flyToPin) api.flyToPin(item.center.lng, item.center.lat, 12);
     }
-    if (!state.panelOpen) setPanel(true);
-    else paintPanel();
-    const card = panel.querySelector(`[data-em-id="${CSS.escape(id)}"]`);
+    paintInfo();
+    const card = document.querySelector(`#em-info [data-em-id="${CSS.escape(id)}"]`);
     if (card) card.scrollIntoView({ block: 'nearest' });
   }
 
@@ -520,6 +570,11 @@ export function mountEmergency(opts = {}) {
         paintPanel();
         return;
       }
+      const zoom = e.target.closest('[data-em-zoom]');
+      if (zoom) focusItem(zoom.dataset.emZoom, true);
+    });
+    const info = $('#em-info');
+    if (info) info.addEventListener('click', (e) => {
       const zoom = e.target.closest('[data-em-zoom]');
       if (zoom) focusItem(zoom.dataset.emZoom, true);
     });

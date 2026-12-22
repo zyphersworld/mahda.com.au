@@ -462,3 +462,18 @@ a { color: var(--accent); }
 .em-monitor { margin: 6px 16px 0; font-weight: 700; }
 .em-panel { top: 168px; }
 @media (max-width: 800px) { .em-pill { top: 180px; } .em-pill-btn { font-size: 14px; } .em-panel { top: auto; } }
+
+/* Emergencies at the top of the Info panel, and the red number on the Info button */
+.em-info { margin: 4px 0 14px; padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--panel); }
+.em-info.is-on { border-color: var(--sos); }
+.em-info-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.em-info-title { margin: 0; font-size: 17px; }
+.em-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 650; cursor: pointer; }
+.em-switch input { width: 22px; height: 22px; accent-color: var(--sos); }
+.em-info-summary { margin: 6px 0; font-weight: 650; }
+.em-info-fire { display: flex; flex-wrap: wrap; gap: 6px; }
+.em-info-fire:empty { display: none; }
+.em-info-list { display: grid; gap: 8px; margin-top: 8px; }
+.em-info-list:empty { display: none; }
+.em-info-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #d2232a; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; }
+.em-info-badge[hidden] { display: none; }
