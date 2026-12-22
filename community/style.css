@@ -439,3 +439,22 @@ a { color: var(--accent); }
   .stage.has-em-banner .drawer { top: auto; }
   .stage.em-panel-open .em-banner { visibility: hidden; }
 }
+
+/* Live alerts tab (replaces the full-width banner): small, top left, only when
+   the chosen area has a warning or active incident, or the feed fails. */
+.em-pill { position: absolute; z-index: 7; top: 120px; left: 12px; max-width: calc(100vw - 24px); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.em-pill[hidden] { display: none; }
+.em-pill-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: 999px; font-weight: 750; font-size: 15px; background: var(--panel-solid); color: var(--ink); border: 2px solid #868e96; box-shadow: var(--shadow); text-align: left; }
+.em-dot { width: 10px; height: 10px; border-radius: 5px; flex: none; background: #868e96; }
+.em-pill[data-level="advice"] .em-pill-btn { background: #ffd100; color: #1b1512; border-color: #ffd100; }
+.em-pill[data-level="advice"] .em-dot { background: #1b1512; }
+.em-pill[data-level="watch"] .em-pill-btn { background: #f7941d; color: #1b1512; border-color: #f7941d; }
+.em-pill[data-level="watch"] .em-dot { background: #1b1512; }
+.em-pill[data-level="emergency"] .em-pill-btn { background: #d2232a; color: #fff; border-color: #d2232a; }
+.em-pill[data-level="emergency"] .em-dot { background: #fff; }
+.em-pill .em-status { margin: 0; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--panel-solid); color: var(--sos); box-shadow: var(--shadow); }
+.em-pill .em-status:empty { display: none; }
+.em-panel-actions { display: inline-flex; gap: 8px; align-items: center; }
+.em-monitor { margin: 6px 16px 0; font-weight: 700; }
+.em-panel { top: 168px; }
+@media (max-width: 800px) { .em-pill { top: 112px; } .em-pill-btn { font-size: 14px; } .em-panel { top: auto; } }
