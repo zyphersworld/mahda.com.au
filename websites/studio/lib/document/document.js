@@ -127,7 +127,8 @@ const LAYER_FIELDS = Object.freeze({
 });
 // These names refer only to fixed local/semantic renderer presets, never arbitrary code.
 const OBJECT_ASSETS = ['object-cube','object-orb','object-torus','object-prism'];
-const WEB_ASSETS = ['web-callout','web-quote','web-card','web-link'];
+const WEB_ASSETS = ['web-callout','web-quote','web-card','web-link',
+  'web-profile','web-feature','web-banner','web-event','web-gallery','web-folio','web-pull','web-price','web-plans','web-enquiry','web-signup','web-footer','web-links','web-rule','web-dots','web-steps'];
 const MEDIA_ASSETS = ['media-image','media-audio','media-video'];
 const TARGET = /^[a-z][a-z0-9_-]{0,63}$/;
 const DIGEST = /^[a-f0-9]{64}$/;

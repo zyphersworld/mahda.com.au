@@ -48,3 +48,32 @@
 .asset-unavailable { border-style:dashed; font-size:.85em; }
 @media(prefers-reduced-motion:reduce) { .asset-specimen .asset-sculpture { animation:none!important; } }
 @media(forced-colors:active) { .asset-specimen .asset-object-motion { display:none; } .asset-web,.asset-media,.asset-unavailable { border:1px solid CanvasText; } }
+
+/* Original South West Sites pieces. Size type to the available panel. */
+.layer-asset .asset-host:has(.asset-web) { container-type:inline-size; }
+.layer-asset .asset-specimen:has(.asset-web) { overflow:auto; align-content:safe center; }
+.layer-asset .asset-web { font-size:clamp(14px,4cqi,22px); padding:.65em; }
+.asset-web.web-profile { border-radius:2em; text-align:center; border:3px double #8ee3ce; }
+.asset-web.web-feature { display:grid; grid-template-columns:2fr 3fr; align-items:center; gap:1em; }
+.web-feature .asset-copy { border-inline-start:2px solid #8ee3ce; padding-inline-start:.7em; }
+.asset-web.web-banner { background:linear-gradient(110deg,#502063 75%,#361849 75%); border-radius:0; }
+.asset-web.web-event { background:#ffe291; color:#301802; border:2px dashed currentColor; text-align:center; }
+.asset-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3em; padding:0; margin:.4em 0 0; list-style:none; }
+.asset-tile { padding:.35em; background:#274966; text-align:center; }
+.web-folio .asset-tiles { grid-template-columns:1fr 1fr; }
+:is(.web-gallery,.web-folio) .asset-tile { padding-block:1em; background:linear-gradient(135deg,#115255,#132444); }
+:is(.web-gallery,.web-folio) .asset-tile:nth-child(even) { background:linear-gradient(45deg,#613040,#44275e); }
+.web-steps .asset-tiles { list-style:decimal inside; }
+.web-plans .asset-tile:nth-child(2) { background:#91f5cf; color:#132444; }
+.asset-web.web-pull { border:0; font:italic 1.1em Georgia,serif; text-align:center; }
+.web-pull .asset-copy::before { content:'“'; }
+.web-pull .asset-copy::after { content:'”'; }
+.asset-web.web-price { border-top:.4em solid #ffe291; }
+.web-price .asset-copy { font-size:1.25em; color:#ffe291; }
+.asset-draft, .asset-draft :is(input,textarea) { display:block; width:100%; font:inherit; color:inherit; background:#192736; }
+.asset-draft :is(input,textarea) { border:1px solid #8ee3ce; padding:.2em; }
+.asset-web.web-footer { border-radius:0; border-top:3px solid #8ee3ce; text-align:end; }
+.web-links .asset-tile { border-bottom:2px solid #8ee3ce; background:none; }
+.asset-web:is(.web-rule,.web-dots) { display:flex; align-items:center; gap:.6em; }
+.asset-web:is(.web-rule,.web-dots)::before,.asset-web:is(.web-rule,.web-dots)::after { content:''; flex:1; border-top:2px solid; }
+.asset-web.web-dots::before,.asset-web.web-dots::after { border-top:4px dotted; }

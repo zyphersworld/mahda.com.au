@@ -1,4 +1,4 @@
-import {validateAsset,safeSource,safeHttps} from './catalog.js?v=7f66486';
+import {validateAsset,safeSource,safeHttps} from './catalog.js?v=f7473bd';
 const OBJECTS=new Set(['object-cube','object-orb','object-torus','object-prism']);
 const ID=/^[a-z][a-z0-9-]{0,63}$/;
 function make(doc,tag,cls,text){
@@ -97,11 +97,28 @@ export function renderAsset(record,{document:doc=globalThis.document,resolveAsse
   root.classList.add('asset-media-shell');
   root.append(renderMedia(doc,record,resolveAsset));
  }else{
-  const isQuote=record.assetId==='web-quote';
+  const isQuote=['web-quote','web-pull'].includes(record.assetId);
   const panel=make(doc,isQuote?'blockquote':'div','asset-web '+record.assetId);
   if(isQuote){
    if(record.text)panel.append(make(doc,'p','asset-copy',record.text));
    if(record.title)panel.append(make(doc,'footer','asset-attribution',record.title));
+  }else if(['web-gallery','web-folio','web-plans','web-links','web-steps'].includes(record.assetId)){
+   panel.append(make(doc,'strong','asset-caption-title',record.title));
+   const tiles=make(doc,record.assetId==='web-steps'?'ol':'ul','asset-tiles');
+   for(const item of (record.text||'').split('|')){
+    if(item.trim())tiles.append(make(doc,'li','asset-tile',item.trim()));
+   }
+   panel.append(tiles);
+  }else if(['web-enquiry','web-signup'].includes(record.assetId)){
+   // Local drafts only. No form action, storage or collection.
+   panel.append(make(doc,'strong','asset-caption-title',record.title));
+   const label=make(doc,'label','asset-draft',record.text||'Draft');
+   const field=make(doc,record.assetId==='web-signup'?'input':'textarea');
+   if(record.assetId==='web-signup')field.type='email';
+   else field.rows=2;
+   field.autocomplete='off';
+   label.append(field);
+   panel.append(label,make(doc,'small','','Draft only · not sent or saved'));
   }else if(record.assetId==='web-link'){
    const href=safeHttps(record.href);
    const heading=make(doc,allowNavigation?'a':'span','asset-link',record.title);

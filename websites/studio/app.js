@@ -1,22 +1,22 @@
 // South West Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=7f66486';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=f7473bd';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=7f66486';
-import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=7f66486';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape } from './render.js?v=7f66486';
-import { loadFonts, fontsIn } from './fonts.js?v=7f66486';
-import { FONTS } from './lib/fonts.js?v=7f66486';
-import { keepFitted } from './fit.js?v=7f66486';
-import { loadModules } from './modules.js?v=7f66486';
-import { contrast } from './lib/color.js?v=7f66486';
-import { initLayout } from './layout.js?v=7f66486';
+} from './model.js?v=f7473bd';
+import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=f7473bd';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape } from './render.js?v=f7473bd';
+import { loadFonts, fontsIn } from './fonts.js?v=f7473bd';
+import { FONTS } from './lib/fonts.js?v=f7473bd';
+import { keepFitted } from './fit.js?v=f7473bd';
+import { loadModules } from './modules.js?v=f7473bd';
+import { contrast } from './lib/color.js?v=f7473bd';
+import { initLayout } from './layout.js?v=f7473bd';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -816,9 +816,21 @@ function toolPalette(sceneId) {
     }
   } else if (tool === 'symbols') {
     const isIcon = sel?.content?.kind === 'icon';
+    const iconPreview = (glyph) => {
+      if (glyph === 'au-aboriginal') {
+        const image = document.createElement('img');
+        image.src = './aboriginal-flag.svg';
+        image.alt = '';
+        image.className = 'sw-icon local-flag';
+        return image;
+      }
+      const preview = themeVars(box('sw-icon', glyph));
+      if (/^\p{Regional_Indicator}/u.test(glyph)) preview.classList.add('country-flag');
+      return preview;
+    };
     if (isIcon) out.append(hintText('Pick a symbol to swap the selected one.'));
     for (const [title, list] of ICON_GROUPS) {
-      out.append(paletteSection(title, list.map(([glyph, label]) => swatch(label, themeVars(box('sw-icon', glyph)), () => {
+      out.append(paletteSection(title, list.map(([glyph, label]) => swatch(label, iconPreview(glyph), () => {
         if (isIcon) return commit((d) => { scene(d, sceneId).layers.find((l) => l.id === sel.id).content.glyph = glyph; }, `Symbol: ${label}`);
         addLayerNow(sceneId, 'icon', { glyph, label: '' }, `${label} symbol`, { preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift' });
       }, { 'aria-pressed': String(isIcon && sel.content.glyph === glyph) })), 'icons'));
@@ -1709,7 +1721,7 @@ async function start() {
     if (saved) { await openBytes(saved, 'your last session'); opened = Boolean(state.doc); }
   } catch { /* no saved copy */ }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=7f66486');
+    const res = await fetch('./demo/business.json?v=f7473bd');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }

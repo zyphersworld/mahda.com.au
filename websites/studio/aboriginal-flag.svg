@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
+  <title>Australian Aboriginal Flag, designed by Harold Thomas</title>
+  <!-- Original digital rendering. Design copyright Commonwealth of Australia.
+       Digital reproduction terms and colour references:
+       https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/flags-australias-indigenous-peoples -->
+  <path d="M0 0h200v100H0z"/>
+  <path fill="#e03c31" d="M0 50h200v50H0z"/>
+  <circle fill="#ffc72c" cx="100" cy="50" r="25"/>
+</svg>
