@@ -1,22 +1,23 @@
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=b3410e3';
 // South West Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=f7473bd';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=b3410e3';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
-  checkTypography, cleanTypography, clampTransform, TRANSFORM_LIMITS,
+  checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=f7473bd';
-import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=f7473bd';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape } from './render.js?v=f7473bd';
-import { loadFonts, fontsIn } from './fonts.js?v=f7473bd';
-import { FONTS } from './lib/fonts.js?v=f7473bd';
-import { keepFitted } from './fit.js?v=f7473bd';
-import { loadModules } from './modules.js?v=f7473bd';
-import { contrast } from './lib/color.js?v=f7473bd';
-import { initLayout } from './layout.js?v=f7473bd';
+} from './model.js?v=b3410e3';
+import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=b3410e3';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=b3410e3';
+import { loadFonts, fontsIn } from './fonts.js?v=b3410e3';
+import { FONTS } from './lib/fonts.js?v=b3410e3';
+import { keepFitted } from './fit.js?v=b3410e3';
+import { loadModules } from './modules.js?v=b3410e3';
+import { contrast } from './lib/color.js?v=b3410e3';
+import { initLayout } from './layout.js?v=b3410e3';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -125,6 +126,7 @@ function setTabStops(scope, on) {
 function render() {
   teardown();
   const root = $('#site');
+  setTextures(mods.textures);
   renderSite(root, state.doc, { assetUrl, level: level() });
   root.classList.toggle('directing', state.mode === 'director');
   root.dataset.reduced = String(reduced());
@@ -137,7 +139,9 @@ function render() {
   mountLibraryPieces(root);
   // A title with its own size keeps it; otherwise it grows to fill its box.
   for (const el of $$('.layer .fit', root)) if (!el.hasAttribute('data-tx-size')) keepFitted(el, { max: 160 });
+  fitScaled(root);
 
+  paintHero($('.hero .backdrop', root), scene(state.doc, 'hero').background);
   // Backdrop material on the hero: the scene's own choice, or the one Presence suggests.
   const own = scene(state.doc, 'hero').material;
   const mat = own || presenceMaterial(level());
@@ -396,6 +400,26 @@ function syncStyleControls() {
   $('#cb-bold').setAttribute('aria-pressed', String((st.weight || 0) >= 700));
   $('#cb-italic').setAttribute('aria-pressed', String(Boolean(st.italic)));
   $('#cb-underline').setAttribute('aria-pressed', String(Boolean(st.underline)));
+  const sel3 = $('#cb-3d');
+  sel3.replaceChildren();
+  for (const [v, l] of text3dPresets()) { const o = document.createElement('option'); o.value = v; o.textContent = l; sel3.append(o); }
+  const now = scene(state.doc, editing.sceneId).text3d?.[editing.target];
+  sel3.value = presetOf(now);
+  if (sel3.value !== presetOf(now)) sel3.value = '';
+}
+// 3D text on words is kept per scene, by the words' motion name, and saved with them.
+function text3dField(v) {
+  if (!editing?.target) return;
+  const { sceneId, target } = editing;
+  const label = labelFor(editing.path);
+  const next = cleanText3d(presetText3d(v));
+  endEdit(true);
+  commit((d) => {
+    const s = scene(d, sceneId);
+    const m = { ...(s.text3d || {}) };
+    if (next) m[target] = next; else delete m[target];
+    if (Object.keys(m).length) s.text3d = m; else delete s.text3d;
+  }, next ? `${label}: ${text3dPresets().find(([k]) => k === v)?.[1]}` : `${label}: flat again`);
 }
 function styleField(change) {
   if (!editing?.target) return;
@@ -843,7 +867,7 @@ function toolPalette(sceneId) {
     })));
   } else if (tool === 'backgrounds') {
     if (sceneId === 'hero') {
-      out.append(hintText('The top of the page uses its photo or a moving backdrop. Pick another scene for colours and patterns.'), backdropPanel());
+      out.append(hintText('Layer a fill over the photo or shader. Reduce opacity to see more of the base.'), backdropPanel());
     } else {
       const now = scene(state.doc, sceneId).background?.preset || '';
       const set = (preset, label) => commit((d) => { const s = scene(d, sceneId); if (preset) s.background = { preset }; else delete s.background; }, preset ? `Background: ${label}` : 'Background back to the theme\'s');
@@ -966,6 +990,8 @@ function layerSettings(sceneId, layer) {
   }
   wrap.append(geo);
   wrap.append(layerAnimation(sceneId, layer));
+  if (canFit(layer)) wrap.append(layerFit(layer, edit));
+  if (canText3d(layer)) wrap.append(layerText3d(layer, edit));
   if (kind !== 'shape') wrap.append(layerTextStyle(layer, edit));
   wrap.append(layerTurn(layer, edit));
   wrap.append(hintText('Drag it on the page to move it. Drag the white squares to resize, the yellow knob to turn and the blue diamonds to slant (hold Shift to snap). On phones, layers stack upright in order under the scene.'));
@@ -1072,12 +1098,122 @@ function layerTurn(layer, edit) {
       if (next) l.transform = next; else delete l.transform;
     }, 'Layer turned'), { type: 'number', min: -lim, max: lim, step: 1 }));
   }
+  const tilt = layer.tilt || {};
+  for (const [k, label] of [['x', '3D tip back (+) or forward (-)'], ['y', '3D turn right (+) or left (-)']]) {
+    fs.append(field(label, tilt[k] || 0, (v) => edit((l) => {
+      const next = clampTilt({ ...(l.tilt || {}), [k]: Number(v) });
+      if (next) l.tilt = next; else delete l.tilt;
+    }, 'Turned in 3D'), { type: 'number', min: -TILT_LIMIT, max: TILT_LIMIT, step: 1 }));
+  }
   return fs;
 }
 
+// ---------- 3D text ----------
+// Quick looks for the bar over words; the layer settings have every control.
+function textureChoices() {
+  return Object.entries(mods.textures || {}).filter(([id]) => textureOf(id)).map(([id, t]) => [id, String(t.label || id).slice(0, 40)]);
+}
+function text3dPresets() {
+  const out = [['', 'Flat'], ['shallow', '3D, shallow'], ['deep', '3D, deep'], ['bevel', '3D, deep and bevelled']];
+  for (const [id, label] of textureChoices()) out.push([`tx:${id}`, `3D, ${label}`]);
+  return out;
+}
+function presetText3d(v) {
+  if (!v) return null;
+  if (v === 'shallow') return { depth: 5, light: 'top-left' };
+  if (v === 'deep') return { depth: 12, light: 'top-left' };
+  if (v === 'bevel') return { depth: 10, bevel: 2, light: 'top-left' };
+  if (v.startsWith('tx:')) return { depth: 10, bevel: 1, light: 'top-left', texture: v.slice(3) };
+  return null;
+}
+function presetOf(t) {
+  if (!t) return '';
+  if (t.texture) return `tx:${t.texture}`;
+  if (t.bevel) return 'bevel';
+  return t.depth >= 9 ? 'deep' : 'shallow';
+}
+function cleanText3d(t) {
+  if (!t || !t.depth) return null;
+  const out = { depth: Math.max(1, Math.min(24, Math.round(Number(t.depth)))) };
+  if (t.bevel) out.bevel = Math.max(0, Math.min(4, Math.round(Number(t.bevel))));
+  if (t.light && t.light !== 'top-left') out.light = t.light;
+  if (t.side) out.side = t.side;
+  if (t.texture) out.texture = t.texture;
+  checkText3d(out);
+  return out;
+}
+function layerText3d(layer, edit) {
+  const t = layer.text3d || null;
+  const set = (change, msg) => {
+    let next;
+    try { next = cleanText3d(change === null ? null : { depth: 10, ...(t || {}), ...change }); } catch (e) { return say(e.message, 'warn'); }
+    edit((l) => { if (next) l.text3d = next; else delete l.text3d; }, msg);
+  };
+  const fs = document.createElement('fieldset');
+  fs.className = 'layer-text3d';
+  const lg = document.createElement('legend');
+  lg.textContent = '3D text';
+  fs.append(lg, select('Look', text3dPresets(), presetOf(t), (v) => {
+    const p = presetText3d(v);
+    if (!p) return set(null, '3D text off');
+    edit((l) => { l.text3d = cleanText3d(p); }, `3D text: ${text3dPresets().find(([k]) => k === v)?.[1] || ''}`);
+  }));
+  if (t) {
+    fs.append(
+      field('Depth (px)', t.depth, (v) => set({ depth: Number(v) }, `3D depth ${v} px`), { type: 'number', min: 1, max: 24, step: 1 }),
+      field('Bevel (px)', t.bevel || 0, (v) => set({ bevel: Number(v) }, `Bevel ${v} px`), { type: 'number', min: 0, max: 4, step: 1 }),
+      select('Light', Object.entries(TEXT3D_LIGHTS), t.light || 'top-left', (v) => set({ light: v }, `Light ${TEXT3D_LIGHTS[v].toLowerCase()}`)),
+      select('Face', [['', 'Text colour'], ...textureChoices()], t.texture || '', (v) => set({ texture: v || undefined }, v ? `Face: ${v}` : 'Face: text colour')),
+      field('Side colour (blank matches the face)', t.side || '', (v) => {
+        const c = String(v).trim();
+        if (c && !/^#[0-9a-f]{6}$/i.test(c)) return say('Type a colour like #7a5a12, or leave it blank', 'warn');
+        set({ side: c || undefined }, c ? `Sides ${c}` : 'Sides match the face');
+      }, { placeholder: '#7a5a12', maxLength: 7 }));
+  }
+  return fs;
+}
+
+// How a picture, symbol or 3D shape sits in its box.
+function layerFit(layer, edit) {
+  return select('Fit in its box', Object.entries(FITS), layer.fit || 'contain', (v) => edit((l) => {
+    if (v === 'contain') delete l.fit; else l.fit = v;
+  }, `${layerLabel(layer)}: ${FITS[v].toLowerCase()}`));
+}
+
+// Fill and stretch scale the content from its fitted size to the box; measured flat, then turned back.
+function fitScaled(root) {
+  for (const el of $$('.layer[data-fit="cover"], .layer[data-fit="stretch"]', root)) {
+    const target = $('.glyph, .shape-stage', el);
+    if (!target) continue;
+    target.classList.add('fit-scaled');
+    target.style.setProperty('--fx', '1'); target.style.setProperty('--fy', '1');
+    const keep = el.style.transform;
+    el.style.transform = 'none';
+    let cw, ch;
+    if (target.classList.contains('glyph')) {
+      const r = document.createRange();
+      r.selectNodeContents(target);
+      const b = r.getBoundingClientRect(), t = target.getBoundingClientRect();
+      const k = target.offsetWidth ? t.width / target.offsetWidth : 1;
+      cw = b.width / (k || 1); ch = b.height / (k || 1);
+    } else {
+      // A shape is drawn about twice its --s, which is 48% of the box's shorter side.
+      cw = ch = Math.min(target.clientWidth, target.clientHeight) * 0.96;
+    }
+    el.style.transform = keep;
+    const bw = el.clientWidth, bh = el.clientHeight;
+    if (!cw || !ch || !bw || !bh) continue;
+    const sx = bw / cw, sy = bh / ch;
+    const fx = el.dataset.fit === 'stretch' ? sx : Math.max(sx, sy) / Math.min(sx, sy);
+    const fy = el.dataset.fit === 'stretch' ? sy : fx;
+    target.style.setProperty('--fx', String(+fx.toFixed(3)));
+    target.style.setProperty('--fy', String(+fy.toFixed(3)));
+  }
+}
+
 // ---------- handles on the selected layer: resize, turn, slant ----------
-const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w', 'rot', 'skx', 'sky'];
-const HANDLE_TITLES = { rot: 'Drag to turn (Shift snaps to 15°)', skx: 'Drag sideways to slant', sky: 'Drag up or down to slant' };
+const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w', 'rot', 'skx', 'sky', 'tilt'];
+const HANDLE_TITLES = { rot: 'Drag to turn (Shift snaps to 15°)', skx: 'Drag sideways to slant', sky: 'Drag up or down to slant', tilt: 'Drag to turn it in 3D (Shift snaps to 15°)' };
 function drawHandles() {
   for (const h of $$('#site .handle')) h.remove();
   if (state.mode !== 'director' || !state.selected.layer) return;
@@ -1105,6 +1241,8 @@ function startHandle(e, handle) {
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const g0 = { ...layer.base };
   const t0 = { rotation: 0, skewX: 0, skewY: 0, ...(layer.transform || {}) };
+  const tl0 = { x: 0, y: 0, ...(layer.tilt || {}) };
+  let tl = tl0;
   const x0 = e.clientX, y0 = e.clientY;
   const rad = (t0.rotation * Math.PI) / 180;
   const deg = (a) => (a * 180) / Math.PI;
@@ -1114,7 +1252,14 @@ function startHandle(e, handle) {
   let g = g0, t = t0;
   const move = (ev) => {
     const dx = ev.clientX - x0, dy = ev.clientY - y0;
-    if (kind === 'rot') {
+    if (kind === 'tilt') {
+      // Sideways turns it left and right; up and down tips it back and forward.
+      let ty = tl0.y + dx / 2, tx = tl0.x - dy / 2;
+      if (ev.shiftKey) { ty = Math.round(ty / 15) * 15; tx = Math.round(tx / 15) * 15; }
+      tl = clampTilt({ x: tx, y: ty }) || { x: 0, y: 0 };
+      applyTransform(el, t, tl);
+      return;
+    } else if (kind === 'rot') {
       let a = t0.rotation + deg(Math.atan2(ev.clientY - cy, ev.clientX - cx) - Math.atan2(y0 - cy, x0 - cx));
       if (ev.shiftKey) a = Math.round(a / 15) * 15;
       t = { ...t0, ...(clampTransform({ ...t0, rotation: a }) || { rotation: 0 }) };
@@ -1135,7 +1280,7 @@ function startHandle(e, handle) {
       g = clampBase(n);
       for (const k of ['x', 'y', 'w', 'h']) el.style.setProperty(`--${k}`, `${g[k] / 100}%`);
     }
-    applyTransform(el, t);
+    applyTransform(el, t, tl);
   };
   const up = () => {
     handle.removeEventListener('pointermove', move);
@@ -1147,7 +1292,9 @@ function startHandle(e, handle) {
       l.base = g;
       const next = clampTransform(t);
       if (next) l.transform = next; else delete l.transform;
-    }, kind === 'rot' ? `Turned to ${t.rotation || 0}°` : kind.startsWith('sk') ? 'Layer slanted' : 'Layer resized');
+      const tilt = clampTilt(tl);
+      if (tilt) l.tilt = tilt; else delete l.tilt;
+    }, kind === 'tilt' ? `Turned in 3D: ${tl.x || 0}° back, ${tl.y || 0}° sideways` : kind === 'rot' ? `Turned to ${t.rotation || 0}°` : kind.startsWith('sk') ? 'Layer slanted' : 'Layer resized');
   };
   handle.addEventListener('pointermove', move);
   handle.addEventListener('pointerup', up);
@@ -1285,6 +1432,35 @@ function backdropPanel() {
   const h = document.createElement('h4');
   h.textContent = 'Backdrop behind the main heading';
   box.append(h);
+  const active = scene(state.doc, 'hero').background;
+  const paint = { ...DEFAULT_PAINT, ...active };
+  const change = patch => commit(d => {
+    const hero = scene(d, 'hero');
+    if (patch) hero.background = { ...paint, ...patch };
+    else delete hero.background;
+  }, patch ? 'Heading backdrop changed' : 'Showing the base backdrop');
+  const group = PAINTS[paint.preset]?.group || 'Colour';
+  const groups = [...new Set(Object.values(PAINTS).map(p => p.group))];
+  const choices = name => Object.entries(PAINTS).filter(([, p]) => p.group === name);
+  box.append(tile('Clear fill', null, () => change(null)),
+    field('Custom colour', paint.color, color => change({ preset:'custom', color }), { type:'color' }),
+    select('Palette or design', groups.map(g => [g,g]), group, g => change({ preset:choices(g)[0][0] })));
+  box.append(paletteSection(group, choices(group).map(([id, recipe]) => {
+    const sample = document.createElement('span');
+    sample.className = 'sw-bg';
+    sample.style.setProperty('--turn', paint.angle + 'deg');
+    sample.style.background = recipe.css || paint.color;
+    return swatch(recipe.label, sample, () => change({ preset:id }), { 'aria-pressed':String(active?.preset === id) });
+  })));
+  if (active) {
+    const slider = (title, key, max) => field(title + ' (' + paint[key] + ')', paint[key],
+      value => change({ [key]:Number(value) }), { type:'range', min:0, max, step:1 });
+    if (PAINTS[paint.preset]?.css?.includes('--turn')) box.append(slider('Angle °', 'angle', 360));
+    box.append(slider('Opacity %', 'opacity', 100),
+      select('Blend mode', BLENDS.map(b => [b,b]), paint.blend, blend => change({ blend })),
+      check('Dark tint for light headings', paint.shade, shade => change({ shade })));
+  }
+  box.append(hintText('Base shader · clear the fill or lower opacity to reveal it'));
   const own = scene(state.doc, 'hero').material;
   const tiles = document.createElement('div');
   tiles.className = 'tiles';
@@ -1721,7 +1897,7 @@ async function start() {
     if (saved) { await openBytes(saved, 'your last session'); opened = Boolean(state.doc); }
   } catch { /* no saved copy */ }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=f7473bd');
+    const res = await fetch('./demo/business.json?v=b3410e3');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -1776,6 +1952,7 @@ function wire() {
   $('#cb-bold').addEventListener('click', () => styleField({ weight: (editing?.style.weight || 0) >= 700 ? undefined : 700 }));
   $('#cb-italic').addEventListener('click', () => styleField({ italic: editing?.style.italic ? undefined : true }));
   $('#cb-underline').addEventListener('click', () => styleField({ underline: editing?.style.underline ? undefined : true }));
+  $('#cb-3d').addEventListener('change', (e) => text3dField(e.target.value));
   $('#cb-clear').addEventListener('click', () => styleField({ font: undefined, size: undefined, align: undefined, weight: undefined, italic: undefined, underline: undefined }));
   fillAnimateSelect();
   $('#cb-animate').addEventListener('change', (e) => { const v = e.target.value; if (v !== '__auto') animateField(v, $('#cb-split').value); });
