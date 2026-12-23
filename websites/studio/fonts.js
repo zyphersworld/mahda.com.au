@@ -1,7 +1,7 @@
 // Loads the sites' own fonts (public/fonts, self-hosted, SIL Open Font Licence) when a page or
 // a text style uses one. Nothing comes from another server, so font-src 'self' still holds.
 // A demo copy that keeps the fonts elsewhere can say so with <html data-font-base="...">.
-import { FONTS } from './lib/fonts.js?v=487ff5c';
+import { FONTS } from './lib/fonts.js?v=25f13b7';
 
 const started = new Set();
 

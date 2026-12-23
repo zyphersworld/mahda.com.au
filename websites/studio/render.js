@@ -5,8 +5,10 @@
 // Everything is built with DOM calls and textContent, never innerHTML, so text a client types
 // (or text inside an opened .sing file) can't become markup.
 
-import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=487ff5c';
-import { FONTS } from './lib/fonts.js?v=487ff5c';
+import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=25f13b7';
+import { FONTS } from './lib/fonts.js?v=25f13b7';
+import { onColour } from './lib/color.js?v=25f13b7';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=25f13b7';
 
 // A text style becomes CSS custom properties plus one data attribute per setting, so a style
 // only changes what it sets (site.css reads them). CSSOM only: no style attributes or markup.
@@ -51,8 +53,10 @@ export function renderSite(root, doc, { assetUrl, level }) {
   root.replaceChildren();
   root.className = 'site';
   root.dataset.presence = String(level);
-  const vars = { '--brand': t.brand, '--ink': t.text, '--paper': t.background, '--accent': t.accent || t.brand };
+  const vars = { '--brand': t.brand, '--ink': t.text, '--paper': t.background, '--accent': t.accent || t.brand, '--theme-ink': t.text, '--theme-paper': t.background };
   for (const [k, v] of Object.entries(vars)) if (/^#[0-9a-f]{6}$/i.test(v || '')) root.style.setProperty(k, v);
+  // Words on a brand-coloured background use the same colour as the site's buttons do.
+  try { root.style.setProperty('--on-brand', onColour(t.brand)); } catch { /* theme still being typed */ }
   // The theme's fonts, as the built site would use them.
   root.style.setProperty('--font-body', (FONTS[t.font] || FONTS.sans).stack);
   root.style.setProperty('--font-head', (FONTS[t.headingFont || t.font] || FONTS.sans).stack);
@@ -115,6 +119,13 @@ export function renderSite(root, doc, { assetUrl, level }) {
   for (const sceneId of Object.keys(doc.creative?.scenes || {})) {
     const host = root.querySelector(`[data-scene="${CSS.escape(sceneId)}"] .layers`);
     if (!host) continue;
+    // The scene's background preset (not the hero, which has its photo or backdrop).
+    const bg = doc.creative.scenes[sceneId].background?.preset;
+    const sceneBox = host.closest('[data-scene]');
+    if (bg && sceneId !== 'hero' && Object.hasOwn(BACKGROUNDS, bg)) {
+      sceneBox.dataset.bg = bg;
+      if (BACKGROUNDS[bg].dark) sceneBox.dataset.bgDark = '';
+    }
     const own = doc.creative.scenes[sceneId].layers || [];
     const auto = sceneId === 'hero' ? presenceLayers(level, doc) : [];
     for (const layer of [...auto, ...own]) host.append(renderLayer(layer, sceneId));
@@ -163,6 +174,23 @@ export function renderLayer(layer, sceneId) {
     el.querySelector('.tk-track').style.setProperty('--chars', String((c.text || '').length || 1));
   } else if (kind === 'bug') el.append(h('p', { ...mid, text: c.text || '' }));
   else if (kind === 'countdown') el.append(h('p', { class: 'cd-label', ...mid, text: c.label || '' }), h('p', { class: 'cd-time', 'data-countdown': c.to || '', text: countdownText(c.to) }));
+  else if (kind === 'scoreboard') {
+    el.append(h('div', { class: 'sb', ...mid },
+      h('span', { class: 'sb-team', text: c.home || '' }), h('b', { class: 'sb-score', text: c.homeScore || '' }),
+      h('span', { class: 'sb-sep', 'aria-hidden': 'true', text: '\u2013' }),
+      h('b', { class: 'sb-score', text: c.awayScore || '' }), h('span', { class: 'sb-team', text: c.away || '' })));
+  } else if (kind === 'breaking') el.append(h('div', { class: 'brk' }, h('b', { class: 'brk-label', text: c.label || '' }), h('p', { class: 'brk-text', ...mid, text: c.text || '' })));
+  else if (kind === 'clock') el.append(h('p', { class: 'clk-label', ...mid, text: c.label || '' }), h('p', { class: 'clk-time', 'data-clock': '', text: clockText() }));
+  else if (kind === 'social') el.append(h('p', { class: 'soc', ...mid }, h('span', { class: 'soc-mark', 'aria-hidden': 'true', text: '\u25CF' }), h('span', { text: c.handle || '' })));
+  else if (kind === 'icon') {
+    const label = (c.label || '').trim();
+    // A symbol with a description is a picture for screen readers; without one it's decoration.
+    el.append(h('p', { class: 'fit glyph', ...mid, role: label ? 'img' : null, 'aria-label': label || null, 'aria-hidden': label ? null : 'true', text: ICONS.has(c.glyph) ? c.glyph : '' }));
+    if (!label) el.removeAttribute('aria-label');
+  } else if (kind === 'shape') {
+    el.removeAttribute('aria-label');
+    el.append(h('div', { class: 'shape-stage', ...mid, 'aria-hidden': 'true' }, buildShape(Object.hasOwn(SHAPES, c.shape) ? c.shape : 'pyramid')));
+  }
   applyTransform(el, layer.transform);
   if (layer.typography) {
     applyTypography(el, layer.typography);
@@ -180,4 +208,56 @@ export function countdownText(to, now = Date.now()) {
   const m = Math.floor(s / 60); s -= m * 60;
   const pad = (n) => String(n).padStart(2, '0');
   return `${d}d ${pad(hr)}:${pad(m)}:${pad(s)}`;
+}
+
+export function clockText(now = new Date()) {
+  return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+// ---------- 3D shapes from CSS faces ----------
+// Each face is a box sized in units of --s (set in site.css from the layer's size), placed with
+// a fixed transform from this table. Nothing here comes from the document but the shape's name.
+const S = (n) => `calc(var(--s) * ${n})`;
+function face(f) {
+  const el = document.createElement('i');
+  el.className = `face ${f.cls || ''}`.trim();
+  el.style.setProperty('width', S(f.w));
+  el.style.setProperty('height', S(f.h));
+  el.style.setProperty('left', `calc(50% - ${S(f.w / 2)})`);
+  el.style.setProperty('top', `calc(50% + ${S(f.y)})`);
+  el.style.setProperty('transform-origin', f.origin || '50% 50%');
+  el.style.setProperty('transform', f.t);
+  el.style.setProperty('--shade', String(f.shade ?? 0));
+  return el;
+}
+const cube = (c, yc, turn = 0) => [
+  ['rotateY(0deg)', 0.15], ['rotateY(180deg)', -0.25], ['rotateY(90deg)', -0.05], ['rotateY(-90deg)', 0.05], ['rotateX(90deg)', 0.3], ['rotateX(-90deg)', -0.35],
+].map(([r, shade]) => ({ w: c, h: c, y: yc - c / 2, t: `rotateY(${turn}deg) ${r} translateZ(${S(c / 2)})`, shade, cls: 'flat' }));
+const SHAPE_FACES = {
+  pyramid: () => [
+    ...[0, 1, 2, 3].map((k) => ({ w: 1, h: 1.118, y: 0.5 - 1.118, origin: '50% 100%', t: `rotateY(${k * 90}deg) translateZ(${S(0.5)}) rotateX(26.57deg)`, cls: 'tri-up', shade: [0.2, -0.05, -0.25, 0.05][k] })),
+    { w: 1, h: 1, y: -0.5, t: `translateY(${S(0.5)}) rotateX(90deg)`, cls: 'flat', shade: -0.4 },
+  ],
+  diamond: () => [
+    ...[0, 1, 2, 3].map((k) => ({ w: 1, h: 0.86, y: -0.86, origin: '50% 100%', t: `rotateY(${k * 90}deg) translateZ(${S(0.5)}) rotateX(35.5deg)`, cls: 'tri-up', shade: [0.3, 0.05, -0.15, 0.15][k] })),
+    ...[0, 1, 2, 3].map((k) => ({ w: 1, h: 0.86, y: 0, origin: '50% 0%', t: `rotateY(${k * 90}deg) translateZ(${S(0.5)}) rotateX(-35.5deg)`, cls: 'tri-down', shade: [-0.1, -0.3, -0.45, -0.2][k] })),
+  ],
+  hexprism: () => [
+    ...[0, 1, 2, 3, 4, 5].map((k) => ({ w: 0.577, h: 1.2, y: -0.6, t: `rotateY(${k * 60}deg) translateZ(${S(0.5)})`, cls: 'flat', shade: [0.15, 0, -0.2, -0.3, -0.15, 0.05][k] })),
+    { w: 1.155, h: 1, y: -0.5, t: `translateY(${S(-0.6)}) rotateX(90deg)`, cls: 'hex', shade: 0.35 },
+    { w: 1.155, h: 1, y: -0.5, t: `translateY(${S(0.6)}) rotateX(90deg)`, cls: 'hex', shade: -0.4 },
+  ],
+  coin: () => [
+    { w: 1, h: 1, y: -0.5, t: `translateZ(${S(0.08)})`, cls: 'disc', shade: 0.15 },
+    { w: 1, h: 1, y: -0.5, t: `rotateY(180deg) translateZ(${S(0.08)})`, cls: 'disc', shade: -0.1 },
+    ...Array.from({ length: 16 }, (_, k) => ({ w: 0.2, h: 0.16, y: -0.08, t: `rotateZ(${k * 22.5}deg) translateY(${S(-0.5)}) rotateX(90deg)`, cls: 'flat', shade: -0.35 })),
+  ],
+  tower: () => [...cube(0.6, 0.35), ...cube(0.45, -0.175, 25), ...cube(0.3, -0.55, 50)],
+  star: () => [-0.06, -0.03, 0, 0.03, 0.06].map((z, i) => ({ w: 1, h: 1, y: -0.5, t: `translateZ(${S(z)})`, cls: 'star', shade: i === 4 ? 0.2 : i === 0 ? 0 : -0.35 })),
+};
+export function buildShape(name) {
+  const box = document.createElement('div');
+  box.className = `shape3d shape-${name}`;
+  for (const f of SHAPE_FACES[name]()) box.append(face(f));
+  return box;
 }

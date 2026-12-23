@@ -1,19 +1,22 @@
 // South West Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=487ff5c';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=25f13b7';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, TRANSFORM_LIMITS,
-} from './model.js?v=487ff5c';
-import { renderSite, countdownText, applyTypography, applyTransform } from './render.js?v=487ff5c';
-import { loadFonts, fontsIn } from './fonts.js?v=487ff5c';
-import { FONTS } from './lib/fonts.js?v=487ff5c';
-import { keepFitted } from './fit.js?v=487ff5c';
-import { loadModules } from './modules.js?v=487ff5c';
-import { contrast } from './lib/color.js?v=487ff5c';
+  layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
+} from './model.js?v=25f13b7';
+import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=25f13b7';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape } from './render.js?v=25f13b7';
+import { loadFonts, fontsIn } from './fonts.js?v=25f13b7';
+import { FONTS } from './lib/fonts.js?v=25f13b7';
+import { keepFitted } from './fit.js?v=25f13b7';
+import { loadModules } from './modules.js?v=25f13b7';
+import { contrast } from './lib/color.js?v=25f13b7';
+import { initLayout } from './layout.js?v=25f13b7';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -33,6 +36,7 @@ const state = {
   fileName: 'my-site.sing',
 };
 let mods;
+let layout; // the stage, drawers and timeline sizes (layout.js)
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => state.forceReduced || media.matches;
 // What to tell someone when the preview stays still.
@@ -42,10 +46,16 @@ const stillReason = () => (media.matches
 const level = () => state.doc.creative?.presence ?? 0;
 
 // ---------- feedback ----------
+// Messages show for a few seconds (longer for a problem) and then fade, so they never sit over
+// the page; a click dismisses one sooner.
+let sayTimer = 0;
 function say(msg, tone = 'info') {
   const el = $('#status');
   el.textContent = msg;
   el.dataset.tone = tone;
+  el.classList.remove('gone');
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => el.classList.add('gone'), tone === 'warn' ? 9000 : 4500);
 }
 
 // ---------- undo ----------
@@ -184,7 +194,10 @@ function render() {
     state.live.push({ destroy: () => io.disconnect() });
   }
 
-  const tick = setInterval(() => { for (const el of $$('[data-countdown]', root)) el.textContent = countdownText(el.dataset.countdown); }, 1000);
+  const tick = setInterval(() => {
+    for (const el of $$('[data-countdown]', root)) el.textContent = countdownText(el.dataset.countdown);
+    for (const el of $$('[data-clock]', root)) el.textContent = clockText();
+  }, 1000);
   state.live.push({ destroy: () => clearInterval(tick) });
 
   renderChrome();
@@ -400,39 +413,193 @@ async function addPhoto(file) {
 
 // ---------- Director mode ----------
 function renderDirector() {
-  const list = $('#scene-list');
-  list.replaceChildren();
-  for (const id of SECTIONS) {
-    const s = scene(state.doc, id);
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'scene-btn';
-    btn.textContent = id[0].toUpperCase() + id.slice(1);
-    btn.setAttribute('aria-pressed', String(state.selected.scene === id && !state.selected.layer));
-    btn.addEventListener('click', () => { state.selected = { scene: id, layer: null }; renderChrome(); $(`#site [data-scene="${id}"]`)?.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); });
-    li.append(btn);
-    const ul = document.createElement('ul');
-    const auto = id === 'hero' ? presenceLayers(level(), state.doc) : [];
-    for (const l of [...auto, ...(s.layers || [])]) {
-      const item = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `layer-btn${l.auto ? ' auto' : ''}`;
-      b.textContent = `${layerLabel(l)}${l.auto ? ' (from Presence)' : ''}`;
-      b.disabled = Boolean(l.auto);
-      b.setAttribute('aria-pressed', String(state.selected.layer === l.id));
-      b.addEventListener('click', () => { state.selected = { scene: id, layer: l.id }; renderChrome(); });
-      item.append(b);
-      ul.append(item);
-    }
-    li.append(ul);
-    list.append(li);
-  }
+  renderSceneList();
   for (const el of $$('#site .layer')) el.classList.toggle('selected', el.dataset.layer === state.selected.layer);
   drawHandles();
   renderInspector();
   renderTimeline();
+}
+
+// ---------- the scenes drawer: each scene opens to show its pieces ----------
+// Layers are listed front to back. Drag one up or down (or use its arrows) to change what sits
+// in front; the cross removes it (Undo brings it back). The scene's own words are listed too:
+// pick one to edit it on the page.
+function sceneName(id) { return id[0].toUpperCase() + id.slice(1); }
+function restackNow(sceneId, ids, label) { commit((d) => restackLayers(d, sceneId, ids), label); }
+function moveNow(sceneId, id, step) {
+  const l = (scene(state.doc, sceneId).layers || []).find((x) => x.id === id);
+  commit((d) => moveLayer(d, sceneId, id, step), `${layerLabel(l)} moved ${step > 0 ? 'forward' : 'back'}`);
+  $(`#scene-list [data-layer-id="${CSS.escape(id)}"] .layer-btn`)?.focus();
+}
+function removeNow(sceneId, id) {
+  const l = (scene(state.doc, sceneId).layers || []).find((x) => x.id === id);
+  if (state.selected.layer === id) state.selected.layer = null;
+  commit((d) => removeLayer(d, sceneId, id), `${l ? layerLabel(l) : 'Layer'} removed. Undo brings it back.`);
+}
+function iconButton(text, label, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'part-tool';
+  b.textContent = text;
+  b.setAttribute('aria-label', label);
+  b.title = label;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function renderSceneList() {
+  const list = $('#scene-list');
+  const keepFocus = document.activeElement?.closest?.('#scene-list') ? document.activeElement.dataset.focusKey : null;
+  list.replaceChildren();
+  state.openScenes ??= new Set([state.selected.scene]);
+  for (const id of SECTIONS) {
+    const s = scene(state.doc, id);
+    const open = state.openScenes.has(id);
+    const li = document.createElement('li');
+    li.className = 'scene-item';
+    li.dataset.open = String(open);
+    const row = document.createElement('div');
+    row.className = 'scene-row';
+    const twisty = document.createElement('button');
+    twisty.type = 'button';
+    twisty.className = 'twisty';
+    twisty.setAttribute('aria-expanded', String(open));
+    twisty.setAttribute('aria-controls', `parts-${id}`);
+    twisty.setAttribute('aria-label', `${open ? 'Close' : 'Open'} ${sceneName(id)}`);
+    twisty.dataset.focusKey = `twisty-${id}`;
+    twisty.addEventListener('click', () => {
+      if (state.openScenes.has(id)) state.openScenes.delete(id); else state.openScenes.add(id);
+      renderSceneList();
+    });
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'scene-btn';
+    btn.textContent = sceneName(id);
+    btn.dataset.focusKey = `scene-${id}`;
+    btn.setAttribute('aria-pressed', String(state.selected.scene === id && !state.selected.layer));
+    btn.addEventListener('click', () => {
+      state.selected = { scene: id, layer: null };
+      state.openScenes.add(id);
+      renderChrome();
+      $(`#site [data-scene="${id}"]`)?.scrollIntoView?.({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+    const own = layersFrontToBack(s);
+    const auto = id === 'hero' ? presenceLayers(level(), state.doc) : [];
+    const sceneEl = $(`#site [data-scene="${id}"]`);
+    const words = sceneEl ? $$('[data-edit]', sceneEl).filter((el) => !el.closest('.layer')) : [];
+    const count = document.createElement('span');
+    count.className = 'part-count';
+    count.textContent = String(own.length + auto.length + words.length);
+    count.setAttribute('aria-label', `${own.length + auto.length + words.length} pieces`);
+    row.append(twisty, btn, count);
+    li.append(row);
+
+    const parts = document.createElement('ul');
+    parts.id = `parts-${id}`;
+    parts.className = 'parts';
+    parts.hidden = !open;
+    if (own.length || auto.length) parts.append(groupLabel('Layers, front to back'));
+    own.forEach((l, i) => parts.append(layerItem(id, l, i, own)));
+    for (const l of auto) {
+      const item = document.createElement('li');
+      item.className = 'part auto';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'layer-btn auto';
+      b.textContent = `${layerLabel(l)} (from Presence)`;
+      b.disabled = true;
+      item.append(b);
+      parts.append(item);
+    }
+    if (words.length) parts.append(groupLabel('Words and pictures'));
+    for (const el of words) {
+      const item = document.createElement('li');
+      item.className = 'part';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'field-btn';
+      b.dataset.focusKey = `field-${el.dataset.edit}`;
+      b.textContent = el.dataset.editType === 'image' ? 'Photo' : labelFor(el.dataset.edit);
+      b.title = el.dataset.editType === 'image' ? 'Choose the photo' : 'Edit these words on the page';
+      b.addEventListener('click', () => {
+        el.scrollIntoView?.({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+        beginEdit(el);
+      });
+      item.append(b);
+      parts.append(item);
+    }
+    if (!parts.children.length) parts.append(groupLabel('Nothing here yet'));
+    li.append(parts);
+    list.append(li);
+  }
+  if (keepFocus) $(`#scene-list [data-focus-key="${CSS.escape(keepFocus)}"]`)?.focus();
+}
+
+function groupLabel(text) {
+  const li = document.createElement('li');
+  li.className = 'part-group';
+  li.textContent = text;
+  return li;
+}
+
+function layerItem(sceneId, l, i, own) {
+  const item = document.createElement('li');
+  item.className = 'part';
+  item.dataset.layerId = l.id;
+  item.draggable = true;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'layer-btn';
+  b.dataset.focusKey = `layer-${l.id}`;
+  b.textContent = layerLabel(l);
+  b.setAttribute('aria-pressed', String(state.selected.layer === l.id));
+  b.setAttribute('aria-description', 'Alt and the up or down arrow moves it in front or behind; Delete removes it');
+  b.addEventListener('click', () => { state.selected = { scene: sceneId, layer: l.id }; renderChrome(); });
+  b.addEventListener('keydown', (e) => {
+    if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveNow(sceneId, l.id, e.key === 'ArrowUp' ? 1 : -1); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeNow(sceneId, l.id); }
+  });
+  const grip = document.createElement('span');
+  grip.className = 'part-grip';
+  grip.setAttribute('aria-hidden', 'true');
+  const tools = document.createElement('span');
+  tools.className = 'part-tools';
+  const up = iconButton('\u2191', `Bring ${layerLabel(l)} forward`, () => moveNow(sceneId, l.id, 1));
+  const down = iconButton('\u2193', `Send ${layerLabel(l)} back`, () => moveNow(sceneId, l.id, -1));
+  up.disabled = i === 0;
+  down.disabled = i === own.length - 1;
+  const rm = iconButton('\u2715', `Remove ${layerLabel(l)}`, () => removeNow(sceneId, l.id));
+  rm.classList.add('part-remove');
+  tools.append(up, down, rm);
+  item.append(grip, b, tools);
+
+  // Drag within the scene's list to restack.
+  item.addEventListener('dragstart', (e) => {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/x-sws-layer', `${sceneId}|${l.id}`);
+    item.classList.add('dragging');
+  });
+  item.addEventListener('dragend', () => item.classList.remove('dragging'));
+  item.addEventListener('dragover', (e) => {
+    if (![...e.dataTransfer.types].includes('text/x-sws-layer')) return;
+    e.preventDefault();
+    const r = item.getBoundingClientRect();
+    item.dataset.drop = e.clientY < r.top + r.height / 2 ? 'before' : 'after';
+  });
+  item.addEventListener('dragleave', () => { delete item.dataset.drop; });
+  item.addEventListener('drop', (e) => {
+    const [from, id] = (e.dataTransfer.getData('text/x-sws-layer') || '').split('|');
+    const where = item.dataset.drop;
+    delete item.dataset.drop;
+    if (from !== sceneId || !id || id === l.id) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const ids = own.map((x) => x.id).filter((x) => x !== id);
+    ids.splice(ids.indexOf(l.id) + (where === 'after' ? 1 : 0), 0, id);
+    const moved = own.find((x) => x.id === id);
+    restackNow(sceneId, ids, `${layerLabel(moved)} moved ${ids.indexOf(id) < own.findIndex((x) => x.id === id) ? 'forward' : 'back'}`);
+  });
+  return item;
 }
 
 function selectedLayer() {
@@ -452,57 +619,283 @@ function field(label, value, onChange, attrs = {}) {
   return wrap;
 }
 
+// ---------- the toolbox: a paint-program style rail of tools, each with its own palette ----------
+// The rail stays put; the palette beside it changes with the tool. Picking a swatch adds that
+// thing to the scene (or, for a selected symbol or shape, swaps it). Below the palette sit the
+// selected layer's own settings.
+const TOOLS = [
+  ['pieces', '\u25C7', 'Pieces', 'Cards, quotes, links and pictures'],
+  ['shapes', '\u2B22', '3D', '3D objects and shapes'],
+  ['symbols', '\u2605', 'Symbols', 'Symbols and icons'],
+  ['broadcast', '\u25AD', 'TV', 'Broadcast graphics'],
+  ['backgrounds', '\u25A6', 'Fills', 'Backgrounds and colours'],
+  ['themes', '\u25D0', 'Themes', 'Colour themes'],
+  ['motion', '\u279A', 'Motion', 'Motion sequences'],
+];
+function toolRail() {
+  state.tool ??= 'pieces';
+  const rail = document.createElement('div');
+  rail.className = 'toolrail';
+  rail.setAttribute('role', 'toolbar');
+  rail.setAttribute('aria-orientation', 'vertical');
+  rail.setAttribute('aria-label', 'Tools');
+  for (const [id, glyph, short, long] of TOOLS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tool';
+    b.dataset.tool = id;
+    b.setAttribute('aria-pressed', String(state.tool === id));
+    b.setAttribute('aria-label', long);
+    b.title = long;
+    b.tabIndex = state.tool === id ? 0 : -1;
+    const g = document.createElement('span');
+    g.className = 'tool-glyph';
+    g.setAttribute('aria-hidden', 'true');
+    g.textContent = glyph;
+    const t = document.createElement('span');
+    t.className = 'tool-name';
+    t.setAttribute('aria-hidden', 'true');
+    t.textContent = short;
+    b.append(g, t);
+    b.addEventListener('click', () => { state.tool = id; renderInspector(); $(`#inspector [data-tool="${id}"]`)?.focus(); });
+    rail.append(b);
+  }
+  // Up and down move between tools, as in a paint program's tool column.
+  rail.addEventListener('keydown', (e) => {
+    const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    if (!(e.key in keys) && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    const tools = $$('.tool', rail);
+    const i = tools.indexOf(document.activeElement);
+    const j = e.key === 'Home' ? 0 : e.key === 'End' ? tools.length - 1 : (i + keys[e.key] + tools.length) % tools.length;
+    for (const t of tools) t.tabIndex = -1;
+    tools[j].tabIndex = 0;
+    tools[j].focus();
+  });
+  return rail;
+}
+
+function swatch(label, preview, onClick, attrs = {}) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'swatch';
+  b.title = label;
+  if (preview) { preview.setAttribute('aria-hidden', 'true'); b.append(preview); }
+  const name = document.createElement('span');
+  name.className = 'swatch-name';
+  name.textContent = label;
+  b.append(name);
+  for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v);
+  b.addEventListener('click', onClick);
+  return b;
+}
+const box = (cls, text = '') => { const el = document.createElement('span'); el.className = cls; el.textContent = text; return el; };
+function paletteSection(title, swatches, cls = '') {
+  const wrap = document.createElement('section');
+  wrap.className = `palette-group ${cls}`.trim();
+  const h = document.createElement('h4');
+  h.textContent = title;
+  const grid = document.createElement('div');
+  grid.className = 'swatches-grid';
+  grid.append(...swatches);
+  wrap.append(h, grid);
+  return wrap;
+}
+// The theme's colours on a palette swatch, so previews look like the client's site.
+function themeVars(el, t = state.doc.config.theme || {}) {
+  for (const [k, v] of Object.entries({ '--brand': t.brand, '--ink': t.text, '--paper': t.background, '--accent': t.accent || t.brand, '--theme-ink': t.text, '--theme-paper': t.background })) {
+    if (/^#[0-9a-f]{6}$/i.test(v || '')) el.style.setProperty(k, v);
+  }
+  return el;
+}
+
+function addLayerNow(sceneId, kind, extra, label, cue) {
+  let made;
+  try {
+    commit((d) => {
+      made = addLayer(d, sceneId, kind, extra);
+      if (cue) scene(d, sceneId).cues.push({ target: `layer-${made.id}`, startMs: 400, durationMs: 800, easing: 'cinematic', ...cue });
+    }, `${label} added. Drag it on the page to place it.`);
+  } catch (e) { return say(e.message, 'warn'); }
+  state.selected.layer = made.id;
+  renderChrome();
+}
+
+function toolPalette(sceneId) {
+  state.tool ??= 'pieces';
+  const tool = state.tool;
+  const sel = selectedLayer();
+  const out = document.createElement('div');
+  out.className = 'palette';
+  out.setAttribute('role', 'region');
+  out.setAttribute('aria-label', TOOLS.find(([id]) => id === tool)[3]);
+
+  if (tool === 'pieces') {
+    if (!mods.assets) { out.append(hintText('The library pieces aren\'t available here.')); return out; }
+    for (const [cat, title] of [['web', 'Web pieces'], ['media', 'Your media']]) {
+      out.append(paletteSection(title, mods.assets.list(cat).map((a) => {
+        const glyph = { 'web-callout': '\u2759', 'web-quote': '\u275D', 'web-card': '\u25A4', 'web-link': '\u2197', 'media-image': '\u25A3', 'media-audio': '\u266A', 'media-video': '\u25B6' }[a.id] || '\u25C7';
+        if (!a.portable) return swatch(`${a.label} (later)`, box('sw-glyph', glyph), () => say(`${a.label} can't be kept in a .sing file yet, so it isn't offered. Pictures work now.`, 'warn'), { 'aria-disabled': 'true' });
+        return swatch(a.label, box('sw-glyph', glyph), () => addPiece(sceneId, a));
+      })));
+    }
+  } else if (tool === 'shapes') {
+    const isShape = sel?.content?.kind === 'shape';
+    out.append(paletteSection('Shapes', Object.entries(SHAPES).map(([id, label]) => {
+      const prev = themeVars(box('sw-shape'));
+      const stage = document.createElement('span');
+      stage.className = 'shape-stage';
+      stage.append(buildShape(id));
+      prev.append(stage);
+      return swatch(label, prev, () => {
+        if (isShape) return commit((d) => { scene(d, sceneId).layers.find((l) => l.id === sel.id).content.shape = id; }, `Now a ${label.toLowerCase()}`);
+        addLayerNow(sceneId, 'shape', { shape: id }, label, { preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift' });
+      }, { 'aria-pressed': String(isShape && sel.content.shape === id) });
+    }), 'shapes'));
+    if (mods.assets) {
+      out.append(paletteSection('Turning objects', mods.assets.list('objects').filter((a) => a.portable).map((a) => swatch(a.label, box('sw-glyph', { 'object-cube': '\u25A3', 'object-orb': '\u25CF', 'object-torus': '\u25CE', 'object-prism': '\u25C6' }[a.id] || '\u2B22'), () => addPiece(sceneId, a)))));
+    }
+  } else if (tool === 'symbols') {
+    const isIcon = sel?.content?.kind === 'icon';
+    if (isIcon) out.append(hintText('Pick a symbol to swap the selected one.'));
+    for (const [title, list] of ICON_GROUPS) {
+      out.append(paletteSection(title, list.map(([glyph, label]) => swatch(label, themeVars(box('sw-icon', glyph)), () => {
+        if (isIcon) return commit((d) => { scene(d, sceneId).layers.find((l) => l.id === sel.id).content.glyph = glyph; }, `Symbol: ${label}`);
+        addLayerNow(sceneId, 'icon', { glyph, label: '' }, `${label} symbol`, { preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift' });
+      }, { 'aria-pressed': String(isIcon && sel.content.glyph === glyph) })), 'icons'));
+    }
+  } else if (tool === 'broadcast') {
+    out.append(paletteSection('Broadcast graphics', Object.entries(LAYER_KINDS).filter(([, def]) => !def.group).map(([kind, def]) => {
+      const prev = themeVars(box(`sw-tv sw-tv-${kind}`));
+      prev.append(box('sw-tv-a', { title: 'Aa', lowerThird: 'NAME', ticker: 'NEWS \u00B7 NEWS', bug: 'LIVE', countdown: '3d 04:12', scoreboard: '2 \u2013 1', breaking: 'BREAKING', clock: '9:41', social: '@you' }[kind] || def.label));
+      return swatch(def.label, prev, () => addLayerNow(sceneId, kind, {}, def.label, kind === 'ticker' ? null : { preset: kind === 'lowerThird' || kind === 'breaking' ? 'reveal' : 'lift' }));
+    })));
+  } else if (tool === 'backgrounds') {
+    if (sceneId === 'hero') {
+      out.append(hintText('The top of the page uses its photo or a moving backdrop. Pick another scene for colours and patterns.'), backdropPanel());
+    } else {
+      const now = scene(state.doc, sceneId).background?.preset || '';
+      const set = (preset, label) => commit((d) => { const s = scene(d, sceneId); if (preset) s.background = { preset }; else delete s.background; }, preset ? `Background: ${label}` : 'Background back to the theme\'s');
+      const groups = {};
+      for (const [id, b] of Object.entries(BACKGROUNDS)) (groups[b.group] ??= []).push([id, b]);
+      out.append(paletteSection('Theme default', [swatch('Default', themeVars(box('sw-bg')), () => set('', ''), { 'aria-pressed': String(!now) })]));
+      for (const [title, list] of Object.entries(groups)) {
+        out.append(paletteSection(title, list.map(([id, b]) => {
+          const prev = themeVars(box('sw-bg scene'));
+          prev.dataset.bg = id;
+          if (b.dark) prev.dataset.bgDark = '';
+          prev.append(box('sw-bg-text', 'Aa'));
+          return swatch(b.label, prev, () => set(id, b.label), { 'aria-pressed': String(now === id) });
+        })));
+      }
+    }
+  } else if (tool === 'themes') {
+    const t = state.doc.config.theme || {};
+    out.append(paletteSection('Colour themes', Object.entries(THEMES).map(([id, th]) => {
+      const prev = box('sw-theme');
+      for (const k of ['background', 'text', 'brand', 'accent']) { const chip = box('sw-chip'); chip.style.setProperty('background', th[k]); prev.append(chip); }
+      const on = ['brand', 'text', 'background', 'accent'].every((k) => (t[k] || '').toLowerCase() === th[k]);
+      return swatch(th.label, prev, () => commit((d) => { d.config.theme = { ...(d.config.theme || {}), brand: th.brand, text: th.text, background: th.background, accent: th.accent }; }, `Theme: ${th.label}. Every theme passes the readability checks.`), { 'aria-pressed': String(on) });
+    }), 'themes'));
+    out.append(hintText('Fine-tune each colour under Look below. Every theme here is easy to read.'));
+  } else if (tool === 'motion') {
+    const all = [
+      ...Object.entries(mods.library.sequences).map(([id, label]) => [id, label, 'motion']),
+      ...Object.entries(STUDIO_SEQUENCES).map(([id, label]) => [id, label, 'studio']),
+    ];
+    out.append(paletteSection('Motion sequences', all.map(([id, label, from]) => swatch(label, box('sw-motion', '\u279A'), () => applySequence(sceneId, id, label, from)))));
+    out.append(hintText('A sequence sets the motion for this scene\'s words and its first 3D object. Press Play scene to watch it.'));
+  }
+  return out;
+}
+
+function hintText(text) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = text; return p; }
+
+function addPiece(sceneId, a) {
+  if (a.id === 'media-image') { state.pendingPicture = sceneId; $('#asset-photo-input').click(); return; }
+  let made;
+  commit((d) => {
+    made = addAssetLayer(d, sceneId, a.id);
+    if (a.id.startsWith('object-')) scene(d, sceneId).cues.push({ target: `layer-${made.id}`, preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift', startMs: 300, durationMs: 900, easing: 'cinematic' });
+  }, `${a.label} added. Click it to change its words or move it.`);
+  state.selected.layer = made.id;
+  renderChrome();
+}
+
+function applySequence(sceneId, name, label, from) {
+  const s = scene(state.doc, sceneId);
+  const obj = (s.layers || []).find((l) => (l.content?.kind === 'asset' && l.content.assetId.startsWith('object-')) || l.content?.kind === 'shape');
+  const targets = { ...(SEQUENCE_SLOTS[sceneId] || {}), ...(obj ? { object: `layer-${obj.id}` } : {}) };
+  let cues;
+  try {
+    const raw = from === 'studio' ? studioSequenceCues(name, targets) : mods.library.sequenceCues(name, targets);
+    cues = mods.library.validateCues(raw).map((c) => ({ ...c }));
+  } catch (e) { return say(`That sequence doesn't fit this scene: ${e.message}`, 'warn'); }
+  if (!cues.length) return say('That sequence has nothing to move in this scene yet.', 'warn');
+  const keep = s.cues.filter((c) => !cues.some((n) => n.target === c.target));
+  commit((d) => { scene(d, sceneId).cues = [...keep, ...cues]; }, `${label} applied to ${sceneId[0].toUpperCase()}${sceneId.slice(1)}. Press Play scene to watch it.`);
+}
+
 function renderInspector() {
-  const box = $('#inspector');
-  box.replaceChildren();
+  const root = $('#inspector');
+  const scrollTop = root.closest('.panel')?.scrollTop || 0;
+  root.replaceChildren();
   const sceneId = state.selected.scene;
   const layer = selectedLayer();
+  const layout = document.createElement('div');
+  layout.className = 'tool-layout';
+  const body = document.createElement('div');
+  body.className = 'tool-body';
   const h = document.createElement('h3');
-  h.textContent = layer ? layerLabel(layer) : `Scene: ${sceneId}`;
-  box.append(h);
+  h.textContent = `Scene: ${sceneId[0].toUpperCase()}${sceneId.slice(1)}`;
+  body.append(h, toolPalette(sceneId));
+  if (layer) body.append(layerSettings(sceneId, layer));
+  layout.append(toolRail(), body);
+  root.append(layout);
+  if (root.closest('.panel')) root.closest('.panel').scrollTop = scrollTop;
+}
+
+function layerSettings(sceneId, layer) {
+  const wrap = document.createElement('section');
+  wrap.className = 'layer-settings';
+  wrap.setAttribute('aria-label', `Selected: ${layerLabel(layer)}`);
+  const h = document.createElement('h3');
+  h.textContent = `Selected: ${layerLabel(layer)}`;
+  wrap.append(h);
   const edit = (fn, msg) => commit((d) => fn(scene(d, sceneId).layers.find((x) => x.id === layer.id)), msg);
-  if (layer) {
-    if (layer.content.kind === 'asset') box.append(...assetFields(layer, edit));
-    else for (const [key, label] of Object.entries(LAYER_KINDS[layer.content.kind].fields)) {
-      box.append(field(label, layer.content[key], (v) => {
+  const kind = layer.content.kind;
+  if (kind === 'asset') wrap.append(...assetFields(layer, edit));
+  else {
+    for (const [key, label] of Object.entries(LAYER_KINDS[kind].fields)) {
+      if (key === 'glyph') { wrap.append(hintText(`Symbol: ${layer.content.glyph} (pick another under Symbols)`)); continue; }
+      if (key === 'shape') { wrap.append(select(label, Object.entries(SHAPES), layer.content.shape, (v) => edit((l) => { l.content = { ...l.content, shape: v }; }, `Now a ${SHAPES[v].toLowerCase()}`))); continue; }
+      wrap.append(field(label, layer.content[key], (v) => {
         const next = { ...layer.content, [key]: String(v).slice(0, 300) };
         try { checkLayerContent(next); } catch (e) { return say(e.message, 'warn'); }
         edit((l) => { l.content = next; });
       }));
     }
-    const geo = document.createElement('fieldset');
-    const lg = document.createElement('legend');
-    lg.textContent = 'Position and size (% of the scene)';
-    geo.append(lg);
-    for (const k of ['x', 'y', 'w', 'h']) {
-      geo.append(field({ x: 'Left', y: 'Top', w: 'Width', h: 'Height' }[k], layer.base[k] / 100, (v) => edit((l) => {
-        l.base = clampBase({ ...l.base, [k]: Number(v) * 100 });
-      }), { type: 'number', min: 0, max: 100, step: 0.5 }));
-    }
-    box.append(geo);
-    box.append(layerTextStyle(layer, edit), layerTurn(layer, edit));
-    const tip = document.createElement('p');
-    tip.className = 'hint';
-    tip.textContent = 'Drag it on the page to move it. Drag the white squares to resize, the yellow knob to turn and the blue diamonds to slant (hold Shift to snap). On phones, layers stack upright in order under the scene.';
-    box.append(tip);
-    const rm = document.createElement('button');
-    rm.type = 'button';
-    rm.className = 'danger';
-    rm.textContent = 'Remove layer';
-    rm.addEventListener('click', () => {
-      commit((d) => { const s = scene(d, sceneId); s.layers = s.layers.filter((x) => x.id !== layer.id); s.cues = s.cues.filter((c) => c.target !== `layer-${layer.id}`); }, 'Layer removed');
-      state.selected.layer = null;
-      renderChrome();
-    });
-    box.append(rm);
-  } else {
-    const p = document.createElement('p');
-    p.className = 'hint';
-    p.textContent = 'Add to this scene:';
-    box.append(p);
-    box.append(libraryPanel(sceneId), sequencePanel(sceneId));
-    if (sceneId === 'hero') box.append(backdropPanel());
   }
+  const geo = document.createElement('fieldset');
+  const lg = document.createElement('legend');
+  lg.textContent = 'Position and size (% of the scene)';
+  geo.append(lg);
+  for (const k of ['x', 'y', 'w', 'h']) {
+    geo.append(field({ x: 'Left', y: 'Top', w: 'Width', h: 'Height' }[k], layer.base[k] / 100, (v) => edit((l) => {
+      l.base = clampBase({ ...l.base, [k]: Number(v) * 100 });
+    }), { type: 'number', min: 0, max: 100, step: 0.5 }));
+  }
+  wrap.append(geo);
+  if (kind !== 'shape') wrap.append(layerTextStyle(layer, edit));
+  wrap.append(layerTurn(layer, edit));
+  wrap.append(hintText('Drag it on the page to move it. Drag the white squares to resize, the yellow knob to turn and the blue diamonds to slant (hold Shift to snap). On phones, layers stack upright in order under the scene.'));
+  const rm = document.createElement('button');
+  rm.type = 'button';
+  rm.className = 'danger';
+  rm.textContent = 'Remove layer';
+  rm.addEventListener('click', () => removeNow(sceneId, layer.id));
+  wrap.append(rm);
+  return wrap;
 }
 
 function select(label, options, value, onChange) {
@@ -700,57 +1093,6 @@ function tile(label, note, onClick, attrs = {}) {
   return b;
 }
 
-function libraryPanel(sceneId) {
-  const box = document.createElement('div');
-  box.className = 'library';
-  const h = document.createElement('h4');
-  h.textContent = 'Broadcast graphics';
-  const tv = document.createElement('div');
-  tv.className = 'add-layer';
-  for (const [kind, def] of Object.entries(LAYER_KINDS)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = def.label;
-    b.addEventListener('click', () => {
-      let made;
-      commit((d) => {
-        made = addLayer(d, sceneId, kind);
-        if (kind !== 'ticker') scene(d, sceneId).cues.push({ target: `layer-${made.id}`, preset: kind === 'lowerThird' ? 'reveal' : 'lift', startMs: 600, durationMs: 700, easing: 'cinematic' });
-      }, `${def.label} added`);
-      state.selected.layer = made.id;
-      renderChrome();
-    });
-    tv.append(b);
-  }
-  box.append(h, tv);
-  if (!mods.assets) return box;
-  const groups = [['objects', '3D objects'], ['web', 'Web pieces'], ['media', 'Your media']];
-  for (const [cat, title] of groups) {
-    const gh = document.createElement('h4');
-    gh.textContent = title;
-    const tiles = document.createElement('div');
-    tiles.className = 'tiles';
-    for (const a of mods.assets.list(cat)) {
-      if (!a.portable) {
-        tiles.append(tile(a.label, 'Coming later', () => say(`${a.label} can't be kept in a .sing file yet, so it isn't offered. Pictures work now.`, 'warn'), { 'aria-disabled': 'true' }));
-        continue;
-      }
-      tiles.append(tile(a.label, a.category === 'objects' ? 'Turns slowly' : null, () => {
-        if (a.id === 'media-image') { state.pendingPicture = sceneId; $('#asset-photo-input').click(); return; }
-        let made;
-        commit((d) => {
-          made = addAssetLayer(d, sceneId, a.id);
-          if (a.id.startsWith('object-')) scene(d, sceneId).cues.push({ target: `layer-${made.id}`, preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift', startMs: 300, durationMs: 900, easing: 'cinematic' });
-        }, `${a.label} added. Click it to change its words or move it.`);
-        state.selected.layer = made.id;
-        renderChrome();
-      }));
-    }
-    box.append(gh, tiles);
-  }
-  return box;
-}
-
 // A picture placed as a layer needs a description first, so it never lands without one.
 async function addPictureLayer(file) {
   const sceneId = state.pendingPicture || state.selected.scene;
@@ -853,66 +1195,80 @@ const SEQUENCE_SLOTS = {
   services: { headline: 'services-intro', copy: 'service-0-title' },
   contact: { headline: 'contact-intro' },
 };
-function sequencePanel(sceneId) {
-  const box = document.createElement('div');
-  box.className = 'library';
-  const names = Object.entries(mods.library.sequences);
-  if (!names.length || !mods.library.sequenceCues) return box;
-  const h = document.createElement('h4');
-  h.textContent = 'Motion sequences';
-  const tiles = document.createElement('div');
-  tiles.className = 'tiles';
-  for (const [name, label] of names) {
-    tiles.append(tile(label, null, () => {
-      const s = scene(state.doc, sceneId);
-      const obj = (s.layers || []).find((l) => l.content?.kind === 'asset' && l.content.assetId.startsWith('object-'));
-      const targets = { ...(SEQUENCE_SLOTS[sceneId] || {}), ...(obj ? { object: `layer-${obj.id}` } : {}) };
-      let cues;
-      try { cues = mods.library.validateCues(mods.library.sequenceCues(name, targets)).map((c) => ({ ...c })); } catch (e) { return say(`That sequence doesn't fit this scene: ${e.message}`, 'warn'); }
-      const keep = s.cues.filter((c) => !cues.some((n) => n.target === c.target));
-      commit((d) => { scene(d, sceneId).cues = [...keep, ...cues]; }, `${label} applied to ${sceneId[0].toUpperCase()}${sceneId.slice(1)}. Press Play scene to watch it.`);
-    }));
-  }
-  box.append(h, tiles);
-  return box;
-}
+// The cue timeline. Words come first, then the scene's layers front to back. Each own cue's bar
+// can be dragged to move it and stretched at either end to change when it starts and how long
+// it runs (arrow keys do the same: arrows move, Alt+arrows change the length). Layer rows can
+// be dragged up or down, or moved with their arrows, to put one in front of or behind another.
+const CUE_LIMITS = { start: [0, 10000], length: [100, 3000], snap: 50 };
+const snapMs = (v) => Math.round(v / CUE_LIMITS.snap) * CUE_LIMITS.snap;
+const clampMs = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 
 function renderTimeline() {
   const sceneId = state.selected.scene;
-  const own = scene(state.doc, sceneId).cues;
+  const sc = scene(state.doc, sceneId);
+  const own = sc.cues;
   const taken = new Set(own.map((c) => c.target));
   const auto = presenceCues(level(), sceneId).filter((c) => !taken.has(c.target));
-  const rows = [...auto, ...own.map((c, i) => ({ ...c, ownIndex: i }))];
+  const cues = [...auto, ...own.map((c, i) => ({ ...c, ownIndex: i }))];
   const tl = state.timelines?.get(sceneId);
-  const dur = Math.max(1000, tl?.duration || 0, ...rows.map((c) => c.startMs + c.durationMs));
+  const dur = Math.max(1000, tl?.duration || 0, ...cues.map((c) => c.startMs + c.durationMs));
   $('#tl-scene').textContent = `Scene: ${sceneId}`;
   const tracks = $('#tl-tracks');
   tracks.replaceChildren();
-  const layerName = (t) => { const l = (scene(state.doc, sceneId).layers || []).find((x) => `layer-${x.id}` === t) || presenceLayers(level(), state.doc).find((x) => `layer-${x.id}` === t); return l ? layerLabel(l) : 'Layer'; };
+  const autoLayers = presenceLayers(level(), state.doc);
+  const layerName = (t) => { const l = sc.layers.find((x) => `layer-${x.id}` === t) || autoLayers.find((x) => `layer-${x.id}` === t); return l ? layerLabel(l) : 'Layer'; };
   const nameOf = (t) => (t.startsWith('layer-') ? layerName(t) : labelFor(Object.entries({ 'hero-eyebrow': 'hero.eyebrow', 'hero-heading': 'hero.heading', 'hero-tagline': 'tagline', 'about-heading': 'about.heading', 'services-intro': 'servicesIntro', 'contact-intro': 'contactIntro' }).find(([k]) => k === t)?.[1] || t));
-  for (const c of rows) {
+
+  // Words first, then every layer front to back (with or without motion), so the list is also
+  // the stacking order.
+  const wordCues = cues.filter((c) => !c.target.startsWith('layer-'));
+  const front = layersFrontToBack(sc);
+  const rows = [
+    ...wordCues.map((c) => ({ cue: c })),
+    ...front.flatMap((l, i) => {
+      const mine = cues.filter((c) => c.target === `layer-${l.id}`);
+      return mine.length ? mine.map((c) => ({ cue: c, layer: l, index: i })) : [{ layer: l, index: i }];
+    }),
+    ...cues.filter((c) => c.target.startsWith('layer-') && !front.some((l) => c.target === `layer-${l.id}`)).map((c) => ({ cue: c })),
+  ];
+  if (front.length) tracks.dataset.sortable = 'true'; else delete tracks.dataset.sortable;
+
+  for (const r of rows) {
+    const c = r.cue;
     const row = document.createElement('li');
-    row.className = `track${c.auto ? ' auto' : ''}`;
+    row.className = `track${c?.auto ? ' auto' : ''}${r.layer ? ' layer-row' : ''}${c ? '' : ' still'}`;
+    if (r.layer) row.dataset.layerId = r.layer.id;
+    const grip = document.createElement('span');
+    grip.className = 'track-grip';
+    grip.setAttribute('aria-hidden', 'true');
     const name = document.createElement('span');
     name.className = 'track-name';
-    name.textContent = `${nameOf(c.target)} · ${presetLabel(c.preset)}${splitLabel(c.split)}${c.auto ? ' (Presence)' : ''}`;
+    const who = c ? nameOf(c.target) : layerLabel(r.layer);
+    name.textContent = c ? `${who} · ${presetLabel(c.preset)}${splitLabel(c.split)}${c.auto ? ' (Presence)' : ''}` : `${who} · no motion yet`;
+    name.title = name.textContent;
     const lane = document.createElement('span');
     lane.className = 'lane';
-    const bar = document.createElement('span');
-    bar.className = 'cue-bar';
-    bar.style.setProperty('--l', `${(c.startMs / dur) * 100}%`);
-    bar.style.setProperty('--w', `${Math.max(2, (c.durationMs / dur) * 100)}%`);
-    lane.append(bar);
-    row.append(name, lane);
-    if (!c.auto) {
+    if (c) lane.append(cueBar(c, dur, name.textContent, sceneId));
+    const controls = document.createElement('span');
+    controls.className = 'track-controls';
+    if (r.layer) {
+      const up = iconButton('\u2191', `Bring ${who} forward`, () => moveNow(sceneId, r.layer.id, 1));
+      const down = iconButton('\u2193', `Send ${who} back`, () => moveNow(sceneId, r.layer.id, -1));
+      up.disabled = r.index === 0;
+      down.disabled = r.index === front.length - 1;
+      controls.append(up, down);
+      row.draggable = true;
+      sortableRow(row, sceneId, r.layer, front);
+    }
+    if (c && !c.auto) {
       const at = document.createElement('input');
       Object.assign(at, { type: 'number', min: 0, max: 10000, step: 50, value: c.startMs, className: 'at' });
       at.setAttribute('aria-label', `Start time in milliseconds for ${name.textContent}`);
-      at.addEventListener('change', () => commit((d) => { scene(d, sceneId).cues[c.ownIndex].startMs = Math.max(0, Math.min(10000, Math.round(Number(at.value) || 0))); }));
+      at.addEventListener('change', () => commit((d) => { scene(d, sceneId).cues[c.ownIndex].startMs = clampMs(Math.round(Number(at.value) || 0), CUE_LIMITS.start); }));
       const len = document.createElement('input');
       Object.assign(len, { type: 'number', min: 100, max: 3000, step: 50, value: c.durationMs, className: 'at' });
       len.setAttribute('aria-label', `Length in milliseconds for ${name.textContent}`);
-      len.addEventListener('change', () => commit((d) => { scene(d, sceneId).cues[c.ownIndex].durationMs = Math.max(100, Math.min(3000, Math.round(Number(len.value) || 800))); }));
+      len.addEventListener('change', () => commit((d) => { scene(d, sceneId).cues[c.ownIndex].durationMs = clampMs(Math.round(Number(len.value) || 800), CUE_LIMITS.length); }));
       const ease = document.createElement('select');
       ease.className = 'at';
       ease.setAttribute('aria-label', `Easing for ${name.textContent}`);
@@ -924,8 +1280,9 @@ function renderTimeline() {
       rm.textContent = 'Remove';
       rm.setAttribute('aria-label', `Remove ${name.textContent}`);
       rm.addEventListener('click', () => commit((d) => { scene(d, sceneId).cues.splice(c.ownIndex, 1); }, 'Cue removed'));
-      row.append(at, len, ease, rm);
+      controls.append(at, len, ease, rm);
     }
+    row.append(grip, name, lane, controls);
     tracks.append(row);
   }
   const scrub = $('#tl-scrub');
@@ -933,6 +1290,115 @@ function renderTimeline() {
   scrub.value = String(dur);
   $('#tl-time').textContent = `${(dur / 1000).toFixed(1)} s`;
   state.tlDuration = dur;
+}
+
+// One cue's bar: drag the middle to move it, either end to stretch it.
+function cueBar(c, dur, label, sceneId) {
+  const bar = document.createElement('span');
+  bar.className = 'cue-bar';
+  const place = (start, length) => {
+    bar.style.setProperty('--l', `${(start / dur) * 100}%`);
+    bar.style.setProperty('--w', `${Math.max(1.5, (length / dur) * 100)}%`);
+    bar.setAttribute('aria-valuetext', `starts at ${(start / 1000).toFixed(2)} s, runs ${(length / 1000).toFixed(2)} s`);
+  };
+  place(c.startMs, c.durationMs);
+  if (c.auto) return bar;
+  bar.tabIndex = 0;
+  bar.setAttribute('role', 'slider');
+  bar.setAttribute('aria-label', `${label}: when it plays`);
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', String(CUE_LIMITS.start[1]));
+  bar.setAttribute('aria-valuenow', String(c.startMs));
+  bar.setAttribute('aria-description', 'Drag to move, drag an end to change the length. Arrow keys move it; Alt and arrow keys change the length');
+  bar.title = 'Drag to move; drag an end to change the length';
+  for (const edge of ['start', 'end']) {
+    const h = document.createElement('span');
+    h.className = `cue-edge cue-${edge}`;
+    h.dataset.edge = edge;
+    h.setAttribute('aria-hidden', 'true');
+    bar.append(h);
+  }
+  const save = (start, length, how) => commit((d) => {
+    const cue = scene(d, sceneId).cues[c.ownIndex];
+    cue.startMs = start;
+    cue.durationMs = length;
+  }, how);
+
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const edge = e.target.dataset.edge || 'move';
+    const laneW = bar.parentElement.getBoundingClientRect().width || 1;
+    const perPx = dur / laneW;
+    const x0 = e.clientX;
+    let start = c.startMs, length = c.durationMs;
+    bar.setPointerCapture(e.pointerId);
+    bar.classList.add('dragging');
+    const move = (ev) => {
+      const dms = (ev.clientX - x0) * perPx;
+      const end0 = c.startMs + c.durationMs;
+      if (edge === 'move') {
+        start = clampMs(snapMs(c.startMs + dms), CUE_LIMITS.start);
+        length = c.durationMs;
+      } else if (edge === 'start') {
+        start = clampMs(snapMs(c.startMs + dms), [Math.max(0, end0 - CUE_LIMITS.length[1]), end0 - CUE_LIMITS.length[0]]);
+        length = end0 - start;
+      } else {
+        start = c.startMs;
+        length = clampMs(snapMs(c.durationMs + dms), CUE_LIMITS.length);
+      }
+      place(start, length);
+    };
+    const up = () => {
+      bar.removeEventListener('pointermove', move);
+      bar.removeEventListener('pointerup', up);
+      bar.removeEventListener('pointercancel', up);
+      bar.classList.remove('dragging');
+      if (start !== c.startMs || length !== c.durationMs) save(start, length, edge === 'move' ? `Moved to ${(start / 1000).toFixed(2)} s` : `Now runs ${(length / 1000).toFixed(2)} s`);
+    };
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('pointerup', up);
+    bar.addEventListener('pointercancel', up);
+  });
+  bar.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const step = (e.shiftKey ? 250 : CUE_LIMITS.snap) * (e.key === 'ArrowRight' ? 1 : -1);
+    if (e.altKey) save(c.startMs, clampMs(c.durationMs + step, CUE_LIMITS.length), 'Length changed');
+    else save(clampMs(c.startMs + step, CUE_LIMITS.start), c.durationMs, 'Cue moved');
+    // The timeline was drawn again: keep the keyboard on the same bar.
+    [...$$('#tl-tracks .cue-bar[role="slider"]')].find((b) => b.getAttribute('aria-label') === bar.getAttribute('aria-label'))?.focus();
+  });
+  return bar;
+}
+
+// Drag a layer's row above or below another layer's row to restack them.
+function sortableRow(row, sceneId, layer, front) {
+  row.addEventListener('dragstart', (e) => {
+    if (e.target.closest('.cue-bar, input, select, button')) { e.preventDefault(); return; }
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/x-sws-layer', `${sceneId}|${layer.id}`);
+    row.classList.add('dragging');
+  });
+  row.addEventListener('dragend', () => row.classList.remove('dragging'));
+  row.addEventListener('dragover', (e) => {
+    if (![...e.dataTransfer.types].includes('text/x-sws-layer')) return;
+    e.preventDefault();
+    const r = row.getBoundingClientRect();
+    row.dataset.drop = e.clientY < r.top + r.height / 2 ? 'before' : 'after';
+  });
+  row.addEventListener('dragleave', () => { delete row.dataset.drop; });
+  row.addEventListener('drop', (e) => {
+    const [from, id] = (e.dataTransfer.getData('text/x-sws-layer') || '').split('|');
+    const where = row.dataset.drop;
+    delete row.dataset.drop;
+    if (from !== sceneId || !id || id === layer.id) return;
+    e.preventDefault();
+    const ids = front.map((x) => x.id).filter((x) => x !== id);
+    ids.splice(ids.indexOf(layer.id) + (where === 'after' ? 1 : 0), 0, id);
+    const moved = front.find((x) => x.id === id);
+    restackNow(sceneId, ids, `${layerLabel(moved)} moved ${ids.indexOf(id) < front.findIndex((x) => x.id === id) ? 'forward' : 'back'}`);
+  });
 }
 
 function showPlayhead(u) {
@@ -1109,7 +1575,9 @@ async function openBytes(bytes, name) {
 async function checkDocument(doc, assets) {
   for (const a of doc.assets || []) if (!assets.has(a.sha256)) throw new SingError('INVALID', `a picture (${a.path}) is missing from the file`);
   if (mods.document) {
-    const v = await mods.document.validateDocument(withBase64(doc, assets));
+    const own = splitStudioOnly(doc);
+    try { checkStudioOnly(own); } catch (e) { throw new SingError('INVALID', `The site document didn't pass its checks: ${e.message}`); }
+    const v = await mods.document.validateDocument(withBase64(own.doc, assets));
     if (!v.ok) throw new SingError('INVALID', `The site document didn't pass its checks: ${(v.errors || []).slice(0, 2).join('; ')}`);
     return;
   }
@@ -1119,13 +1587,14 @@ async function checkDocument(doc, assets) {
 // ---------- start ----------
 async function start() {
   mods = await loadModules();
+  layout = initLayout({ getDevice: () => state.device });
   let opened = false;
   try {
     const saved = await idbGet('current');
     if (saved) { await openBytes(saved, 'your last session'); opened = Boolean(state.doc); }
   } catch { /* no saved copy */ }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=487ff5c');
+    const res = await fetch('./demo/business.json?v=25f13b7');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -1189,7 +1658,8 @@ function wire() {
 
   $('#presence').addEventListener('input', (e) => commit((d) => { d.creative.presence = Number(e.target.value); }, `Presence: ${PRESENCE[Number(e.target.value)].name}`));
   for (const b of $$('[data-mode-btn]')) b.addEventListener('click', () => { endEdit(true); state.mode = b.dataset.modeBtn; render(); });
-  for (const b of $$('[data-device-btn]')) b.addEventListener('click', () => { state.device = b.dataset.deviceBtn; renderChrome(); });
+  for (const b of $$('[data-device-btn]')) b.addEventListener('click', () => { state.device = b.dataset.deviceBtn; renderChrome(); layout.refit(true); });
+  $('#status').addEventListener('click', () => { clearTimeout(sayTimer); $('#status').classList.add('gone'); });
   $('#undo').addEventListener('click', undo);
   $('#redo').addEventListener('click', redo);
   $('#save').addEventListener('click', saveFile);

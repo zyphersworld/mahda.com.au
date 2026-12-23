@@ -9,15 +9,15 @@
   <meta property="og:description" content="Edit your own website by touching it. One dial from plain to broadcast. Your whole site in one file you keep.">
   <meta property="og:url" content="https://mahda.com.au/websites/studio/">
   <link rel="canonical" href="https://mahda.com.au/websites/studio/">
-  <link rel="stylesheet" href="studio.css?v=487ff5c">
-  <link rel="stylesheet" href="site.css?v=487ff5c">
+  <link rel="stylesheet" href="studio.css?v=25f13b7">
+  <link rel="stylesheet" href="site.css?v=25f13b7">
   <!-- Scoped to .asset-* (studio-lab/assets). -->
-  <link rel="stylesheet" href="lib/assets/assets.css?v=487ff5c">
+  <link rel="stylesheet" href="lib/assets/assets.css?v=25f13b7">
   <!-- Material surface styles from studio-lab/shaders (scoped to .material-surface). Motion's
        two word rules are copied into site.css, as its README asks: motion.css itself is the
        motion lab's page stylesheet and restyles .stage, .track, buttons and headings. -->
-  <link rel="stylesheet" href="lib/shaders/material.css?v=487ff5c">
-  <script type="module" src="app.js?v=487ff5c"></script>
+  <link rel="stylesheet" href="lib/shaders/material.css?v=25f13b7">
+  <script type="module" src="app.js?v=25f13b7"></script>
 </head>
 <body data-mode="simple">
   <a class="skip" href="#page-start">Skip to your page</a>
@@ -43,12 +43,19 @@
       <button type="button" data-device-btn="phone" aria-pressed="false">Phone</button>
     </div>
 
-    <div class="group" role="group" aria-label="Edit history">
+    <label class="zoom"><span class="vh">Zoom</span>
+      <select id="zoom">
+        <option value="width">Fit width</option>
+        <option value="page">Whole page</option>
+        <option value="actual">Actual size</option>
+      </select>
+      <output id="zoom-level" for="zoom" aria-live="off">100%</output>
+    </label>
+
+    <!-- Undo, redo, open and save stay together on one line. -->
+    <div class="group edit-file" role="group" aria-label="Edit history and file">
       <button type="button" id="undo" title="Undo (Ctrl+Z)">Undo</button>
       <button type="button" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
-    </div>
-
-    <div class="group" role="group" aria-label="File">
       <button type="button" id="open">Open .sing</button>
       <button type="button" id="save" class="primary" title="Save (Ctrl+S)">Save .sing</button>
     </div>
@@ -60,25 +67,35 @@
   <p id="presence-blurb" class="blurb">Gentle reveals as people scroll.</p>
 
   <div class="workspace">
-    <aside class="panel left" aria-label="Scenes and layers">
+    <aside class="panel left" id="drawer-left" aria-label="Scenes and layers">
       <h2>Scenes</h2>
       <ul id="scene-list" class="scenes"></ul>
     </aside>
+    <div class="split split-left">
+      <button type="button" class="fold" data-fold="left" aria-controls="drawer-left" data-hide="Hide the scenes drawer" data-show="Show the scenes drawer"><span aria-hidden="true"></span></button>
+      <div class="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="drawer-left" aria-label="Scenes drawer width" data-resize="left"></div>
+    </div>
 
     <main id="stage" class="stage" data-device="desktop">
       <h2 id="page-start" class="vh" tabindex="-1">Your page</h2>
       <p id="motion-off" class="motion-off" role="status" hidden>Your computer is set to reduce motion, so the preview stays still. To watch the animations, turn animation effects back on in your system settings (on Windows: Settings, Accessibility, Visual effects, Animation effects), then reload.</p>
       <div class="frame">
-        <div id="site" class="site" aria-label="Your page, editable"></div>
+        <div class="page">
+          <div id="site" class="site" aria-label="Your page, editable"></div>
+        </div>
       </div>
     </main>
 
-    <aside class="panel right" aria-label="Details">
+    <div class="split split-right">
+      <button type="button" class="fold" data-fold="right" aria-controls="drawer-right" data-hide="Hide the details drawer" data-show="Show the details drawer"><span aria-hidden="true"></span></button>
+      <div class="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="drawer-right" aria-label="Details drawer width" data-resize="right"></div>
+    </div>
+    <aside class="panel right" id="drawer-right" aria-label="Details">
       <section id="inspector" class="director-only" aria-live="polite"></section>
 
       <section class="more-tools" aria-labelledby="more-tools-h">
         <h2 id="more-tools-h">More tools</h2>
-        <p>3D objects, cards and pictures, ten moving backdrops, motion sequences, handles to resize, turn and slant, and the cue timeline are in Director mode.</p>
+        <p>The toolbox is in Director mode: 3D shapes and objects, over 70 symbols, broadcast graphics, colour themes, backgrounds and patterns, ten moving backdrops, motion sequences, handles to resize, turn and slant, and the cue timeline.</p>
         <button type="button" id="open-director" class="primary">Open Director mode</button>
       </section>
 
@@ -112,7 +129,9 @@
   </div>
 
   <section class="timeline director-only" aria-label="Cue timeline">
+    <div class="grip grip-h" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="tl-tracks" aria-label="Timeline height" data-resize="timeline"></div>
     <div class="tl-head">
+      <button type="button" class="fold fold-tl" data-fold="timeline" aria-controls="tl-tracks" data-hide="Fold the timeline away" data-show="Open the timeline"><span aria-hidden="true"></span></button>
       <h2 id="tl-scene">Scene</h2>
       <button type="button" id="tl-play">Play scene</button>
       <label class="scrub"><span class="vh">Playhead</span><input id="tl-scrub" type="range" min="0" max="1000" step="10" value="0"></label>
