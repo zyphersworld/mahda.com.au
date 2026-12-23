@@ -37,6 +37,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install Simple Icons (CC0 brand icons)
+        run: npm install --no-save --no-package-lock simple-icons
       - name: Fetch icons and build cyber/data/logos.json
         run: node cyber/scripts/build-logos.mjs
       - name: Commit if changed

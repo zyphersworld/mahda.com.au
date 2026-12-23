@@ -4,7 +4,8 @@
 //
 // For each organisation we work out its official website, then take the icon
 // that site publishes for itself (apple-touch-icon or favicon), from that same
-// site only. Nothing is fetched from a third-party logo service, and visitors'
+// site only. When a site gives nothing, an exact-name match from Simple Icons
+// (CC0) is used. Sites that refuse the collector are left alone. Visitors'
 // browsers only ever load the copies stored here.
 //
 // Writes cyber/logos/<domain>.<ext> and cyber/data/logos.json:
@@ -13,20 +14,15 @@
 // Anything without a usable icon falls back to the initials badge on the page.
 
 import { readFile, writeFile, mkdir, readdir, unlink } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
-
-const hash = b => createHash('sha1').update(b).digest('hex');
-const PLACEHOLDERS = new Set();
 
 const ROOT = new URL('../', import.meta.url);
 const OUT_DIR = new URL('logos/', ROOT);
-// Many big sites turn away anything that doesn't look like a browser, so ask
-// the way a browser would. Only public home pages and icons are requested.
-const HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-  Accept: 'text/html,application/xhtml+xml,image/avif,image/webp,image/png,image/*;q=0.8,*/*;q=0.5',
-  'Accept-Language': 'en-AU,en;q=0.9',
-};
+// The collector says plainly who it is. A site that refuses it (robots.txt,
+// 401, 403 or 429) is left alone and keeps its initials.
+const UA = 'AustralianCyberWatchLogoBot/1.0 (+https://mahda.com.au/cyber/)';
+const HEADERS = { 'User-Agent': UA, Accept: '*/*' };
+const REFUSED = new Set();
+class Refused extends Error {}
 const MAX_BYTES = 80 * 1024;
 
 // news sites, trackers and aggregators: their icons are never the organisation's
@@ -64,6 +60,7 @@ function incidentDomain(inc) {
 
 async function fetchBuf(url, ms = 15000) {
   const r = await fetch(url, { headers: HEADERS, redirect: 'follow', signal: AbortSignal.timeout(ms) });
+  if ([401, 403, 429].includes(r.status)) throw new Refused('HTTP ' + r.status);
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return { r, buf: Buffer.from(await r.arrayBuffer()) };
 }
@@ -79,9 +76,32 @@ function kind(buf) {
   return '';
 }
 
+// true when the site's robots.txt shuts out every bot, or this one, from the whole site
+async function robotsSaysNo(domain) {
+  try {
+    const { buf } = await fetchBuf(`https://${domain}/robots.txt`, 8000);
+    let applies = false, no = false, seenRule = false;
+    for (const raw of buf.toString('utf8', 0, 100000).split(/\r?\n/)) {
+      const line = raw.replace(/#.*/, '').trim();
+      const m = line.match(/^([a-z-]+)\s*:\s*(.*)$/i);
+      if (!m) continue;
+      const key = m[1].toLowerCase(), val = m[2].trim();
+      if (key === 'user-agent') {
+        if (seenRule) { applies = false; seenRule = false; }
+        if (val === '*' || /australiancyberwatch/i.test(val)) applies = true;
+      } else if (key === 'disallow' || key === 'allow') {
+        seenRule = true;
+        if (applies && key === 'disallow' && val === '/') no = true;
+      }
+    }
+    return no;
+  } catch (e) { return e instanceof Refused; }
+}
+
 async function iconFor(domain) {
   const site = `https://${domain}/`;
   const tries = [];
+  if (await robotsSaysNo(domain)) { REFUSED.add(domain); return null; }
   try {
     const { r, buf } = await fetchBuf(site);
     const finalHost = hostOf(r.url);
@@ -99,23 +119,18 @@ async function iconFor(domain) {
         } catch { /* skip */ }
       }
     }
-  } catch { /* home page unreachable: still try the plain favicon */ }
+  } catch (e) {
+    if (e instanceof Refused) { REFUSED.add(domain); return null; }
+    /* home page unreachable: still try the plain favicon */
+  }
   tries.push(`https://${domain}/apple-touch-icon.png`, `https://${domain}/favicon.ico`, `https://www.${domain}/favicon.ico`);
   for (const u of tries) {
     try {
       const { buf } = await fetchBuf(u);
       const k = kind(buf);
       if (k && buf.length <= MAX_BYTES && buf.length > 100) return { buf, ext: k };
-    } catch { /* next */ }
+    } catch (e) { if (e instanceof Refused) { REFUSED.add(domain); return null; } }
   }
-  // Last resort for sites that refuse automated requests: DuckDuckGo's copy of
-  // that same site's own favicon. Fetched here at build time only, never by
-  // visitors, and dropped if it is DuckDuckGo's blank placeholder.
-  try {
-    const { buf } = await fetchBuf(`https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`);
-    const k = kind(buf);
-    if (k && buf.length <= MAX_BYTES && buf.length > 100 && !PLACEHOLDERS.has(hash(buf))) return { buf, ext: k };
-  } catch { /* none */ }
   return null;
 }
 
@@ -141,15 +156,18 @@ async function guessDomain(org) {
   return '';
 }
 
+async function simpleIcons() {
+  try {
+    const m = await import('simple-icons');
+    return new Map(Object.values(m).filter(x => x && x.title && x.path && /^[0-9a-f]{6}$/i.test(x.hex)).map(x => [norm(x.title), x]));
+  } catch { console.log('simple-icons not installed; skipping'); return new Map(); }
+}
+
 async function main() {
   try {
     const m = JSON.parse(await readFile(new URL('data/logo-domains.json', ROOT), 'utf8')).domains || {};
     CURATED = Object.entries(m).map(([k, d]) => [k.toLowerCase(), bare(d)]).sort((a, b) => b[0].length - a[0].length);
   } catch { /* no map */ }
-  // what DuckDuckGo sends for a site it has no icon for
-  for (const fake of ['no-such-site-cyberwatch-test.com.au', 'example.invalid']) {
-    try { const { buf } = await fetchBuf(`https://icons.duckduckgo.com/ip3/${fake}.ico`); PLACEHOLDERS.add(hash(buf)); } catch { /* 404 is fine */ }
-  }
   const svc = JSON.parse(await readFile(new URL('data/services.json', ROOT), 'utf8'));
   const inc = JSON.parse(await readFile(new URL('data/incidents.json', ROOT), 'utf8'));
   const incidents = [...(inc.incidents || []), ...(inc.separate_groups || []).flatMap(g => g.incidents || [])];
@@ -190,13 +208,42 @@ async function main() {
       file[d] = 'logos/' + name; ok++;
     }));
   }
+  // Simple Icons (CC0, simpleicons.org) for brands whose own site gave nothing.
+  // Only an exact name match counts, so a different company with a similar
+  // name never borrows another's mark.
+  const siByName = await simpleIcons();
+  const siFor = name => {
+    const n = String(name || '').replace(/\(.*?\)/g, ' ').split(/ [\u2013-] /)[0];
+    return siByName.get(norm(n)) || siByName.get(norm(n.replace(/\baustralia\b/i, ''))) || null;
+  };
+  const siFile = async icon => {
+    const fill = /^f{6}$/i.test(icon.hex) ? '000000' : icon.hex;
+    const name = `si-${icon.slug.replace(/[^a-z0-9-]/g, '')}.svg`;
+    await writeFile(new URL(name, OUT_DIR), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>${icon.title.replace(/[<&>"]/g, '')}</title><path fill="#${fill}" d="${icon.path.replace(/[^0-9a-zA-Z.,\s-]/g, '')}"/></svg>\n`);
+    return 'logos/' + name;
+  };
+  const siUsed = {};
+  for (const i of incidents) {
+    if (!i.id || (incDomain[i.id] && file[incDomain[i.id]])) continue;
+    const icon = siFor(i.organisation);
+    if (icon) siUsed['inc:' + i.id] = await siFile(icon);
+  }
+  for (const g of svc.groups || []) for (const it of g.items || []) {
+    const h = hostOf(it.u);
+    if (!h || file[h]) continue;
+    const icon = siFor(it.n);
+    if (icon) file[h] = await siFile(icon);
+  }
+
   // remove icons nobody uses any more
-  for (const f of await readdir(OUT_DIR)) if (!Object.values(file).includes('logos/' + f)) await unlink(new URL(f, OUT_DIR));
+  const keep = new Set([...Object.values(file), ...Object.values(siUsed)]);
+  for (const f of await readdir(OUT_DIR)) if (!keep.has('logos/' + f)) await unlink(new URL(f, OUT_DIR));
 
   const byHost = {}, byIncident = {};
   for (const h of hosts) if (file[h]) byHost[h] = file[h];
   for (const [id, d] of Object.entries(incDomain)) if (file[d]) byIncident[id] = file[d];
+  for (const [k, f] of Object.entries(siUsed)) byIncident[k.slice(4)] = f;
   await writeFile(new URL('data/logos.json', ROOT), JSON.stringify({ updated: new Date().toISOString(), byHost, byIncident }, null, 0) + '\n');
-  console.log(`logos: ${ok}/${list.length} sites gave an icon; ${Object.keys(byIncident).length} incidents, ${Object.keys(byHost).length} hosts`);
+  console.log(`logos: ${ok}/${list.length} sites gave an icon; ${REFUSED.size} refused the collector (${[...REFUSED].sort().join(', ')}); ${Object.keys(siUsed).length} incidents from Simple Icons; ${Object.keys(byIncident).length} incidents, ${Object.keys(byHost).length} hosts`);
 }
 main().catch(e => { console.error(e); process.exit(1); });
