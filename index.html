@@ -375,17 +375,36 @@ function wireFacades(scope){
     const load=()=>{
       const url=g.dataset.src;if(!url)return;
       const f=document.createElement('iframe');
-      f.src=url;f.title=g.dataset.title||g.getAttribute('aria-label')||'Embedded player';
+      // A YouTube playlist gets its own Previous and Next buttons under the
+      // player. They talk to the player through YouTube's postMessage API,
+      // so no extra script is loaded.
+      const ytList=/youtube(-nocookie)?\.com\/embed\//.test(url)&&/[?&]list=/.test(url);
+      f.src=ytList?url+'&enablejsapi=1&origin='+encodeURIComponent(location.origin):url;
+      f.title=g.dataset.title||g.getAttribute('aria-label')||'Embedded player';
       f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write');
       f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
       f.className='fc-frame'+(g.classList.contains('tall')?' tall':'');
       g.replaceWith(f);
+      if(ytList)f.after(playlistNav(f));
       try{dataLayer.push({event:'media_load',media:f.title});}catch(e){}
       $$('m-widget[kind="vinyl"]').forEach(w=>w.setAttribute('playing',''));
     };
     g.addEventListener('click',load);
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();load();}});
   });
+}
+
+/* Previous / Next for an embedded YouTube playlist. */
+function playlistNav(f){
+  const send=func=>{try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),'*');}catch(e){}};
+  f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');}catch(e){}});
+  const nav=document.createElement('div');
+  nav.className='fc-nav';nav.setAttribute('role','group');nav.setAttribute('aria-label','Playlist controls');
+  nav.innerHTML='<button type="button" class="fc-prev" aria-label="Previous song">&#9664;&#xFE0E; Previous</button>'+
+                '<button type="button" class="fc-next" aria-label="Next song">Next &#9654;&#xFE0E;</button>';
+  nav.querySelector('.fc-prev').addEventListener('click',()=>{send('previousVideo');try{dataLayer.push({event:'media_skip',dir:'prev'});}catch(e){}});
+  nav.querySelector('.fc-next').addEventListener('click',()=>{send('nextVideo');try{dataLayer.push({event:'media_skip',dir:'next'});}catch(e){}});
+  return nav;
 }
 
 /* ---------- page turns ----------

@@ -771,3 +771,13 @@ footer .elsewhere a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
 /* a masthead that has scrolled away rests; taking .m-rest off plays it again */
 :root.m-on .m-rest,:root.m-on .m-rest .m-w{animation:none}
 @media(prefers-reduced-motion:reduce){.m-on .m-reveal{opacity:1!important}}
+/* Previous / Next under an embedded YouTube playlist */
+.fc-nav{display:flex;justify-content:center;gap:10px;margin:-8px 0 20px}
+.fc-nav button{
+  font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--plaque-grad);border:1px solid var(--rule);color:var(--ink);cursor:pointer;
+  padding:10px 18px;min-height:44px;min-width:120px;border-radius:4px;box-shadow:var(--plaque-emboss);transition:.15s;
+}
+.fc-nav button:hover,.fc-nav button:focus-visible{border-color:var(--gold);transform:translateY(-1px)}
+.fc-nav button:active{transform:translateY(0)}
+@media (prefers-reduced-motion:reduce){.fc-nav button,.fc-nav button:hover{transition:none;transform:none}}
