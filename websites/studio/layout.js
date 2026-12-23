@@ -5,7 +5,9 @@
 const KEY = 'sws-studio-layout';
 const PAGE_W = { desktop: 1280, phone: 375 };
 const LIMITS = { left: [160, 420], right: [240, 520], timeline: [96, 640] };
-const DEFAULTS = { left: 240, right: 320, timeline: 220, leftOpen: true, rightOpen: true, timelineOpen: true, zoom: 'width' };
+// The timeline starts at about a fifth of the window's height, so a laptop screen keeps most of
+// its room for the page.
+const DEFAULTS = { left: 240, right: 320, timeline: Math.round(Math.max(110, Math.min(220, (globalThis.innerHeight || 900) * 0.2))), leftOpen: true, rightOpen: true, timelineOpen: true, zoom: 'width' };
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, Math.round(v)));

@@ -1,22 +1,22 @@
 // South West Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=25f13b7';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=ed21983';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=25f13b7';
-import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=25f13b7';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape } from './render.js?v=25f13b7';
-import { loadFonts, fontsIn } from './fonts.js?v=25f13b7';
-import { FONTS } from './lib/fonts.js?v=25f13b7';
-import { keepFitted } from './fit.js?v=25f13b7';
-import { loadModules } from './modules.js?v=25f13b7';
-import { contrast } from './lib/color.js?v=25f13b7';
-import { initLayout } from './layout.js?v=25f13b7';
+} from './model.js?v=ed21983';
+import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=ed21983';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape } from './render.js?v=ed21983';
+import { loadFonts, fontsIn } from './fonts.js?v=ed21983';
+import { FONTS } from './lib/fonts.js?v=ed21983';
+import { keepFitted } from './fit.js?v=ed21983';
+import { loadModules } from './modules.js?v=ed21983';
+import { contrast } from './lib/color.js?v=ed21983';
+import { initLayout } from './layout.js?v=ed21983';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1039,8 +1039,12 @@ const presetLabel = (p) => mods.library.presets[p] || CUE_PRESETS[p] || p;
 const splitLabel = (sp) => (sp === 'words' ? ', word by word' : sp === 'graphemes' ? ', letter by letter' : '');
 function assetInfo(id) { return mods.assets?.list().find((a) => a.id === id) || null; }
 function layerLabel(l) {
-  if (l.content?.kind === 'asset') return assetInfo(l.content.assetId)?.label || 'Library piece';
-  return LAYER_KINDS[l.content?.kind]?.label || 'Layer';
+  const c = l.content || {};
+  if (c.kind === 'asset') return assetInfo(c.assetId)?.label || 'Library piece';
+  // Shapes and symbols go by what they are, so a scene's list reads "Diamond", not "3D shape".
+  if (c.kind === 'shape' && SHAPES[c.shape]) return SHAPES[c.shape];
+  if (c.kind === 'icon' && ICONS.has(c.glyph)) return `${ICONS.get(c.glyph)} symbol`;
+  return LAYER_KINDS[c.kind]?.label || 'Layer';
 }
 
 function fillAnimateSelect() {
@@ -1594,7 +1598,7 @@ async function start() {
     if (saved) { await openBytes(saved, 'your last session'); opened = Boolean(state.doc); }
   } catch { /* no saved copy */ }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=25f13b7');
+    const res = await fetch('./demo/business.json?v=ed21983');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
