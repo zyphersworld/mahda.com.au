@@ -1,22 +1,22 @@
 // South West Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=b91df45';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=f7473bd';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=b91df45';
-import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=b91df45';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape } from './render.js?v=b91df45';
-import { loadFonts, fontsIn } from './fonts.js?v=b91df45';
-import { FONTS } from './lib/fonts.js?v=b91df45';
-import { keepFitted } from './fit.js?v=b91df45';
-import { loadModules } from './modules.js?v=b91df45';
-import { contrast } from './lib/color.js?v=b91df45';
-import { initLayout } from './layout.js?v=b91df45';
+} from './model.js?v=f7473bd';
+import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=f7473bd';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape } from './render.js?v=f7473bd';
+import { loadFonts, fontsIn } from './fonts.js?v=f7473bd';
+import { FONTS } from './lib/fonts.js?v=f7473bd';
+import { keepFitted } from './fit.js?v=f7473bd';
+import { loadModules } from './modules.js?v=f7473bd';
+import { contrast } from './lib/color.js?v=f7473bd';
+import { initLayout } from './layout.js?v=f7473bd';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1721,7 +1721,7 @@ async function start() {
     if (saved) { await openBytes(saved, 'your last session'); opened = Boolean(state.doc); }
   } catch { /* no saved copy */ }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=b91df45');
+    const res = await fetch('./demo/business.json?v=f7473bd');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
