@@ -1,22 +1,22 @@
 // South West Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=ed21983';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=7f66486';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=ed21983';
-import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=ed21983';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape } from './render.js?v=ed21983';
-import { loadFonts, fontsIn } from './fonts.js?v=ed21983';
-import { FONTS } from './lib/fonts.js?v=ed21983';
-import { keepFitted } from './fit.js?v=ed21983';
-import { loadModules } from './modules.js?v=ed21983';
-import { contrast } from './lib/color.js?v=ed21983';
-import { initLayout } from './layout.js?v=ed21983';
+} from './model.js?v=7f66486';
+import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=7f66486';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape } from './render.js?v=7f66486';
+import { loadFonts, fontsIn } from './fonts.js?v=7f66486';
+import { FONTS } from './lib/fonts.js?v=7f66486';
+import { keepFitted } from './fit.js?v=7f66486';
+import { loadModules } from './modules.js?v=7f66486';
+import { contrast } from './lib/color.js?v=7f66486';
+import { initLayout } from './layout.js?v=7f66486';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -187,9 +187,22 @@ function render() {
   };
   state.playSceneNow = playScene;
   if (state.mode === 'simple' && !reduced()) {
+    // Each scene plays when a quarter of it is in view, and again every time it comes back after
+    // going right out of view, scrolling up or down. The window is the root, so this works both
+    // when the stage scrolls (laptop) and when the whole studio scrolls (phone).
+    const out = new Set();
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { playScene(e.target.dataset.scene); io.unobserve(e.target); }
-    }, { root: $('#stage'), threshold: 0.25 });
+      for (const e of entries) {
+        const id = e.target.dataset.scene;
+        if (!e.isIntersecting) { out.add(id); e.target.dataset.away = String(Number(e.target.dataset.away || 0) + 1); }
+        else if (e.intersectionRatio >= 0.25 && (out.has(id) || !e.target.dataset.plays)) {
+          out.delete(id);
+          // Counted here, so a check can see the scene was asked to play each time it came back.
+          e.target.dataset.plays = String(Number(e.target.dataset.plays || 0) + 1);
+          playScene(id);
+        }
+      }
+    }, { threshold: [0, 0.25] });
     for (const el of $$('[data-scene]', root)) io.observe(el);
     state.live.push({ destroy: () => io.disconnect() });
   }
@@ -231,8 +244,19 @@ function renderChrome() {
 }
 
 // ---------- the Look panel: colours with a live contrast check ----------
+// The theme picker shows the theme whose four colours match, or "Your own colours".
+function matchingTheme(t) {
+  return Object.entries(THEMES).find(([, th]) => ['brand', 'text', 'background', 'accent'].every((k) => (t[k] || '').toLowerCase() === th[k]))?.[0] || '';
+}
 function renderLook() {
   const t = state.doc.config.theme || {};
+  const pick = $('#look-theme');
+  if (pick && !pick.options.length) {
+    for (const [v, l] of [['', 'Your own colours'], ...Object.entries(THEMES).map(([id, th]) => [id, th.label])]) {
+      const o = document.createElement('option'); o.value = v; o.textContent = l; pick.append(o);
+    }
+  }
+  if (pick) pick.value = matchingTheme(t);
   for (const key of ['brand', 'text', 'background', 'accent']) {
     const input = $(`#look-${key}`);
     if (input && /^#[0-9a-f]{6}$/i.test(t[key] || '')) input.value = t[key];
@@ -313,7 +337,42 @@ function showBar(el, path) {
   bar.dataset.path = path;
   bar.dataset.scene = sceneOf(el);
   syncStyleControls();
+  syncAnimateControls();
   place(bar, el);
+}
+
+// The animation picker opens on what these words already do: their own cue, or the one the
+// Presence dial gives them, and whether it plays whole, word by word or letter by letter.
+function fieldCue() {
+  const bar = $('#context-bar');
+  const target = motionId(bar.dataset.path);
+  if (!target) return { target: null, own: null, auto: null };
+  const sceneId = bar.dataset.scene;
+  const own = (scene(state.doc, sceneId).cues || []).find((c) => c.target === target) || null;
+  const auto = own ? null : sceneCues(state.doc, sceneId).find((c) => c.target === target) || null;
+  return { target, own, auto };
+}
+function syncAnimateControls() {
+  const sel = $('#cb-animate');
+  sel.querySelector('option[data-auto]')?.remove();
+  const { target, own, auto } = fieldCue();
+  sel.disabled = !target;
+  $('#cb-split').disabled = !target;
+  const cue = own || auto;
+  if (auto) {
+    const o = document.createElement('option');
+    o.value = '__auto';
+    o.dataset.auto = '';
+    o.textContent = `${presetLabel(auto.preset)} (from Presence)`;
+    sel.options[0].after(o);
+  }
+  if (own && ![...sel.options].some((o) => o.value === own.preset)) {
+    const o = document.createElement('option');
+    o.value = own.preset; o.dataset.auto = ''; o.textContent = presetLabel(own.preset);
+    sel.options[0].after(o);
+  }
+  sel.value = own ? own.preset : auto ? '__auto' : '';
+  $('#cb-split').value = cue?.split === 'words' || cue?.split === 'graphemes' ? cue.split : 'none';
 }
 
 // ---------- text style controls (context bar while editing a field) ----------
@@ -803,6 +862,14 @@ function toolPalette(sceneId) {
       ...Object.entries(mods.library.sequences).map(([id, label]) => [id, label, 'motion']),
       ...Object.entries(STUDIO_SEQUENCES).map(([id, label]) => [id, label, 'studio']),
     ];
+    if (sel) {
+      const now = layerCue(sceneId, sel)?.preset || '';
+      const name = layerLabel(sel);
+      out.append(paletteSection(`Animation for ${name}`, [
+        swatch('No animation', box('sw-motion', '\u2013'), () => setLayerCue(sceneId, sel, null, `Animation removed from ${name}`), { 'aria-pressed': String(!now) }),
+        ...Object.entries(mods.library.presets).map(([id, label]) => swatch(label, box('sw-motion', '\u279A'), () => { setLayerCue(sceneId, sel, { preset: id }, `${name}: ${label}`); state.playSceneNow?.(sceneId); }, { 'aria-pressed': String(now === id) })),
+      ]));
+    }
     out.append(paletteSection('Motion sequences', all.map(([id, label, from]) => swatch(label, box('sw-motion', '\u279A'), () => applySequence(sceneId, id, label, from)))));
     out.append(hintText('A sequence sets the motion for this scene\'s words and its first 3D object. Press Play scene to watch it.'));
   }
@@ -886,6 +953,7 @@ function layerSettings(sceneId, layer) {
     }), { type: 'number', min: 0, max: 100, step: 0.5 }));
   }
   wrap.append(geo);
+  wrap.append(layerAnimation(sceneId, layer));
   if (kind !== 'shape') wrap.append(layerTextStyle(layer, edit));
   wrap.append(layerTurn(layer, edit));
   wrap.append(hintText('Drag it on the page to move it. Drag the white squares to resize, the yellow knob to turn and the blue diamonds to slant (hold Shift to snap). On phones, layers stack upright in order under the scene.'));
@@ -896,6 +964,46 @@ function layerSettings(sceneId, layer) {
   rm.addEventListener('click', () => removeNow(sceneId, layer.id));
   wrap.append(rm);
   return wrap;
+}
+
+// The selected layer's animation: what it does now, already chosen, with its start, length and easing.
+function layerCue(sceneId, layer) {
+  return (scene(state.doc, sceneId).cues || []).find((c) => c.target === `layer-${layer.id}`) || null;
+}
+function setLayerCue(sceneId, layer, change, msg) {
+  const target = `layer-${layer.id}`;
+  commit((d) => {
+    const s = scene(d, sceneId);
+    const was = s.cues.find((c) => c.target === target);
+    s.cues = s.cues.filter((c) => c.target !== target);
+    if (change === null) return;
+    s.cues.push({ target, startMs: 400, durationMs: 800, easing: 'cinematic', ...(was || {}), ...change });
+  }, msg);
+}
+function layerAnimation(sceneId, layer) {
+  const box = document.createElement('fieldset');
+  box.className = 'layer-animation';
+  const lg = document.createElement('legend');
+  lg.textContent = 'Animation';
+  box.append(lg);
+  const cue = layerCue(sceneId, layer);
+  const name = layerLabel(layer);
+  const presets = Object.entries(mods.library.presets);
+  if (cue && !presets.some(([id]) => id === cue.preset)) presets.unshift([cue.preset, presetLabel(cue.preset)]);
+  box.append(select('Plays', [['', 'No animation'], ...presets], cue?.preset || '', (v) => {
+    if (!v) return setLayerCue(sceneId, layer, null, `Animation removed from ${name}`);
+    setLayerCue(sceneId, layer, { preset: v }, `${name}: ${presetLabel(v)}`);
+    state.playSceneNow?.(sceneId);
+  }));
+  if (cue) {
+    const ms = (label, key, [lo, hi]) => field(label, cue[key], (v) => {
+      const n = clampMs(snapMs(Number(v) || 0), [lo, hi]);
+      setLayerCue(sceneId, layer, { [key]: n }, `${name}: ${label.toLowerCase()} ${n} ms`);
+    }, { type: 'number', min: lo, max: hi, step: CUE_LIMITS.snap });
+    box.append(ms('Start (ms)', 'startMs', CUE_LIMITS.start), ms('Length (ms)', 'durationMs', CUE_LIMITS.length));
+    box.append(select('Easing', mods.library.easings.map((e) => [e, e]), cue.easing || 'gentle', (v) => setLayerCue(sceneId, layer, { easing: v }, `${name}: ${v} easing`)));
+  }
+  return box;
 }
 
 function select(label, options, value, onChange) {
@@ -1062,7 +1170,6 @@ function fillAnimateSelect() {
     for (const [id, label] of items) add(id, label, g);
     sel.append(g);
   }
-  add('none', 'Remove animation');
 }
 
 // Library pieces (studio-lab/assets) are mounted into their empty hosts after each render and
@@ -1485,8 +1592,12 @@ function renderHistory() {
   const ol = $('#history-list');
   ol.replaceChildren();
   const fmt = new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Australia/Melbourne' });
-  state.history.forEach((g, i) => {
+  const n = state.history.length;
+  $('#history-summary').textContent = n === 1 ? 'Show 1 saved version' : `Show ${n} saved versions`;
+  $('#history-box').hidden = !n;
+  state.history.map((g, i) => [g, i]).reverse().forEach(([g, i]) => {
     const li = document.createElement('li');
+    li.value = i + 1;
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = `Version ${i + 1} · ${fmt.format(new Date(g.savedAt))}${g.label ? ` · ${g.label}` : ''}`;
@@ -1598,7 +1709,7 @@ async function start() {
     if (saved) { await openBytes(saved, 'your last session'); opened = Boolean(state.doc); }
   } catch { /* no saved copy */ }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=ed21983');
+    const res = await fetch('./demo/business.json?v=7f66486');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -1655,7 +1766,12 @@ function wire() {
   $('#cb-underline').addEventListener('click', () => styleField({ underline: editing?.style.underline ? undefined : true }));
   $('#cb-clear').addEventListener('click', () => styleField({ font: undefined, size: undefined, align: undefined, weight: undefined, italic: undefined, underline: undefined }));
   fillAnimateSelect();
-  $('#cb-animate').addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v) animateField(v === 'none' ? '' : v, $('#cb-split').value); });
+  $('#cb-animate').addEventListener('change', (e) => { const v = e.target.value; if (v !== '__auto') animateField(v, $('#cb-split').value); });
+  $('#cb-split').addEventListener('change', (e) => {
+    const { own, auto } = fieldCue();
+    const cue = own || auto;
+    if (cue) animateField(cue.preset, e.target.value);
+  });
   if (!mods.library.splits.includes('graphemes')) $('#cb-split option[value="graphemes"]').remove();
   $('#asset-photo-input').addEventListener('change', async (e) => { await addPictureLayer(e.target.files[0]); e.target.value = ''; });
   $('#stage').addEventListener('scroll', () => { if (editing) place($('#context-bar'), editing.el); }, { passive: true });
@@ -1685,6 +1801,11 @@ function wire() {
   for (const key of ['brand', 'text', 'background', 'accent']) {
     $(`#look-${key}`).addEventListener('change', (e) => commit((d) => { d.config.theme = { ...(d.config.theme || {}), [key]: e.target.value }; }, 'Colour changed'));
   }
+  $('#look-theme').addEventListener('change', (e) => {
+    const th = THEMES[e.target.value];
+    if (!th) return renderLook();
+    commit((d) => { d.config.theme = { ...(d.config.theme || {}), brand: th.brand, text: th.text, background: th.background, accent: th.accent }; }, `Theme: ${th.label}. Every theme passes the readability checks.`);
+  });
   media.addEventListener?.('change', render);
 
   // Drop a .sing file anywhere to open it.
