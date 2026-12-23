@@ -1,8 +1,9 @@
+import { validPaint } from './backdrops.js?v=b3410e3';
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Presence dial. No DOM here, so Node tests can run it.
 
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=f7473bd';
-import { FONTS } from './lib/fonts.js?v=f7473bd';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b3410e3';
+import { FONTS } from './lib/fonts.js?v=b3410e3';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
@@ -257,6 +258,55 @@ export const ALIGNS = ['start', 'center', 'end', 'justify'];
 export const WEIGHTS = [400, 500, 600, 700, 800];
 const TYPO_KEYS = ['font', 'size', 'align', 'weight', 'italic', 'underline'];
 export const TRANSFORM_LIMITS = { rotation: 180, skewX: 45, skewY: 45 };
+
+// Studio-only, until studio-lab/document carries them (see the note on agents#15):
+//   layer.tilt = { x, y }  3D turn in whole degrees, seen with perspective
+//   layer.fit = 'contain' | 'cover' | 'stretch' | 'none'
+export const TILT_LIMIT = 80;
+export const FITS = { contain: 'Fit inside (keep shape)', cover: 'Fill and crop (keep shape)', stretch: 'Stretch to the box', none: 'Original size' };
+export function checkTilt(t) {
+  if (t === undefined) return;
+  if (!t || typeof t !== 'object' || Array.isArray(t)) throw new Error('A 3D turn must be a plain record');
+  for (const [k, v] of Object.entries(t)) {
+    if (k !== 'x' && k !== 'y') throw new Error(`A 3D turn has an unknown setting: ${k}`);
+    if (!Number.isInteger(v) || Math.abs(v) > TILT_LIMIT) throw new Error(`3D turn ${k} must be a whole number from -${TILT_LIMIT} to ${TILT_LIMIT}`);
+  }
+}
+// Whole degrees inside the limit; null when the layer faces straight on.
+export function clampTilt(t) {
+  const out = {};
+  for (const k of ['x', 'y']) {
+    const v = Math.max(-TILT_LIMIT, Math.min(TILT_LIMIT, Math.round(Number(t?.[k]) || 0)));
+    if (v) out[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+// 3D text, studio-only like tilt and fit: layer.text3d, and scene.text3d[motionId] for words.
+//   { depth: 1-24 px, bevel: 0-4 px, light: one of TEXT3D_LIGHTS, side: '#rrggbb', texture: id }
+// The texture is an id from the texture library; an unknown id falls back to the text colour.
+export const TEXT3D_LIGHTS = { 'top-left': 'From top left', top: 'From above', 'top-right': 'From top right', left: 'From the left', right: 'From the right' };
+const TEXT3D_KEYS = ['depth', 'bevel', 'light', 'side', 'texture'];
+export function checkText3d(t) {
+  if (t === undefined) return;
+  if (!t || typeof t !== 'object' || Array.isArray(t)) throw new Error('3D text must be a plain record');
+  for (const k of Object.keys(t)) if (!TEXT3D_KEYS.includes(k)) throw new Error(`3D text has an unknown setting: ${k}`);
+  if (!(Number.isInteger(t.depth) && t.depth >= 1 && t.depth <= 24)) throw new Error('3D text depth must be a whole number from 1 to 24');
+  if (t.bevel !== undefined && !(Number.isInteger(t.bevel) && t.bevel >= 0 && t.bevel <= 4)) throw new Error('3D text bevel must be a whole number from 0 to 4');
+  if (t.light !== undefined && !Object.hasOwn(TEXT3D_LIGHTS, t.light)) throw new Error('Unknown light direction for 3D text');
+  if (t.side !== undefined && !/^#[0-9a-f]{6}$/i.test(t.side)) throw new Error('3D text side colour must be a colour like #336699');
+  if (t.texture !== undefined && !/^[a-z][a-z0-9-]{0,31}$/.test(t.texture)) throw new Error('3D text texture must be a library name');
+}
+export function checkText3dMap(m) {
+  if (m === undefined) return;
+  if (!m || typeof m !== 'object' || Array.isArray(m) || Object.keys(m).length > 150) throw new Error('A scene\'s 3D text must be a record of at most 150 words');
+  for (const [k, v] of Object.entries(m)) {
+    if (!/^[a-z][a-z0-9_-]{0,63}$/.test(k)) throw new Error('3D text is keyed by the words\' motion name');
+    checkText3d(v);
+  }
+}
+export function checkFit(f) {
+  if (f !== undefined && !Object.hasOwn(FITS, f)) throw new Error('Unknown fit: pick fit inside, fill and crop, stretch or original size');
+}
 const TARGET = /^[a-z][a-z0-9_-]{0,63}$/;
 const plain = (o) => o && typeof o === 'object' && !Array.isArray(o) && [Object.prototype, null].includes(Object.getPrototypeOf(o));
 
@@ -433,6 +483,7 @@ export function removeLayer(doc, sceneId, id) {
 // A scene's background: one of the studio's presets, made from the theme's colours.
 //   scene.background = { preset }
 export function checkBackground(b) {
+  if (plain(b) && validPaint(b)) return;
   if (!plain(b) || Object.keys(b).some((k) => k !== 'preset') || !Object.hasOwn(BACKGROUNDS, b.preset)) throw new Error('A scene background must be one of the studio\'s');
 }
 
@@ -443,16 +494,24 @@ export function checkBackground(b) {
 const SHARED_KINDS = new Set(['title', 'lowerThird', 'ticker', 'bug', 'countdown', 'asset']);
 export function splitStudioOnly(doc) {
   const copy = structuredClone(doc);
-  const contents = [], backgrounds = [];
+  const contents = [], backgrounds = [], tilts = [], fits = [], text3d = [], text3dMaps = [];
   for (const s of Object.values(copy.creative?.scenes || {})) {
     if (s.background !== undefined) { backgrounds.push(s.background); delete s.background; }
+    if (s.text3d !== undefined) { text3dMaps.push(s.text3d); delete s.text3d; }
     for (const l of s.layers || []) {
       if (l.content && !SHARED_KINDS.has(l.content.kind)) { contents.push(l.content); delete l.content; }
+      if (l.tilt !== undefined) { tilts.push(l.tilt); delete l.tilt; }
+      if (l.fit !== undefined) { fits.push(l.fit); delete l.fit; }
+      if (l.text3d !== undefined) { text3d.push(l.text3d); delete l.text3d; }
     }
   }
-  return { doc: copy, contents, backgrounds };
+  return { doc: copy, contents, backgrounds, tilts, fits, text3d, text3dMaps };
 }
-export function checkStudioOnly({ contents, backgrounds }) {
+export function checkStudioOnly({ contents, backgrounds, tilts = [], fits = [], text3d = [], text3dMaps = [] }) {
+  for (const t of text3d) checkText3d(t);
+  for (const m of text3dMaps) checkText3dMap(m);
   for (const c of contents) checkLayerContent(c);
   for (const b of backgrounds) checkBackground(b);
+  for (const t of tilts) checkTilt(t);
+  for (const f of fits) checkFit(f);
 }

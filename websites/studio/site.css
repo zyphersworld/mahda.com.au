@@ -57,7 +57,7 @@
 
 /* Layers: free placement inside the scene on wide screens, stacked in order on phones. */
 .layers { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-.layer { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); z-index: var(--z, 1); pointer-events: auto; display: flex; align-items: center; overflow: hidden; transform: rotate(var(--rot, 0deg)) skew(var(--skx, 0deg), var(--sky, 0deg)); transform-origin: 50% 50%; }
+.layer { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); z-index: var(--z, 1); pointer-events: auto; display: flex; align-items: center; overflow: hidden; transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) rotate(var(--rot, 0deg)) skew(var(--skx, 0deg), var(--sky, 0deg)); transform-origin: 50% 50%; }
 .layer:focus-visible { outline: 3px solid #ffd35a; }
 .directing .layer:not(.auto) { cursor: grab; box-shadow: 0 0 0 1px rgba(255,211,90,.55); }
 .directing .layer.selected { box-shadow: 0 0 0 2px #ffd35a; }
@@ -129,7 +129,30 @@
 .handle[data-handle="rot"] { left: calc(50% - 8px); top: -40px; width: 16px; height: 16px; border-radius: 50%; background: #ffd35a; cursor: grab; }
 .handle[data-handle="rot"]::after { content: ""; position: absolute; left: 5px; top: 14px; width: 2px; height: 20px; background: #ffd35a; }
 .handle[data-handle="skx"] { left: calc(75% - 6px); top: -22px; transform: rotate(45deg); background: #7fd1ff; border-color: #0b4f75; cursor: ew-resize; }
+.handle[data-handle="tilt"] { left: calc(50% - 8px); bottom: -40px; width: 16px; height: 16px; border-radius: 50%; background: #b48cff; border-color: #3d1d75; cursor: move; }
+.handle[data-handle="tilt"]::after { content: ""; position: absolute; left: 5px; bottom: 14px; width: 2px; height: 20px; background: #b48cff; }
 .handle[data-handle="sky"] { right: -24px; top: calc(25% - 6px); transform: rotate(45deg); background: #7fd1ff; border-color: #0b4f75; cursor: ns-resize; }
+/* Fitting a layer's picture, symbol or 3D shape to its box. Fit inside is how they've always
+   looked; fill crops to the box, stretch ignores the shape, original keeps a set size. */
+.layer[data-fit="cover"], .layer-shape[data-fit="cover"] { overflow: hidden; }
+.layer[data-fit] img { width: 100%; height: 100%; object-fit: contain; }
+.layer[data-fit="cover"] img { object-fit: cover; }
+.layer[data-fit="stretch"] img { object-fit: fill; }
+.layer[data-fit="none"] img { object-fit: none; }
+.layer[data-fit="none"] .glyph { font-size: 96px !important; }
+.layer[data-fit="none"] .shape-stage { --s: 120px; }
+.layer[data-fit] .fit-scaled { transform: scale(var(--fx, 1), var(--fy, 1)); transform-origin: 50% 50%; }
+/* 3D text: extruded, bevelled, lit from one side (render.js builds the shadows). */
+.text3d { text-shadow: var(--x3, none); }
+.text3d[data-x3-face], .text3d[data-x3-face] :where(p, span, strong, b) {
+  text-shadow: none; color: transparent; -webkit-text-fill-color: transparent;
+  background-image: var(--x3-face); background-size: 100% 100%;
+  -webkit-background-clip: text; background-clip: text;
+}
+.text3d[data-x3-face] { filter: var(--x3-filter, none); }
+/* Words that motion splits keep their own face, so each still shows the texture. */
+.text3d[data-x3-face] :where(span) { display: inline-block; }
+@media (forced-colors: active) { .text3d, .text3d * { text-shadow: none; filter: none; color: CanvasText; -webkit-text-fill-color: CanvasText; background: none; } }
 
 /* Library pieces placed as layers */
 .layer-asset { align-items: stretch; justify-content: center; }
@@ -309,4 +332,21 @@
 .layer-icon .glyph.country-flag, .sw-icon.country-flag {
   font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
   font-variant-emoji:emoji;
+}
+
+.hero .backdrop { overflow:hidden; isolation:isolate; }
+.hero-paint, .paint-shade { position:absolute; inset:0; pointer-events:none; }
+.paint-shade { background:rgba(0,0,0,.62); }
+.hero-paint:is([data-paint="glass"],[data-paint="frost"]) {
+  inset:9% 6%; border-radius:1.2rem; border:1px solid #fff8; backdrop-filter:blur(6px);
+}
+.hero-paint[data-paint="frost"] { backdrop-filter:blur(12px); }
+@media (prefers-reduced-motion:no-preference) {
+  .site:not([data-reduced="true"],[data-presence="0"]) .paint-moving {
+    inset:-10%; animation:paint-drift 24s ease-in-out infinite alternate;
+  }
+}
+@keyframes paint-drift {
+  from { transform:translate(-6%,-5%); }
+  to { transform:translate(6%,5%); }
 }

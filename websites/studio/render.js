@@ -5,10 +5,10 @@
 // Everything is built with DOM calls and textContent, never innerHTML, so text a client types
 // (or text inside an opened .sing file) can't become markup.
 
-import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=f7473bd';
-import { FONTS } from './lib/fonts.js?v=f7473bd';
-import { onColour } from './lib/color.js?v=f7473bd';
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=f7473bd';
+import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=b3410e3';
+import { FONTS } from './lib/fonts.js?v=b3410e3';
+import { onColour } from './lib/color.js?v=b3410e3';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b3410e3';
 
 // A text style becomes CSS custom properties plus one data attribute per setting, so a style
 // only changes what it sets (site.css reads them). CSSOM only: no style attributes or markup.
@@ -26,10 +26,72 @@ export function applyTypography(el, t) {
   if (t.underline) set('underline', 'underline');
 }
 
-export function applyTransform(el, tr) {
+export function applyTransform(el, tr, tilt) {
   el.style.setProperty('--rot', `${tr?.rotation || 0}deg`);
   el.style.setProperty('--skx', `${tr?.skewX || 0}deg`);
   el.style.setProperty('--sky', `${tr?.skewY || 0}deg`);
+  el.style.setProperty('--tx', `${tilt?.x || 0}deg`);
+  el.style.setProperty('--ty', `${tilt?.y || 0}deg`);
+}
+
+// ---------- 3D text ----------
+// Light from one side; the extrusion runs the other way. Solid text uses stacked text shadows,
+// which every word inherits, so word-by-word motion still works. Textured text paints the face
+// with the texture's gradient and builds the sides from a few doubling drop shadows (at most five
+// filter passes for 24 px), so it stays light on a slow laptop or phone.
+const LIGHT_DIR = { 'top-left': [1, 1], top: [0, 1], 'top-right': [-1, 1], left: [1, 0.35], right: [-1, 0.35] };
+// A texture's face may only be CSS gradients: no url(), no other CSS.
+const SAFE_FACE = /^(?:\s*,?\s*(?:repeating-)?(?:linear|radial|conic)-gradient\((?:[#%.\w\s,+-]|\((?:[#%.\w\s,+-])*\))*\))+\s*$/;
+let TEXTURES = {};
+export function setTextures(t) { TEXTURES = t && typeof t === 'object' ? t : {}; }
+export function textureOf(id) {
+  const tx = id && Object.hasOwn(TEXTURES, id) ? TEXTURES[id] : null;
+  if (!tx || typeof tx.face !== 'string' || !SAFE_FACE.test(tx.face) || /url\s*\(/i.test(tx.face)) return null;
+  // The sides are one colour (they're drawn as shadows): the side's first #rrggbb, or the face's.
+  const hex = (v) => { const m = typeof v === 'string' && v.match(/#([0-9a-f]{6})(?:[0-9a-f]{2})?(?![0-9a-f])/i); return m ? `#${m[1]}` : null; };
+  return { ...tx, side: hex(tx.side) || hex(tx.face) || null };
+}
+export function applyText3d(el, t) {
+  if (!el) return;
+  el.classList.remove('text3d');
+  for (const p of ['--x3', '--x3-face', '--x3-filter']) el.style.removeProperty(p);
+  el.removeAttribute('data-x3-face');
+  if (!t || !t.depth) return;
+  const [dx, dy] = LIGHT_DIR[t.light] || LIGHT_DIR['top-left'];
+  const depth = Math.max(1, Math.min(24, t.depth)), bevel = Math.max(0, Math.min(4, t.bevel || 0));
+  const tex = textureOf(t.texture);
+  const side = /^#[0-9a-f]{6}$/i.test(t.side || '') ? t.side : (tex && /^#[0-9a-f]{6}$/i.test(tex.side || '') ? tex.side : null);
+  const sideCol = side || 'color-mix(in srgb, currentColor 55%, #000)';
+  const px = (n) => `${Math.round(n * 10) / 10}px`;
+  el.classList.add('text3d');
+  if (!tex) {
+    const steps = Math.min(depth, 12), step = depth / steps, parts = [];
+    if (bevel) parts.push(`${px(-dx * bevel / 2)} ${px(-dy * bevel / 2)} 0 rgba(255,255,255,.55)`, `${px(dx * bevel / 2)} ${px(dy * bevel / 2)} 0 color-mix(in srgb, ${sideCol} 70%, #fff)`);
+    for (let i = 1; i <= steps; i++) parts.push(`${px(dx * step * i)} ${px(dy * step * i)} 0 color-mix(in srgb, ${sideCol}, #000 ${Math.round((i / steps) * 35)}%)`);
+    parts.push(`${px(dx * depth + 2)} ${px(dy * depth + 4)} ${px(depth / 2 + 4)} rgba(0,0,0,.35)`);
+    el.style.setProperty('--x3', parts.join(', '));
+    return;
+  }
+  // Doubling shadows: 1, 2, 4, 8, 16 px together cover any depth up to 31 px with no gaps.
+  const filters = [];
+  if (bevel) filters.push(`drop-shadow(${px(-dx * bevel / 2)} ${px(-dy * bevel / 2)} 0 rgba(255,255,255,.6))`);
+  let left = depth;
+  for (let d = 1; left > 0 && filters.length < 6; d *= 2) { const s = Math.min(d, left); filters.push(`drop-shadow(${px(dx * s)} ${px(dy * s)} 0 ${sideCol})`); left -= s; }
+  filters.push(`drop-shadow(${px(dx * depth + 2)} ${px(dy * depth + 4)} ${px(depth / 2 + 3)} rgba(0,0,0,.35))`);
+  el.dataset.x3Face = t.texture;
+  el.style.setProperty('--x3-face', tex.face);
+  el.style.setProperty('--x3-filter', filters.join(' '));
+}
+// Layers with words or a symbol can be 3D text; shapes and library pieces can't.
+export function canText3d(layer) {
+  const k = layer?.content?.kind;
+  return Boolean(k) && k !== 'shape' && k !== 'asset' && !(k === 'icon' && layer.content.glyph === 'au-aboriginal');
+}
+
+// Layers whose content has a shape of its own can be fitted to their box in four ways.
+export function canFit(layer) {
+  const c = layer?.content || {};
+  return c.kind === 'icon' || c.kind === 'shape' || (c.kind === 'asset' && c.assetId === 'media-image');
 }
 
 function h(tag, attrs = {}, ...kids) {
@@ -135,6 +197,11 @@ export function renderSite(root, doc, { assetUrl, level }) {
       const el = [...sceneEl.querySelectorAll('[data-motion-id]')].find((e) => e.dataset.motionId === target);
       if (el && !el.closest('.layer')) applyTypography(el, style);
     }
+    // 3D text on the scene's own words.
+    for (const [target, t3] of Object.entries(doc.creative.scenes[sceneId].text3d || {})) {
+      const el = [...sceneBox.querySelectorAll('[data-motion-id]')].find((e) => e.dataset.motionId === target);
+      if (el && !el.closest('.layer')) applyText3d(el, t3);
+    }
   }
   return root;
 }
@@ -149,7 +216,8 @@ export function renderLayer(layer, sceneId) {
     const g = layer.base || { x: 0, y: 0, w: 3000, h: 3000 };
     for (const k of ['x', 'y', 'w', 'h']) el.style.setProperty(`--${k}`, `${g[k] / 100}%`);
     el.style.setProperty('--z', String(g.z ?? 1));
-    applyTransform(el, layer.transform);
+    applyTransform(el, layer.transform, layer.tilt);
+    if (canFit(layer)) el.dataset.fit = layer.fit || 'contain';
     if (layer.typography) applyTypography(el, layer.typography);
     return el;
   }
@@ -200,7 +268,9 @@ export function renderLayer(layer, sceneId) {
     el.removeAttribute('aria-label');
     el.append(h('div', { class: 'shape-stage', ...mid, 'aria-hidden': 'true' }, buildShape(Object.hasOwn(SHAPES, c.shape) ? c.shape : 'pyramid')));
   }
-  applyTransform(el, layer.transform);
+  applyTransform(el, layer.transform, layer.tilt);
+  if (canFit(layer)) el.dataset.fit = layer.fit || 'contain';
+  if (canText3d(layer) && layer.text3d) applyText3d(el, layer.text3d);
   if (layer.typography) {
     applyTypography(el, layer.typography);
     for (const t of el.querySelectorAll('[data-motion-id], .tk-track')) applyTypography(t, layer.typography);
