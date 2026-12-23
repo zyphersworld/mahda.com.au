@@ -718,3 +718,10 @@ a.cr-full{text-decoration:none}
 *:hover::-webkit-scrollbar-thumb,*:focus-within::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 45%,transparent)}
 ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 .tabs{scrollbar-width:none}
+
+/* official icons on incident cards and Your accounts (initials when there's none) */
+.svc .mk.has-logo,.inc-head .mk.has-logo{background:#fff;padding:4px;border:1px solid var(--line)}
+.mk img{width:100%;height:100%;object-fit:contain;display:block;border-radius:4px}
+.inc-head{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.inc-head h3{margin:0;min-width:0}
+.inc-head .mk{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:700 13px var(--mono);background:var(--panel2);color:var(--accent)}

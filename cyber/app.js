@@ -38,7 +38,7 @@
   const track = (name, params = {}) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch {} };
   const debounced = {}; const trackLater = (key, name, params) => { clearTimeout(debounced[key]); debounced[key] = setTimeout(() => track(name, params), 1500); };
 
-  let COUNCILS = {}, FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {};
+  let COUNCILS = {}, FEED = { items: [], sources: [] }, LGAS = {}, SVC = { groups: [] }, INC = { items: [] }, MAP = {}, LOGOS = { byHost: {}, byIncident: {} };
   const view = { town: null, tab: sessionStorage.getItem('cw-tab') || 'overview', depth: +(localStorage.getItem('cw-depth') || 1), state: null, lga: null, cat: 'all', q: '', limit: 20, svcq: '', rawq: '' };
   let PC = null, pcLoad = null;
   let revealNext = false, vbNow = VB.slice(), vbAnim = 0, vbTarget = VB.slice(), freeK = 1, lpList = [];
@@ -87,6 +87,7 @@
         [FEED, LGAS, SVC, INC, MAP] = await Promise.all([getFeed(), ...['data/lgas.json', 'data/services.json', 'data/incidents.json', 'data/map.json'].map(getJSON)]);
         getJSON('data/councils.json').then(j => { COUNCILS = j.councils || {}; if (view.lga) renderScope(); }).catch(() => {});
         getJSON('data/directories.json').then(j => { DIRS = j.directories || {}; if (view.lga) renderScope(); }).catch(() => {});
+        getJSON('data/logos.json').then(j => { LOGOS = { byHost: j.byHost || {}, byIncident: j.byIncident || {} }; renderIncidents(); renderServices(); }).catch(() => {});
         drawMap(); setupPanZoom(); readHash(); setDepth(view.depth, true); setTab(view.tab, true); render(); zoomTo(true);
       } else {
         const f = await getFeed();
@@ -721,6 +722,23 @@
     });
   }
 
+  // Small official icon for an organisation, or its initials when there is none.
+  // Icons are copies kept on this site (see scripts/build-logos.mjs).
+  const initials = n => {
+    const w = String(n || '').replace(/\(.*?\)/g, '').split(/[^A-Za-z0-9]+/).filter(x => x && !/^(the|of|and)$/i.test(x));
+    return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)).toUpperCase();
+  };
+  const bareHost = u => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
+  const badge = (src, name) => src
+    ? `<span class="mk has-logo" data-i="${esc(initials(name))}"><img src="${esc(src)}" alt="" width="28" height="28" loading="lazy" decoding="async"></span>`
+    : `<span class="mk">${esc(initials(name))}</span>`;
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (img && img.tagName === 'IMG' && img.parentElement && img.parentElement.classList.contains('has-logo')) {
+      const box = img.parentElement; box.classList.remove('has-logo'); box.textContent = box.dataset.i || '?';
+    }
+  }, true);
+
   function renderIncidents() {
     const D = view.depth;
     const items = incScoped();
@@ -732,7 +750,7 @@
       const harm = hz ? `<p class="harm harm-${hz.level}"><b>Risk to people: ${esc(window.cwHarm.LABEL[hz.level])}</b>${hz.level === 'unknown' ? '' : ` · ${esc(hz.why)}`}${hz.claimed && hz.level !== 'unknown' ? ' (if the claim is true)' : ''}</p>` : '';
       const extra = D >= 2 ? [i.data.length ? `Data involved: ${i.data.join(', ')}` : '', i.scale ? `Scale: ${i.scale}` : ''].filter(Boolean) : [];
       return `<article class="card ${esc(i.sev)} st-${esc(i.status)}"${i.id ? ` id="inc-${esc(i.id)}"` : ''}><div class="card-top"><span class="sev">${esc(i.sev)}</span><span class="st-badge st-${esc(i.status)}">${esc(STATUS_LABEL[i.status])}</span></div>
-        <h3>${esc(i.org)}</h3><div class="meta">${esc(new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))} · ${i.national ? 'National' : esc(i.states.join(', '))}${news ? ` · ${news} news article${news === 1 ? '' : 's'}` : ''}</div>
+        <div class="inc-head">${badge(LOGOS.byIncident[i.id], i.org)}<h3>${esc(i.org)}</h3></div><div class="meta">${esc(new Date(i.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }))} · ${i.national ? 'National' : esc(i.states.join(', '))}${news ? ` · ${news} news article${news === 1 ? '' : 's'}` : ''}</div>
         ${harm}<p>${esc(D >= 2 ? i.what : first)}</p>${extra.length ? `<p class="small inc-extra">${extra.map(esc).join(' · ')}</p>` : ''}<span class="inc-srcs">${srcs}</span></article>`;
     };
     const conf = items.filter(incIsConfirmed), claimed = items.filter(i => i.status === 'claimed'), other = items.filter(i => !incIsConfirmed(i) && i.status !== 'claimed');
@@ -764,7 +782,7 @@
       if (!items.length) return '';
       return `<div class="svc-group"><h3>${esc(g.title)}</h3>${items.map(i => {
         const h = hot.get(i.n);
-        return `<a class="svc${h ? ' hot' : ''}" href="${esc(safe(i.u))}" target="_blank" rel="noopener"><span class="mk">${esc(short(i.n).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase())}</span>
+        return `<a class="svc${h ? ' hot' : ''}" href="${esc(safe(i.u))}" target="_blank" rel="noopener">${badge(LOGOS.byHost[bareHost(i.u)], short(i.n))}
           <span><b>${esc(short(i.n))}</b> ${h ? '<span class="tag hot">In the news</span>' : ''}<small>${esc(i.d)}</small>${h && D >= 2 ? `<small>Latest: ${esc(h.t)} · ${ago(h.ts)}</small>` : ''}<span class="host">${esc(host(i.u))}</span></span></a>`;
       }).join('')}</div>`;
     }).join('') || '<p class="empty">No match.</p>';

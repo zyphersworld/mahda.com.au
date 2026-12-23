@@ -1,0 +1,51 @@
+name: Build cyber watch logos
+
+# Small official icons for mahda.com.au/cyber/ (Incidents and Your accounts).
+# Each icon comes from the organisation's own website and is stored here, so
+# visitors' browsers never contact those sites. Writes cyber/logos/ and
+# cyber/data/logos.json.
+
+on:
+  schedule:
+    - cron: '41 4 * * *'   # daily
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'cyber/scripts/build-logos.mjs'
+      - 'cyber/data/incidents.json'
+      - 'cyber/data/services.json'
+      - '.github/workflows/cyber-logos.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-cyber-logos
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: feeds   # gives this job the feed deploy key; secret only reaches runs on main
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.FEED_DEPLOY_KEY }}   # pushes to main through the ruleset bypass
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch icons and build cyber/data/logos.json
+        run: node cyber/scripts/build-logos.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name  "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          git add -A cyber/logos cyber/data/logos.json
+          if git diff --staged --quiet; then
+            echo "No logo changes."
+          else
+            git commit -m "chore: refresh cyber watch logos $(date -u +'%Y-%m-%dT%H:%MZ')"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          fi
