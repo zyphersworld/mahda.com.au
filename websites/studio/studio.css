@@ -180,8 +180,9 @@ body[data-timeline="closed"] .fold-tl span::before { content: "\25B8"; }
 .cue-bar { position: absolute; top: 3px; bottom: 3px; left: var(--l); width: var(--w); border-radius: 3px; background: linear-gradient(90deg, var(--ui-go), var(--ui-tally)); cursor: grab; touch-action: none; min-width: 12px; }
 .cue-bar.dragging { cursor: grabbing; box-shadow: 0 0 0 2px #fff3; }
 .cue-edge { position: absolute; top: -3px; bottom: -3px; width: 10px; cursor: ew-resize; }
-.cue-start { left: -5px; }
-.cue-end { right: -5px; }
+/* The ends sit just inside the bar, so a cue that runs to the end never pokes out of its row. */
+.cue-start { left: 0; }
+.cue-end { right: 0; }
 .cue-edge::after { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: 2px; border-radius: 1px; background: #fff; opacity: .8; }
 .track.auto .cue-bar { background: #3a4452; cursor: default; }
 .track .at { width: 80px; min-height: 28px; border: 1px solid var(--ui-line); border-radius: 4px; }
@@ -220,7 +221,11 @@ dialog label { display: block; margin-top: 8px; color: var(--ui-dim); }
 .dialog-actions button { border-radius: 6px; border: 1px solid var(--ui-line); }
 
 @media (max-width: 900px) {
-  body { overflow: auto; grid-template-rows: auto auto auto auto; }
+  /* On a phone the whole studio scrolls as one page, so nothing gets squeezed out of sight. */
+  html, body { height: auto; }
+  body { min-height: 100%; overflow: visible; grid-template-rows: none; }
+  .workspace { min-height: auto; overflow: visible; }
+  .panel, .panel.left, body[data-mode="director"] .panel.left { overflow: visible; }
   .workspace, body[data-mode="director"] .workspace { grid-template-columns: 1fr; }
   .workspace > * { grid-column: 1 !important; grid-row: auto; }
   body:not([data-mode="director"]) .split-left { display: none; }
@@ -295,3 +300,11 @@ body[data-mode="director"] .more-tools { display: none; }
 .layer-settings { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
 .layer-settings h3 { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .swatch:hover .sw-shape .shape3d { animation: none; } }
+
+/* Timeline rows on a narrow screen: the name and bar on one line, the numbers under them. */
+@media (max-width: 900px) {
+  .track { grid-template-columns: 12px minmax(0, 1fr) minmax(90px, 1.3fr); row-gap: 4px; padding: 6px 0; }
+  .track-controls { grid-column: 2 / -1; justify-content: flex-start; flex-wrap: wrap; }
+  .track .at { width: 72px; }
+  .track select.at { width: 110px; }
+}
