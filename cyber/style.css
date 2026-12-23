@@ -708,3 +708,13 @@ a.cr-full{text-decoration:none}
 @media (max-width:760px){
   .ov .map-stage.cmap{aspect-ratio:auto;height:78vh}
 }
+
+/* scrollbars: thin, themed, nearly invisible until you point at or scroll a panel */
+*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover,*:focus-within{scrollbar-color:color-mix(in srgb,var(--accent) 45%,transparent) transparent}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:transparent;border-radius:6px}
+*:hover::-webkit-scrollbar-thumb,*:focus-within::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.tabs{scrollbar-width:none}
