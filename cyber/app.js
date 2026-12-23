@@ -482,7 +482,7 @@
     const c = [`<button class="crumb" data-go="">Australia</button>`];
     if (view.state) c.push(`<span class="sep">›</span><button class="crumb" data-go="${view.state}">${esc(STATES[view.state].n)}</button>`);
     if (view.lga) c.push(view.town ? `<span class="sep">›</span><button class="crumb" data-go="${view.state}" data-lga="${esc(view.lga)}">${esc(view.lga)}</button><span class="sep">›</span><span class="crumb">${esc(view.town.n)}</span>` : `<span class="sep">›</span><span class="crumb">${esc(view.lga)}</span>`);
-    $('#crumbs').innerHTML = c.join('');
+    const box = $('#crumbs'); if (box) box.innerHTML = c.join('');
   }
 
   /* ---------- feed item templates ---------- */
