@@ -1,7 +1,8 @@
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Presence dial. No DOM here, so Node tests can run it.
 
-import { FONTS } from './lib/fonts.js?v=487ff5c';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=25f13b7';
+import { FONTS } from './lib/fonts.js?v=25f13b7';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
@@ -20,6 +21,13 @@ export const LAYER_KINDS = {
   ticker: { label: 'Ticker', fields: { text: 'Ticker text' }, base: { x: 0, y: 9200, w: 10000, h: 800 } },
   bug: { label: 'Corner bug', fields: { text: 'Bug text' }, base: { x: 8400, y: 500, w: 1200, h: 700 } },
   countdown: { label: 'Countdown', fields: { label: 'What it counts to', to: 'Date and time (YYYY-MM-DDTHH:MM)' }, base: { x: 6200, y: 800, w: 3200, h: 1600 } },
+  scoreboard: { label: 'Scoreboard', fields: { home: 'Home team', homeScore: 'Home score', away: 'Away team', awayScore: 'Away score' }, base: { x: 500, y: 500, w: 4200, h: 1000 } },
+  breaking: { label: 'Breaking banner', fields: { label: 'Banner word', text: 'Headline' }, base: { x: 0, y: 7600, w: 10000, h: 1100 } },
+  clock: { label: 'Live clock', fields: { label: 'Place name' }, base: { x: 8000, y: 500, w: 1600, h: 1100 } },
+  social: { label: 'Social handle', fields: { handle: 'Handle or web address' }, base: { x: 500, y: 8800, w: 3600, h: 800 } },
+  // Not broadcast graphics: these come from the Symbols and 3D shapes tools.
+  icon: { label: 'Symbol', group: 'icon', fields: { glyph: 'Symbol', label: 'Description for screen readers (leave blank if it is only decoration)' }, base: { x: 7000, y: 1500, w: 1600, h: 2400 } },
+  shape: { label: '3D shape', group: 'shape', fields: { shape: 'Shape' }, base: { x: 6600, y: 1200, w: 2600, h: 4000 } },
 };
 
 // Cue presets and easings follow studio-lab/motion (Saoirse's Forge desk), so a cue made here
@@ -111,7 +119,7 @@ export function scene(doc, id) {
 }
 
 let seq = 0;
-export function addLayer(doc, sceneId, kind) {
+export function addLayer(doc, sceneId, kind, extra = {}) {
   const def = LAYER_KINDS[kind];
   if (!def) throw new Error(`Unknown layer kind ${kind}`);
   const s = scene(doc, sceneId);
@@ -122,9 +130,16 @@ export function addLayer(doc, sceneId, kind) {
     ticker: { text: (c.services || []).map((x) => [x.title, x.price].filter(Boolean).join(' ')).join('   ·   ') || 'News goes here' },
     bug: { text: 'Open today' },
     countdown: { label: 'Opening day', to: '' },
+    scoreboard: { home: 'Home', homeScore: '0', away: 'Away', awayScore: '0' },
+    breaking: { label: 'Breaking', text: c.tagline || 'Your news here' },
+    clock: { label: c.location?.town || 'Local time' },
+    social: { handle: '@yourname' },
+    icon: { glyph: '\u2605', label: '' },
+    shape: { shape: 'pyramid' },
   }[kind];
   const id = `${kind.toLowerCase()}-${Date.now().toString(36)}${(seq++).toString(36)}`;
-  const layer = { id, base: { ...def.base, z: s.layers.length + 1 }, content: { kind, ...content } };
+  const layer = { id, base: { ...def.base, z: s.layers.length + 1 }, content: { kind, ...content, ...extra } };
+  checkLayerContent(layer.content);
   s.layers.push(layer);
   return layer;
 }
@@ -183,6 +198,9 @@ export function checkLayerContent(content) {
     if (typeof content[k] !== 'string' || content[k].length > 300) throw new Error('Layer text must be short plain text');
   }
   if (content.to && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(content.to)) throw new Error('A countdown date must look like 2027-01-06T10:00');
+  if (content.kind === 'icon' && !ICONS.has(content.glyph)) throw new Error('A symbol must be one from the studio\'s list');
+  if (content.kind === 'shape' && !Object.hasOwn(SHAPES, content.shape)) throw new Error('A 3D shape must be one from the studio\'s list');
+  for (const k of ['homeScore', 'awayScore']) if (content[k] !== undefined && content[k].length > 6) throw new Error('A score is a short number');
 }
 
 // Text styles and layer turns, in the shapes Saoirse (Scout) proposed on agents#15:
@@ -244,6 +262,7 @@ export function clampTransform(tr) {
 // Check the parts of a document only the studio knows yet (layer words, text styles, turns).
 export function checkStudioExtras(extras) {
   for (const c of extras.contents) checkLayerContent(c);
+  for (const b of extras.backgrounds || []) checkBackground(b);
   for (const t of extras.typography) checkTypography(t);
   for (const tr of extras.transforms) checkTransform(tr);
   for (const map of extras.textStyles) {
@@ -257,9 +276,10 @@ export function checkStudioExtras(extras) {
 // Split a document into the part studio-lab/document checks and the parts checked here.
 export function splitLayerContent(doc) {
   const copy = structuredClone(doc);
-  const extras = { contents: [], typography: [], transforms: [], textStyles: [] };
+  const extras = { contents: [], typography: [], transforms: [], textStyles: [], backgrounds: [] };
   for (const s of Object.values(copy.creative?.scenes || {})) {
     if (s.textStyles !== undefined) { extras.textStyles.push(s.textStyles); delete s.textStyles; }
+    if (s.background !== undefined) { extras.backgrounds.push(s.background); delete s.background; }
     for (const l of s.layers || []) {
       extras.contents.push(l.content); delete l.content;
       if (l.typography !== undefined) { extras.typography.push(l.typography); delete l.typography; }
@@ -323,4 +343,71 @@ export function budget(doc, assetSizes) {
   const bytes = base + motion + shader + assets;
   const slowBitsPerSecond = 1.5e6; // a busy hotspot or weak 4G signal
   return { bytes, seconds: (bytes * 8) / slowBitsPerSecond };
+}
+
+// ---------- stacking order ----------
+// A scene's layers from front to back: the highest z first; layers with the same z keep the
+// later one in front, as the page draws them.
+export function layersFrontToBack(s) {
+  return (s.layers || []).map((l, i) => ({ l, i }))
+    .sort((a, b) => (b.l.base?.z ?? 1) - (a.l.base?.z ?? 1) || b.i - a.i)
+    .map((x) => x.l);
+}
+
+// Put a scene's layers in a new front-to-back order (ids, front first). Layers left out keep
+// their place behind the ones named. z runs from the number of layers down to 1.
+export function restackLayers(doc, sceneId, idsFrontToBack) {
+  const s = scene(doc, sceneId);
+  const named = idsFrontToBack.filter((id) => s.layers.some((l) => l.id === id));
+  const rest = layersFrontToBack(s).map((l) => l.id).filter((id) => !named.includes(id));
+  const order = [...named, ...rest];
+  const n = order.length;
+  for (const l of s.layers) l.base = { ...l.base, z: n - order.indexOf(l.id) };
+}
+
+// Move one layer forward (toward the viewer) or back by one place.
+export function moveLayer(doc, sceneId, id, step) {
+  const ids = layersFrontToBack(scene(doc, sceneId)).map((l) => l.id);
+  const i = ids.indexOf(id);
+  const j = Math.max(0, Math.min(ids.length - 1, i - step));
+  if (i < 0 || i === j) return false;
+  ids.splice(j, 0, ...ids.splice(i, 1));
+  restackLayers(doc, sceneId, ids);
+  return true;
+}
+
+// Remove a layer and the cues that animate it.
+export function removeLayer(doc, sceneId, id) {
+  const s = scene(doc, sceneId);
+  const before = s.layers.length;
+  s.layers = s.layers.filter((l) => l.id !== id);
+  s.cues = s.cues.filter((c) => c.target !== `layer-${id}`);
+  return s.layers.length < before;
+}
+
+// A scene's background: one of the studio's presets, made from the theme's colours.
+//   scene.background = { preset }
+export function checkBackground(b) {
+  if (!plain(b) || Object.keys(b).some((k) => k !== 'preset') || !Object.hasOwn(BACKGROUNDS, b.preset)) throw new Error('A scene background must be one of the studio\'s');
+}
+
+// Layer kinds and scene settings that studio-lab/document doesn't know yet. Before the whole
+// document goes through its checks, these are taken out and checked here instead, so a file
+// with a scoreboard or a dotted background still opens. (Saoirse can add them to the shared
+// checks later; then this list gets shorter.)
+const SHARED_KINDS = new Set(['title', 'lowerThird', 'ticker', 'bug', 'countdown', 'asset']);
+export function splitStudioOnly(doc) {
+  const copy = structuredClone(doc);
+  const contents = [], backgrounds = [];
+  for (const s of Object.values(copy.creative?.scenes || {})) {
+    if (s.background !== undefined) { backgrounds.push(s.background); delete s.background; }
+    for (const l of s.layers || []) {
+      if (l.content && !SHARED_KINDS.has(l.content.kind)) { contents.push(l.content); delete l.content; }
+    }
+  }
+  return { doc: copy, contents, backgrounds };
+}
+export function checkStudioOnly({ contents, backgrounds }) {
+  for (const c of contents) checkLayerContent(c);
+  for (const b of backgrounds) checkBackground(b);
 }
