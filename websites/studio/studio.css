@@ -19,7 +19,7 @@ body {
   color: var(--ui-text);
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   overflow: hidden;
 }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -28,9 +28,11 @@ body {
 :focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
 
 .bar {
-  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
-  padding: 8px 14px; border-bottom: 1px solid var(--ui-line); background: #0b0d10;
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  padding: 6px 12px; border-bottom: 1px solid var(--ui-line); background: #0b0d10;
 }
+/* The undo and file buttons sit at the far end of the bar. */
+.bar .edit-file { margin-left: auto; }
 .logo { margin: 0 8px 0 0; font-weight: 600; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
 .logo b { color: var(--ui-go); font-weight: 700; }
 .tally { width: 10px; height: 10px; border-radius: 50%; background: var(--ui-tally); box-shadow: 0 0 10px var(--ui-tally); }
@@ -52,9 +54,19 @@ button.danger { background: #3a1a1a; color: #ffd4cf; border-radius: 8px; margin-
 .presence label { color: var(--ui-dim); text-transform: uppercase; font-size: 11px; letter-spacing: .14em; }
 .presence input { width: 170px; accent-color: var(--ui-go); }
 .presence output { min-width: 78px; font-weight: 600; color: var(--ui-go); }
-.demo-note { margin: 0; padding: 6px 16px; font-size: 13px; background: #2a2210; color: #ffe3a3; border-bottom: 1px solid #4a3a14; }
+.subbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; padding: 3px 14px; border-bottom: 1px solid var(--ui-line); }
+.demo-note { margin: 0; padding: 2px 10px; font-size: 12.5px; background: #2a2210; color: #ffe3a3; border: 1px solid #4a3a14; border-radius: 6px; }
 .demo-note a { color: #ffd35a; }
-.blurb { margin: 0; padding: 4px 16px; color: var(--ui-dim); font-size: 13px; border-bottom: 1px solid var(--ui-line); }
+.blurb { margin: 0; color: var(--ui-dim); font-size: 13px; flex: 1 1 auto; }
+/* Up to a wide screen, the controls tighten so they fit on one row at laptop size. */
+@media (max-width: 1500px) {
+  .logo-long { display: none; }
+  .bar button, .bar select { padding: 6px 9px; min-height: 34px; }
+  .presence { gap: 8px; padding: 1px 10px; }
+  .presence label { letter-spacing: .08em; }
+  .presence input { width: 110px; }
+  .presence output { min-width: 70px; }
+}
 
 .workspace {
   display: grid; grid-template-columns: 0 0 minmax(0, 1fr) 14px var(--right-w, 320px);
@@ -243,6 +255,10 @@ dialog label { display: block; margin-top: 8px; color: var(--ui-dim); }
   .timeline .grip-h { display: none; }
 }
 .hint[data-tone="warn"] { border-left: 3px solid var(--ui-tally); padding-left: .5em; }
+.theme-pick { margin-bottom: 10px; }
+.history-box summary { cursor: pointer; color: var(--ui-dim); padding: 6px 0; }
+.history-box summary:hover { color: var(--ui-go); }
+.history-box[open] summary { margin-bottom: 4px; }
 
 /* Library (Director inspector) */
 .library h4 { margin: 14px 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-dim); }

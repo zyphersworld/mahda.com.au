@@ -2,7 +2,7 @@
  * South West Websites motion laboratory. Data-only cues, no imported CSS/JS.
  * The renderer owns its DOM; the director controls these reversible effects.
  */
-import {PRESETS,EASINGS,PRESET_LABELS,SEQUENCE_LABELS,sequenceCues} from './presets.js?v=ed21983';
+import {PRESETS,EASINGS,PRESET_LABELS,SEQUENCE_LABELS,sequenceCues} from './presets.js?v=7f66486';
 export {PRESETS,EASINGS,PRESET_LABELS,SEQUENCE_LABELS,sequenceCues};
 const own = (obj, key) => Object.hasOwn(obj, key);
 const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;

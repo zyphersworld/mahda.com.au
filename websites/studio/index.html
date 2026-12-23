@@ -9,20 +9,20 @@
   <meta property="og:description" content="Edit your own website by touching it. One dial from plain to broadcast. Your whole site in one file you keep.">
   <meta property="og:url" content="https://mahda.com.au/websites/studio/">
   <link rel="canonical" href="https://mahda.com.au/websites/studio/">
-  <link rel="stylesheet" href="studio.css?v=ed21983">
-  <link rel="stylesheet" href="site.css?v=ed21983">
+  <link rel="stylesheet" href="studio.css?v=7f66486">
+  <link rel="stylesheet" href="site.css?v=7f66486">
   <!-- Scoped to .asset-* (studio-lab/assets). -->
-  <link rel="stylesheet" href="lib/assets/assets.css?v=ed21983">
+  <link rel="stylesheet" href="lib/assets/assets.css?v=7f66486">
   <!-- Material surface styles from studio-lab/shaders (scoped to .material-surface). Motion's
        two word rules are copied into site.css, as its README asks: motion.css itself is the
        motion lab's page stylesheet and restyles .stage, .track, buttons and headings. -->
-  <link rel="stylesheet" href="lib/shaders/material.css?v=ed21983">
-  <script type="module" src="app.js?v=ed21983"></script>
+  <link rel="stylesheet" href="lib/shaders/material.css?v=7f66486">
+  <script type="module" src="app.js?v=7f66486"></script>
 </head>
 <body data-mode="simple">
   <a class="skip" href="#page-start">Skip to your page</a>
   <header class="bar" aria-label="Studio controls">
-    <p class="logo"><span class="tally" aria-hidden="true"></span>South West Sites <b>Studio</b></p>
+    <p class="logo"><span class="tally" aria-hidden="true"></span><span class="logo-long">South West Sites </span><b>Studio</b></p>
 
     <div class="group" role="group" aria-label="Mode">
       <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
@@ -63,8 +63,10 @@
     <input id="photo-input" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
   </header>
 
-  <p class="demo-note">Demo with a made-up bike shop. Your changes stay in this browser and nothing is sent anywhere. <a href="/websites/">Back to South West Sites</a></p>
-  <p id="presence-blurb" class="blurb">Gentle reveals as people scroll.</p>
+  <div class="subbar">
+    <p id="presence-blurb" class="blurb">Gentle reveals as people scroll.</p>
+    <p class="demo-note">Demo with a made-up bike shop: your changes stay in this browser. <a href="/websites/">Back to South West Sites</a></p>
+  </div>
 
   <div class="workspace">
     <aside class="panel left" id="drawer-left" aria-label="Scenes and layers">
@@ -101,6 +103,7 @@
 
       <section class="look">
         <h2>Look</h2>
+        <label class="field theme-pick"><span>Colour theme</span><select id="look-theme"></select></label>
         <div class="swatches">
           <label>Brand <input type="color" id="look-brand"></label>
           <label>Text <input type="color" id="look-text"></label>
@@ -120,7 +123,11 @@
       <section>
         <h2>Saved versions</h2>
         <p id="history-empty" class="hint">Each time you save, a version is kept inside your .sing file. Open it any time, even offline, and go back to one.</p>
-        <ol id="history-list" class="history"></ol>
+        <!-- Newest first, folded away until you want one. -->
+        <details id="history-box" class="history-box">
+          <summary id="history-summary">Show saved versions</summary>
+          <ol id="history-list" class="history" reversed></ol>
+        </details>
         <button type="button" id="export" class="quiet">Download settings for the build (JSON)</button>
       </section>
 
@@ -153,7 +160,7 @@
   <div id="context-bar" class="context-bar" role="toolbar" aria-label="Editing" hidden>
     <span id="cb-label" class="cb-label"></span>
     <label><span class="vh">Animate this</span>
-      <select id="cb-animate"><option value="">Animate…</option></select>
+      <select id="cb-animate"><option value="">No animation</option></select>
     </label>
     <label><span class="vh">Animate it whole, word by word or letter by letter</span>
       <select id="cb-split">
