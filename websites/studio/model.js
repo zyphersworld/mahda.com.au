@@ -1,8 +1,8 @@
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Presence dial. No DOM here, so Node tests can run it.
 
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=7f66486';
-import { FONTS } from './lib/fonts.js?v=7f66486';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b91df45';
+import { FONTS } from './lib/fonts.js?v=b91df45';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
@@ -15,7 +15,22 @@ export const SECTIONS = ['hero', 'about', 'services', 'contact'];
 
 // Layer geometry is in basis points (10000 = the whole scene), as in studio-lab/layout.
 // A layer's words live in `content`, which studio-lab/document doesn't have yet (see CONTRACT.md).
+// Broadcast templates use the existing plain-text layer editor and archive validation.
+const panel = (label, fields, x = 800, y = 1400, w = 8400, h = 6500) => ({ label, fields, base: { x, y, w, h } });
 export const LAYER_KINDS = {
+  weather: panel('Forecast', { place: 'Place', temp: 'Temperature', detail: 'Conditions' }),
+  results: panel('Election', { seat: 'Electorate', first: 'First candidate and votes', second: 'Second candidate and votes', note: 'Count status' }),
+  quiz: panel('Quiz', { question: 'Question', a: 'Option A', b: 'Option B', c: 'Option C', d: 'Option D' }),
+  credits: panel('Credits', { title: 'Production', names: 'Credits separated by |' }),
+  race: panel('Race order', { lap: 'Lap', leader: 'Leader', next: 'Second', third: 'Third' }),
+  match: panel('Match', { period: 'Period', home: 'Home and score', away: 'Away and score' }, 500, 500, 5200, 3200),
+  guest: panel('Guest ID', { tag: 'Segment', name: 'Guest', role: 'Role' }, 400, 6700, 8000, 2700),
+  bulletin: panel('Newswire', { tag: 'Desk', news: 'Ticker text' }, 0, 8100, 10000, 1700),
+  alert: panel('News alert', { tag: 'Breaking label', headline: 'Headline' }, 0, 6600, 10000, 3000),
+  onair: panel('Live bug', { status: 'Status', place: 'Location' }, 5600, 500, 3900, 2000),
+  launch: panel('Start timer', { title: 'Event', to: 'Date and time (YYYY-MM-DDTHH:MM)' }),
+  lineup: panel('Up next', { now: 'Now showing', next: 'Next programme', later: 'Later programme' }),
+
   title: { label: 'Fitted title', fields: { text: 'Title text' }, base: { x: 600, y: 5800, w: 6000, h: 1800 } },
   lowerThird: { label: 'Lower third', fields: { title: 'Name', subtitle: 'Line under it' }, base: { x: 400, y: 7400, w: 4600, h: 1400 } },
   ticker: { label: 'Ticker', fields: { text: 'Ticker text' }, base: { x: 0, y: 9200, w: 10000, h: 800 } },
@@ -125,6 +140,18 @@ export function addLayer(doc, sceneId, kind, extra = {}) {
   const s = scene(doc, sceneId);
   const c = doc.config;
   const content = {
+    weather: { place: 'Your town', temp: '— °C', detail: 'Conditions' },
+    results: { seat: 'Electorate', first: 'Candidate A · —', second: 'Candidate B · —', note: 'Count pending' },
+    quiz: { question: 'Your question?', a: 'First', b: 'Second', c: 'Third', d: 'Fourth' },
+    credits: { title: 'Thank you', names: 'Presenter | Camera | Sound | Production' },
+    race: { lap: 'Lap —', leader: 'Driver A', next: 'Driver B', third: 'Driver C' },
+    match: { period: 'Period —', home: 'Home · 0', away: 'Away · 0' },
+    guest: { tag: 'Guest', name: 'Name', role: 'Role' },
+    bulletin: { tag: 'Update', news: 'Your headlines · Your next story' },
+    alert: { tag: 'Breaking', headline: 'Your headline' },
+    onair: { status: 'LIVE', place: 'Location' },
+    launch: { title: 'Starts in', to: '' },
+    lineup: { now: 'Programme', next: 'Next show', later: 'Later show' },
     title: { text: c.hero?.heading || c.name || 'Your title' },
     lowerThird: { title: c.name || 'Your name', subtitle: [c.location?.town, c.location?.state].filter(Boolean).join(', ') || 'Your line' },
     ticker: { text: (c.services || []).map((x) => [x.title, x.price].filter(Boolean).join(' ')).join('   ·   ') || 'News goes here' },
@@ -156,12 +183,30 @@ export function clampBase(g) {
 // Starting words are plain placeholders for the client to replace; nothing is claimed for them.
 const ASSET_FIELDS = { title: 300, text: 1200, alt: 300, href: 2048, digest: 64 };
 const ASSET_START = {
+  'web-profile': { title: 'Your name', text: 'Role and short introduction' },
+  'web-feature': { title: 'Highlight', text: 'Your key idea' },
+  'web-banner': { title: 'Announcement', text: 'Add your message' },
+  'web-event': { title: 'Event name', text: 'Date · Place' },
+  'web-gallery': { title: 'Collection', text: 'First | Second | Third' },
+  'web-folio': { title: 'Selected work', text: 'One | Two | Three | Four' },
+  'web-pull': { title: 'Attribution', text: 'Your quote' },
+  'web-price': { title: 'Plan name', text: 'Price · What’s included' },
+  'web-plans': { title: 'Choose a plan', text: 'Basic | Plus | Premium' },
+  'web-enquiry': { title: 'Enquiry', text: 'Your question' },
+  'web-signup': { title: 'Stay in touch', text: 'Email address' },
+  'web-footer': { title: 'Business name', text: 'Contact · Location' },
+  'web-links': { title: 'Explore', text: 'About | Services | Contact' },
+  'web-rule': { title: 'Section', text: '' },
+  'web-dots': { title: 'Next', text: '' },
+  'web-steps': { title: 'How it works', text: 'Start | Review | Finish' },
+
   'web-callout': { title: 'Your announcement', text: 'Say it in a sentence or two.' },
   'web-quote': { text: 'Your quote goes here.', title: 'Who said it' },
   'web-card': { title: 'Your heading', text: 'A line or two about it.' },
   'web-link': { title: 'Your link', href: 'https://example.com/' },
 };
 export function assetBase(assetId) {
+  if (assetId.startsWith('web-') && !['web-link','web-quote','web-card','web-callout'].includes(assetId)) return { x: 600, y: 1400, w: 8800, h: 6500 };
   if (assetId.startsWith('object-')) return { x: 6800, y: 1200, w: 2400, h: 4200 };
   if (assetId === 'media-image') return { x: 5600, y: 1500, w: 3600, h: 5000 };
   return { x: 5600, y: 1800, w: 3800, h: 3200 };

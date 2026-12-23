@@ -5,10 +5,10 @@
 // Everything is built with DOM calls and textContent, never innerHTML, so text a client types
 // (or text inside an opened .sing file) can't become markup.
 
-import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=7f66486';
-import { FONTS } from './lib/fonts.js?v=7f66486';
-import { onColour } from './lib/color.js?v=7f66486';
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=7f66486';
+import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=b91df45';
+import { FONTS } from './lib/fonts.js?v=b91df45';
+import { onColour } from './lib/color.js?v=b91df45';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b91df45';
 
 // A text style becomes CSS custom properties plus one data attribute per setting, so a style
 // only changes what it sets (site.css reads them). CSSOM only: no style attributes or markup.
@@ -165,7 +165,14 @@ export function renderLayer(layer, sceneId) {
   el.style.setProperty('--h', `${g.h / 100}%`);
   el.style.setProperty('--z', String(g.z ?? 1));
   const mid = { 'data-motion-id': `layer-${layer.id}` };
-  if (kind === 'title') el.append(h('p', { class: 'fit', ...mid, text: c.text || '' }));
+  if (Object.hasOwn(BROADCAST, kind)) {
+    const [heading, ...lines] = BROADCAST[kind](c);
+    const panel = h('div', { class: 'tv-panel' }, h('strong', { ...mid, text: heading }));
+    const body = h('div', { class: 'tv-lines' });
+    for (const line of lines) body.append(h('span', { text: line, 'data-countdown': kind === 'launch' ? c.to || '' : null }));
+    panel.append(body);
+    el.append(panel);
+  } else if (kind === 'title') el.append(h('p', { class: 'fit', ...mid, text: c.text || '' }));
   else if (kind === 'lowerThird') el.append(h('div', { class: 'lt-bar' }, h('p', { class: 'lt-name', ...mid, text: c.title || '' }), h('span', { text: c.subtitle || '' })));
   else if (kind === 'ticker') {
     // The moving copy is decorative; the full text is there once for screen readers.
@@ -182,10 +189,12 @@ export function renderLayer(layer, sceneId) {
   } else if (kind === 'breaking') el.append(h('div', { class: 'brk' }, h('b', { class: 'brk-label', text: c.label || '' }), h('p', { class: 'brk-text', ...mid, text: c.text || '' })));
   else if (kind === 'clock') el.append(h('p', { class: 'clk-label', ...mid, text: c.label || '' }), h('p', { class: 'clk-time', 'data-clock': '', text: clockText() }));
   else if (kind === 'social') el.append(h('p', { class: 'soc', ...mid }, h('span', { class: 'soc-mark', 'aria-hidden': 'true', text: '\u25CF' }), h('span', { text: c.handle || '' })));
-  else if (kind === 'icon') {
+  else if (kind === 'icon' && c.glyph === 'au-aboriginal') {
+    el.append(h('img', { ...mid, class: 'local-flag', src: './aboriginal-flag.svg', alt: c.label || '' }));
+  } else if (kind === 'icon') {
     const label = (c.label || '').trim();
     // A symbol with a description is a picture for screen readers; without one it's decoration.
-    el.append(h('p', { class: 'fit glyph', ...mid, role: label ? 'img' : null, 'aria-label': label || null, 'aria-hidden': label ? null : 'true', text: ICONS.has(c.glyph) ? c.glyph : '' }));
+    el.append(h('p', { class: 'fit glyph' + (/^\p{Regional_Indicator}/u.test(c.glyph) ? ' country-flag' : ''), ...mid, role: label ? 'img' : null, 'aria-label': label || null, 'aria-hidden': label ? null : 'true', text: ICONS.has(c.glyph) ? c.glyph : '' }));
     if (!label) el.removeAttribute('aria-label');
   } else if (kind === 'shape') {
     el.removeAttribute('aria-label');
@@ -198,6 +207,21 @@ export function renderLayer(layer, sceneId) {
   }
   return el;
 }
+
+const BROADCAST = {
+  weather: c => [c.place, c.temp, c.detail],
+  results: c => [c.seat, c.first, c.second, c.note],
+  quiz: c => [c.question, ...['a', 'b', 'c', 'd'].map(k => k.toUpperCase() + ' · ' + (c[k] || ''))],
+  credits: c => [c.title, ...(c.names || '').split('|').map(name => name.trim()).filter(Boolean)],
+  race: c => [c.lap, '01  ' + (c.leader || ''), '02  ' + (c.next || ''), '03  ' + (c.third || '')],
+  match: c => [c.period, c.home, c.away],
+  guest: c => [c.tag, c.name, c.role],
+  bulletin: c => [c.tag, c.news],
+  alert: c => [c.tag, c.headline],
+  onair: c => [c.status, c.place],
+  launch: c => [c.title, countdownText(c.to)],
+  lineup: c => ['On air', 'Now · ' + (c.now || ''), 'Next · ' + (c.next || ''), 'Later · ' + (c.later || '')],
+};
 
 export function countdownText(to, now = Date.now()) {
   const t = Date.parse(to || '');
@@ -233,7 +257,37 @@ function face(f) {
 const cube = (c, yc, turn = 0) => [
   ['rotateY(0deg)', 0.15], ['rotateY(180deg)', -0.25], ['rotateY(90deg)', -0.05], ['rotateY(-90deg)', 0.05], ['rotateX(90deg)', 0.3], ['rotateX(-90deg)', -0.35],
 ].map(([r, shade]) => ({ w: c, h: c, y: yc - c / 2, t: `rotateY(${turn}deg) ${r} translateZ(${S(c / 2)})`, shade, cls: 'flat' }));
+// Original lightweight sculptures. One rotating parent, at most twelve static faces.
+const repeat = (count, make) => Array.from({ length: count }, (_, i) => make(i, i * 360 / count));
+const ring = (size, t, shade = 0) => ({ w: size, h: size, y: -size / 2, t, shade, cls: 'hoop' });
+const plate = (size, y, shade) => ({
+  ...ring(size, 'rotateX(90deg)', shade), y: y - size / 2, cls: 'disc',
+});
 const SHAPE_FACES = {
+  globe: () => [
+    ...repeat(6, (_, angle) => ring(1.3, `rotateY(${angle / 2}deg)`)),
+    ...[-.35, 0, .35].map(y => ring(2 * Math.sqrt(.65 ** 2 - y ** 2), `translateY(${S(y)}) rotateX(90deg)`, .2)),
+  ],
+  atom: () => [
+    ...repeat(3, (_, a) => ({ ...ring(1.45, `rotateZ(${a}deg) rotateX(62deg)`), cls: 'hoop' })),
+    ...repeat(3, (_, a) => ({ ...ring(.38, `rotateY(${a}deg)`), cls: 'disc' })),
+  ],
+  gyroscope: () => repeat(5, i => ring(1.5 - i * .26, `rotateY(${i * 39}deg) rotateX(${i * 23}deg)`, i * .1 - .2)),
+  spring: () => repeat(8, i => ring(.86, `translateY(${S((i - 3.5) * .16)}) rotateX(82deg)`, i * .06 - .2)),
+  lantern: () => repeat(8, (_, a) => ({ ...ring(.9, `rotateY(${a / 2}deg)`), h: 1.42, y: -.71, cls: 'disc' })),
+  turbine: () => repeat(6, (_, a) => ({ w: .35, h: .76, y: -.76, origin: '50% 100%',
+    t: `rotateZ(${a}deg) rotateY(32deg)`, cls: 'tri-down', shade: a / 720 - .2 })),
+  flower: () => repeat(8, (_, a) => ({ w: .48, h: .8, y: -.8, origin: '50% 100%',
+    t: `rotateZ(${a}deg) rotateX(-25deg)`, cls: 'disc', shade: a / 720 - .2 })),
+  crown: () => repeat(9, (_, a) => ({ w: .4, h: .7, y: -.35,
+    t: `rotateY(${a}deg) translateZ(${S(.55)}) rotateX(-15deg)`, cls: 'tri-up', shade: a / 720 - .2 })),
+  fan: () => repeat(9, i => ({ w: .38, h: 1, y: -.55, origin: '50% 100%',
+    t: `rotateZ(${(i - 4) * 14}deg) rotateY(${i % 2 ? 25 : -25}deg)`, cls: 'tri-down', shade: i % 2 ? .2 : -.2 })),
+  helix: () => repeat(12, (i, a) => ({ w: .32, h: .65, y: (i - 5.5) * .112 - .325,
+    t: `rotateY(${a}deg) translateZ(${S(.32)}) rotateX(90deg)`, shade: i / 24 - .25 })),
+  reel: () => [plate(1.3, -.45, .2), plate(1.3, .45, -.3), ...repeat(7, i => plate(.73, (i - 3) * .12, -.1))],
+  saucer: () => repeat(9, i => plate(1.55 - Math.abs(i - 5) * .24, (i - 4) * .08, .28 - i * .07)),
+
   pyramid: () => [
     ...[0, 1, 2, 3].map((k) => ({ w: 1, h: 1.118, y: 0.5 - 1.118, origin: '50% 100%', t: `rotateY(${k * 90}deg) translateZ(${S(0.5)}) rotateX(26.57deg)`, cls: 'tri-up', shade: [0.2, -0.05, -0.25, 0.05][k] })),
     { w: 1, h: 1, y: -0.5, t: `translateY(${S(0.5)}) rotateX(90deg)`, cls: 'flat', shade: -0.4 },
