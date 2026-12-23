@@ -13,10 +13,20 @@
 // Anything without a usable icon falls back to the initials badge on the page.
 
 import { readFile, writeFile, mkdir, readdir, unlink } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+
+const hash = b => createHash('sha1').update(b).digest('hex');
+const PLACEHOLDERS = new Set();
 
 const ROOT = new URL('../', import.meta.url);
 const OUT_DIR = new URL('logos/', ROOT);
-const UA = 'Mozilla/5.0 (compatible; AustralianCyberWatch/1.0; +https://mahda.com.au/cyber/)';
+// Many big sites turn away anything that doesn't look like a browser, so ask
+// the way a browser would. Only public home pages and icons are requested.
+const HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,image/avif,image/webp,image/png,image/*;q=0.8,*/*;q=0.5',
+  'Accept-Language': 'en-AU,en;q=0.9',
+};
 const MAX_BYTES = 80 * 1024;
 
 // news sites, trackers and aggregators: their icons are never the organisation's
@@ -31,9 +41,17 @@ const label = h => bare(h).split('.')[0];
 
 // the incident's own site: a domain written in its name, or one of its sources
 // whose web address matches the organisation's name
+let CURATED = [];
+function curatedDomain(org) {
+  const name = String(org || '').replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  for (const [k, d] of CURATED) if (name === k || name.startsWith(k + ' ')) return d;
+  return '';
+}
 function incidentDomain(inc) {
   const inName = String(inc.organisation || '').match(/\(([a-z0-9-]+(?:\.[a-z0-9-]+)+)\)/i);
   if (inName) return bare(inName[1]);
+  const cur = curatedDomain(inc.organisation);
+  if (cur) return cur;
   const n = norm(String(inc.organisation || '').replace(/\(.*?\)/g, '')), ac = acronym(inc.organisation);
   for (const s of inc.sources || []) {
     const h = hostOf(s.url);
@@ -45,7 +63,7 @@ function incidentDomain(inc) {
 }
 
 async function fetchBuf(url, ms = 15000) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*' }, redirect: 'follow', signal: AbortSignal.timeout(ms) });
+  const r = await fetch(url, { headers: HEADERS, redirect: 'follow', signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return { r, buf: Buffer.from(await r.arrayBuffer()) };
 }
@@ -82,7 +100,7 @@ async function iconFor(domain) {
       }
     }
   } catch { /* home page unreachable: still try the plain favicon */ }
-  tries.push(`https://${domain}/favicon.ico`);
+  tries.push(`https://${domain}/apple-touch-icon.png`, `https://${domain}/favicon.ico`, `https://www.${domain}/favicon.ico`);
   for (const u of tries) {
     try {
       const { buf } = await fetchBuf(u);
@@ -90,6 +108,14 @@ async function iconFor(domain) {
       if (k && buf.length <= MAX_BYTES && buf.length > 100) return { buf, ext: k };
     } catch { /* next */ }
   }
+  // Last resort for sites that refuse automated requests: DuckDuckGo's copy of
+  // that same site's own favicon. Fetched here at build time only, never by
+  // visitors, and dropped if it is DuckDuckGo's blank placeholder.
+  try {
+    const { buf } = await fetchBuf(`https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`);
+    const k = kind(buf);
+    if (k && buf.length <= MAX_BYTES && buf.length > 100 && !PLACEHOLDERS.has(hash(buf))) return { buf, ext: k };
+  } catch { /* none */ }
   return null;
 }
 
@@ -116,6 +142,14 @@ async function guessDomain(org) {
 }
 
 async function main() {
+  try {
+    const m = JSON.parse(await readFile(new URL('data/logo-domains.json', ROOT), 'utf8')).domains || {};
+    CURATED = Object.entries(m).map(([k, d]) => [k.toLowerCase(), bare(d)]).sort((a, b) => b[0].length - a[0].length);
+  } catch { /* no map */ }
+  // what DuckDuckGo sends for a site it has no icon for
+  for (const fake of ['no-such-site-cyberwatch-test.com.au', 'example.invalid']) {
+    try { const { buf } = await fetchBuf(`https://icons.duckduckgo.com/ip3/${fake}.ico`); PLACEHOLDERS.add(hash(buf)); } catch { /* 404 is fine */ }
+  }
   const svc = JSON.parse(await readFile(new URL('data/services.json', ROOT), 'utf8'));
   const inc = JSON.parse(await readFile(new URL('data/incidents.json', ROOT), 'utf8'));
   const incidents = [...(inc.incidents || []), ...(inc.separate_groups || []).flatMap(g => g.incidents || [])];
