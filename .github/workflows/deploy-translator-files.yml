@@ -1,0 +1,45 @@
+name: Put up the translator's language files
+
+# Gathers the translation models and voices listed in workers/translator-files/sources.json from where they are
+# published, checks each against its pinned SHA-256, and uploads them to their own Cloudflare Worker.
+# It uses the same secrets as the other deploy workflows and touches no other Worker, address or setting.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'workers/translator-files/**'
+      - '.github/workflows/deploy-translator-files.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-translator-files
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements.txt
+        working-directory: workers/translator-files
+      - run: python build.py
+        working-directory: workers/translator-files
+      # The page asks for files by the hash in their names, so what was built has to be what the page lists.
+      - run: cmp workers/translator-files/catalog.js translator/catalog.js
+      - run: npx --yes wrangler@4.177.0 deploy
+        working-directory: workers/translator-files
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
