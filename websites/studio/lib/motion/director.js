@@ -1,14 +1,22 @@
 /**
- * South West Websites motion laboratory. Data-only cues, no imported CSS/JS.
+ * Greene Sites motion laboratory. Data-only cues, no imported CSS/JS.
  * The renderer owns its DOM; the director controls these reversible effects.
  */
-import {PRESETS,EASINGS,PRESET_LABELS,SEQUENCE_LABELS,sequenceCues,TEXT_ANIMATIONS,SCENE_MOTION} from './presets.js?v=9c3b0e2';
+import {PRESETS,EASINGS,PRESET_LABELS,SEQUENCE_LABELS,sequenceCues,TEXT_ANIMATIONS,SCENE_MOTION} from './presets.js?v=110a354';
 export {PRESETS,EASINGS,PRESET_LABELS,SEQUENCE_LABELS,sequenceCues,TEXT_ANIMATIONS,SCENE_MOTION};
+export const TEXT_PRESETS_PLAYABLE = true;
 const own = (obj, key) => Object.hasOwn(obj, key);
 const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
 const TARGET = /^[a-z][a-z0-9_-]{0,63}$/;
 const CUE_KEYS = new Set(['target','preset','startMs','durationMs','staggerMs','split','easing']);
 const MAX_CUES = 24, MAX_WORDS = 80, MAX_TIMELINE = 20000;
+const TEXT_BY_ID = new Map(TEXT_ANIMATIONS.map(item => [item.id, item]));
+const TEXT_SPLIT = Object.freeze({whole:'none', word:'words', line:'words', letter:'graphemes'});
+const textItem = (id) => TEXT_BY_ID.get(id) || null;
+function framesFor(preset) {
+  if (own(PRESETS, preset)) return PRESETS[preset];
+  return textItem(preset)?.keyframes;
+}
 const TAGS = /^(H[1-6]|P|DIV|SPAN|BLOCKQUOTE|FIGCAPTION|STRONG|EM|B|I|SMALL)$/;
 // Only renderer-owned noninteractive wrappers opt into object motion.
 const OBJECT_TAGS = /^(DIV|SPAN|FIGURE|IMG|SVG|CANVAS)$/;
@@ -23,9 +31,14 @@ export function validateCues(input) {
     if (!c || typeof c !== 'object' || Array.isArray(c) ||
         ![Object.prototype,null].includes(Object.getPrototypeOf(c)) ||
         Object.keys(c).some(k => !CUE_KEYS.has(k))) throw new Error('Invalid motion cue');
-    const {target, preset, startMs, durationMs, staggerMs=0, split='none', easing='gentle'} = c;
+    const {target, preset, startMs} = c;
+    const text = typeof preset === 'string' ? textItem(preset) : null;
+    const durationMs = c.durationMs !== undefined ? c.durationMs : text?.durationMs;
+    const staggerMs = c.staggerMs !== undefined ? c.staggerMs : (text ? text.staggerMs : 0);
+    const split = text ? TEXT_SPLIT[text.split] : (c.split !== undefined ? c.split : 'none');
+    const easing = c.easing !== undefined ? c.easing : (text ? text.easing : 'gentle');
     if (typeof target !== 'string' || !TARGET.test(target) || targets.has(target)) throw new Error('Invalid or repeated motion target');
-    if (typeof preset !== 'string' || !own(PRESETS,preset) || typeof easing !== 'string' || !own(EASINGS,easing)) throw new Error('Unknown preset or easing');
+    if (typeof preset !== 'string' || (!own(PRESETS,preset) && !text) || typeof easing !== 'string' || !own(EASINGS,easing)) throw new Error('Unknown preset or easing');
     if (!int(startMs,0,10000) || !int(durationMs,100,3000) || !int(staggerMs,0,120) ||
         !['none','words','graphemes'].includes(split) || (split==='none' && staggerMs!==0) ||
         startMs+durationMs+staggerMs*(MAX_WORDS-1)>MAX_TIMELINE) throw new Error('Motion timing outside safe limits');
@@ -139,7 +152,7 @@ export function createDirector(scope, input, options={}) {
           element.replaceChildren(full,visual);
         }
         nodes.forEach((node,i)=>{
-          const animation=node.animate(PRESETS[cue.preset],{
+          const animation=node.animate(framesFor(cue.preset),{
             delay:cue.startMs+i*cue.staggerMs, duration:cue.durationMs,
             easing:EASINGS[cue.easing], fill:'both',
           });

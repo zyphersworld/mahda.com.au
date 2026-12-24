@@ -1,24 +1,24 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=9c3b0e2';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=110a354';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=9c3b0e2';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=110a354';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   blankDocument, useTemplate, addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=9c3b0e2';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=9c3b0e2';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=9c3b0e2';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=9c3b0e2';
-import { loadFonts, fontsIn } from './fonts.js?v=9c3b0e2';
-import { FONTS } from './lib/fonts.js?v=9c3b0e2';
-import { keepFitted } from './fit.js?v=9c3b0e2';
-import { loadModules } from './modules.js?v=9c3b0e2';
-import { contrast, onColour, mix } from './lib/color.js?v=9c3b0e2';
-import { initLayout } from './layout.js?v=9c3b0e2';
+} from './model.js?v=110a354';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=110a354';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=110a354';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=110a354';
+import { loadFonts, fontsIn } from './fonts.js?v=110a354';
+import { FONTS } from './lib/fonts.js?v=110a354';
+import { keepFitted } from './fit.js?v=110a354';
+import { loadModules } from './modules.js?v=110a354';
+import { contrast, onColour, mix } from './lib/color.js?v=110a354';
+import { initLayout } from './layout.js?v=110a354';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -36,6 +36,7 @@ const state = {
   live: [],              // running timelines and materials, torn down on each render
   motionErr: new Map(),  // scene id -> why its motion last refused to play
   fileName: 'my-site.sing',
+  preview: null,         // while previewing: where to put things back afterwards
 };
 let mods;
 let layout; // the stage, drawers and timeline sizes (layout.js)
@@ -122,6 +123,8 @@ function playableCues(scope, cues) {
 // Motion only runs on plain text, so editable fields stop being tab stops while their scene
 // plays, and become tab stops again when it finishes.
 function setTabStops(scope, on) {
+  // In preview the words are plain page text, never tab stops for editing.
+  if (state.preview) on = false;
   for (const el of $$('[data-edit]', scope)) {
     if (el.dataset.editType === 'image') continue;
     if (on) el.tabIndex = 0; else el.removeAttribute('tabindex');
@@ -133,11 +136,13 @@ function render() {
   const root = $('#site');
   setTextures(mods.textures);
   renderSite(root, state.doc, { assetUrl, level: level() });
-  root.classList.toggle('directing', state.mode === 'director');
+  root.classList.toggle('directing', state.mode === 'director' && !state.preview);
+  root.classList.toggle('previewing', !!state.preview);
+  root.setAttribute('aria-label', state.preview ? 'Your page, as visitors see it' : 'Your page, editable');
   root.dataset.reduced = String(reduced());
 
   for (const el of $$('[data-edit]', root)) {
-    if (el.dataset.editType !== 'image') el.setAttribute('aria-description', 'Press Enter to edit');
+    if (el.dataset.editType !== 'image' && !state.preview) el.setAttribute('aria-description', 'Press Enter to edit');
   }
   setTabStops(root, true);
   loadFonts(fontsIn(state.doc));
@@ -209,7 +214,7 @@ function render() {
         if (!e.isIntersecting) { out.add(id); e.target.dataset.away = String(Number(e.target.dataset.away || 0) + 1); }
         // In Director the page redraws on every edit, so a scene only replays when it comes back
         // into view, not each time something on it changes.
-        else if (e.intersectionRatio >= 0.25 && (out.has(id) || (!e.target.dataset.plays && state.mode === 'simple'))) {
+        else if (e.intersectionRatio >= 0.25 && (out.has(id) || (!e.target.dataset.plays && (state.mode === 'simple' || state.preview)))) {
           out.delete(id);
           // Counted here, so a check can see the scene was asked to play each time it came back.
           e.target.dataset.plays = String(Number(e.target.dataset.plays || 0) + 1);
@@ -253,7 +258,7 @@ function renderChrome() {
   $('#using').textContent = `Motion: ${mods.using.motion} · Shaders: ${mods.using.shaders} · Checks: ${mods.using.document}`;
 
   renderLook();
-  if (state.mode === 'director') renderDirector();
+  if (state.mode === 'director' && !state.preview) renderDirector();
   renderHistory();
 }
 
@@ -2587,7 +2592,7 @@ async function start() {
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=9c3b0e2');
+    const res = await fetch('./demo/business.json?v=110a354');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -2602,14 +2607,81 @@ async function start() {
   wire();
 }
 
+// ---------- preview: the site alone, as a visitor gets it ----------
+// The panels, timeline and editing marks go away and the page fills the window at its real
+// width, with links, scroll animations and motion live. Nothing here changes the work or the
+// undo history. Esc or the small exit button puts the studio back as it was: the same mode,
+// scene, selection and scroll position.
+let previewCompact = 0;
+function enterPreview() {
+  if (state.preview || !state.doc) return;
+  endEdit(true);
+  const frame = $('.frame');
+  state.preview = {
+    stage: $('#stage').scrollTop, frame: frame.scrollTop, page: window.scrollY || 0,
+    focus: document.activeElement,
+  };
+  document.body.dataset.preview = 'on';
+  render();
+  layout.refit();
+  // A visitor arrives at the top of the page.
+  frame.scrollTop = 0; $('#stage').scrollTop = 0; window.scrollTo?.(0, 0);
+  const exit = $('#preview-exit');
+  exit.hidden = false;
+  exit.classList.toggle('compact', false);
+  clearTimeout(previewCompact);
+  // The label shows for a moment, then the button shrinks to a small cross until it's pointed at.
+  previewCompact = setTimeout(() => exit.classList.toggle('compact', true), 2500);
+  const site = $('#site');
+  site.tabIndex = -1;
+  site.focus({ preventScroll: true });
+}
+
+function exitPreview() {
+  const was = state.preview;
+  if (!was) return;
+  clearTimeout(previewCompact);
+  state.preview = null;
+  document.body.dataset.preview = 'off';
+  $('#preview-exit').hidden = true;
+  $('#site').toggleAttribute('tabindex', false);
+  render();
+  layout.refit();
+  // The page's size is worked out on the next frame; put the scroll back after it.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    $('.frame').scrollTop = was.frame; $('#stage').scrollTop = was.stage; window.scrollTo?.(0, was.page);
+  }));
+  const back = was.focus?.isConnected && !was.focus.closest('#site') ? was.focus : $('#preview');
+  back.focus({ preventScroll: true });
+  say('Back to editing');
+}
+
+// A link in preview goes where a visitor's would: in-page links scroll to their scene, and links
+// to other places open in a new tab so the studio stays open.
+function previewLink(e) {
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  e.preventDefault();
+  const href = a.getAttribute('href');
+  if (href.startsWith('#')) {
+    const id = href.slice(1);
+    const to = id ? $('#site').querySelector(`#${CSS.escape(id)}`) : $('#site');
+    to?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+  } else if (/^(https?:|mailto:|tel:)/i.test(href)) {
+    window.open(href, '_blank', 'noopener');
+  }
+}
+
 function wire() {
   const site = $('#site');
   site.addEventListener('click', (e) => {
+    if (state.preview) { previewLink(e); return; }
     const t = e.target.closest('[data-edit]');
     if (t && !t.classList.contains('editing')) { e.preventDefault(); beginEdit(t); return; }
     if (!t && e.target.closest('a')) e.preventDefault();
   });
   site.addEventListener('keydown', (e) => {
+    if (state.preview) return;
     const t = e.target;
     if (editing && t === editing.el) {
       if (e.key === 'Escape') { e.preventDefault(); endEdit(false); }
@@ -2625,6 +2697,7 @@ function wire() {
   });
   site.addEventListener('focusout', (e) => { if (editing && e.target === editing.el && !$('#context-bar').contains(e.relatedTarget)) endEdit(true); });
   site.addEventListener('pointerdown', (e) => {
+    if (state.preview) return;
     const handle = e.target.closest('.handle');
     if (handle && state.mode === 'director') { startHandle(e, handle); return; }
     const layer = e.target.closest('.layer');
@@ -2679,6 +2752,8 @@ function wire() {
   $('#tl-scrub').addEventListener('input', (e) => scrubTo(Number(e.target.value)));
   $('#tl-play').addEventListener('click', playScene);
   $('#replay').addEventListener('click', replayAll);
+  $('#preview').addEventListener('click', enterPreview);
+  $('#preview-exit').addEventListener('click', exitPreview);
   $('#open-director').addEventListener('click', () => { endEdit(true); state.mode = 'director'; render(); $('[data-mode-btn="director"]').focus(); say('Director mode: pick a scene on the left to see its library, backdrops and motion sequences'); });
   $('#export').addEventListener('click', () => {
     const a = document.createElement('a');
@@ -2700,6 +2775,7 @@ function wire() {
   // Drop a .sing file anywhere to open it.
   addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.items || [])].some((i) => i.kind === 'file')) e.preventDefault(); });
   addEventListener('drop', async (e) => {
+    if (state.preview) { e.preventDefault(); return; }
     const f = e.dataTransfer?.files?.[0];
     if (!f) return;
     e.preventDefault();
@@ -2707,6 +2783,12 @@ function wire() {
     else await addPhoto(f);
   });
   addEventListener('keydown', (e) => {
+    if (state.preview) {
+      // Esc leaves preview. Undo and redo wait until then, so nothing changes the work meanwhile.
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); exitPreview(); }
+      else if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) e.preventDefault();
+      return;
+    }
     const mod = e.ctrlKey || e.metaKey;
     if (!mod || editing) return;
     if (e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }

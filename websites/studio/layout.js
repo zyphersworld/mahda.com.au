@@ -120,6 +120,16 @@ export function initLayout({ getDevice, onChange = () => {} } = {}) {
   function fit() {
     raf = 0;
     const device = getDevice();
+    // Preview: the page at the window's own width and full size, as a visitor gets it. On a wide
+    // screen, Phone shows a phone-wide column.
+    if (body.dataset.preview === 'on') {
+      const narrow = device === 'phone' && stage.clientWidth > PAGE_W.phone + 40;
+      frame.style.width = narrow ? `${PAGE_W.phone}px` : '100%';
+      frame.style.height = '100%';
+      frame.style.setProperty('--s', '1');
+      page.style.width = `${frame.clientWidth}px`;
+      return;
+    }
     const w = PAGE_W[device] || PAGE_W.desktop;
     const cs = window.getComputedStyle(stage);
     const border = device === 'phone' ? 16 : 0;

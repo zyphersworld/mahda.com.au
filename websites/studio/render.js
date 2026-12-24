@@ -5,12 +5,12 @@
 // Everything is built with DOM calls and textContent, never innerHTML, so text a client types
 // (or text inside an opened .sing file) can't become markup.
 
-import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=9c3b0e2';
-import { FONTS } from './lib/fonts.js?v=9c3b0e2';
-import { onColour, contrast, mix } from './lib/color.js?v=9c3b0e2';
-import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=9c3b0e2';
-import { faceTransform, LOOK } from './library/check.js?v=9c3b0e2';
-import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank } from './scenes.js?v=9c3b0e2';
+import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=110a354';
+import { FONTS } from './lib/fonts.js?v=110a354';
+import { onColour, contrast, mix } from './lib/color.js?v=110a354';
+import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=110a354';
+import { faceTransform, LOOK } from './library/check.js?v=110a354';
+import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank } from './scenes.js?v=110a354';
 
 // A text style becomes CSS custom properties plus one data attribute per setting, so a style
 // only changes what it sets (site.css reads them). CSSOM only: no style attributes or markup.

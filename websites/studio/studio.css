@@ -64,8 +64,8 @@ button.danger { background: #3a1a1a; color: #ffd4cf; border-radius: 8px; margin-
   .bar button, .bar select { padding: 6px 9px; min-height: 34px; }
   .presence { gap: 8px; padding: 1px 10px; }
   .presence label { letter-spacing: .08em; }
-  .presence input { width: 110px; }
-  .presence output { min-width: 70px; }
+  .presence input { width: 88px; }
+  .presence output { min-width: 62px; }
 }
 
 .workspace {
@@ -426,3 +426,29 @@ body:not([data-mode="director"]) .scene-tools { display: none; }
 .ideas .swatches-grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
 .ideas .swatch-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ideas .swatch { position: relative; }
+
+/* ---------- preview: the site alone, as a visitor gets it ---------- */
+body[data-preview="on"] > .bar, body[data-preview="on"] > .subbar, body[data-preview="on"] > .timeline,
+body[data-preview="on"] .workspace > .panel, body[data-preview="on"] .workspace > .split,
+body[data-preview="on"] #context-bar, body[data-preview="on"] #status,
+body[data-preview="on"] #blank-start, body[data-preview="on"] #motion-off, body[data-preview="on"] #page-start { display: none !important; }
+body[data-preview="on"] .workspace { position: fixed; inset: 0; z-index: 50; display: block; }
+body[data-preview="on"] .stage { position: absolute; inset: 0; padding: 0; overflow: hidden; min-height: 0; background: #0b0d10; }
+body[data-preview="on"] .frame { margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+body[data-preview="on"] .page { transform: none; }
+.preview-exit {
+  position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; min-width: 32px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(12,14,18,.8); color: #fff;
+  font-size: 12px; line-height: 1; letter-spacing: .02em; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  backdrop-filter: blur(6px); transition: padding .25s ease, opacity .25s ease;
+}
+.preview-exit[hidden] { display: none; }
+.preview-exit .x { font-size: 13px; }
+.preview-exit .label { white-space: nowrap; overflow: hidden; max-width: 9em; transition: max-width .25s ease, opacity .2s ease; }
+/* After a moment it shrinks to a small cross, and opens again when pointed at or focused. */
+.preview-exit.compact { padding: 0 9px; opacity: .8; }
+.preview-exit.compact .label { max-width: 0; opacity: 0; }
+.preview-exit.compact:hover, .preview-exit.compact:focus-visible { padding: 0 12px; opacity: 1; }
+.preview-exit.compact:hover .label, .preview-exit.compact:focus-visible .label { max-width: 9em; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .preview-exit, .preview-exit .label { transition: none; } }

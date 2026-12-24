@@ -9,15 +9,15 @@
   <meta property="og:description" content="Edit your own website by touching it. One dial from plain to broadcast. Your whole site in one file you keep.">
   <meta property="og:url" content="https://mahda.com.au/websites/studio/">
   <link rel="canonical" href="https://mahda.com.au/websites/studio/">
-  <link rel="stylesheet" href="studio.css?v=9c3b0e2">
-  <link rel="stylesheet" href="site.css?v=9c3b0e2">
+  <link rel="stylesheet" href="studio.css?v=110a354">
+  <link rel="stylesheet" href="site.css?v=110a354">
   <!-- Scoped to .asset-* (studio-lab/assets). -->
-  <link rel="stylesheet" href="lib/assets/assets.css?v=9c3b0e2">
+  <link rel="stylesheet" href="lib/assets/assets.css?v=110a354">
   <!-- Material surface styles from studio-lab/shaders (scoped to .material-surface). Motion's
        two word rules are copied into site.css, as its README asks: motion.css itself is the
        motion lab's page stylesheet and restyles .stage, .track, buttons and headings. -->
-  <link rel="stylesheet" href="lib/shaders/material.css?v=9c3b0e2">
-  <script type="module" src="app.js?v=9c3b0e2"></script>
+  <link rel="stylesheet" href="lib/shaders/material.css?v=110a354">
+  <script type="module" src="app.js?v=110a354"></script>
 </head>
 <body data-mode="simple">
   <a class="skip" href="#page-start">Skip to your page</a>
@@ -36,7 +36,10 @@
       <output for="presence" id="presence-name">Polished</output>
     </div>
 
-    <button type="button" id="replay" title="Play the page's motion again">Play motion</button>
+    <div class="group" role="group" aria-label="Watch">
+      <button type="button" id="replay" title="Play the page's motion again" aria-label="Play motion">Play</button>
+      <button type="button" id="preview" title="See the site alone, as a visitor will (Esc to leave)">Preview</button>
+    </div>
 
     <div class="group" role="group" aria-label="Preview size">
       <button type="button" data-device-btn="desktop" aria-pressed="true">Desktop</button>
@@ -208,6 +211,7 @@
   </div>
 
 
+  <button type="button" id="preview-exit" class="preview-exit" aria-keyshortcuts="Escape" title="Exit preview (Esc)" hidden><span class="x" aria-hidden="true">✕</span><span class="label">Exit preview</span></button>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </body>
 </html>
