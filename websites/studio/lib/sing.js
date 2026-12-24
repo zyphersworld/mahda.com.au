@@ -280,12 +280,12 @@ export async function decodeSing(input, limits = LIMITS) {
 
   // Payload 1 is the web profile's manifest.
   const m0 = toc[0];
-  if (m0.size > limits.manifestBytes || m0.nameHash !== fnv1a32(MANIFEST_NAME)) throw new SingError('NOT_SITE', 'This .sing file is not a South West Sites file');
+  if (m0.size > limits.manifestBytes || m0.nameHash !== fnv1a32(MANIFEST_NAME)) throw new SingError('NOT_SITE', 'This .sing file is not a Greene Sites file');
   const mBytes = bytes.subarray(m0.offset, m0.offset + m0.size);
   if (m0.crc !== 0 && crc32c(mBytes) !== m0.crc) throw new SingError('DAMAGED', 'The file’s table of contents is damaged');
   let manifest;
   try { manifest = JSON.parse(td.decode(mBytes)); } catch { throw new SingError('DAMAGED', 'The file’s table of contents is damaged'); }
-  if (manifest?.profile !== PROFILE) throw new SingError('NOT_SITE', 'This .sing file is not a South West Sites file');
+  if (manifest?.profile !== PROFILE) throw new SingError('NOT_SITE', 'This .sing file is not a Greene Sites file');
   if (!Array.isArray(manifest.payloads) || manifest.payloads.length !== h.payN) throw new SingError('DAMAGED', 'The table of contents doesn’t match the file');
   const pays = toc.map((t, i) => {
     const e = manifest.payloads[i] || {};
@@ -361,7 +361,7 @@ export async function decodeSing(input, limits = LIMITS) {
 // studio-lab/document (Saoirse); the studio runs that after this when it is present.
 export function checkDocumentShape(doc) {
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) throw new SingError('BAD_DOCUMENT', 'The site document is not an object');
-  if (doc.format !== 'sww-site') throw new SingError('BAD_DOCUMENT', 'The document is not a South West Sites document');
+  if (doc.format !== 'sww-site') throw new SingError('BAD_DOCUMENT', 'The document is not a Greene Sites document');
   if (!Number.isInteger(doc.version) || doc.version < 1) throw new SingError('BAD_DOCUMENT', 'The document has no version');
   if (doc.version > 1) throw new SingError('VERSION', 'The document was made by a newer studio');
   if (!doc.config || typeof doc.config !== 'object') throw new SingError('BAD_DOCUMENT', 'The document has no site settings');

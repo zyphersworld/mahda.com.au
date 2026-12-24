@@ -1,6 +1,6 @@
-name: Copy the site to South West Sites
+name: Copy the site to Greene Sites
 
-# Puts main on Mahda's South West Sites Worker (site-mahda), the hosting his client sites use.
+# Puts main on Mahda's Greene Sites Worker (site-mahda), the hosting his client sites use.
 # Until the live switch it only updates site-mahda.<account>.workers.dev; GitHub Pages still
 # serves mahda.com.au. It does nothing until Mahda adds two repository secrets:
 #   CLOUDFLARE_API_TOKEN   a token with "Workers Scripts: Edit" on his Cloudflare account
