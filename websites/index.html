@@ -192,6 +192,26 @@ section{padding:clamp(72px,9vw,120px) 0}
 .onair span{color:#d7e5e2;font-size:18px}
 @media(max-width:860px){.client{grid-template-columns:minmax(0,1fr)}.onair{min-height:240px}}
 
+/* Mahda's own tools */
+.own{margin-top:clamp(56px,7vw,88px)}
+.own .head{margin-bottom:32px}
+.own .head h2{font-size:clamp(30px,3.4vw,42px)}
+.own .head p{text-wrap:pretty}
+.own-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.own-list a{display:flex;flex-direction:column;height:100%;border-radius:var(--r);overflow:hidden;background:#fff;border:1px solid var(--line);text-decoration:none;transition:transform .25s ease,box-shadow .25s ease}
+.own-list a:hover,.own-list a:focus-visible{transform:translateY(-4px);box-shadow:0 24px 48px -24px rgba(11,42,47,.35)}
+.own-top{min-height:120px;display:flex;align-items:flex-end;padding:14px;font-family:var(--display);font-weight:800;font-size:23px;line-height:1.02;letter-spacing:-.02em}
+.own-txt{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:18px}
+.own-txt span{color:var(--muted);font-size:15px;line-height:1.45}
+.own-txt i{align-self:flex-start;font-style:normal;padding:4px 10px;border-radius:999px;background:var(--sea);color:var(--ink);font-size:13px;font-weight:600}
+.own-cyber{background:linear-gradient(135deg,#0d8f7f,#1f5fc4);color:#fff}
+.own-map{background:radial-gradient(160px 110px at 85% 15%,#f0b429,transparent 70%),#3a2615;color:#ffe2b0}
+.own-list-page{background:linear-gradient(135deg,#2a2f33,#14171a);color:#ff8a66;font-family:Georgia,"Times New Roman",serif;font-weight:700}
+.own-desk{background:#ece5d3;color:#241f17;font-family:Georgia,"Times New Roman",serif;font-weight:700}
+.own-scream{background:repeating-linear-gradient(180deg,rgba(0,0,0,.22) 0 2px,transparent 2px 5px),radial-gradient(200px 120px at 50% 0,#c4561a,transparent 75%),#120d16;color:#ffc247;font-size:30px;text-transform:uppercase}
+@media(max-width:1000px){.own-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.own-list{grid-template-columns:minmax(0,1fr)}.own-top{min-height:96px}}
+
 /* Includes */
 .dark{background:var(--deep);color:var(--foam)}
 .dark .head p{color:var(--soft)}
@@ -318,6 +338,16 @@ footer a:hover{color:#fff}
     </ul>
     <a class="btn" href="https://auntytracey.com/" rel="noopener">Visit auntytracey.com</a>
    </div>
+  </div>
+  <div class="own" id="own-tools">
+   <div class="head"><div><p class="eyebrow">My own tools</p><h2>My own projects run here.</h2></div><p>I built these five myself. They're my own work, not paying customers, and each one runs as its own site on this service.</p></div>
+   <ul class="own-list">
+    <li><a href="https://mahda.com.au/cyber/"><b class="own-top own-cyber">Cyber Watch</b><div class="own-txt"><span>Live cyber and AI threats across Australia, explained simply.</span><i>My own tool</i></div></a></li>
+    <li><a href="https://mahda.com.au/community/"><b class="own-top own-map">Community Map</b><div class="own-txt"><span>Libraries, council contacts and public amenities, by town or shire.</span><i>My own tool</i></div></a></li>
+    <li><a href="https://mahda.com.au/waiting-list/"><b class="own-top own-list-page">The Waiting List</b><div class="own-txt"><span>A public, dated record of a priority housing complaint in Victoria.</span><i>My own tool</i></div></a></li>
+    <li><a href="https://mahda.com.au/reckoning-desk/"><b class="own-top own-desk">The Reckoning Desk</b><div class="own-txt"><span>Follows the insolvency of the Trustees of the Christian Brothers.</span><i>My own tool</i></div></a></li>
+    <li><a href="https://mahda.com.au/s2/"><b class="own-top own-scream">SCREAM 2</b><div class="own-txt"><span>A free sprintcar racing game set at Premier Speedway, Warrnambool.</span><i>My own tool</i></div></a></li>
+   </ul>
   </div>
  </div>
 </section>
