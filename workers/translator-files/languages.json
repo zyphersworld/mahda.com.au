@@ -50,5 +50,6 @@
  "uk": {"voice": "uk_UA-lada-x_low"},
  "ur": {},
  "vi": {"voice": "vi_VN-vais1000-medium"},
- "zh": {"from-en": "base"}
+ "zh": {"from-en": "base"},
+ "zh-tw": {"model": "zh_hant"}
 }
