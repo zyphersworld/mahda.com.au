@@ -1,5 +1,5 @@
 // The languages: names, what the browser calls them, what the buttons say, and what helps to translate mid-sentence.
-// tag: for speech recognition. voices: how devices mark their voices, where that differs from the code.
+// tag: for speech recognition, unless hear says otherwise. voices: how devices mark their voices, where that differs from the code.
 // open: words that start a new part of a sentence ("and", "because"; after the bar "with", "near").
 // hello: greetings that need a comma after them. ask: what makes a sentence a question. end: "." and "?" where they differ.
 const L = {
@@ -70,7 +70,7 @@ const L = {
   ko: { name: '한국어', english: 'Korean', tag: 'ko-KR', tap: '누르고 말하세요', on: '듣는 중… 누르면 멈춤', open: '그리고 하지만 그래서 또는 만약 그런데', hello: '안녕하세요|안녕|죄송합니다|감사합니다',
     ask: '(?:까|까요|나요|가요|니|냐)$|(?:^|\\s)(?:무엇|뭐|어디|언제|누구|왜|어떻게|얼마|몇)' },
   zh: { name: '中文（简体）', english: 'Chinese, Mandarin', tag: 'zh-CN', voices: 'zh-cn cmn-hans zh', end: '。？', dense: true, tap: '点按后说话', on: '正在听… 点按停止', open: '和 但是 因为 所以 然后 或者 如果 当 而且 不过', ask: '(?:吗|呢|么)$|(?:什么|哪|谁|怎么|多少|几点|为什么|是不是|有没有|能不能)' },
-  zh_hant: { name: '中文（繁體）', english: 'Chinese, Taiwan', tag: 'zh-TW', voices: 'zh-tw cmn-hant zh-hant', end: '。？', dense: true, tap: '點按後說話', on: '正在聽… 點按停止', open: '和 但是 因為 所以 然後 或者 如果 當 而且 不過', ask: '(?:嗎|呢|麼)$|(?:什麼|哪|誰|怎麼|多少|幾點|為什麼|是不是|有沒有|能不能)' },
+  'zh-tw': { name: '中文（繁體）', english: 'Chinese, Taiwan', tag: 'zh-TW', hear: 'cmn-Hant-TW', voices: 'zh-tw cmn-hant zh-hant', end: '。？', dense: true, tap: '點按後說話', on: '正在聽… 點按停止', open: '和 但是 因為 所以 然後 或者 如果 當 而且 不過', ask: '(?:嗎|呢|麼)$|(?:什麼|哪|誰|怎麼|多少|幾點|為什麼|是不是|有沒有|能不能)' },
   el: { name: 'Ελληνικά', english: 'Greek', tag: 'el-GR', end: '.;', tap: 'Πατήστε και μιλήστε', on: 'Ακούω… πατήστε για διακοπή',
     open: 'και αλλά γιατί επειδή οπότε μετά ή αν όταν ενώ | που ότι πριν για με σε στο στη στην από', hello: 'γεια σας|γεια σου|γεια|καλημέρα|καλησπέρα|συγγνώμη|ευχαριστώ',
     ask: '^(?:ποιος|ποια|ποιο|τι|πού|πότε|πώς|γιατί|πόσο|πόσα|πόσες|μπορείτε|μπορείς|μπορώ|έχετε|υπάρχει|είναι)(?=\\s|$)' },
