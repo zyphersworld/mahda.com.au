@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>English ↔ Czech voice translator</title>
-<meta name="description" content="Tap, speak, and hear it in the other language. English to Czech and Czech to English.">
+<title>Voice translator: English and 53 more languages</title>
+<meta name="description" content="Tap, speak, and hear it in the other language. English to and from Czech, Spanish, Chinese, Arabic, Hindi and 48 more, free.">
 <meta name="theme-color" content="#14110d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="modulepreload" href="interpret.js">
+<link rel="modulepreload" href="languages.js">
+<link rel="modulepreload" href="catalog.js">
 </head>
 <body>
 <header>
-  <h1>English ↔ Čeština</h1>
+  <h1>English ↔ <select id="pick" aria-label="The other language"><option value="cs">Čeština · Czech</option></select></h1>
   <button id="start"><span class="out-room">Start a room</span><span class="in-room">Leave room</span></button>
 </header>
 <details id="invite" class="in-room">
@@ -27,13 +29,13 @@
   </div>
 </details>
 <main id="log" aria-live="polite">
-  <p id="hint">Tap your language and talk.<br><span lang="cs">Klepněte na svůj jazyk a mluvte.</span></p>
+  <p id="hint">Tap your language and talk.<br><span></span></p>
 </main>
-<button id="unlock">🔊 Tap for sound · Klepněte pro zvuk</button>
+<button id="unlock">🔊 Tap for sound</button>
 <p id="status" role="status"></p>
 <div id="talk">
   <button data-lang="en" aria-pressed="false"><b>English</b><small>Tap and talk</small></button>
-  <button data-lang="cs" lang="cs" aria-pressed="false"><b>Čeština</b><small>Klepněte a mluvte</small></button>
+  <button id="other" data-lang="cs" lang="cs" aria-pressed="false"><b>Čeština</b><small>Klepněte a mluvte</small></button>
 </div>
 <form id="type" hidden>
   <input name="text" autocomplete="off" aria-label="Type here">
