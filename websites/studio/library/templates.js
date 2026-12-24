@@ -1,7 +1,7 @@
 // Original fictional sites. Demo addresses use reserved example.com domains.
 // No downloads, client records, dates for events, prices or booking backends.
 // Theme tokens come from the same local OFL collection as the theme picker.
-import { THEMES } from './themes.js?v=110a354';
+import { THEMES } from './themes.js?v=0d6d0db';
 
 function starter(id, name, group, tags, theme, glyph, backgrounds,
   eyebrow, heading, tagline, cta, aboutTitle, story, servicesIntro, cards, contactIntro) {
