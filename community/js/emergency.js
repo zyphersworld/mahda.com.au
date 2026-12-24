@@ -10,6 +10,7 @@ import {
   parseFeed, filterScope, melbourneStamp, formatFeedTime,
 } from './emergency-feed.js?v=93fe9ea553';
 import { STATE_SOURCES, loadNearby, sourcesNear } from '../emergency/states.js?v=2';
+import { warningProblem, emptyWarningCopy } from '../emergency/feed-status.js?v=1';
 
 const $ = (s, root = document) => root.querySelector(s);
 
@@ -83,7 +84,9 @@ export async function fetchEmergencyFeed() {
   let lastErr = null;
   for (const url of urls) {
     try {
-      return { geojson: await fetchJson(url), source: url.startsWith(FEED_FALLBACK) ? FEED_FALLBACK : FEED_PRIMARY };
+      const geojson = await fetchJson(url);
+      if (!geojson || !Array.isArray(geojson.features)) throw new Error('unexpected feed');
+      return { geojson, source: url.startsWith(FEED_FALLBACK) ? FEED_FALLBACK : FEED_PRIMARY };
     } catch (err) { lastErr = err; }
   }
   throw lastErr || new Error('feed');
@@ -186,10 +189,12 @@ export function mountEmergency(opts = {}) {
     state.filtered = filterScope(state.parsed, currentScope());
   }
 
-  function stale() {
-    if (!state.fetchedAt) return true;
-    return Date.now() - state.fetchedAt > STALE_MS;
+  function feedProblem() {
+    return warningProblem({ failed: !!state.error, checkedAt: state.fetchedAt,
+      sourceTime: state.parsed?.lastUpdated, maxCheckAge: STALE_MS,
+      partial: !!state.otherFeedFailed || state.others.some(f => !f.ok) });
   }
+  function stale() { return !!feedProblem(); }
 
   function paintBanner() {
     const fireEl = $('#em-fire', banner);
@@ -300,11 +305,11 @@ export function mountEmergency(opts = {}) {
     if (warnN) bits.push(`${warnN} warning${warnN === 1 ? '' : 's'}`);
     if (incN) bits.push(`${incN} active incident${incN === 1 ? '' : 's'}`);
     const top = f && f.leadWarning ? ` · highest: ${f.leadWarning.level || 'Warning'}` : '';
-    summary.textContent = bits.length
-      ? `${bits.join(' and ')} near ${place}${top}`
-      : `No current warnings or active incidents near ${place}. That is not an all-clear.`;
-    summary.dataset.level = f && f.leadWarning ? severityClass(f.leadWarning) : (incN ? 'incident' : 'clear');
-    if (state.error) summary.textContent += ' The last check failed, so this may be out of date.';
+    const problem = feedProblem();
+    summary.textContent = problem
+      ? `${problem} Check official sources.${bits.length ? ` Previous or partial feed showed ${bits.join(' and ')} near ${place}${top}.` : ' Current warnings and incidents cannot be confirmed.'}`
+      : bits.length ? `${bits.join(' and ')} near ${place}${top}` : emptyWarningCopy('', place);
+    summary.dataset.level = f && f.leadWarning ? severityClass(f.leadWarning) : (problem || incN ? 'incident' : 'clear');
     for (const row of (f && f.fire && f.fire.rows) || []) {
       if (!row.severe && !row.ban && !row.fdr) continue;
       const chip = el('span', { class: `em-chip${row.severe || row.ban ? ' is-hot' : ''}` });
@@ -424,11 +429,13 @@ export function mountEmergency(opts = {}) {
     } else {
       const warnings = (state.filtered && state.filtered.warnings) || [];
       const incidents = (state.filtered && state.filtered.incidents) || [];
-      if (!warnings.length && !incidents.length) {
-        list.appendChild(el('p', { class: 'hint' }, 'No current warnings or active incidents in this area. Always check VicEmergency.'));
+      const problem = feedProblem();
+      if (problem) list.appendChild(el('p', { class: 'hint' }, `${problem} Check official sources. Any items below are from a previous or partial feed.`));
+      if (!warnings.length && !incidents.length && !problem) {
+        list.appendChild(el('p', { class: 'hint' }, emptyWarningCopy('', 'this area')));
       }
       if (warnings.length) {
-        list.appendChild(el('h3', { class: 'cat-h' }, 'Official warnings'));
+        list.appendChild(el('h3', { class: 'cat-h' }, problem ? 'Previous or partial warnings' : 'Official warnings'));
         for (const item of warnings) list.appendChild(cardFor(item));
       }
       if (incidents.length) {
@@ -499,6 +506,7 @@ export function mountEmergency(opts = {}) {
       const { geojson, source } = await fetchEmergencyFeed();
       // Other states' official feeds, for the states the map is showing.
       state.others = [];
+      state.otherFeedFailed = false;
       const reach = othersReach();
       state.othersKey = reach ? reach.key : '';
       if (reach && reach.key) {
@@ -506,7 +514,7 @@ export function mountEmergency(opts = {}) {
           const near = await loadNearby(reach.centre, reach.km);
           if (near.features.length) geojson.features = geojson.features.concat(near.features);
           state.others = near.feeds;
-        } catch { /* Victoria still shows */ }
+        } catch { state.otherFeedFailed = true; /* Victoria still shows */ }
       }
       state.parsed = parseFeed(geojson);
       state.source = source;
