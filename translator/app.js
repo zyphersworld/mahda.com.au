@@ -195,7 +195,7 @@ function said(text, lang, draft) {
 // ---- Speech in ----
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const android = /Android/.test(navigator.userAgent);
-const PAUSE = 1100; // ms without new words that ends a phrase; recognition itself can stall for almost a second
+const PAUSE = 900; // ms without new words before asking recognition to finish the phrase
 const DRAFT = 350; // ms without new words before the translation and voice are made ready
 const joins = /^(and|but|because|so|then|a|ale|protože|takže|pak|potom)$/i;
 let talking = null, rec = null, heard = '', used = 0, timer, early, tapped = false;
@@ -207,12 +207,13 @@ function listen() {
   r.continuous = !android; // Android repeats itself in continuous mode
   r.interimResults = true;
   used = 0;
+  let send = () => {};
   r.onresult = (e) => {
     if (r !== rec) return;
     const all = [...e.results].map((x) => x[0].transcript).join(' ').trim().split(/\s+/).filter(Boolean);
-    const send = (upTo) => { const t = all.slice(used, upTo).join(' '); used = upTo; heard = all.slice(used).join(' '); show(heard); if (t) said(t, lang); };
+    send = (upTo = all.length) => { const t = all.slice(used, upTo).join(' '); used = upTo; heard = all.slice(used).join(' '); show(heard); if (t) said(t, lang); };
     clearTimeout(timer); clearTimeout(early);
-    if (e.results[e.results.length - 1].isFinal) return send(all.length);
+    if (e.results[e.results.length - 1].isFinal) return send();
     // Someone talking on without a pause: hand over the first part at a joining word.
     if (all.length - used > 16) {
       const cut = all.findLastIndex((w, i) => i > used + 6 && i < all.length - 4 && joins.test(w));
@@ -222,19 +223,38 @@ function listen() {
     show(heard);
     if (!heard) return;
     early = setTimeout(() => said(heard, lang, true), DRAFT);
-    timer = setTimeout(() => send(all.length), PAUSE);
+    // Recognition can run a second or more behind the voice, so stopping it, which makes it hand over
+    // everything it has heard, is what keeps the end of a sentence. It starts again straight after.
+    timer = setTimeout(() => { r.stop(); timer = setTimeout(() => { send(); if (r === rec) r.abort(); }, 2000); }, PAUSE);
   };
   r.onerror = (e) => {
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stop(); tell('Please allow the microphone for this page, then tap again.'); }
-    else if (e.error === 'network') { stop(); tell('Speech recognition needs an internet connection. Tap to try again.'); }
-    else if (e.error === 'audio-capture') { stop(); tell('No microphone found.'); }
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stop(true); tell('Please allow the microphone for this page, then tap again.'); }
+    else if (e.error === 'network') { stop(true); tell('Speech recognition needs an internet connection. Tap to try again.'); }
+    else if (e.error === 'audio-capture') { stop(true); tell('No microphone found.'); }
   };
-  r.onend = () => { if (r === rec && talking && !playing) setTimeout(() => { if (r === rec && talking && !playing) listen(); }, 150); };
+  const began = performance.now();
+  r.onend = () => {
+    if (r !== rec) return;
+    clearTimeout(timer); clearTimeout(early);
+    if (heard) send();
+    const again = () => { if (r === rec && talking && !playing) listen(); };
+    if (performance.now() - began > 1000) again(); else setTimeout(again, 500); // don't spin if it keeps failing
+  };
   try { r.start(window.testTrack); } catch (e) { console.warn(e); }
   buttons();
 }
 function pauseMic() { clearTimeout(timer); clearTimeout(early); heard = ''; show(''); const r = rec; rec = null; r?.abort(); buttons(); }
-function stop() { const t = heard, lang = talking; talking = null; pauseMic(); if (t) said(t, lang); play(); }
+function stop(now) {
+  const t = heard, lang = talking, r = rec;
+  talking = null;
+  if (r && !now) { // let recognition hand over the last words first
+    clearTimeout(timer); r.stop(); timer = setTimeout(() => { if (r === rec) stop(true); }, 2000);
+    return buttons();
+  }
+  pauseMic();
+  if (t) said(t, lang);
+  play();
+}
 const show = (t) => { $('#live').hidden = !t; $('#live').textContent = t; };
 function buttons() {
   for (const b of document.querySelectorAll('#talk button')) {
@@ -257,7 +277,7 @@ $('#talk').onclick = (e) => {
   if (mine !== lang) { mine = lang; room?.me(); }
   if (!Recognition) { typed(lang); return; }
   if (talking === lang) return stop();
-  if (talking) stop();
+  if (talking) stop(true);
   talking = lang;
   if (!playing) listen(); else buttons();
 };
