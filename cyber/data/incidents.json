@@ -1,9 +1,47 @@
 {
-  "generated": "2026-12-24T06:11:55Z",
+  "generated": "2026-12-24T20:17:49Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "canberra-health-services-everlight-radiology-2026-12-24",
+      "title": "Canberra Health Services: patient medical imaging data accessed in Everlight Radiology breach",
+      "organisation": "Canberra Health Services",
+      "date_disclosed": "2026-12-24",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Healthcare",
+      "states": [
+        "ACT"
+      ],
+      "national": false,
+      "data_exposed": [
+        "personal information",
+        "clinical information",
+        "medical imaging patient records"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Canberra Health Services: Everlight Radiology Cyber Security Incident (24 Dec 2026)",
+          "url": "https://www.canberrahealthservices.act.gov.au/about-us/media-centre/news/news-items/2026/december/everlight-radiology-cyber-security-incident",
+          "type": "government"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Canberra Health Services disclosed on 24 December 2026 that unauthorised access to a single staff account at external medical imaging provider Everlight Radiology on 7 December 2026 exposed personal and clinical information of medical imaging patients at Canberra Hospital and North Canberra Hospital from 2019 to 2025. Canberra Health Services is reviewing the affected records with Everlight and Digital Canberra and will contact impacted patients directly; patient numbers have not been stated.",
+      "severity": null,
+      "legacy_key": [
+        "canberra health services",
+        "everlight radiology"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "praemium-powerwrap-2026-12-24",
       "title": "Praemium (Powerwrap): unauthorised access to secondary AWS client data environment",
@@ -38,6 +76,56 @@
       "legacy_key": [
         "praemium",
         "powerwrap"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "supre-2026-12-24",
+      "title": "Supré: six-week online checkout payment-card skimming attack via SkyGlue",
+      "organisation": "Supré",
+      "date_disclosed": "2026-12-24",
+      "status": "confirmed",
+      "type": "payment card skimming",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "payment card numbers",
+        "card expiry dates",
+        "card security codes (CVV)",
+        "names",
+        "email addresses",
+        "phone numbers",
+        "postal addresses"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ABC News: Supré customers' card details stolen by hackers in six-week mass skimming attack (24 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-24/supre-card-details-skimming-attack/107535746",
+          "type": "media"
+        },
+        {
+          "name": "Sansec: QuickFetch supply chain attacks (23 Dec 2026)",
+          "url": "https://sansec.io/research/quickfetch-supply-chain-attacks",
+          "type": "tracker"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Australian fashion retailer Supré confirmed to ABC News on 24 December 2026 that a payment-card skimming attack attributed to the QuickFetch group ran on its online store from 10 November to 24 December 2026 via a compromised third-party analytics tool (SkyGlue). Independent researchers (Sansec, Scott Helme and Dvuln) found the fake checkout overlay captured card numbers, expiry dates, CVVs, names, emails, phone numbers and postal addresses; Supré disabled the tool, verified its site is operating securely and said it has notified affected customers without disclosing the number impacted.",
+      "severity": null,
+      "legacy_key": [
+        "supre",
+        "supré"
       ],
       "tag": "CWR"
     },
@@ -507,13 +595,19 @@
       "states": [],
       "national": true,
       "data_exposed": [
-        "claimed: participant identities and contact details",
-        "claimed: disability, homelessness, refugee and ex-offender flags",
-        "claimed: health, wellbeing and counselling referral records",
+        "names",
+        "email addresses",
+        "phone numbers",
+        "dates of birth",
+        "Centrelink Customer Reference Numbers (CRNs)",
+        "Centrelink payment/allowance information",
+        "disability status/type",
+        "medical and health information",
+        "claimed: homelessness, refugee and ex-offender flags",
         "claimed: criminal-history and employment records",
         "claimed: payroll information and bank details"
       ],
-      "scale": null,
+      "scale": "25,000 clients",
       "sources": [
         {
           "name": "ransomware.live: matchworks.com.au (2027 Dataleaks)",
@@ -539,9 +633,14 @@
           "name": "The Guardian: Cyber breach of Australian employment services provider includes jobseekers' medical data (24 Dec 2026)",
           "url": "https://www.theguardian.com/technology/2026/dec/24/cyber-breach-matchworks-job-services-provider-medical-data-hacked",
           "type": "media"
+        },
+        {
+          "name": "ABC News: Employment services provider MatchWorks targeted in cyber attack (24 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-24/matchworks-data-cyber-attack-centrelink-medical-information/107535870",
+          "type": "media"
         }
       ],
-      "summary": "Australian employment-services provider MatchWorks published an official notice on 23 December 2026 confirming it was the target of a data breach in which attackers accessed a number of its files. MatchWorks said it has stopped the access, secured its systems, is reviewing the files to determine what personal information was involved, and will contact affected people directly. Extortion group 2027 Dataleaks had listed matchworks.com.au on its leak site on 22 December 2026 claiming to hold a 7,085-file archive; MatchWorks has not yet confirmed the attacker's specific data-type claims.",
+      "summary": "Australian employment-services provider MatchWorks published an official notice on 23 December 2026 confirming it was the target of a data breach in which attackers accessed a number of its files, following a 22 December 2026 leak-site listing by extortion group 2027 Dataleaks claiming a 7,085-file archive. On 24 December 2026, MatchWorks confirmed to ABC News that it had notified 25,000 affected clients; client notices and MatchWorks statements confirm accessed data varied by individual and included names, contact details, dates of birth, Centrelink Customer Reference Numbers (CRNs) and payment/allowance types, disability status/type, and medical/health information, while MatchWorks has not confirmed all of the attacker's additional claims.",
       "severity": null,
       "legacy_key": [
         "matchworks",
@@ -3494,7 +3593,7 @@
     },
     {
       "id": "everlight-radiology-2026-12-07",
-      "title": "Everlight Radiology: confirmed system breach affecting Queensland Health patients",
+      "title": "Everlight Radiology: confirmed system breach affecting Queensland Health and Canberra Health Services patients",
       "organisation": "Everlight Radiology",
       "date_disclosed": "2026-12-07",
       "status": "confirmed",
@@ -3506,9 +3605,10 @@
         "names",
         "addresses",
         "dates of birth",
-        "Medicare details"
+        "Medicare details",
+        "clinical information"
       ],
-      "scale": "15 Queensland Health patients confirmed so far (attacker claimed 4,812 identifiers)",
+      "scale": "15 Queensland Health patients confirmed so far; Canberra Health Services patient count not stated (attacker claimed 4,812 identifiers)",
       "sources": [
         {
           "name": "IronSights Australian Data Breach Tracker (RSS)",
@@ -3529,9 +3629,14 @@
           "name": "Brisbane Times: Tens of thousands of staff, a dozen patients caught in new data leaks (23 Dec 2026)",
           "url": "https://www.brisbanetimes.com.au/national/queensland/tens-of-thousands-of-staff-a-dozen-patients-caught-in-new-data-leaks-20261223-p61okm.html",
           "type": "media"
+        },
+        {
+          "name": "Canberra Health Services: Everlight Radiology Cyber Security Incident (24 Dec 2026)",
+          "url": "https://www.canberrahealthservices.act.gov.au/about-us/media-centre/news/news-items/2026/december/everlight-radiology-cyber-security-incident",
+          "type": "government"
         }
       ],
-      "summary": "Teleradiology provider Everlight Radiology was listed by 2027 Dataleaks in early December 2026 (claiming 4,812 identifiers). On 23 December 2026, the Queensland Government confirmed that Everlight Radiology notified Sunshine Coast and Gold Coast Hospital and Health Services that its system was breached, exposing names, addresses, dates of birth and Medicare details of 15 patients so far while investigations continue.",
+      "summary": "Teleradiology provider Everlight Radiology was listed by 2027 Dataleaks in early December 2026 (claiming 4,812 identifiers). On 23 December 2026, the Queensland Government confirmed that Everlight Radiology notified Sunshine Coast and Gold Coast Hospital and Health Services that its system was breached, exposing names, addresses, dates of birth and Medicare details of 15 patients so far. On 24 December 2026, Canberra Health Services also disclosed that unauthorised access to a single Everlight staff account on 7 December 2026 exposed personal and clinical information of Canberra Hospital and North Canberra Hospital medical imaging patients from 2019 to 2025.",
       "severity": null,
       "legacy_key": [],
       "tag": "CWR"
