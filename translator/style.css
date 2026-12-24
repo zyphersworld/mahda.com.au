@@ -29,3 +29,15 @@ form button { padding: 0 18px; border-radius: 8px; }
 footer { padding: 10px 0 12px; font-size: 13px; color: var(--dim); text-align: center; }
 [hidden] { display: none !important; }
 @media (max-height: 500px) { #talk button { min-height: 72px; } #hint { margin-top: 2vh; } }
+
+/* Rooms */
+body:not(.room) .in-room, body.room .out-room { display: none; }
+#start, #share { padding: 8px 14px; font-size: 16px; border-width: 1px; border-radius: 8px; }
+#invite { border-bottom: 1px solid #c9a25a55; }
+summary { padding: 8px 0; color: var(--brass); font-size: 16px; cursor: pointer; }
+#invite > div { display: flex; gap: 14px; align-items: center; padding-bottom: 12px; }
+#qr { flex: none; width: 128px; height: 128px; background: #fff; border-radius: 6px; }
+#qr svg { display: block; width: 100%; height: 100%; }
+#invite > div > div:last-child { flex: 1; min-width: 0; display: grid; gap: 8px; justify-items: start; }
+#link { margin: 0; font-size: 14px; color: var(--dim); overflow-wrap: anywhere; }
+#name { width: 100%; font-size: 16px; padding: 8px 10px; }

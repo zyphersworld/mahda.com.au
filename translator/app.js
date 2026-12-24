@@ -63,8 +63,8 @@ const loadModel = (from) => (models[from] ??= (async () => {
 })());
 
 const question = {
-  en: /^(what|where|when|who|why|how|which|whose|is|are|am|do|does|did|can|could|would|will|shall|should|have|has|was|were|may)\b/i,
-  cs: /^(kdo|co|kde|kdy|kam|odkud|jak|jaký|jaká|jaké|proč|kolik|který|která|které|čí|můžete|můžeš|mohu|můžu|máte|máš|chcete|chceš|víte|víš|jste|jsi|je to|znáte|umíte)(?=\s|$)/i,
+  en: /^(?:(?:hello|hi|hey|excuse me|sorry|please|okay|and|so)[, ]+)*(what|where|when|who|why|how|which|whose|is|are|am|do|does|did|can|could|would|will|shall|should|have|has|was|were|may)\b/i,
+  cs: /^(?:(?:dobrý den|ahoj|prosím|promiňte|a|tak)[, ]+)*(kdo|co|kde|kdy|kam|odkud|jak|jaký|jaká|jaké|proč|kolik|který|která|které|čí|můžete|můžeš|mohu|můžu|máte|máš|chcete|chceš|víte|víš|jste|jsi|je to|znáte|umíte)(?=\s|$)/i,
 };
 // Recognised speech has no capitals or full stops, and the models translate better with them.
 const tidy = (text, lang) => {
@@ -90,13 +90,14 @@ const loadCzech = () => (czech ??= (async () => {
 })());
 
 // Gets the sound ready straight away and returns a function that plays it.
-function prepare(text, lang) {
+function prepare(text, lang, draft) {
   const voice = deviceVoice(lang);
   if (lang === 'cs' && !voice) {
-    const ready = loadCzech().then((tts) => tts({ text }));
+    const ready = loadCzech().then((tts) => tts({ text, draft }));
     ready.catch(() => {});
     return async () => {
-      const { pcm, rate } = await ready;
+      // A draft the voice skipped because newer words came in is made again here.
+      const { pcm, rate } = await ready.catch(async () => (await loadCzech())({ text }));
       const buffer = audio.createBuffer(1, pcm.length, rate), node = audio.createBufferSource();
       buffer.copyToChannel(pcm, 0);
       node.buffer = buffer; node.connect(audio.destination);
@@ -132,35 +133,72 @@ async function play() {
   if (talking) listen();
 }
 
-// ---- One phrase: show it, translate it, say it ----
+// ---- One phrase: translate it, show it, say it ----
 const times = {};
 const mark = (what) => { times[what] = performance.now(); if (what === 'sound') window.dispatchEvent(new CustomEvent('spoken', { detail: { ...times } })); };
-let order = Promise.resolve();
-function phrase(text, from) {
-  mark('phrase');
+let mine = /^cs/.test(navigator.language) ? 'cs' : 'en'; // the language of whoever holds this device
+const drafts = {};
+
+// Translates a phrase and starts on its sound. Called early with a draft, while the speaker may still go on.
+function work(who, text, from, to, draft) {
   text = tidy(text, from);
+  const key = from + to + text;
+  if (drafts[who]?.key === key) return drafts[who].result;
+  const result = (async () => {
+    const out = from === to ? text : await translate(text, from);
+    return { text, out, say: tapped ? prepare(out, to, draft) : null };
+  })();
+  result.catch(() => {});
+  if (draft) drafts[who] = { key, result };
+  return result;
+}
+
+function row(from, small, big, to) {
   $('#hint')?.remove();
-  const row = document.createElement('div'), src = document.createElement('p'), out = document.createElement('p');
-  row.className = 'msg ' + from; src.className = 'src'; out.className = 'out'; out.lang = other[from]; src.lang = from;
-  src.textContent = text; out.textContent = '…';
-  row.append(src, out);
-  const log = $('#log'); log.append(row); log.scrollTop = log.scrollHeight;
+  const el = document.createElement('div');
+  el.className = 'msg ' + from;
+  for (const [cls, text, lang] of [['src', small, from], ['out', big, to]]) {
+    const p = document.createElement('p');
+    p.className = cls; p.textContent = text; p.lang = lang;
+    el.append(p);
+  }
+  const log = $('#log'); log.append(el); log.scrollTop = log.scrollHeight;
+  return el;
+}
+
+let order = Promise.resolve();
+function phrase(text, from, to = other[from], who = 'me', name = '') {
+  mark('phrase');
+  const result = work(who, text, from, to), label = name ? name + ': ' : '';
+  delete drafts[who];
+  const el = row(from, label + tidy(text, from), '…', to), out = el.querySelector('.out');
   order = order.then(async () => {
     try {
-      out.textContent = await translate(text, from);
+      const r = await result;
+      if (from === to) { el.querySelector('.src').textContent = name; }
+      out.textContent = r.out;
       mark('translated');
-      log.scrollTop = log.scrollHeight;
-      queue.push({ row, say: prepare(out.textContent, other[from]) });
-      play();
+      $('#log').scrollTop = $('#log').scrollHeight;
+      if (r.say) { queue.push({ row: el, say: r.say }); play(); }
     } catch (e) { console.error(e); out.textContent = '⚠'; tell('Could not translate that. Check the connection and try again.'); }
   });
+}
+
+// What this device's own speaker said: into the room if there is one, otherwise straight to the other language.
+function said(text, lang, draft) {
+  if (!room) return draft ? work('me', text, lang, other[lang], true) : phrase(text, lang);
+  if (echo(text)) return;
+  room.send({ t: 'say', text, lang, draft });
+  if (!draft) row(lang, room.name || 'You', tidy(text, lang), lang);
 }
 
 // ---- Speech in ----
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const android = /Android/.test(navigator.userAgent);
-const PAUSE = 800; // ms of silence that ends a phrase
-let talking = null, rec = null, heard = '', used = 0, timer;
+const PAUSE = 1100; // ms without new words that ends a phrase; recognition itself can stall for almost a second
+const DRAFT = 350; // ms without new words before the translation and voice are made ready
+const joins = /^(and|but|because|so|then|a|ale|protože|takže|pak|potom)$/i;
+let talking = null, rec = null, heard = '', used = 0, timer, early, tapped = false;
 
 function listen() {
   pauseMic();
@@ -172,11 +210,19 @@ function listen() {
   r.onresult = (e) => {
     if (r !== rec) return;
     const all = [...e.results].map((x) => x[0].transcript).join(' ').trim().split(/\s+/).filter(Boolean);
+    const send = (upTo) => { const t = all.slice(used, upTo).join(' '); used = upTo; heard = all.slice(used).join(' '); show(heard); if (t) said(t, lang); };
+    clearTimeout(timer); clearTimeout(early);
+    if (e.results[e.results.length - 1].isFinal) return send(all.length);
+    // Someone talking on without a pause: hand over the first part at a joining word.
+    if (all.length - used > 16) {
+      const cut = all.findLastIndex((w, i) => i > used + 6 && i < all.length - 4 && joins.test(w));
+      if (cut > 0) send(cut);
+    }
     heard = all.slice(used).join(' ');
     show(heard);
-    clearTimeout(timer);
-    const send = () => { used = all.length; const t = heard; heard = ''; show(''); if (t) phrase(t, lang); };
-    if (e.results[e.results.length - 1].isFinal) send(); else timer = setTimeout(send, PAUSE);
+    if (!heard) return;
+    early = setTimeout(() => said(heard, lang, true), DRAFT);
+    timer = setTimeout(() => send(all.length), PAUSE);
   };
   r.onerror = (e) => {
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stop(); tell('Please allow the microphone for this page, then tap again.'); }
@@ -187,8 +233,8 @@ function listen() {
   try { r.start(window.testTrack); } catch (e) { console.warn(e); }
   buttons();
 }
-function pauseMic() { clearTimeout(timer); heard = ''; show(''); const r = rec; rec = null; r?.abort(); buttons(); }
-function stop() { const t = heard, lang = talking; talking = null; pauseMic(); if (t) phrase(t, lang); }
+function pauseMic() { clearTimeout(timer); clearTimeout(early); heard = ''; show(''); const r = rec; rec = null; r?.abort(); buttons(); }
+function stop() { const t = heard, lang = talking; talking = null; pauseMic(); if (t) said(t, lang); play(); }
 const show = (t) => { $('#live').hidden = !t; $('#live').textContent = t; };
 function buttons() {
   for (const b of document.querySelectorAll('#talk button')) {
@@ -197,11 +243,18 @@ function buttons() {
     b.querySelector('small').textContent = !on ? w.idle : playing ? w.wait : w.on;
   }
 }
+// Browsers only allow sound after a tap, and phones only stay awake if asked.
+function wake() {
+  if (!tapped) { audio.resume(); speechSynthesis?.speak(new SpeechSynthesisUtterance('')); }
+  tapped = true;
+  navigator.wakeLock?.request('screen').catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && tapped) wake(); });
 $('#talk').onclick = (e) => {
   const lang = e.target.closest('button')?.dataset.lang;
   if (!lang) return;
-  audio.resume();
-  speechSynthesis?.speak(new SpeechSynthesisUtterance('')); // lets iPhones speak later
+  wake();
+  if (mine !== lang) { mine = lang; room?.me(); }
   if (!Recognition) { typed(lang); return; }
   if (talking === lang) return stop();
   if (talking) stop();
@@ -213,21 +266,83 @@ function typed(lang) {
   const f = $('#type');
   f.hidden = false; f.text.lang = lang; f.text.placeholder = lang === 'cs' ? 'Napište česky' : 'Type in English'; f.text.focus();
   tell('This browser can’t turn speech into text. Chrome, Edge and Safari can. You can type instead.');
-  f.onsubmit = (e) => { e.preventDefault(); if (f.text.value.trim()) phrase(f.text.value, lang); f.text.value = ''; };
+  f.onsubmit = (e) => { e.preventDefault(); if (f.text.value.trim()) said(f.text.value.trim(), lang); f.text.value = ''; };
 }
+
+// ---- Rooms: everyone's words go round as text, and each device does its own translating and talking ----
+const RELAY = location.hostname === 'localhost' ? 'ws://localhost:8787' : 'wss://translator-relay.mahda.workers.dev';
+let room = null;
+const recent = []; // what came in lately, so a microphone that hears another device's voice doesn't send it round again
+function echo(text) {
+  const w = text.toLowerCase().match(/\p{L}+/gu) || [], now = performance.now();
+  return recent.some((r) => now - r.at < 20000 && w.length > 2 && w.filter((x) => r.words.has(x)).length / w.length > 0.7);
+}
+const hear = (text) => { recent.push({ at: performance.now(), words: new Set(text.toLowerCase().match(/\p{L}+/gu)) }); if (recent.length > 8) recent.shift(); };
+const code = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
+
+function join(id) {
+  let ws, wait = 500, beat, gone = false;
+  const waiting = [], self = code(16);
+  room = {
+    id, name: localStorage.translatorName || '',
+    send(m) { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); else if (m.t === 'say' && !m.draft) waiting.push(m); },
+    me() { this.send({ t: 'me', name: this.name, lang: mine }); },
+    leave(why = '') { gone = true; clearInterval(beat); ws.close(); room = null; history.replaceState(null, '', location.pathname); document.body.classList.remove('room'); tell(why); },
+  };
+  const r = room;
+  (function connect() {
+    ws = new WebSocket(`${RELAY}/r/${id}?id=${self}`);
+    ws.onopen = () => { wait = 500; r.me(); waiting.splice(0).forEach((m) => r.send(m)); clearInterval(beat); beat = setInterval(() => ws.readyState === 1 && ws.send('ping'), 30000); };
+    ws.onmessage = ({ data }) => {
+      if (data === 'pong') return;
+      const m = JSON.parse(data);
+      if (m.t === 'people') {
+        const others = m.people.filter((p) => p.id !== self);
+        if (others.length && !r.met) { r.met = true; $('#invite').open = false; }
+        $('#people').textContent = others.length ? 'With you: ' + others.map((p) => `${p.name || 'Guest'} (${p.lang === 'cs' ? 'čeština' : 'English'})`).join(', ') : 'Nobody else is here yet. Share the link.';
+      } else if (m.t === 'say') {
+        if (m.draft) return void work(m.from, m.text, m.lang, mine, true);
+        work(m.from, m.text, m.lang, mine, true).then((x) => hear(x.out), () => {});
+        phrase(m.text, m.lang, mine, m.from, m.name || 'Guest');
+        if (!tapped) tell('Tap your language to hear everyone · Klepněte na svůj jazyk');
+      }
+    };
+    ws.onclose = (e) => {
+      if (gone) return;
+      if (e.code === 4001) return r.leave('That room is full.');
+      if (e.code === 4002) return r.leave('That room has closed. Start a new one.');
+      $('#people').textContent = 'Connecting…';
+      setTimeout(connect, wait); wait = Math.min(wait * 2, 8000);
+    };
+  })();
+  history.replaceState(null, '', '#' + id);
+  document.body.classList.add('room');
+  $('#link').textContent = location.href.replace(/^https?:\/\//, '');
+  $('#name').value = r.name;
+  import('./lib/qrcode.mjs').then(({ qrcode, default: d }) => { const q = (qrcode || d)(0, 'L'); q.addData(location.href); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); });
+}
+$('#start').onclick = () => { wake(); if (room) return room.leave(); join(code(16)); $('#invite').open = true; };
+$('#name').onchange = (e) => { if (!room) return; room.name = localStorage.translatorName = e.target.value.trim().slice(0, 24); room.me(); };
+$('#share').onclick = async () => {
+  try { if (navigator.share && /Android|iPhone|iPad/.test(navigator.userAgent)) await navigator.share({ url: location.href }); else { await navigator.clipboard.writeText(location.href); tell('Link copied'); } } catch {}
+};
+const linked = () => { const id = location.hash.slice(1); if (/^[a-z2-7]{16}$/.test(id) && id !== room?.id) { room?.leave(); join(id); } };
+addEventListener('hashchange', linked);
+linked();
 
 // ---- Start fetching everything as soon as the page opens ----
 (async () => {
   if (speechSynthesis && !speechSynthesis.getVoices().length) await new Promise((r) => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 1000); });
   const needsVoice = !deviceVoice('cs');
   total = needsVoice ? 60 : 41;
-  const first = /^cs/.test(navigator.language) ? 'cs' : 'en';
+  // In a room this device only needs the other language turned into its own.
+  const first = room ? other[mine] : mine;
   try {
     await loadModel(first);
     await loadModel(other[first]);
     if (needsVoice) await loadCzech();
-    tell('Ready');
+    if ($('#status').textContent.startsWith('Getting ready')) tell('Ready');
     window.dispatchEvent(new Event('ready'));
   } catch (e) { console.error(e); tell('Something didn’t download. Check the connection and reload the page.'); }
 })();
-window.translatorTest = { phrase };
+window.translatorTest = { said };

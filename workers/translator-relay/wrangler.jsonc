@@ -1,0 +1,11 @@
+// Room relay for the translator. Free plan: Durable Objects with SQLite storage, WebSocket hibernation.
+{
+  "name": "translator-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "ALLOWED_ORIGINS": "https://mahda.com.au,https://www.mahda.com.au" },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

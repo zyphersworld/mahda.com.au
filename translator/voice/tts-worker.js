@@ -30,10 +30,13 @@ async function speak(text) {
   return { pcm: Object.values(out)[0].data, rate: cfg.rate };
 }
 
-let chain = Promise.resolve();
-self.onmessage = ({ data: { id, load: files, text } }) => {
+let chain = Promise.resolve(), newest = 0;
+self.onmessage = ({ data: { id, load: files, text, draft } }) => {
+  newest = id;
   chain = chain.then(async () => {
     try {
+      await new Promise((r) => setTimeout(r)); // let newer messages in, so an outdated draft isn't spoken
+      if (draft && id !== newest) throw new Error('outdated');
       const r = files ? await load(files) : await speak(text);
       self.postMessage({ id, ...r }, r ? [r.pcm.buffer] : []);
     } catch (e) { self.postMessage({ id, error: String(e) }); }
