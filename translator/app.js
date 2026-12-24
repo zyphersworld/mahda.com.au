@@ -39,7 +39,7 @@ async function get(path) {
 }
 const unzip = async (path) => new Response(new Blob([await get(path)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 // What each download weighs, in MB, for the line that shows how far along it is.
-const sizes = { 'encs-model.bin': 12.5, 'encs-lex.bin': 1.8, 'csen-model.bin': 22.8, 'csen-lex.bin': 2.5, 'jirka-enc.bin': 10.1, 'jirka-dec.bin': 3.2, 'alba-enc.bin': 10.2, 'alba-dec.bin': 3.2, 'ort-wasm-simd-threaded.wasm': 3.8 };
+const sizes = { 'encs-model.bin': 12.5, 'encs-lex.bin': 1.8, 'csen-model.bin': 22.8, 'csen-lex.bin': 2.5, 'jirka-enc.bin': 10.1, 'jirka-dec.bin': 3.2, 'alba-enc.bin': 10.2, 'alba-dec.bin': 3.2, 'ort-wasm.bin': 3.8 };
 let total = 0;
 const expected = new Set();
 const expect = (path) => { if (!expected.has(path)) { expected.add(path); total += sizes[path.split('/')[1]] || 0; } };
@@ -88,7 +88,7 @@ const files = { cs: ['voice.json', 'espeak-cs.data', 'jirka'], en: ['voice-en.js
 const bundled = {}, silent = {};
 const loadVoice = (lang) => (bundled[lang] ??= (async () => {
   const tts = worker('voice/tts-worker.js', { type: 'module' }), [about, sounds, name] = files[lang];
-  const [voice, espeak, enc, dec, wasm] = await Promise.all([get('voice/' + about), get('voice/' + sounds), unzip(`voice/${name}-enc.bin`), unzip(`voice/${name}-dec.bin`), get('voice/ort-wasm-simd-threaded.wasm')]);
+  const [voice, espeak, enc, dec, wasm] = await Promise.all([get('voice/' + about), get('voice/' + sounds), unzip(`voice/${name}-enc.bin`), unzip(`voice/${name}-dec.bin`), unzip('voice/ort-wasm.bin')]);
   await tts({ load: { voice: JSON.parse(new TextDecoder().decode(voice)), espeak, enc, dec, wasm } }, [enc, dec, wasm]);
   if ($('#status').textContent.startsWith('Downloading')) tell('');
   return tts;
@@ -499,7 +499,7 @@ linked();
   // In a room this device only needs the other language turned into its own.
   const first = room ? other[mine] : mine;
   const cache = await store(), big = ['encs-model.bin', 'encs-lex.bin', 'csen-model.bin', 'csen-lex.bin'].map((f) => 'models/' + f);
-  if (needsVoice) big.push(...['jirka-enc.bin', 'jirka-dec.bin', 'ort-wasm-simd-threaded.wasm'].map((f) => 'voice/' + f));
+  if (needsVoice) big.push(...['jirka-enc.bin', 'jirka-dec.bin', 'ort-wasm.bin'].map((f) => 'voice/' + f));
   const missing = [];
   for (const f of big) if (!(await cache?.match(address(f)))) { expect(f); missing.push(f); }
   try {
@@ -509,7 +509,7 @@ linked();
     if (missing.length) for (const step of steps) await step(); else await Promise.all(steps.map((step) => step()));
     if ($('#status').textContent.startsWith('Downloading')) tell('Ready');
     window.dispatchEvent(new Event('ready'));
-    for (const old of ['voice/jirka.onnx', 'voice/alba.onnx']) cache?.delete(address(old)); // from an earlier version
+    for (const old of ['voice/jirka.onnx', 'voice/alba.onnx', 'voice/ort-wasm-simd-threaded.wasm']) cache?.delete(address(old)); // from an earlier version
   } catch (e) { console.error(e); tell('Something didn’t download. Check the connection and reload the page.'); }
 })();
 window.translatorTest = { said, async sound(text, lang) { const s = make(await loadVoice(lang), text, 1); while (!s.ready) await sleep(20); return s; } };
