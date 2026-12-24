@@ -62,14 +62,20 @@ const loadModel = (from) => (models[from] ??= (async () => {
   await mt(['translate', { models: [{ from, to }], texts: [{ text: 'Ok.', html: false }] }]); // warm up
 })());
 
-const question = {
-  en: /^(?:(?:hello|hi|hey|excuse me|sorry|please|okay|and|so)[, ]+)*(what|where|when|who|why|how|which|whose|is|are|am|do|does|did|can|could|would|will|shall|should|have|has|was|were|may)\b/i,
-  cs: /^(?:(?:dobrý den|ahoj|prosím|promiňte|a|tak)[, ]+)*(kdo|co|kde|kdy|kam|odkud|jak|jaký|jaká|jaké|proč|kolik|který|která|které|čí|můžete|můžeš|mohu|můžu|máte|máš|chcete|chceš|víte|víš|jste|jsi|je to|znáte|umíte)(?=\s|$)/i,
+// Recognised speech has no capitals, commas or question marks, and the models translate better with them.
+const greeting = {
+  en: /^(hello|hi|hey|good (?:morning|afternoon|evening|day)|excuse me|sorry|thanks|thank you)[, ]+(?=\p{L})/iu,
+  cs: /^(dobrý (?:den|večer)|dobré (?:ráno|odpoledne)|ahoj|čau|promiňte|prosím vás|prosím|děkuji|díky)[, ]+(?=\p{L})/iu,
 };
-// Recognised speech has no capitals or full stops, and the models translate better with them.
+const question = {
+  en: /^(what|where|when|who|why|how|which|whose|is|are|am|do|does|did|can|could|would|will|shall|should|have|has|was|were|may)\b/i,
+  cs: /^(kdo|co|kde|kdy|kam|odkud|jak|jaký|jaká|jaké|proč|kolik|který|která|které|čí|můžete|můžeš|mohu|můžu|máte|máš|chcete|chceš|víte|víš|jste|jsi|je to|znáte|umíte)(?=\s|$)/i,
+};
 const tidy = (text, lang) => {
-  text = text.trim().replace(/^\p{L}/u, (c) => c.toUpperCase());
-  return /[.!?…]$/.test(text) ? text : text + (question[lang].test(text) ? '?' : '.');
+  text = text.trim();
+  if (/[.!?…]$/.test(text)) return text;
+  const hello = text.match(greeting[lang])?.[1] || '', rest = hello ? text.slice(hello.length).replace(/^[, ]+/, '') : text;
+  return (hello ? hello + ', ' + rest : rest).replace(/^\p{L}/u, (c) => c.toUpperCase()) + (question[lang].test(rest) ? '?' : '.');
 };
 async function translate(text, from) {
   await loadModel(from);
