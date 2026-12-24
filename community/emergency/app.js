@@ -1,11 +1,13 @@
 // Fire and emergency monitor. Reads VicEmergency's public feed straight from
 // the browser (it allows cross-site reads), every minute by default, and shows
-// what is near the chosen area. No server of our own, no cookies.
+// what is near the chosen area. Road checks use our separate Worker, no cookies.
 import { AREAS, RADII, INTERVALS } from './areas.js?v=4';
 import { loadNearby } from './states.js?v=2';
 import { FEED_URL, selectItems, changes, conditionsFor, fdrClass, tfbOn, levelClass, statusClass } from './monitor.js?v=5';
 import { warningWords, fdrWords } from './levels.js?v=1';
 import { radioFor } from './radio.js?v=1';
+import { createRoadMonitor, roadScope, roadSummary, VIC_TRAFFIC, ROAD_MAX_AGE } from './road-status.js?v=1';
+import { warningProblem } from './feed-status.js?v=1';
 import { countPageView } from '../js/analytics.js?v=d0c2bbff35';
 
 const $ = (id) => document.getElementById(id);
@@ -20,6 +22,7 @@ const params = new URLSearchParams(location.search);
 // still get warnings and incidents; fire danger then links to CFA.
 const DISTRICT_BY_COUNCIL = { Glenelg: 'South West', 'Southern Grampians': 'South West', Moyne: 'South West', Warrnambool: 'South West', Corangamite: 'South West' };
 let townRows = null;
+let roadExpired = false;
 async function loadTowns() {
   if (townRows) return townRows;
   const res = await fetch('vic-towns.json?v=1');
@@ -92,6 +95,8 @@ function awayWord(it) {
   return it.km != null ? `${Math.round(it.km)} km ${it.dir} of ${placeWord()}` : '';
 }
 const levelWord = (it) => (it.level === 'Met' ? 'Weather warning' : it.level);
+const warningHealth = () => warningProblem({ failed: state.lastFail > state.lastOk, checkedAt: state.lastOk,
+  sourceTime: state.feedTime, partial: !!state.otherFeedFailed || (state.otherFeeds || []).some(f => !f.ok) });
 
 // ---------- rendering ----------
 function renderWarnings(list) {
@@ -99,7 +104,7 @@ function renderWarnings(list) {
   ol.replaceChildren();
   $('w-title').textContent = list.length ? `Warnings (${list.length})` : 'Warnings';
   if (!list.length) {
-    ol.append(el('li', { class: 'empty', text: `No VicEmergency warnings within ${state.radius} km in the feed from ${clock.format(new Date(state.lastOk))}. That is not an all-clear.` }));
+    ol.append(el('li', { class: 'empty', text: warningHealth() ? 'Current warnings could not be confirmed. Check VicEmergency and other official sources.' : `No warnings reported within ${state.radius} km in the checked feed from ${clock.format(new Date(state.lastOk))}. That is not an all-clear.` }));
     return;
   }
   for (const w of list) {
@@ -122,7 +127,7 @@ function renderIncidents(list) {
   ol.replaceChildren();
   $('i-title').textContent = list.length ? `Incidents within ${state.radius} km (${list.length})` : `Incidents within ${state.radius} km`;
   if (!list.length) {
-    ol.append(el('li', { class: 'empty', text: `No VicEmergency incidents within ${state.radius} km in the feed from ${clock.format(new Date(state.lastOk))}.` }));
+    ol.append(el('li', { class: 'empty', text: warningHealth() ? 'Current incidents could not be confirmed. Check official sources.' : `No incidents reported within ${state.radius} km in the checked feed from ${clock.format(new Date(state.lastOk))}.` }));
     btn.hidden = true;
     return;
   }
@@ -148,14 +153,19 @@ function renderHero(warnings, incidents) {
   const hero = $('hero');
   const top = warnings[0];
   $('hero-kick').textContent = `Highest warning near ${placeWord()}`;
-  if (top) {
+  const problem = warningHealth();
+  if (problem) {
+    hero.className = 'hero info';
+    $('hero-big').textContent = 'Updates unavailable or incomplete';
+    $('hero-act').textContent = `${problem} Check VicEmergency directly.${top ? ` Previous or partial feed showed: ${levelWord(top)} — ${top.location || 'location not given'}.` : ''}`;
+  } else if (top) {
     hero.className = `hero ${top.level === 'Met' ? 'info' : levelClass(top.level)}`;
     $('hero-big').textContent = levelWord(top);
     $('hero-act').textContent = [top.location, warningWords(top.level)].filter(Boolean).join('. ').replace(/\.\./g, '.');
   } else {
     const going = incidents.filter((i) => statusClass(i.status) === 'active').length;
     hero.className = 'hero none';
-    $('hero-big').textContent = 'No warnings';
+    $('hero-big').textContent = 'No warnings reported';
     $('hero-act').textContent = `No VicEmergency warnings within ${state.radius} km in the feed from ${clock.format(new Date(state.lastOk))}${going ? `, but ${going} incident${going === 1 ? ' is' : 's are'} still going` : ''}. That is not an all-clear.`;
   }
 }
@@ -187,21 +197,20 @@ function renderStatus() {
   for (const f of state.otherFeeds || []) parts.push(`${f.source.short} ${f.ok ? 'checked' : 'could not load'}`);
   line.textContent = parts.length ? parts.join(' · ') : 'Checking VicEmergency…';
   const stale = $('stale');
-  const failedLast = state.lastFail > state.lastOk;
-  const feedAge = state.feedTime ? Date.now() - state.feedTime.getTime() : null;
-  if (failedLast) {
-    stale.hidden = false;
-    stale.textContent = state.lastOk
-      ? `The last check failed at ${clockSec.format(new Date(state.lastFail))}. The lists show VicEmergency's feed from ${clock.format(new Date(state.lastOk))} and may be out of date. Check VicEmergency directly.`
-      : 'This page could not reach VicEmergency. Use the VicEmergency links above.';
-  } else if (state.lastOk && feedAge == null) {
-    stale.hidden = false;
-    stale.textContent = "VicEmergency's feed did not say when it was last updated, so it may be out of date. Check VicEmergency directly.";
-  } else if (feedAge > 15 * 60000) {
-    stale.hidden = false;
-    stale.textContent = `VicEmergency's feed has not changed since ${clock.format(state.feedTime)}. Check VicEmergency directly.`;
-  } else stale.hidden = true;
+  const problem = state.lastOk || state.lastFail ? warningHealth() : '';
+  stale.hidden = !problem;
+  stale.textContent = problem ? `${problem} ${state.lastOk ? 'Displayed information is from the previous or partial feed. ' : ''}Check VicEmergency directly.` : '';
   $('live-dot').className = `live-dot ${!state.lastOk ? 'wait' : stale.hidden ? 'ok' : 'old'}`;
+  // Detect expiry even between fetches; refresh the headline and empty rows
+  // without disturbing an open warning or its keyboard focus.
+  if (state.data && problem !== state.renderedWarningHealth) {
+    renderAll();
+  }
+  if (!roadExpired && roadMonitor.snapshot?.status === 'ok' && Date.now() - roadMonitor.snapshot.fetched.getTime() > ROAD_MAX_AGE) {
+    roadExpired = true;
+    renderRoads(roadMonitor.snapshot);
+  }
+
 }
 
 // Lists are rebuilt on every check, so keep what the reader had open or focused.
@@ -238,6 +247,7 @@ function renderRadio() {
 function renderAll() {
   renderRadio();
   if (!state.data) return;
+  state.renderedWarningHealth = warningHealth();
   const restore = keepPlace();
   const { warnings, incidents } = selectItems(state.data, { centre: centre(), radiusKm: state.radius, towns: state.mine ? [] : state.area.towns });
   const { seen, fresh } = changes(state.seen, [...warnings, ...incidents]);
@@ -291,39 +301,28 @@ function paintAlerts() {
 
 // ---------- road closures (only when the roads-api meta tag is filled in) ----------
 const ROADS_API = (document.querySelector('meta[name="roads-api"]')?.content || '').replace(/\/+$/, '');
-let roads = { items: [], fetched: null, ok: false };
-async function checkRoads() {
-  if (!ROADS_API) return;
-  try {
-    const c = centre();
-    const res = await fetch(`${ROADS_API}/roads?lat=${c[0].toFixed(4)}&lon=${c[1].toFixed(4)}&r=${state.radius}`, { cache: 'no-store', credentials: 'omit' });
-    if (!res.ok) throw new Error(String(res.status));
-    const body = await res.json();
-    roads = { items: Array.isArray(body.items) ? body.items : [], fetched: body.fetched ? new Date(body.fetched) : new Date(), ok: true };
-  } catch {
-    roads = { ...roads, ok: false };
-  }
-  renderRoads();
-}
-function renderRoads() {
+const roadMonitor = createRoadMonitor({ api: ROADS_API, getScope: () => roadScope(state.area, state.radius), onChange: (value) => { roadExpired = false; renderRoads(value); } });
+function checkRoads() { return roadMonitor.refresh(); }
+function renderRoads(roads) {
   if (!ROADS_API) return;
   $('roads-box').hidden = false;
   const ol = $('roads');
   ol.replaceChildren();
-  if (!roads.ok && !roads.fetched) { ol.append(el('li', { class: 'empty', text: 'Road closures could not load just now. Check VicTraffic.' })); return; }
-  if (!roads.items.length) { ol.append(el('li', { class: 'empty', text: `No unplanned road closures or disruptions within ${state.radius} km at ${clock.format(roads.fetched)}.` })); return; }
+  ol.append(el('li', { class: 'empty' }, roadSummary(roads, when), ' ', el('a', { href: VIC_TRAFFIC, text: 'Open official VicTraffic' })));
+  if (!roads || roads.status !== 'ok' || Date.now() - roads.fetched.getTime() > ROAD_MAX_AGE || !roads.items.length) return;
   // The feed writes road and place names in capitals; show them in normal case.
   const soft = (v) => String(v || '').replace(/\b[A-Z][A-Z']+\b/g, (w) => w[0] + w.slice(1).toLowerCase());
   for (const r of roads.items) {
     const closed = /clos/i.test(`${r.type} ${r.impact}`);
-    r.road = soft(r.road); r.near = soft(r.near); r.locality = soft(r.locality);
+    const road = soft(r.road), near = soft(r.near), locality = soft(r.locality);
+    const updated = r.updated ? new Date(r.updated) : null;
     ol.append(el('li', { class: `item road${closed ? ' closed' : ''}` },
       el('p', { class: 'badge', text: [...new Set([r.type, r.subType].filter(Boolean))].join(' · ') || 'Road disruption' }),
-      el('h3', { text: [r.road, r.locality].filter(Boolean).join(', ') || 'Road not named' }),
-      r.near ? el('p', { class: 'what', text: r.near }) : null,
+      el('h3', { text: [road, locality].filter(Boolean).join(', ') || 'Road not named' }),
+      near ? el('p', { class: 'what', text: near }) : null,
       el('p', { class: 'meta', text: [r.impact, r.direction, r.status].filter(Boolean).join(' · ') }),
       r.description ? el('p', { class: 'meta', text: r.description }) : null,
-      el('p', { class: 'src', text: `Updated ${when(r.updated ? new Date(r.updated) : null)}${roads.ok ? '' : ' · last check failed'}` }),
+      el('p', { class: 'src', text: `Updated ${when(updated && Number.isFinite(updated.getTime()) ? updated : null)}` }),
     ));
   }
 }
@@ -333,6 +332,8 @@ async function check() {
   if (state.busy) return;
   state.busy = true;
   state.lastTry = Date.now();
+  // Roads are independent of the warning feed, including when it is down.
+  checkRoads();
   renderStatus();
   try {
     const ctl = new AbortController();
@@ -347,16 +348,19 @@ async function check() {
       const near = await loadNearby(centre(), state.radius);
       if (near.features.length) fc.features = fc.features.concat(near.features);
       state.otherFeeds = near.feeds;
-    } catch { state.otherFeeds = []; }
+      state.otherFeedFailed = false;
+    } catch { state.otherFeeds = []; state.otherFeedFailed = true; }
     state.data = fc;
     state.lastOk = Date.now();
     const lu = fc.properties && fc.properties.lastUpdated ? new Date(fc.properties.lastUpdated) : null;
     state.feedTime = lu && !Number.isNaN(lu.getTime()) ? lu : null;
     renderAll();
-    checkRoads();
   } catch {
     state.lastFail = Date.now();
-    if (!state.data) {
+    if (state.data) renderAll();
+    else {
+      $('hero-big').textContent = 'Updates unavailable';
+      $('hero-act').textContent = 'Could not load VicEmergency. Check the official warnings directly.';
       for (const id of ['warnings', 'incidents']) $(id).replaceChildren(el('li', { class: 'empty', text: 'Could not load VicEmergency just now. Trying again shortly.' }));
     }
   } finally {
@@ -443,9 +447,10 @@ $('area').addEventListener('change', (e) => {
   state.mine = null; $('near').textContent = 'Use my location';
   store.set('area', state.area.id);
   state.seen = null;
+  checkRoads();
   renderAll();
 });
-$('radius').addEventListener('change', (e) => { state.radius = Number(e.target.value); store.set('radius', state.radius); state.seen = null; renderAll(); });
+$('radius').addEventListener('change', (e) => { state.radius = Number(e.target.value); store.set('radius', state.radius); state.seen = null; checkRoads(); renderAll(); });
 $('every').addEventListener('change', (e) => { state.every = Number(e.target.value); store.set('every', state.every); schedule(); renderStatus(); });
 $('refresh').addEventListener('click', () => check());
 $('alerts').addEventListener('click', toggleAlerts);
@@ -472,6 +477,7 @@ function useTown(r) {
   $('town').value = '';
   $('town-msg').textContent = '';
   $('town-pick').open = false;
+  checkRoads();
   renderAll();
 }
 $('town').addEventListener('focus', async () => {

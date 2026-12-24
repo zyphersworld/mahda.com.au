@@ -160,3 +160,90 @@ test('Queensland bushfire warnings turn into monitor items', async () => {
   assert.equal(out[1].properties.category1, 'Watch and Act');
   assert.equal(out[1].properties.updated, '2026-12-22T04:00:00.000Z');
 });
+
+
+import { readFileSync } from 'node:fs';
+import { createRoadMonitor, roadScope, roadSummary } from '../community/emergency/road-status.js';
+import { warningProblem, emptyWarningCopy, sourceTimeProblem } from '../community/emergency/feed-status.js';
+
+const NOW = Date.parse('2026-12-24T01:30:00Z');
+const town = { id:'koroit', name:'Koroit and district', centre:[-38.292,142.368] };
+const result = (items=[], fetched=new Date(NOW).toISOString()) => ({ok:true,json:async()=>({items,fetched})});
+const fmt = d => d.toISOString();
+const roadHarness = (fetchImpl) => {
+  let area=town, radius=25, changes=[];
+  const monitor = createRoadMonitor({api:'https://test.invalid',getScope:()=>roadScope(area,radius),onChange:s=>changes.push(s),fetchImpl,now:()=>NOW});
+  return {monitor, changes, setRadius:r=>radius=r, setArea:a=>area=a};
+};
+
+test('road query uses town centre, never the synthetic device GPS; scope is explicit', async () => {
+  let url;
+  const h=roadHarness(async u=>{url=new URL(u);return result();});
+  await h.monitor.refresh();
+  assert.equal(url.searchParams.get('lat'),'-38.2920');
+  assert.equal(url.searchParams.get('lon'),'142.3680');
+  assert.equal(url.searchParams.get('r'),'25');
+  assert.match(roadSummary(h.monitor.snapshot,fmt,NOW),/25 km of Koroit town centre/);
+  const app=readFileSync(new URL('../community/emergency/app.js',import.meta.url),'utf8');
+  assert.match(app,/getScope: \(\) => roadScope\(state\.area, state\.radius\)/);
+  assert.doesNotMatch(app,/\/roads\?lat=|roadScope\(centre\(\)/);
+});
+
+test('empty then failed does not relabel old results at a new radius or same scope', async () => {
+  let fail=false;
+  const h=roadHarness(async()=>{if(fail)throw Error('offline');return result();});
+  await h.monitor.refresh();
+  assert.match(roadSummary(h.monitor.snapshot,fmt,NOW),/No unplanned disruptions reported/);
+  fail=true;h.setRadius(10);
+  const retry=h.monitor.refresh();
+  assert.equal(h.monitor.snapshot.status,'loading');
+  assert.doesNotMatch(roadSummary(h.monitor.snapshot,fmt,NOW),/No unplanned/);
+  await retry;
+  assert.equal(h.monitor.snapshot.status,'failed');
+  assert.equal(h.monitor.snapshot.fetched,null);
+  assert.match(roadSummary(h.monitor.snapshot,fmt,NOW),/unavailable within 10 km of Koroit town centre.*VicTraffic/);
+  await h.monitor.refresh();
+  assert.equal(h.monitor.snapshot.status,'failed');
+});
+
+test('later road response wins even if an old request ignores AbortSignal',async()=>{
+  const pending=[];
+  const h=roadHarness((url,opts)=>new Promise(resolve=>pending.push({url,opts,resolve})));
+  const old=h.monitor.refresh();
+  h.setArea({id:'portland', name:'Portland and district',centre:[-38.35,141.6]});
+  const newer=h.monitor.refresh();
+  assert.equal(pending[0].opts.signal.aborted,true);
+  pending[1].resolve(result([{id:'new'}]));await newer;
+  pending[0].resolve(result([{id:'old'}]));await old;
+  assert.equal(h.monitor.snapshot.scope.name,'Portland');
+  assert.deepEqual(h.monitor.snapshot.items,[{id:'new'}]);
+});
+
+test('malformed, old, missing or future road feed timestamps cannot become empty success',async()=>{
+  for(const response of [
+    {ok:true,json:async()=>({fetched:new Date(NOW).toISOString()})},
+    result([],null),result([],'not a date'),result([],new Date(NOW-3600000).toISOString()),
+    result([],new Date(NOW+3600000).toISOString()),result([null]),
+  ]){
+    const h=roadHarness(async()=>response);await h.monitor.refresh();
+    assert.equal(h.monitor.snapshot.status,'failed');
+    assert.match(roadSummary(h.monitor.snapshot,fmt,NOW),/unavailable/);
+  }
+  const h=roadHarness(async()=>result());await h.monitor.refresh();
+  assert.match(roadSummary(h.monitor.snapshot,fmt,NOW+3600000),/unavailable/);
+});
+
+test('warning health rejects failed, stale, missing, future and partial updates',()=>{
+  const good={failed:false,checkedAt:NOW,sourceTime:new Date(NOW).toISOString(),maxCheckAge:180000};
+  assert.equal(warningProblem(good,NOW),'');
+  for(const value of [{...good,failed:true},{...good,checkedAt:NOW-200000},{...good,sourceTime:null},
+    {...good,sourceTime:new Date(NOW-3600000).toISOString()},{...good,sourceTime:'bad timestamp'},
+    {...good,sourceTime:new Date(NOW+3600000).toISOString()},{...good,partial:true}]){
+    const problem=warningProblem(value,NOW);
+    assert.ok(problem);
+    assert.match(emptyWarningCopy(problem,'Koroit'),/unavailable or incomplete/);
+    assert.doesNotMatch(emptyWarningCopy(problem,'Koroit'),/No warnings/);
+  }
+  assert.match(emptyWarningCopy('', 'Koroit'),/not an all-clear/);
+  assert.equal(sourceTimeProblem(new Date(NOW),NOW),'');
+});

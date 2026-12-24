@@ -68,9 +68,9 @@
   </section>
 
   <section aria-labelledby="r2-title" id="roads-box" hidden>
-    <h2 id="r2-title">Road closures</h2>
+    <h2 id="r2-title">Road closures near the selected town</h2>
     <ol id="roads" class="items"></ol>
-    <p class="hint">From the Department of Transport and Planning's Unplanned Disruptions - Road feed (CC BY 4.0). Check <a href="https://traffic.vicroads.vic.gov.au/">VicTraffic</a> before you travel.</p>
+    <p class="hint">From the Department of Transport and Planning's Unplanned Disruptions - Road feed (CC BY 4.0). Check <a href="https://transport.vic.gov.au/road-and-active-transport/victraffic">VicTraffic</a> before you travel.</p>
   </section>
 
   <section aria-labelledby="m-title" class="map-box">
@@ -86,7 +86,7 @@
       <select id="radius"></select>
       <button type="button" id="near">Use my location</button>
     </div>
-    <p class="hint">Your location stays on your device, but the map then loads map pictures around you from OpenStreetMap, which can tell roughly where you are looking.</p>
+    <p class="hint">Your precise device coordinates are used on this device to filter warnings and incidents. Road checks always use the selected town centre and radius, not your device coordinates. The map loads pictures from OpenStreetMap, which can infer roughly where you are looking.</p>
     <div class="row">
       <label for="every">Check every</label>
       <select id="every"></select>
@@ -108,7 +108,7 @@
       <li><b>ABC Emergency:</b> <a href="https://www.abc.net.au/emergency/incidentsearch/vic">Victorian incidents</a>.</li>
       <li><b>Fire service radio scanner:</b> <a href="https://www.broadcastify.com/listen/feed/40024" rel="noopener">CFA and FRV dispatch for south-west Victoria on Broadcastify</a>. Run by volunteers, unofficial and sometimes offline. Radio talk is not a warning.</li>
       <li><b>Weather warnings:</b> <a href="https://www.bom.gov.au/vic/warnings/">Bureau of Meteorology, Victoria</a>.</li>
-      <li><b>Roads:</b> <a href="https://traffic.vicroads.vic.gov.au/">VicTraffic</a>.</li>
+      <li><b>Roads:</b> <a href="https://transport.vic.gov.au/road-and-active-transport/victraffic">VicTraffic</a>.</li>
     </ul>
   </section>
 </main>
@@ -117,10 +117,10 @@
   <p>Warnings, incidents and fire danger: VicEmergency public data feed, © State of Victoria, Australia, <a href="https://www.emv.vic.gov.au/responsibilities/victorias-warning-system/emergency-data">CC BY 3.0 AU</a>. The time each item and the feed were last updated is shown with it.</p>
   <p>Near the state borders this page also checks: NSW Rural Fire Service major incidents, © State of New South Wales (NSW Rural Fire Service), CC BY 4.0, for current information go to <a href="https://www.rfs.nsw.gov.au/">www.rfs.nsw.gov.au</a>; current incidents provided by the <a href="https://esa.act.gov.au/">ACT Emergency Services Agency</a> (ESA), CC BY 3.0 AU; The Government of South Australia, CFS incidents and warnings, CC BY 4.0, <a href="https://www.cfs.sa.gov.au/incidents/">cfs.sa.gov.au/incidents</a>; and © State of Queensland (<a href="https://www.fire.qld.gov.au/current-incidents">Queensland Fire Department</a>), current bushfire warnings, CC BY 4.0. For those areas the agency's own site is the authority.</p>
   <p>A community page by <a href="/">Mahda Greene</a>, not a government service. In an emergency call <a href="tel:000">000</a>.</p>
-  <p>Privacy: this page counts visits with Google Analytics. It sends Google one page view per visit, with the page address, the site that linked you here, and your screen size and language. It never sends your location, the area you pick or what you click, and it sets no cookies. If you use your location, it stays on your device. Settings stay on this device.</p>
+  <p>Privacy: this page counts visits with Google Analytics. It sends Google one page view per visit, with the page address, the site that linked you here, and your screen size and language. It never sends your location, the area you pick or what you click, and it sets no cookies. The roads service receives the selected public town centre and radius, not your device GPS. OpenStreetMap can infer the approximate area from map pictures. Settings stay on this device.</p>
   <p>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Map library: <a href="../vendor/leaflet/LICENSE">Leaflet</a>, BSD-2-Clause.</p>
 </footer>
 <div id="announce" class="vh" aria-live="assertive"></div>
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=16"></script>
 </body>
 </html>
