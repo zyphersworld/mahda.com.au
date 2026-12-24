@@ -1,0 +1,8 @@
+// The language files of the translator, as plain files. Free plan: requests for static files don't count.
+{
+  "name": "translator-files",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./public" }
+}
