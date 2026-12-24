@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English ↔ Czech voice translator</title>
+<meta name="description" content="Tap, speak, and hear it in the other language. English to Czech and Czech to English.">
+<meta name="theme-color" content="#14110d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>English ↔ Čeština</h1>
+</header>
+<main id="log" aria-live="polite">
+  <p id="hint">Tap your language and talk.<br><span lang="cs">Klepněte na svůj jazyk a mluvte.</span></p>
+</main>
+<p id="live" hidden></p>
+<p id="status" role="status"></p>
+<div id="talk">
+  <button data-lang="en" aria-pressed="false"><b>English</b><small>Tap and talk</small></button>
+  <button data-lang="cs" lang="cs" aria-pressed="false"><b>Čeština</b><small>Klepněte a mluvte</small></button>
+</div>
+<form id="type" hidden>
+  <input name="text" autocomplete="off" aria-label="Type here">
+  <button>➜</button>
+</form>
+<footer>Your browser turns speech into text, usually through Google or Apple. The translating happens on this device.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
