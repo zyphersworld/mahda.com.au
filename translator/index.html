@@ -12,7 +12,19 @@
 <body>
 <header>
   <h1>English ↔ Čeština</h1>
+  <button id="start"><span class="out-room">Start a room</span><span class="in-room">Leave room</span></button>
 </header>
+<details id="invite" class="in-room">
+  <summary id="people">Connecting…</summary>
+  <div>
+    <div id="qr" role="img" aria-label="Code that opens this room on another phone"></div>
+    <div>
+      <p id="link"></p>
+      <button id="share">Share the link</button>
+      <input id="name" maxlength="24" placeholder="Your name (optional)" aria-label="Your name, optional" autocomplete="nickname">
+    </div>
+  </div>
+</details>
 <main id="log" aria-live="polite">
   <p id="hint">Tap your language and talk.<br><span lang="cs">Klepněte na svůj jazyk a mluvte.</span></p>
 </main>
@@ -26,7 +38,7 @@
   <input name="text" autocomplete="off" aria-label="Type here">
   <button>➜</button>
 </form>
-<footer>Your browser turns speech into text, usually through Google or Apple. The translating happens on this device.</footer>
+<footer>Your browser turns speech into text, usually through Google or Apple. The translating happens on this device.<span class="in-room"> In a room, your words pass through a small relay that keeps nothing. Sitting together? Use headphones, or tap your button off when you finish.</span></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>
