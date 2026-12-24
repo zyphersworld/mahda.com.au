@@ -137,6 +137,21 @@ section{padding:clamp(72px,9vw,120px) 0}
 .plan-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .fine{text-align:center;color:var(--muted);font-size:15px;margin-top:24px}
 
+/* A page for small groups */
+.space{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px 56px;align-items:start;margin-top:56px;padding:clamp(28px,4vw,48px);border-radius:24px;background:var(--sea)}
+.space h3{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px}
+.space h4{font:700 17px/1.3 var(--body);margin:26px 0 10px}
+.space p,.space li{color:#2e4a47;font-size:16px}
+.space ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.space .eyebrow{color:var(--ink)}
+.space dl{margin:0;display:grid;gap:14px}
+.space dl div{background:#fff;border-radius:var(--r);padding:22px 24px}
+.space dt{font-weight:600;font-size:16px}
+.space dd{margin:8px 0 0}
+.space .price b{font-size:46px}
+.space .price span{padding-bottom:2px}
+.space .note{font-size:15px;margin-top:18px}
+
 /* Templates */
 .tpls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
 .tpls a{display:flex;flex-direction:column;height:100%;border-radius:var(--r);overflow:hidden;background:#fff;border:1px solid var(--line);text-decoration:none;transition:transform .25s ease,box-shadow .25s ease}
@@ -230,6 +245,7 @@ footer a:hover{color:#fff}
  .steps,.feats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .plans,.extras{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inline:auto}
  .split{grid-template-columns:minmax(0,1fr);gap:48px}
+ .space{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){
  .stack{height:380px}
@@ -286,7 +302,7 @@ footer a:hover{color:#fff}
  </div>
 </div>
 
-<div class="strip"><ul class="wrap"><li>From $29 a month</li><li>No lock-in contract</li><li>Messages go straight to you</li><li>A real person in town</li></ul></div>
+<div class="strip"><ul class="wrap"><li>Full sites from $29 a month</li><li>No lock-in contract</li><li>Messages go straight to you</li><li>A real person in town</li></ul></div>
 
 <section id="client">
  <div class="wrap">
@@ -362,6 +378,31 @@ footer a:hover{color:#fff}
    </article>
   </div>
   <p class="fine">The demo businesses are made up, and their contact forms don't send.</p>
+  <div class="space" id="space">
+   <div>
+    <p class="eyebrow">A page for small groups</p>
+    <h3>No domain? No problem.</h3>
+    <p>Not every group needs its own web address. If you run a local club, a band, a community project or a one-person business, Greene Sites can give you a page of your own on its address.</p>
+    <h4>What you get</h4>
+    <ul>
+     <li>One good-looking page that works on phones</li>
+     <li>Your own short address to put on a flyer or a Facebook page</li>
+     <li>Your details, photos, dates and links</li>
+     <li>One round of changes a month, done for you</li>
+     <li>Hosting included, with no ads on your page</li>
+    </ul>
+    <h4>When you outgrow it</h4>
+    <p>Move up to the Community plan and your own domain whenever you're ready. I'll move your page across and send visitors on from the old address for six months.</p>
+   </div>
+   <div>
+    <dl>
+     <div><dt>Community groups</dt><dd class="price"><b>$5</b><span>a month, no setup fee</span></dd></div>
+     <div><dt>Solo operators</dt><dd class="price"><b>$15</b><span>a month, no setup fee</span></dd></div>
+    </dl>
+    <p class="note">No lock-in. Leave any time and take your words and photos with you.</p>
+    <p class="note">This is a small local service, run by one person in Koroit. You keep ownership of your content, and you need permission for any photos you send. I don't host anything unlawful, hateful or misleading, and I can take a page down if that happens.</p>
+   </div>
+  </div>
  </div>
 </section>
 
