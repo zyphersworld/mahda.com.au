@@ -6,7 +6,7 @@ const MAX_PEOPLE = 12;
 const MAX_HOURS = 6;
 const MAX_MESSAGES = 60; // per person, per 10 seconds
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
-const language = (l) => (l === 'cs' ? 'cs' : 'en');
+const language = (l) => (/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(l) ? l : 'en');
 
 export default {
   fetch(request, env) {
@@ -58,7 +58,7 @@ export class Room extends DurableObject {
     ws.serializeAttachment(me);
     if (m.t === 'me') this.send({ t: 'people', people: this.people() });
     if (m.t === 'say' && clean(m.text, 1000)) {
-      this.send({ t: 'say', from: me.id, name: me.name, lang: language(m.lang), text: clean(m.text, 1000), draft: m.draft === true }, ws);
+      this.send({ t: 'say', from: me.id, name: me.name, lang: language(m.lang), text: clean(m.text, 1000), draft: m.draft === true, settle: m.settle === true }, ws);
     }
   }
 

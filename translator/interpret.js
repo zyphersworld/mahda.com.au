@@ -30,9 +30,10 @@ const leads = (a, b) => a.length <= b.length && a.every((w, i) => bare(w) === ba
 export class Interpreter {
   constructor(from, translate, { say, show }) { Object.assign(this, { from, translate, say, show, base: 0, cut: 0, said: [], newest: 0, chain: Promise.resolve() }); }
 
-  update(text, done) {
+  // how: 'draft' while they talk, 'settle' to say everything so far though more may come, 'done' at the end
+  update(text, how) {
     const n = ++this.newest;
-    return (this.chain = this.chain.then(() => (done || n === this.newest) && this.step(split(text), done)));
+    return (this.chain = this.chain.then(() => (how !== 'draft' || n === this.newest) && this.step(split(text), how)));
   }
 
   async words(src, end) {
@@ -41,21 +42,23 @@ export class Interpreter {
     return split(await this.translate(text));
   }
 
-  async step(src, done) {
-    const whole = await this.words(src);
-    this.show(whole.join(' '), done);
+  async step(src, how) {
+    const done = how === 'done', whole = await this.words(src);
     const end = src.length && tidy(src.join(' '), this.from).slice(-1);
     let all = this.base ? await this.words(src.slice(this.base), end) : whole;
     if (!leads(this.said, all)) { // later words changed what was already said: go on from there on its own
       this.base = this.cut; this.said = [];
-      if (this.cut >= src.length) return;
+      if (this.cut >= src.length) return this.show(whole.join(' '), done, whole.length);
       all = await this.words(src.slice(this.base), end);
     }
-    if (done) {
+    const paint = () => this.show(whole.join(' '), done, whole.length - all.length + this.said.length);
+    if (how !== 'draft') {
       const rest = all.slice(this.said.length);
       if (rest.some(bare)) this.say(rest.join(' '), true);
-      return;
+      this.said = all; this.cut = src.length;
+      return paint();
     }
+    paint();
     const fresh = src.length - this.cut;
     for (let i = src.length - 2, tries = 0; i >= this.cut + 3 && tries < 5; i--) {
       if (!opens[this.from].has(bare(src[i])) && !(fresh > 12 && i < src.length - 3)) continue;
@@ -64,7 +67,7 @@ export class Interpreter {
       if (part.length < this.said.length + 2 || !leads(part, all) || !leads(this.said, part)) continue;
       this.say(part.slice(this.said.length).join(' ').replace(/[.!?…,;]+$/, '') + ',', false);
       this.said = part; this.cut = i;
-      return;
+      return paint();
     }
   }
 }

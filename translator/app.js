@@ -39,7 +39,7 @@ async function get(path) {
 }
 const unzip = async (path) => new Response(new Blob([await get(path)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 // What each download weighs, in MB, for the line that shows how far along it is.
-const sizes = { 'encs-model.bin': 12.5, 'encs-lex.bin': 1.8, 'csen-model.bin': 22.8, 'csen-lex.bin': 2.5, 'jirka.onnx': 18.6, 'alba.onnx': 18.7 };
+const sizes = { 'encs-model.bin': 12.5, 'encs-lex.bin': 1.8, 'csen-model.bin': 22.8, 'csen-lex.bin': 2.5, 'jirka-enc.bin': 10.1, 'jirka-dec.bin': 3.2, 'alba-enc.bin': 10.2, 'alba-dec.bin': 3.2, 'ort-wasm-simd-threaded.wasm': 3.8 };
 let total = 0;
 const expected = new Set();
 const expect = (path) => { if (!expected.has(path)) { expected.add(path); total += sizes[path.split('/')[1]] || 0; } };
@@ -53,10 +53,12 @@ function worker(url, options, toMessage = (m) => m) {
   const w = new Worker(new URL(url, import.meta.url), options), waiting = new Map();
   let n = 0;
   w.onmessage = ({ data }) => {
-    const [ok, fail] = waiting.get(data.id); waiting.delete(data.id);
+    const [ok, fail, piece] = waiting.get(data.id);
+    if (data.piece) return piece(data.piece);
+    waiting.delete(data.id);
     data.error ? fail(new Error(data.error.message || data.error)) : ok(data.result ?? data);
   };
-  return (message, transfer = []) => new Promise((ok, fail) => { waiting.set(++n, [ok, fail]); w.postMessage({ id: n, ...toMessage(message) }, transfer); });
+  return (message, transfer = [], piece) => new Promise((ok, fail) => { waiting.set(++n, [ok, fail, piece]); w.postMessage({ id: n, ...toMessage(message) }, transfer); });
 }
 
 // ---- Translation ----
@@ -82,23 +84,41 @@ const audio = new AudioContext();
 const deviceVoice = (lang) => speechSynthesis?.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang) && !/espeak/i.test(v.name))
   .sort((a, b) => /google|natural|premium|enhanced/i.test(b.name) - /google|natural|premium|enhanced/i.test(a.name))[0];
 // Voices that come with this page, for a language the device has no voice for, or whose voice won't speak.
-const files = { cs: ['voice.json', 'espeak-cs.data', 'jirka.onnx'], en: ['voice-en.json', 'espeak-en.data', 'alba.onnx'] };
+const files = { cs: ['voice.json', 'espeak-cs.data', 'jirka'], en: ['voice-en.json', 'espeak-en.data', 'alba'] };
 const bundled = {}, silent = {};
 const loadVoice = (lang) => (bundled[lang] ??= (async () => {
-  const tts = worker('voice/tts-worker.js', { type: 'module' });
-  const [voice, espeak, model] = await Promise.all(files[lang].map((f) => get('voice/' + f)));
-  await tts({ load: { voice: JSON.parse(new TextDecoder().decode(voice)), espeak, model } }, [model]);
+  const tts = worker('voice/tts-worker.js', { type: 'module' }), [about, sounds, name] = files[lang];
+  const [voice, espeak, enc, dec, wasm] = await Promise.all([get('voice/' + about), get('voice/' + sounds), unzip(`voice/${name}-enc.bin`), unzip(`voice/${name}-dec.bin`), get('voice/ort-wasm-simd-threaded.wasm')]);
+  await tts({ load: { voice: JSON.parse(new TextDecoder().decode(voice)), espeak, enc, dec, wasm } }, [enc, dec, wasm]);
   if ($('#status').textContent.startsWith('Downloading')) tell('');
   return tts;
 })().catch((e) => { delete bundled[lang]; throw e; }));
 
-async function playSound({ pcm, rate }) {
+// A part being made: its pieces can be played as they arrive.
+function make(tts, text, speed) {
+  const s = { pieces: [], wake() {} };
+  tts({ text, speed, rate: audio.sampleRate }, [], (pcm) => { s.pieces.push(pcm); s.wake(); }).catch((e) => { s.error = e; }).finally(() => { s.ready = true; s.wake(); });
+  return s;
+}
+// Lines the pieces up back to back on the sound card's own clock, so there are no gaps or clicks between them.
+let until = 0; // when the sound lined up so far ends
+const left = () => Math.max(0, until - audio.currentTime);
+async function playSound(s, started) {
   if (audio.state !== 'running') await Promise.race([audio.resume(), sleep(1000)]);
   if (audio.state !== 'running') throw new Error('sound is blocked');
-  const buffer = audio.createBuffer(1, pcm.length, rate), node = audio.createBufferSource();
-  buffer.copyToChannel(pcm, 0);
-  node.buffer = buffer; node.connect(audio.destination);
-  await new Promise((done) => { node.onended = done; node.start(); mark('sound'); });
+  for (let first = true; ; first = false) {
+    while (!s.pieces.length && !s.ready) await new Promise((r) => { s.wake = r; });
+    if (s.error) throw s.error;
+    const pcm = s.pieces.shift();
+    if (!pcm) break;
+    const buffer = audio.createBuffer(1, pcm.length, audio.sampleRate), node = audio.createBufferSource();
+    buffer.copyToChannel(pcm, 0);
+    node.buffer = buffer; node.connect(audio.destination);
+    const at = Math.max(until, audio.currentTime + 0.02);
+    node.start(at);
+    until = at + buffer.duration;
+    if (first) setTimeout(() => { mark('sound'); started(); }, (at - audio.currentTime) * 1000);
+  }
 }
 
 function deviceSay(text, lang, voice, rate) {
@@ -120,22 +140,31 @@ function deviceSay(text, lang, voice, rate) {
 // Things to say aloud, in order. A bundled voice starts on its sound straight away; a device's voice when its turn comes.
 const queue = [];
 let playing = false, waiting = 0;
-const pace = () => (together ? 1.1 : 1) + 0.1 * Math.min(queue.length + playing, 3); // catch up when the talking runs ahead
+// Catch up when the talking runs ahead, going by how many seconds are still to be said.
+const behind = () => left() + queue.reduce((n, x) => n + x.text.length * 0.065, 0);
+const pace = () => (together ? 1.1 : 1) + Math.min(0.3, behind() * 0.06);
 const usable = (lang) => !silent[lang] && deviceVoice(lang);
-function add(row, text, lang) {
+function add(row, text, lang, end = true) {
   if (!tapped || !text) return;
   const speed = pace();
-  const sound = usable(lang) ? null : loadVoice(lang).then((tts) => tts({ text, speed }));
+  const sound = usable(lang) ? null : loadVoice(lang).then((tts) => make(tts, text, speed));
   sound?.catch(() => {});
-  queue.push({ row, text, lang, sound });
+  queue.push({ row, text, lang, sound, end });
 }
-async function say({ text, lang, sound }) {
-  if (sound) return playSound(await sound);
-  if (usable(lang)) try { return await deviceSay(text, lang, usable(lang), pace() - 0.1); } catch (e) { console.warn(e); silent[lang] = true; }
-  tell('This device’s own voice didn’t speak. Getting another one…');
-  await playSound(await (await loadVoice(lang))({ text }));
-  tell('');
+async function say({ row, text, lang, sound, end }) {
+  const lit = () => { for (const x of document.querySelectorAll('.speaking')) if (x !== row) x.classList.remove('speaking'); row.classList.add('speaking'); };
+  if (!sound && usable(lang)) {
+    await quiet(true);
+    lit();
+    try { return await deviceSay(text, lang, usable(lang), pace() - 0.1); } catch (e) { console.warn(e); silent[lang] = true; }
+    tell('This device’s own voice didn’t speak. Getting another one…');
+  }
+  await playSound(sound ? await sound : make(await loadVoice(lang), text, 1), lit);
+  until += end ? 0.2 : 0.04; // a breath
+  if (!sound) tell('');
 }
+// Waits until what is lined up has been heard, or (unless told to sit it out) there is more to line up.
+const quiet = async (all) => { while (left() > 0.05 && (all || !queue.length)) await sleep(Math.min(50, left() * 1000)); };
 async function play(force) {
   if (playing || (heard && !force && !together) || !queue.length) return; // never talk over someone who is mid-sentence
   playing = true;
@@ -147,10 +176,10 @@ async function play(force) {
   while (queue.length) {
     const item = queue.shift();
     while (!item.sound && queue[0] && !queue[0].sound && queue[0].row === item.row) item.text += ' ' + queue.shift().text;
-    item.row.classList.add('speaking');
     try { await say(item); item.row.classList.remove('silent'); } catch (e) { console.warn(e); item.row.classList.add('silent'); tell('No sound for that one. Tap the words to try again.'); }
-    item.row.classList.remove('speaking');
+    await quiet();
   }
+  for (const x of document.querySelectorAll('.speaking')) x.classList.remove('speaking');
   playing = false;
   if ('audioSession' in navigator) navigator.audioSession.type = 'auto';
   if (talking && !rec) listen(); else buttons();
@@ -173,31 +202,45 @@ function row(from, to) {
   $('#log').append(el);
   return el;
 }
+const bottom = () => { $('#log').scrollTop = $('#log').scrollHeight; };
+const write = (p, text) => { if (p.textContent !== text) p.textContent = text; };
 const fill = (el, small, big) => {
-  if (small != null) el.children[0].textContent = small;
-  if (big != null) el.children[1].textContent = big;
-  $('#log').scrollTop = $('#log').scrollHeight;
+  if (small != null) write(el.children[0], small);
+  if (big != null) write(el.children[1], big);
+  bottom();
 };
+// The translation as it grows: solid once said, paler while later words can still change it.
+function grow(el, text, done, settled) {
+  const p = el.children[1], w = text.split(' '), sure = done ? text : w.slice(0, settled).join(' ');
+  if (!p.children.length) { p.textContent = ''; p.append(document.createElement('span'), document.createElement('span')); p.lastChild.className = 'maybe'; }
+  write(p.firstChild, sure);
+  write(p.lastChild, done ? '' : text.slice(sure.length));
+  bottom();
+}
 
 const open = {}; // the sentence each person is in the middle of
-function interpret(text, from, to, done, who = 'me', name = '') {
-  const same = from === to, label = name ? name + ': ' : '';
-  const s = (open[who] ??= (() => {
+function sentence(who, from, to) {
+  const same = from === to;
+  return (open[who] ??= (() => {
     const el = row(from, to);
-    fill(el, null, '…');
     return { el, it: new Interpreter(from, (t) => (same ? t : translate(t, from)), {
-      show(out, last) {
-        fill(el, null, out);
+      show(out, last, settled) {
+        grow(el, out, last, settled);
         if (who !== 'me') hear(el, out);
         // Tap any translation to hear it again.
         if (last) el.children[1].onclick = () => { add(el, out, to); play(true); };
       },
-      say(part) { mark('translated'); add(el, part, to); play(); },
+      say(part, end) { mark('translated'); add(el, part, to, end); play(); },
     }) };
   })());
-  fill(s.el, same ? name : label + (done ? tidy(text, from) : text));
+}
+// how: 'draft' while they talk, 'settle' when they've gone quiet but may go on, 'done' at the end.
+function interpret(text, from, to, how, who = 'me', name = '') {
+  const same = from === to, label = name ? name + ': ' : '', done = how === 'done', s = sentence(who, from, to);
+  if (who !== 'me' || done) fill(s.el, same ? name : label + (done ? tidy(text, from) : text));
+  s.begun = true;
   if (done) { mark('phrase'); delete open[who]; waiting++; }
-  s.it.update(text, done).catch((e) => { console.error(e); fill(s.el, null, '⚠'); tell('Could not translate that. Check the connection and try again.'); }).then(() => {
+  s.it.update(text, how).catch((e) => { console.error(e); fill(s.el, null, '⚠'); tell('Could not translate that. Check the connection and try again.'); }).then(() => {
     if (!done) return;
     waiting--;
     play();
@@ -207,20 +250,31 @@ function interpret(text, from, to, done, who = 'me', name = '') {
 
 // What this device's own speaker says: into the room if anyone else is there, otherwise straight to the other language.
 let ownRow = null;
-function said(text, lang, done = true) {
-  if (!room?.others) return interpret(text, lang, other[lang], done);
+function said(text, lang, how = 'done') {
+  const done = how === 'done';
+  if (!room?.others) return interpret(text, lang, other[lang], how);
   if (echo(text)) { if (done) { ownRow?.remove(); ownRow = null; } return; }
-  room.send({ t: 'say', text, lang, draft: !done });
+  room.send({ t: 'say', text, lang, draft: !done, ...(how === 'settle' && { settle: true }) });
+  if (!done) return;
   ownRow ??= row(lang, lang);
-  fill(ownRow, room.name || 'You', done ? tidy(text, lang) : text);
-  if (done) ownRow = null;
+  fill(ownRow, room.name || 'You', tidy(text, lang));
+  ownRow = null;
+}
+// The words as they're heard, straight into their place in the conversation.
+function live(text) {
+  if (room?.others) {
+    if (text && !echo(text)) { ownRow ??= row(talking, talking); fill(ownRow, room.name || 'You', text); } else { ownRow?.remove(); ownRow = null; }
+  } else if (text) fill(sentence('me', talking, other[talking]).el, text);
+  else if (open.me && !open.me.begun) { open.me.el.remove(); delete open.me; }
 }
 
 // ---- Speech in ----
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const android = /Android/.test(navigator.userAgent), phone = android || /iPhone|iPad/.test(navigator.userAgent);
-const PAUSE = 900; // ms without new words before asking recognition to finish the phrase
-const STEADY = 400; // ms a word has to stay the same before it counts as heard
+const PAUSE = 900; // ms without new words that ends a sentence
+const QUIET = 500; // ms without new words before the rest is said, while the sentence may still go on
+const STEADY = 350; // ms a word has to stay the same before it counts as heard
+const split = (t) => t.split(/\s+/).filter(Boolean);
 const joins = /^(and|but|because|so|then|a|ale|protože|takže|pak|potom)$/i;
 let talking = null, rec = null, heard = '', timer, ticker, tapped = false;
 
@@ -259,37 +313,44 @@ async function listen() {
   r.lang = lang === 'cs' ? 'cs-CZ' : 'en-AU';
   r.continuous = !android; // Android repeats itself in continuous mode
   r.interimResults = true;
-  let used = 0, all = [], steady = [], sent = 0;
+  let used = 0, all = [], steady = [], sent = 0, settled = false, last = 0, sure = 0;
   const send = (upTo = all.length) => {
     const t = all.slice(used, upTo).join(' ');
-    used = upTo; heard = all.slice(used).join(' '); steady = []; sent = 0;
-    show(heard);
+    used = upTo; sure = 0; heard = all.slice(used).join(' '); steady = []; sent = 0; settled = false;
     if (t) said(t, lang);
+    live(heard);
   };
   r.onresult = (e) => {
     if (r !== rec) return;
-    all = [...e.results].map((x) => x[0].transcript).join(' ').trim().split(/\s+/).filter(Boolean);
-    clearTimeout(timer);
+    const lots = [...e.results].map((x) => x[0].transcript.trim());
+    all = split(lots.join(' '));
     if (e.results[e.results.length - 1].isFinal) return send();
     const fresh = all.slice(used), now = performance.now(), from = fresh.findIndex((w, i) => steady[i]?.w !== w.toLowerCase());
+    sure = split(lots.slice(0, -1).join(' ')).length - used; // all but the newest result is settled already
+    if (from < 0 && fresh.length === steady.length) return tick(); // nothing new
     steady = fresh.map((w, i) => (from < 0 || i < from ? steady[i] : { w: w.toLowerCase(), at: now }));
-    heard = fresh.join(' ');
-    show(heard);
+    heard = fresh.join(' '); last = now; settled = false;
+    live(heard);
+    clearTimeout(timer);
     if (!heard) return;
     // Recognition can run a second or more behind the voice, so stopping it, which makes it hand over
     // everything it has heard, is what keeps the end of a sentence. It starts again straight after.
     // Where the page can listen while it speaks there's no need: late words simply come next.
     timer = setTimeout(() => { if (together) return send(); r.stop(); timer = setTimeout(() => { send(); if (r === rec) r.abort(); }, 2000); }, PAUSE);
+    tick();
   };
   // Pass on what has been heard for sure, while the talking goes on.
-  ticker = setInterval(() => {
-    const now = performance.now(), wobbly = steady.findIndex((x) => now - x.at < STEADY), n = wobbly < 0 ? steady.length : wobbly;
+  const tick = () => {
+    const now = performance.now();
+    if (together && heard && !settled && now - last > QUIET) { settled = true; return said(heard, lang, 'settle'); }
+    const wobbly = steady.findIndex((x, i) => i >= sure && now - x.at < STEADY), n = wobbly < 0 ? steady.length : wobbly;
     // Someone talking on and on without a pause: start a new sentence at a joining word.
     if (n > 24) { const cut = steady.findLastIndex((x, i) => i > 9 && i < n - 3 && joins.test(x.w)); if (cut > 0) return send(used + cut); }
     if (n <= sent || n < 3) return;
     sent = n;
-    said(all.slice(used, used + n).join(' '), lang, false);
-  }, 300);
+    said(all.slice(used, used + n).join(' '), lang, 'draft');
+  };
+  ticker = setInterval(tick, 100);
   r.onerror = (e) => {
     if (r !== rec) return;
     if (e.error === 'service-not-allowed') problem('not-allowed');
@@ -311,7 +372,7 @@ async function listen() {
 function release() { mic?.stop(); mic = null; }
 function pauseMic() {
   clearTimeout(timer); clearInterval(ticker);
-  heard = ''; show('');
+  heard = ''; live('');
   const r = rec; rec = null;
   buttons();
   const settle = phone ? 200 : 0; // phones need a moment to switch from listening to speaking
@@ -331,7 +392,6 @@ function stop(now) {
   if (t) said(t, lang);
   play();
 }
-const show = (t) => { $('#live').hidden = !t; $('#live').textContent = t; };
 function buttons() {
   for (const b of document.querySelectorAll('#talk button')) {
     const on = b.dataset.lang === talking, w = words[b.dataset.lang];
@@ -407,7 +467,7 @@ function join(id) {
         r.others = others.length;
         if (others.length && !r.met) { r.met = true; $('#invite').open = false; }
         $('#people').textContent = others.length ? 'With you: ' + others.map((p) => `${p.name || 'Guest'} (${p.lang === 'cs' ? 'čeština' : 'English'})`).join(', ') : 'Nobody else is here yet. Share the link.';
-      } else if (m.t === 'say') interpret(m.text, m.lang, mine, !m.draft, m.from, m.name || 'Guest');
+      } else if (m.t === 'say') interpret(m.text, m.lang, mine, m.settle ? 'settle' : m.draft ? 'draft' : 'done', m.from, m.name || 'Guest');
     };
     ws.onclose = (e) => {
       if (gone) return;
@@ -439,15 +499,17 @@ linked();
   // In a room this device only needs the other language turned into its own.
   const first = room ? other[mine] : mine;
   const cache = await store(), big = ['encs-model.bin', 'encs-lex.bin', 'csen-model.bin', 'csen-lex.bin'].map((f) => 'models/' + f);
-  if (needsVoice) big.push('voice/jirka.onnx');
-  for (const f of big) if (!(await cache?.match(address(f)))) expect(f);
+  if (needsVoice) big.push(...['jirka-enc.bin', 'jirka-dec.bin', 'ort-wasm-simd-threaded.wasm'].map((f) => 'voice/' + f));
+  const missing = [];
+  for (const f of big) if (!(await cache?.match(address(f)))) { expect(f); missing.push(f); }
   try {
-    await loadModel(first);
-    if (needsVoice && first === 'en') await loadVoice('cs'); // an English speaker needs the Czech voice first
-    await loadModel(other[first]);
-    if (needsVoice) await loadVoice('cs');
+    const steps = [() => loadModel(first), () => loadModel(other[first])];
+    if (needsVoice) steps.splice(first === 'en' ? 1 : 2, 0, () => loadVoice('cs')); // an English speaker needs the Czech voice first
+    // On a first visit what is needed first is downloaded first. After that everything starts up side by side.
+    if (missing.length) for (const step of steps) await step(); else await Promise.all(steps.map((step) => step()));
     if ($('#status').textContent.startsWith('Downloading')) tell('Ready');
     window.dispatchEvent(new Event('ready'));
+    for (const old of ['voice/jirka.onnx', 'voice/alba.onnx']) cache?.delete(address(old)); // from an earlier version
   } catch (e) { console.error(e); tell('Something didn’t download. Check the connection and reload the page.'); }
 })();
-window.translatorTest = { said, sound: async (text, lang) => (await loadVoice(lang))({ text }) };
+window.translatorTest = { said, async sound(text, lang) { const s = make(await loadVoice(lang), text, 1); while (!s.ready) await sleep(20); return s; } };
