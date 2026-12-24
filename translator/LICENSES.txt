@@ -5,3 +5,15 @@ eSpeak NG, espeak-phonemizer 0.2.0 build (voice/espeak*, voice/wasm/, voice/cons
 Piper voice cs_CZ jirka medium (voice/jirka-*.bin, cut in two and compressed): CC0 dataset, https://github.com/rhasspy/piper
 QR code generator (lib/qrcode.mjs): MIT, https://github.com/kazuhikoarase/qrcode-generator
 Piper voice en_GB alba medium (voice/alba-*.bin, cut in two and compressed): voice data CC BY 4.0, University of Edinburgh, https://datashare.ed.ac.uk/handle/10283/3270
+
+Language files, from https://translator-files.mahda.workers.dev (built by workers/translator-files in https://github.com/zyphersworld/mahda.com.au)
+Translation models: Mozilla Firefox Translations, Mozilla Public License 2.0, https://github.com/mozilla/translations
+Voices: Piper models as converted by the sherpa-onnx project, https://github.com/rhasspy/piper https://github.com/k2-fsa/sherpa-onnx, cut in two and compressed. By language, with the licence of each voice's recordings:
+Danish talesyntese, German thorsten, Greek rapunzelina, Spanish davefx, Persian amir, Finnish harri, Hungarian anna, Italian paola, Latvian aivars, Norwegian talesyntese, Dutch ronnie, Polish darkman, Portuguese faber, Romanian mihai, Russian denis, Slovak lili, Albanian edon, Swedish nst, Turkish fahrettin: CC0
+Ukrainian lada: Apache 2.0, https://github.com/egorsmkv/ukrainian-tts-datasets
+Basque antton: CC BY 4.0, https://huggingface.co/datasets/itzune/antton-dataset
+Catalan upc_ona: CC BY-SA 3.0 ES, Universitat Politecnica de Catalunya, Festcat, https://collectivat.cat/asr
+French siwis: CC BY 4.0, University of Edinburgh, https://datashare.is.ed.ac.uk/handle/10283/2353
+Icelandic steinn: CC BY 4.0, Talromur, Reykjavik University, http://hdl.handle.net/20.500.12537/104
+Slovenian artur: CC BY 4.0, https://huggingface.co/datasets/ppisljar/artur_studio_tts
+Vietnamese vais1000: CC BY 4.0, https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus
