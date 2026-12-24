@@ -1,0 +1,50 @@
+{
+  "about": "Mahda's own projects, each hosted as its own site on South West Sites. They are tools he built himself, not paying customers. How it works: README.md in this folder.",
+  "hosts": ["mahda.com.au", "www.mahda.com.au"],
+  "testHost": "mahda.workers.dev",
+  "shared": ["404.html", "mahda.css", "favicon.svg", "images/ko_banner_s.webp", "img/hero-bg.jpg"],
+  "projects": [
+    {
+      "client": "cyber-watch",
+      "name": "Cyber Watch",
+      "kind": "own-project",
+      "folder": "cyber",
+      "borrows": ["community"]
+    },
+    {
+      "client": "community-map",
+      "name": "Community Map",
+      "kind": "own-project",
+      "folder": "community",
+      "borrows": [
+        "cyber/data/councils.json",
+        "cyber/data/directories.json",
+        "cyber/data/postcodes.json",
+        "cyber/data/towns",
+        "cyber/data/community",
+        "cyber/data/listings"
+      ]
+    },
+    {
+      "client": "waiting-list",
+      "name": "The Waiting List",
+      "kind": "own-project",
+      "folder": "waiting-list",
+      "borrows": []
+    },
+    {
+      "client": "reckoning-desk",
+      "name": "The Reckoning Desk",
+      "kind": "own-project",
+      "folder": "reckoning-desk",
+      "borrows": []
+    },
+    {
+      "client": "scream-2",
+      "name": "SCREAM 2",
+      "kind": "own-project",
+      "folder": "s2",
+      "borrows": []
+    }
+  ]
+}

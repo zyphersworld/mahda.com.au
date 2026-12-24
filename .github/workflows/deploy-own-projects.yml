@@ -1,0 +1,49 @@
+name: Copy Mahda's own projects to South West Sites
+
+# Cyber Watch, the Community Map, The Waiting List, The Reckoning Desk and SCREAM 2 each get
+# their own Worker (list: .github/south-west-sites/projects.json). They are Mahda's own tools,
+# not customers. This only uploads files to those Workers. Which site answers a mahda.com.au
+# address is set in Cloudflare, by Mahda.
+# The feed builds push with a deploy key, so their commits start this too. Every run checks all
+# the projects and uploads only the ones that differ, so a missed run is made up by the next.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'cyber/**'
+      - 'community/**'
+      - 'waiting-list/**'
+      - 'reckoning-desk/**'
+      - 's2/**'
+      - '404.html'
+      - 'mahda.css'
+      - 'favicon.svg'
+      - '.github/south-west-sites/**'
+      - '.github/workflows/deploy-own-projects.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-own-projects
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Upload the projects that changed
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node .github/south-west-sites/host.mjs sync "$RUNNER_TEMP/own-projects"
