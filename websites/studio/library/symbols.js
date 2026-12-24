@@ -8,42 +8,42 @@ function set(group, tags, records) {
 }
 
 export const SYMBOLS = [
-  ...set('Printers’ marks', ['editorial', 'book'], [
-    ['⁋', 'Reverse pilcrow'], ['§', 'Section'], ['†', 'Dagger'], ['‡', 'Double dagger'],
-    ['※', 'Reference'], ['⁂', 'Asterism'], ['‖', 'Parallel'], ['‽', 'Interrobang'],
-    ['«', 'Opening guillemet'], ['»', 'Closing guillemet'], ['“', 'Open quote'], ['”', 'Close quote'],
+  ...set('Punctuation & print', ['editorial', 'book'], [
+    ['⁋', 'Reverse paragraph'], ['§', 'Section'], ['†', 'Dagger'], ['‡', 'Double dagger'],
+    ['※', 'Reference'], ['⁂', 'Three stars'], ['‖', 'Double bar'], ['‽', 'Question-exclaim'],
+    ['«', 'Open angle quote'], ['»', 'Close angle quote'], ['“', 'Open quote'], ['”', 'Close quote'],
   ]),
-  ...set('Botanical ornaments', ['flower', 'divider'], [
-    ['❀', 'White florette'], ['❃', 'Petal wheel'], ['❈', 'Thread flower'], ['❉', 'Balloon bloom'],
-    ['❊', 'Teardrop bloom'], ['❋', 'Heavy bloom'], ['❧', 'Right fleuron'], ['☙', 'Left fleuron'],
-    ['✤', 'Clover knot'], ['✥', 'Cross petals'], ['✾', 'Six petals'], ['✽', 'Open bloom'],
+  ...set('Flowers & leaves', ['flower', 'divider'], [
+    ['❀', 'White flower'], ['❃', 'Petal wheel'], ['❈', 'Strand flower'], ['❉', 'Round flower'],
+    ['❊', 'Teardrop flower'], ['❋', 'Bold flower'], ['❧', 'Leaf curl right'], ['☙', 'Leaf curl left'],
+    ['✤', 'Clover flower'], ['✥', 'Cross flower'], ['✾', 'Six-petal flower'], ['✽', 'Open flower'],
   ]),
   ...set('Light and shade', ['tile', 'tone'], [
-    ['░', 'Light screen'], ['▒', 'Mid screen'], ['▓', 'Dark screen'], ['█', 'Solid block'],
+    ['░', 'Light shading'], ['▒', 'Medium shading'], ['▓', 'Dark shading'], ['█', 'Solid block'],
     ['▀', 'Upper block'], ['▄', 'Lower block'], ['▌', 'Left block'], ['▐', 'Right block'],
-    ['◐', 'West half'], ['◑', 'East half'], ['◒', 'South half'], ['◓', 'North half'],
+    ['◐', 'Left half circle'], ['◑', 'Right half circle'], ['◒', 'Bottom half circle'], ['◓', 'Top half circle'],
   ]),
-  ...set('Studio transport', ['audio', 'playback'], [
+  ...set('Music & playback', ['audio', 'playback'], [
     ['▶︎', 'Play'], ['◀︎', 'Reverse'], ['◉', 'Record'], ['◌', 'Standby'],
     ['◁', 'Previous'], ['▷', 'Next'], ['↺', 'Replay'], ['↻', 'Loop'],
     ['♭', 'Flat'], ['♮', 'Natural'], ['♯', 'Sharp'], ['♩', 'Quarter note'],
   ]),
-  ...set('Route planning', ['arrow', 'map'], [
-    ['↖︎', 'North west'], ['↙︎', 'South west'], ['⇄', 'Exchange'], ['⇅', 'Vertical exchange'],
+  ...set('Arrows & directions', ['arrow', 'map'], [
+    ['↖︎', 'North west'], ['↙︎', 'South west'], ['⇄', 'Horizontal swap'], ['⇅', 'Vertical swap'],
     ['↰', 'Left turn'], ['↱', 'Right turn'], ['↩︎', 'Return left'], ['↪︎', 'Return right'],
-    ['⇥', 'End stop'], ['⇤', 'Start stop'], ['↝', 'Winding path'], ['↯', 'Zigzag descent'],
+    ['⇥', 'End stop arrow'], ['⇤', 'Start stop arrow'], ['↝', 'Winding path'], ['↯', 'Zigzag down'],
   ]),
-  ...set('Observatory', ['sky', 'planet'], [
-    ['☉', 'Solar disc'], ['☽', 'Waxing moon'], ['☿', 'Mercury'], ['♀︎', 'Venus'],
+  ...set('Space & planets', ['sky', 'planet'], [
+    ['☉', 'Sun'], ['☽', 'Crescent moon'], ['☿', 'Mercury'], ['♀︎', 'Venus'],
     ['♁', 'Earth'], ['♂︎', 'Mars'], ['♃', 'Jupiter'], ['♄', 'Saturn'],
-    ['♅', 'Uranus'], ['♆', 'Neptune'], ['☊', 'Ascending node'], ['☋', 'Descending node'],
+    ['♅', 'Uranus'], ['♆', 'Neptune'], ['☊', 'North lunar node'], ['☋', 'South lunar node'],
   ]),
-  ...set('Drafting bench', ['geometry', 'plan'], [
-    ['∠', 'Angle'], ['∟', 'Right angle'], ['⊥', 'Perpendicular'], ['∥', 'Parallel lines'],
-    ['≋', 'Water lines'], ['⊕', 'Crosshair'], ['⊞', 'Four panes'], ['⊠', 'Cross bracing'],
-    ['◢', 'Lower right wedge'], ['◣', 'Lower left wedge'], ['◤', 'Upper left wedge'], ['◥', 'Upper right wedge'],
+  ...set('Geometry', ['geometry', 'plan'], [
+    ['∠', 'Angle'], ['∟', 'Right angle'], ['⊥', 'Perpendicular line'], ['∥', 'Parallel lines'],
+    ['≋', 'Water lines'], ['⊕', 'Crosshair'], ['⊞', 'Four panes'], ['⊠', 'Cross in square'],
+    ['◢', 'Bottom right triangle'], ['◣', 'Bottom left triangle'], ['◤', 'Top left triangle'], ['◥', 'Top right triangle'],
   ]),
-  ...set('Sequence discs', ['number', 'step'], [
+  ...set('Numbered circles', ['number', 'step'], [
     ['①', 'One'], ['②', 'Two'], ['③', 'Three'], ['④', 'Four'], ['⑤', 'Five'], ['⑥', 'Six'],
     ['⑦', 'Seven'], ['⑧', 'Eight'], ['⑨', 'Nine'], ['⑩', 'Ten'], ['⑪', 'Eleven'], ['⑫', 'Twelve'],
   ]),

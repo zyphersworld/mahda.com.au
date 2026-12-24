@@ -1,25 +1,25 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=0d6d0db';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=9546a95';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=0d6d0db';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=9546a95';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   blankDocument, useTemplate, addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=0d6d0db';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=0d6d0db';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=0d6d0db';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=0d6d0db';
-import { loadFonts, fontsIn } from './fonts.js?v=0d6d0db';
-import { FONTS } from './lib/fonts.js?v=0d6d0db';
-import { keepFitted } from './fit.js?v=0d6d0db';
-import { loadModules } from './modules.js?v=0d6d0db';
-import { contrast, onColour, mix } from './lib/color.js?v=0d6d0db';
-import { initLayout } from './layout.js?v=0d6d0db';
-import * as ui from './controls.js?v=0d6d0db';
+} from './model.js?v=9546a95';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=9546a95';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=9546a95';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=9546a95';
+import { loadFonts, fontsIn } from './fonts.js?v=9546a95';
+import { FONTS } from './lib/fonts.js?v=9546a95';
+import { keepFitted } from './fit.js?v=9546a95';
+import { loadModules } from './modules.js?v=9546a95';
+import { contrast, onColour, mix } from './lib/color.js?v=9546a95';
+import { initLayout } from './layout.js?v=9546a95';
+import * as ui from './controls.js?v=9546a95';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2654,7 +2654,7 @@ async function start() {
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=0d6d0db');
+    const res = await fetch('./demo/business.json?v=9546a95');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }

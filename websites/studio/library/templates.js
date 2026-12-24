@@ -1,7 +1,23 @@
 // Original fictional sites. Demo addresses use reserved example.com domains.
 // No downloads, client records, dates for events, prices or booking backends.
 // Theme tokens come from the same local OFL collection as the theme picker.
-import { THEMES } from './themes.js?v=0d6d0db';
+import { THEMES } from './themes.js?v=9546a95';
+
+// Purpose-first picker labels are UI-only; keep the fictional site's own name intact.
+const PICKER_NAMES = {
+  'little-oven': 'Bakery & café',
+  'true-joint': 'Joinery & trades',
+  'tin-comet': 'Band & live music',
+  'clay-loop': 'Speedway club',
+  'seed-circle': 'Community garden',
+  'bay-wire': 'Local news',
+  'paper-axis': 'Design portfolio',
+  'ink-fair': 'Festival & events',
+  'slip-ware': 'Ceramics shop',
+  'reef-log': 'Marine journal',
+  'still-bay': 'Accommodation',
+  'night-relay': 'Radio programme',
+};
 
 function starter(id, name, group, tags, theme, glyph, backgrounds,
   eyebrow, heading, tagline, cta, aboutTitle, story, servicesIntro, cards, contactIntro) {
@@ -41,7 +57,7 @@ function starter(id, name, group, tags, theme, glyph, backgrounds,
     about: panel(backgrounds[2]), services: panel(backgrounds[3]), contact: panel(backgrounds[4]),
   };
   const doc = { format: 'sww-site', version: 1, assets: [], config, creative: { version: 1, presence: 0, scenes } };
-  return { id, name, group, tags, theme, doc };
+  return { id, name: PICKER_NAMES[id] ?? name, group, tags, theme, doc };
 }
 
 export const TEMPLATES = [

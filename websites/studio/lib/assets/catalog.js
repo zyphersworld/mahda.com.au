@@ -1,32 +1,32 @@
 // Static catalog: data only. No imported HTML, arbitrary CSS, shader source or embed URL.
 const records=[
- ['object-cube','Prism cube','objects','A six-sided rotating dimensional cube'],
- ['object-orb','Glass planet','objects','A shaded dimensional sphere'],
- ['object-torus','Solar ring','objects','A luminous orbital ring'],
- ['object-prism','Crystal prism','objects','A four-faced geometric crystal'],
- ['web-callout','Callout','web','A labelled note or announcement'],
- ['web-quote','Quotation','web','A quote and its attribution'],
- ['web-card','Feature card','web','A heading with supporting copy'],
+ ['object-cube','3D cube','objects','A six-sided rotating dimensional cube'],
+ ['object-orb','3D sphere','objects','A shaded dimensional sphere'],
+ ['object-torus','3D ring','objects','A luminous orbital ring'],
+ ['object-prism','3D prism','objects','A four-faced geometric crystal'],
+ ['web-callout','Notice','web','A labelled note or announcement'],
+ ['web-quote','Quote','web','A quote and its attribution'],
+ ['web-card','Information card','web','A heading with supporting copy'],
  ['web-link','Link card','web','An explicit HTTPS link; never an embedded external page'],
  ['web-profile','Profile card','web','Profile card with editable text'],
- ['web-feature','Split card','web','Split card with editable text'],
+ ['web-feature','Two-column card','web','Split card with editable text'],
  ['web-banner','Ribbon banner','web','Ribbon banner with editable text'],
  ['web-event','Event banner','web','Event banner with editable text'],
  ['web-gallery','Tile gallery','web','Tile gallery with editable text'],
  ['web-folio','Portfolio grid','web','Portfolio grid with editable text'],
- ['web-pull','Pull quote','web','Pull quote with editable text'],
+ ['web-pull','Featured quote','web','Pull quote with editable text'],
  ['web-price','Price panel','web','Price panel with editable text'],
  ['web-plans','Plan comparison','web','Plan comparison with editable text'],
- ['web-enquiry','Enquiry draft','web','Enquiry draft with editable text'],
- ['web-signup','Email draft','web','Email draft with editable text'],
+ ['web-enquiry','Contact request draft','web','Editable contact request draft; does not send messages'],
+ ['web-signup','Email signup draft','web','Editable signup draft; does not collect emails'],
  ['web-footer','Contact footer','web','Contact footer with editable text'],
- ['web-links','Footer columns','web','Footer columns with editable text'],
+ ['web-links','Footer links','web','Footer columns with editable text'],
  ['web-rule','Line divider','web','Line divider with editable text'],
  ['web-dots','Dot divider','web','Dot divider with editable text'],
  ['web-steps','Process steps','web','Process steps with editable text'],
- ['media-image','Image','media','A local digest-addressed raster with alt text'],
- ['media-audio','Audio','media','Owned audio with native controls and transcript. SING import pending'],
- ['media-video','Video','media','Owned video with native controls and transcript. SING import and captions pending']
+ ['media-image','Image','media','Your photo with a text description for accessibility'],
+ ['media-audio','Audio','media','Your audio with playback controls and transcript. Import not available yet'],
+ ['media-video','Video','media','Your video with playback controls and transcript. Import not available yet']
 ];
 export const ASSET_IDS=Object.freeze(records.map(([id])=>id));
 export function listAssets(category, compositionId){
@@ -117,7 +117,8 @@ function composition(category, id, name, group, tags, layers) {
     category, id, name, label: name, group, tags, layers, portable: true,
     description: group + ' · ' + layers.length + ' editable layers',
     params: asymmetric
-      ? [{ key: 'mirror', label: 'Swap sides', type: 'toggle', default: false }]
+      ? [{ key: 'mirror', label: 'Swap sides', type: 'toggle', default: false, tier: 'main',
+          hint: 'Swaps left and right positions. Phone reading order stays the same.' }]
       : [],
   };
 }
@@ -142,41 +143,41 @@ function piece(id, name, group, tags, layout, ...blocks) {
 }
 
 const pieces = [
-  piece('exhibit-label', 'Museum wall label', 'Exhibitions', ['gallery', 'object'], 'spread',
+  piece('exhibit-label', 'Museum display label', 'Exhibitions', ['gallery', 'object'], 'spread',
     block('profile', 'Vessel 07', 'Stoneware · Iron slip'),
     block('quote', 'Process notes', 'The tide line came from dipping the bowl twice.')),
-  piece('darkroom-proof', 'Darkroom proof sheet', 'Exhibitions', ['film', 'photo'], 'margin',
+  piece('darkroom-proof', 'Photo proof sheet', 'Exhibitions', ['film', 'photo'], 'margin',
     block('folio', 'Roll 04', 'Pier | Rope | Foam | Hull'),
     block('event', 'Frame 03', 'Selected print'), block('callout', 'Finish', 'Warm paper · Black edge')),
-  piece('rooms-map', 'Gallery trail', 'Exhibitions', ['route', 'tour'], 'index',
+  piece('rooms-map', 'Gallery route', 'Exhibitions', ['route', 'tour'], 'index',
     block('rule', 'South wing'), block('steps', 'Walk the collection', 'Clay | Glass | Fibre')),
-  piece('edition-slip', 'Edition colophon', 'Exhibitions', ['book', 'print'], 'ledger',
+  piece('edition-slip', 'Book production notes', 'Exhibitions', ['book', 'print'], 'ledger',
     block('feature', 'Blue hour', 'Hand-bound in linen with a fold-out coast map.'),
     block('footer', 'Print notes', 'Two inks · Recycled stock')),
-  piece('listening-wall', 'Listening wall', 'Exhibitions', ['sound', 'installation'], 'triptych',
+  piece('listening-wall', 'Listening display', 'Exhibitions', ['sound', 'installation'], 'triptych',
     block('profile', '01 · Wind', 'Cliff track'), block('event', '02 · Steel', 'Rail bridge'),
     block('profile', '03 · Rain', 'Tin roof')),
 
-  piece('repair-ticket', 'Repair docket', 'Workshop', ['trade', 'repair'], 'margin',
+  piece('repair-ticket', 'Repair job card', 'Workshop', ['trade', 'repair'], 'margin',
     block('steps', 'Bench order', 'Check | Mend | Test'),
     block('event', 'Job 08', 'Desk lamp'), block('callout', 'Return', 'Keep original shade')),
-  piece('material-shelf', 'Finish sampler', 'Workshop', ['design', 'materials'], 'index',
+  piece('material-shelf', 'Material samples', 'Workshop', ['design', 'materials'], 'index',
     block('dots', 'Material shelf'), block('gallery', 'Surface studies', 'Raw | Oiled | Waxed')),
   piece('brief-split', 'Design brief', 'Workshop', ['project', 'scope'], 'diptych',
     block('callout', 'Keep', 'The worn brass latch and the grain of the oak.'),
     block('banner', 'Change', 'Replace the heavy base with a floating frame.')),
-  piece('project-gate', 'Proof approval path', 'Workshop', ['process', 'review'], 'ledger',
+  piece('project-gate', 'Approval steps', 'Workshop', ['process', 'review'], 'ledger',
     block('plans', 'Proof status', 'Draft | Review | Final'),
     block('feature', 'Review note', 'Check the fold against the centre line.')),
-  piece('tool-roll', 'Tool roll', 'Workshop', ['craft', 'kit'], 'spread',
+  piece('tool-roll', 'Tool checklist', 'Workshop', ['craft', 'kit'], 'spread',
     block('event', 'Bookbinding', 'Bench kit'), block('folio', 'Lay out', 'Thread | Awl | Board | Glue')),
 
-  piece('seed-packet', 'Seed exchange packet', 'Community', ['garden', 'swap'], 'spread',
+  piece('seed-packet', 'Seed exchange', 'Community', ['garden', 'swap'], 'spread',
     block('profile', 'Snow pea', 'Seed exchange'), block('steps', 'From pod to packet', 'Dry | Sort | Label')),
-  piece('access-guide', 'Quiet visit guide', 'Community', ['access', 'venue'], 'triptych',
+  piece('access-guide', 'Accessible visit guide', 'Community', ['access', 'venue'], 'triptych',
     block('callout', 'Arrive', 'Side entry'), block('event', 'Unwind', 'Quiet room'),
     block('callout', 'Ask', 'Welcome desk')),
-  piece('field-book', 'Citizen science log', 'Community', ['survey', 'field'], 'margin',
+  piece('field-book', 'Nature survey log', 'Community', ['survey', 'field'], 'margin',
     block('folio', 'Rock pool census', 'Wrack | Crab | Snail | Kelp'),
     block('rule', 'Site 03'), block('quote', 'Field notes', 'Low tide. Still water.')),
   piece('notice-swap', 'Skills exchange', 'Community', ['skills', 'share'], 'diptych',
@@ -185,29 +186,29 @@ const pieces = [
   piece('club-register', 'Volunteer roster', 'Community', ['club', 'crew'], 'index',
     block('rule', 'Race night'), block('links', 'Choose a crew', 'Gate | Pits | Scoring')),
 
-  piece('menu-flight', 'Tasting flight', 'Food and market', ['menu', 'cafe'], 'triptych',
+  piece('menu-flight', 'Tasting menu', 'Food and market', ['menu', 'cafe'], 'triptych',
     block('price', 'Bright', 'Lemon ice'), block('price', 'Soft', 'Pear cream'), block('price', 'Dark', 'Burnt fig')),
-  piece('market-route', 'Market aisle finder', 'Food and market', ['market', 'stalls'], 'ledger',
+  piece('market-route', 'Market stall guide', 'Food and market', ['market', 'stalls'], 'ledger',
     block('gallery', 'East aisle', 'Bread | Herbs | Fruit'), block('footer', 'West gate', 'Basket return')),
-  piece('brew-record', 'Coffee notebook', 'Food and market', ['coffee', 'recipe'], 'margin',
+  piece('brew-record', 'Coffee recipe', 'Food and market', ['coffee', 'recipe'], 'margin',
     block('steps', 'Filter notes', 'Grind | Bloom | Pour'), block('event', 'Lot 12', 'Washed'),
     block('callout', 'Finish', 'Cherry and cocoa')),
-  piece('maker-origin', 'Farm provenance', 'Food and market', ['grower', 'farm'], 'diptych',
+  piece('maker-origin', 'Farm story', 'Food and market', ['grower', 'farm'], 'diptych',
     block('profile', 'In the orchard', 'Windfall apples from the lower rows.'),
     block('quote', 'Preserving notes', 'Leave the skins on for a rosy finish.')),
   piece('box-contents', 'Seasonal box', 'Food and market', ['harvest', 'shop'], 'index',
     block('dots', 'First harvest'), block('gallery', 'In the box', 'Chard | Leeks | Mint')),
 
-  piece('set-list', 'Set list and encore', 'Performance', ['band', 'gig'], 'ledger',
+  piece('set-list', 'Band set list', 'Performance', ['band', 'gig'], 'ledger',
     block('links', 'Main set', 'Dunes | Drift | Jetty'), block('banner', 'Encore', 'The long way home')),
   piece('stage-pass', 'Backstage pass', 'Performance', ['crew', 'stage'], 'spread',
     block('event', 'Crew pass', 'Stage left'), block('feature', 'Load in', 'Use the marked lane behind the hall.')),
-  piece('festival-pair', 'Two stages', 'Performance', ['festival', 'programme'], 'diptych',
+  piece('festival-pair', 'Two-stage schedule', 'Performance', ['festival', 'programme'], 'diptych',
     block('banner', 'Hall stage', 'Spoken word and strings.'), block('event', 'Garden stage', 'Brass and drums.')),
   piece('sound-cue', 'Sound cue sheet', 'Performance', ['audio', 'theatre'], 'margin',
     block('folio', 'Act two', 'Bell | Rain | Horn | Hush'),
     block('rule', 'Cue 04'), block('callout', 'Fade', 'On the final step')),
-  piece('liner-notes', 'Sleeve notes', 'Performance', ['album', 'record'], 'index',
+  piece('liner-notes', 'Album notes', 'Performance', ['album', 'record'], 'index',
     block('rule', 'Side B'), block('quote', 'Session book', 'Listen closely for the train passing behind the last chord.')),
 ];
 
@@ -246,7 +247,7 @@ const graphics = [
     left: order('Running order', 'V12 · Red', 'S4 · Blue', 'N8 · Gold'),
     crawl: crawl('Next', 'Consolation heat · Feature race · Presentations'),
   }),
-  graphic('grid-compare', 'Twin qualifying groups', 'Race control', ['grid', 'timing'], {
+  graphic('grid-compare', 'Qualifying groups', 'Race control', ['grid', 'timing'], {
     left: order('Group A', 'V3 · 11.80', 'V7 · 11.92', 'S1 · 12.01'),
     right: order('Group B', 'N8 · 11.74', 'V5 · 11.90', 'S9 · 11.94'),
     ribbon: strap('Grid', 'Fastest from each group on the front row'),
@@ -255,7 +256,7 @@ const graphics = [
     corner: bug('PITS'), name: guest('V12', 'Crew chief', 'Chassis setup'),
     crawl: crawl('Track', 'Fresh clay on turn two · Cars forming up'),
   }),
-  graphic('finish-tower', 'Podium reveal', 'Race control', ['finish', 'podium'], {
+  graphic('finish-tower', 'Podium results', 'Race control', ['finish', 'podium'], {
     corner: bug('FINAL'), centre: order('Feature finish', 'Car 12', 'Car 4', 'Car 8'),
     badge: location('RESULT', 'Official'),
   }),
@@ -264,31 +265,31 @@ const graphics = [
     score: { kind: 'scoreboard', home: 'Bay', homeScore: '3', away: 'Hill', awayScore: '2' },
     corner: clock(), ribbon: strap('Q4', 'Last change at the south end'),
   }),
-  graphic('grounds-cross', 'Around the grounds', 'Match day', ['clubs', 'scores'], {
+  graphic('grounds-cross', 'Match scores', 'Match day', ['clubs', 'scores'], {
     station: location('SPORT', 'Half time'),
     left: { kind: 'match', period: 'Oval one', home: 'Reef · 34', away: 'Point · 28' },
     right: { kind: 'match', period: 'Oval two', home: 'Port · 17', away: 'Ridge · 25' },
   }),
-  graphic('replay-angle', 'Replay angle', 'Match day', ['camera', 'replay'], {
+  graphic('replay-angle', 'Replay panel', 'Match day', ['camera', 'replay'], {
     station: location('REPLAY', 'Camera 3'), corner: bug('SLOW'),
     name: guest('Tactics', 'The overlap', 'Watch the right wing'),
   }),
-  graphic('club-wrap', 'Club night wrap', 'Match day', ['results', 'club'], {
+  graphic('club-wrap', 'Club results', 'Match day', ['results', 'club'], {
     station: location('WRAP', 'Clubhouse'), right: rundown('Best plays', 'Captain', 'Votes'),
     ribbon: strap('Final', 'Bay takes the shield'),
   }),
 
-  graphic('desk-cross', 'News desk handoff', 'Newsroom', ['report', 'field'], {
+  graphic('desk-cross', 'News handover', 'Newsroom', ['report', 'field'], {
     station: location('DESK', 'Gull Bay'), corner: clock(),
     name: guest('News', 'Harbour desk', 'Waterfront report'),
     crawl: crawl('Ahead', 'Ferry link · Market move · Weekend sport'),
   }),
-  graphic('count-desk', 'Two district count', 'Newsroom', ['election', 'count'], {
+  graphic('count-desk', 'Election count', 'Newsroom', ['election', 'count'], {
     corner: bug('DEMO'), left: vote('Bay', 'Coral · 52%', 'Pine · 48%', 'Half counted'),
     right: vote('Inlet', 'Pine · 51%', 'Coral · 49%', 'Early count'),
     crawl: crawl('Count', 'Illustrative figures · Two districts reporting'),
   }),
-  graphic('coast-sky', 'Coastal weather pair', 'Newsroom', ['weather', 'forecast'], {
+  graphic('coast-sky', 'Two-area weather', 'Newsroom', ['weather', 'forecast'], {
     station: location('SKY', 'Outlook'),
     left: { kind: 'weather', place: 'Bay', temp: '18 °C', detail: 'Sea breeze' },
     right: { kind: 'weather', place: 'Hills', temp: '14 °C', detail: 'Low cloud' },
@@ -298,15 +299,15 @@ const graphics = [
     corner: clock(), ribbon: strap('Update', 'Pier design chosen at town meeting'),
   }),
 
-  graphic('festival-relay', 'Festival simulcast', 'Music and arts', ['festival', 'stage'], {
+  graphic('festival-relay', 'Festival broadcast', 'Music and arts', ['festival', 'stage'], {
     station: location('STAGE A', 'Hall'), right: rundown('Tin Comet', 'Brass set', 'All in'),
     badge: { kind: 'social', handle: '#HallStage' },
   }),
-  graphic('record-sleeve', 'Now playing ID', 'Music and arts', ['music', 'radio'], {
+  graphic('record-sleeve', 'Now playing', 'Music and arts', ['music', 'radio'], {
     corner: bug('SIDE B'), name: guest('Track 04', 'Low beam', 'Tin Comet'),
     crawl: crawl('Session', 'Organ · Bass · Percussion'),
   }),
-  graphic('film-tail', 'Short film end roll', 'Music and arts', ['credits', 'film'], {
+  graphic('film-tail', 'Film credits', 'Music and arts', ['credits', 'film'], {
     centre: credits('After the tide', 'Camera · Bay Unit | Sound · Inlet Studio | Edit · Cut Room'),
     ribbon: strap('Thanks', 'Made with the harbour volunteers'),
   }),
@@ -318,7 +319,7 @@ const graphics = [
     corner: bug('ROUND 1'), centre: quiz('Which is a seaweed?', 'Kelp', 'Coral', 'Sponge', 'Urchin'),
     ribbon: strap('Play', 'Choose A, B, C or D'),
   }),
-  graphic('quiz-reveal', 'Answer reveal', 'Audience', ['trivia', 'answer'], {
+  graphic('quiz-reveal', 'Quiz answer', 'Audience', ['trivia', 'answer'], {
     station: location('ANSWER', 'Round 1'), centre: vote('A · Kelp', 'A brown alga', 'Forms forests', 'One point'),
     ribbon: strap('Next', 'Creatures of the reef'),
   }),
@@ -326,7 +327,7 @@ const graphics = [
     left: vote('Encore vote', 'Strings · 58%', 'Brass · 42%', 'Poll closed'),
     right: rundown('Vote recap', 'Strings', 'Sign off'),
   }),
-  graphic('community-roll', 'Community acknowledgements', 'Audience', ['club', 'credits'], {
+  graphic('community-roll', 'Volunteer credits', 'Audience', ['club', 'credits'], {
     station: location('THANKS', 'Volunteers'),
     centre: credits('Behind the gate', 'Track crew | Gate team | Lap scorers | Commentators'),
     crawl: crawl('Join in', 'Ask the club about the next working bee'),

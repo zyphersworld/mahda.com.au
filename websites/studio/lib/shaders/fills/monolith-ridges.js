@@ -1,4 +1,4 @@
-import { fragmentSource } from '../glsl.js?v=0d6d0db';
+import { fragmentSource } from '../glsl.js?v=9546a95';
 
 const fragment = fragmentSource(`
 float ridgeHeight(vec2 xz){
