@@ -34,37 +34,74 @@ export function initLayout({ getDevice, onChange = () => {} } = {}) {
 
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* private mode */ } };
 
+  // In a narrow window (1100 px or less, such as a viewer panel or a small laptop) the scenes
+  // drawer floats over the stage's left side instead of taking a column, so the stage always
+  // comes first. It starts shut there and its open or shut state isn't saved, so the wide
+  // layout keeps the person's own choice.
+  const narrowQ = globalThis.matchMedia ? matchMedia('(max-width: 1100px)') : { matches: false, addEventListener() {} };
+  let floatOpen = false;
+  const floating = () => narrowQ.matches && body.dataset.mode === 'director';
+  const isOpen = (which) => (which === 'left' && narrowQ.matches ? floatOpen : prefs[`${which}Open`]);
+
   // ---------- drawers and timeline ----------
   function apply() {
-    root.style.setProperty('--left-w', `${prefs.leftOpen ? prefs.left : 0}px`);
+    root.style.setProperty('--left-w', `${isOpen('left') ? prefs.left : 0}px`);
     root.style.setProperty('--right-w', `${prefs.rightOpen ? prefs.right : 0}px`);
     root.style.setProperty('--tl-h', `${prefs.timelineOpen ? prefs.timeline : 0}px`);
-    body.dataset.left = prefs.leftOpen ? 'open' : 'closed';
+    body.dataset.left = isOpen('left') ? 'open' : 'closed';
+    body.dataset.narrow = narrowQ.matches ? 'on' : 'off';
     body.dataset.right = prefs.rightOpen ? 'open' : 'closed';
     body.dataset.timeline = prefs.timelineOpen ? 'open' : 'closed';
     for (const b of document.querySelectorAll('[data-fold]')) {
       const which = b.dataset.fold;
-      const open = prefs[`${which}Open`];
+      const open = isOpen(which);
       b.setAttribute('aria-expanded', String(open));
       b.title = b.dataset[open ? 'hide' : 'show'];
       b.setAttribute('aria-label', b.title);
     }
     for (const s of document.querySelectorAll('[data-resize]')) {
       const which = s.dataset.resize;
-      s.setAttribute('aria-valuenow', String(prefs[`${which}Open`] ? prefs[which] : 0));
+      s.setAttribute('aria-valuenow', String(isOpen(which) ? prefs[which] : 0));
       s.setAttribute('aria-valuemin', '0');
       s.setAttribute('aria-valuemax', String(LIMITS[which][1]));
     }
   }
 
-  function fold(which, open = !prefs[`${which}Open`]) {
+  function fold(which, open = !isOpen(which)) {
+    if (which === 'left' && narrowQ.matches) {
+      floatOpen = open;
+      apply();
+      onChange();
+      return;
+    }
     prefs[`${which}Open`] = open;
     apply();
     save();
     onChange();
   }
 
-  for (const b of document.querySelectorAll('[data-fold]')) b.addEventListener('click', () => fold(b.dataset.fold));
+  for (const b of document.querySelectorAll('[data-fold]')) {
+    b.addEventListener('click', () => {
+      const which = b.dataset.fold;
+      fold(which);
+      // A floating drawer takes the focus when it opens and gives it back when it shuts.
+      if (which === 'left' && floating()) {
+        const to = floatOpen ? $('#drawer-left .drawer-close') : $('.split-left .fold');
+        if (to) to.focus();
+      }
+    });
+  }
+  const closer = $('#drawer-left .drawer-close');
+  if (closer) closer.addEventListener('click', () => { fold('left', false); const back = $('.split-left .fold'); if (back) back.focus(); });
+  // Esc shuts a floating drawer (preview has its own Esc, and a dialog comes first).
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !floating() || !floatOpen || body.dataset.preview === 'on' || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    fold('left', false);
+    const back = $('.split-left .fold');
+    if (back) back.focus();
+  });
+  narrowQ.addEventListener('change', () => { floatOpen = false; apply(); onChange(); });
 
   // A splitter: drag it, or focus it and use the arrow keys; Enter folds the drawer.
   for (const s of document.querySelectorAll('[data-resize]')) {
@@ -77,7 +114,7 @@ export function initLayout({ getDevice, onChange = () => {} } = {}) {
       s.setPointerCapture(e.pointerId);
       body.classList.add('resizing');
       const start = vertical ? e.clientY : e.clientX;
-      const from = prefs[`${which}Open`] ? prefs[which] : 0;
+      const from = isOpen(which) ? prefs[which] : 0;
       const move = (ev) => {
         const delta = ((vertical ? ev.clientY : ev.clientX) - start) * sign;
         const want = from + delta;
@@ -120,6 +157,16 @@ export function initLayout({ getDevice, onChange = () => {} } = {}) {
   function fit() {
     raf = 0;
     const device = getDevice();
+    // Preview: the page at the window's own width and full size, as a visitor gets it. On a wide
+    // screen, Phone shows a phone-wide column.
+    if (body.dataset.preview === 'on') {
+      const narrow = device === 'phone' && stage.clientWidth > PAGE_W.phone + 40;
+      frame.style.width = narrow ? `${PAGE_W.phone}px` : '100%';
+      frame.style.height = '100%';
+      frame.style.setProperty('--s', '1');
+      page.style.width = `${frame.clientWidth}px`;
+      return;
+    }
     const w = PAGE_W[device] || PAGE_W.desktop;
     const cs = window.getComputedStyle(stage);
     const border = device === 'phone' ? 16 : 0;

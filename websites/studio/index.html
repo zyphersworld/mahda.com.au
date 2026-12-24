@@ -9,15 +9,17 @@
   <meta property="og:description" content="Edit your own website by touching it. One dial from plain to broadcast. Your whole site in one file you keep.">
   <meta property="og:url" content="https://mahda.com.au/websites/studio/">
   <link rel="canonical" href="https://mahda.com.au/websites/studio/">
-  <link rel="stylesheet" href="studio.css?v=9c3b0e2">
-  <link rel="stylesheet" href="site.css?v=9c3b0e2">
+  <link rel="stylesheet" href="studio.css?v=9546a95">
+  <link rel="stylesheet" href="site.css?v=9546a95">
   <!-- Scoped to .asset-* (studio-lab/assets). -->
-  <link rel="stylesheet" href="lib/assets/assets.css?v=9c3b0e2">
+  <link rel="stylesheet" href="lib/assets/assets.css?v=9546a95">
   <!-- Material surface styles from studio-lab/shaders (scoped to .material-surface). Motion's
        two word rules are copied into site.css, as its README asks: motion.css itself is the
        motion lab's page stylesheet and restyles .stage, .track, buttons and headings. -->
-  <link rel="stylesheet" href="lib/shaders/material.css?v=9c3b0e2">
-  <script type="module" src="app.js?v=9c3b0e2"></script>
+  <link rel="stylesheet" href="lib/shaders/material.css?v=9546a95">
+  <!-- The studio's own look (gunmetal, brass, phosphor). Drop this line for the plain look. -->
+  <link rel="stylesheet" href="look.css?v=9546a95">
+  <script type="module" src="app.js?v=9546a95"></script>
 </head>
 <body data-mode="simple">
   <a class="skip" href="#page-start">Skip to your page</a>
@@ -30,13 +32,16 @@
     </div>
 
     <div class="presence">
-      <label for="presence">Presence</label>
+      <label for="presence" title="How calm or showy the page is, from Plain to Showtime">Flair</label>
       <input id="presence" type="range" min="0" max="3" step="1" value="1" list="presence-steps">
-      <datalist id="presence-steps"><option value="0" label="Plain"></option><option value="1" label="Polished"></option><option value="2" label="Cinematic"></option><option value="3" label="Broadcast"></option></datalist>
+      <datalist id="presence-steps"><option value="0" label="Plain"></option><option value="1" label="Polished"></option><option value="2" label="Cinematic"></option><option value="3" label="Showtime"></option></datalist>
       <output for="presence" id="presence-name">Polished</output>
     </div>
 
-    <button type="button" id="replay" title="Play the page's motion again">Play motion</button>
+    <div class="group" role="group" aria-label="Watch">
+      <button type="button" id="replay" title="Play the page's motion again" aria-label="Play motion">Play</button>
+      <button type="button" id="preview" title="See the site alone, as a visitor will (Esc to leave)">Preview</button>
+    </div>
 
     <div class="group" role="group" aria-label="Preview size">
       <button type="button" data-device-btn="desktop" aria-pressed="true">Desktop</button>
@@ -71,6 +76,7 @@
 
   <div class="workspace">
     <aside class="panel left" id="drawer-left" aria-label="Scenes and layers">
+      <button type="button" class="drawer-close" aria-controls="drawer-left" aria-label="Close the scenes drawer" title="Close the scenes drawer"><span aria-hidden="true">&times;</span></button>
       <h2>Scenes</h2>
       <ul id="scene-list" class="scenes"></ul>
       <section id="scene-tools" class="scene-tools" aria-label="Scene style"></section>
@@ -208,6 +214,7 @@
   </div>
 
 
+  <button type="button" id="preview-exit" class="preview-exit" aria-keyshortcuts="Escape" title="Exit preview (Esc)" hidden><span class="x" aria-hidden="true">✕</span><span class="label">Exit preview</span></button>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </body>
 </html>

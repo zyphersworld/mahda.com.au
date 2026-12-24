@@ -1,24 +1,25 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=9c3b0e2';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=9546a95';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=9c3b0e2';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=9546a95';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   blankDocument, useTemplate, addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=9c3b0e2';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=9c3b0e2';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=9c3b0e2';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=9c3b0e2';
-import { loadFonts, fontsIn } from './fonts.js?v=9c3b0e2';
-import { FONTS } from './lib/fonts.js?v=9c3b0e2';
-import { keepFitted } from './fit.js?v=9c3b0e2';
-import { loadModules } from './modules.js?v=9c3b0e2';
-import { contrast, onColour, mix } from './lib/color.js?v=9c3b0e2';
-import { initLayout } from './layout.js?v=9c3b0e2';
+} from './model.js?v=9546a95';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=9546a95';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=9546a95';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=9546a95';
+import { loadFonts, fontsIn } from './fonts.js?v=9546a95';
+import { FONTS } from './lib/fonts.js?v=9546a95';
+import { keepFitted } from './fit.js?v=9546a95';
+import { loadModules } from './modules.js?v=9546a95';
+import { contrast, onColour, mix } from './lib/color.js?v=9546a95';
+import { initLayout } from './layout.js?v=9546a95';
+import * as ui from './controls.js?v=9546a95';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -36,6 +37,9 @@ const state = {
   live: [],              // running timelines and materials, torn down on each render
   motionErr: new Map(),  // scene id -> why its motion last refused to play
   fileName: 'my-site.sing',
+  rightView: 'library',  // the right drawer: 'props' for the selected object, or 'library'
+  propsFor: null,
+  preview: null,         // while previewing: where to put things back afterwards
 };
 let mods;
 let layout; // the stage, drawers and timeline sizes (layout.js)
@@ -122,6 +126,8 @@ function playableCues(scope, cues) {
 // Motion only runs on plain text, so editable fields stop being tab stops while their scene
 // plays, and become tab stops again when it finishes.
 function setTabStops(scope, on) {
+  // In preview the words are plain page text, never tab stops for editing.
+  if (state.preview) on = false;
   for (const el of $$('[data-edit]', scope)) {
     if (el.dataset.editType === 'image') continue;
     if (on) el.tabIndex = 0; else el.removeAttribute('tabindex');
@@ -133,11 +139,13 @@ function render() {
   const root = $('#site');
   setTextures(mods.textures);
   renderSite(root, state.doc, { assetUrl, level: level() });
-  root.classList.toggle('directing', state.mode === 'director');
+  root.classList.toggle('directing', state.mode === 'director' && !state.preview);
+  root.classList.toggle('previewing', !!state.preview);
+  root.setAttribute('aria-label', state.preview ? 'Your page, as visitors see it' : 'Your page, editable');
   root.dataset.reduced = String(reduced());
 
   for (const el of $$('[data-edit]', root)) {
-    if (el.dataset.editType !== 'image') el.setAttribute('aria-description', 'Press Enter to edit');
+    if (el.dataset.editType !== 'image' && !state.preview) el.setAttribute('aria-description', 'Press Enter to edit');
   }
   setTabStops(root, true);
   loadFonts(fontsIn(state.doc));
@@ -209,7 +217,7 @@ function render() {
         if (!e.isIntersecting) { out.add(id); e.target.dataset.away = String(Number(e.target.dataset.away || 0) + 1); }
         // In Director the page redraws on every edit, so a scene only replays when it comes back
         // into view, not each time something on it changes.
-        else if (e.intersectionRatio >= 0.25 && (out.has(id) || (!e.target.dataset.plays && state.mode === 'simple'))) {
+        else if (e.intersectionRatio >= 0.25 && (out.has(id) || (!e.target.dataset.plays && (state.mode === 'simple' || state.preview)))) {
           out.delete(id);
           // Counted here, so a check can see the scene was asked to play each time it came back.
           e.target.dataset.plays = String(Number(e.target.dataset.plays || 0) + 1);
@@ -253,7 +261,7 @@ function renderChrome() {
   $('#using').textContent = `Motion: ${mods.using.motion} · Shaders: ${mods.using.shaders} · Checks: ${mods.using.document}`;
 
   renderLook();
-  if (state.mode === 'director') renderDirector();
+  if (state.mode === 'director' && !state.preview) renderDirector();
   renderHistory();
 }
 
@@ -487,7 +495,7 @@ function syncAnimateControls() {
     const o = document.createElement('option');
     o.value = '__auto';
     o.dataset.auto = '';
-    o.textContent = `${presetLabel(auto.preset)} (from Presence)`;
+    o.textContent = `${presetLabel(auto.preset)} (from Flair)`;
     sel.options[0].after(o);
   }
   if (own && ![...sel.options].some((o) => o.value === own.preset)) {
@@ -759,7 +767,7 @@ function renderSceneList() {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'layer-btn auto';
-      b.textContent = `${layerLabel(l)} (from Presence)`;
+      b.textContent = `${layerLabel(l)} (from Flair)`;
       b.disabled = true;
       item.append(b);
       parts.append(item);
@@ -1013,7 +1021,7 @@ function toolRail(tools = OBJECT_TOOLS, key = 'tool', rerender = renderInspector
     t.setAttribute('aria-hidden', 'true');
     t.textContent = short;
     b.append(g, t);
-    b.addEventListener('click', () => { state[key] = id; rerender(); $(`${where} [data-tool="${id}"]`)?.focus(); });
+    b.addEventListener('click', () => { state[key] = id; if (key === 'tool') state.rightView = 'library'; rerender(); $(`${where} [data-tool="${id}"]`)?.focus(); });
     rail.append(b);
   }
   // Up and down move between tools, as in a paint program's tool column.
@@ -1202,44 +1210,25 @@ const fillDefaults = (fill) => Object.fromEntries(fill.params.map((p) => [p.key,
 
 // One control for one param of any library item: range, colour, on/off or a choice. `live` runs
 // while a slider moves (no undo step); `done` runs once when the value is set.
+// One setting of a library item (a fill, a motion, a 3D shape), drawn with the shared controls.
+// live(patch) shows it while dragging; done(patch) keeps it, one undo step.
 function paramControl(p, value, live, done) {
-  const row = document.createElement('label');
-  row.className = `param param-${p.type}`;
-  const name = document.createElement('span');
-  name.className = 'param-name';
-  name.textContent = p.label;
-  let input;
+  let row;
   if (p.type === 'select') {
-    input = document.createElement('select');
-    for (const [v, l] of p.options) { const o = document.createElement('option'); o.value = v; o.textContent = l; o.selected = v === value; input.append(o); }
-    input.addEventListener('change', () => done({ [p.key]: input.value }));
-    row.append(name, input);
+    row = ui.choose({ label: p.label, options: p.options, value: value ?? p.default, onChange: (v) => done({ [p.key]: v }) });
   } else if (p.type === 'toggle') {
-    input = document.createElement('input');
-    input.type = 'checkbox';
-    input.checked = value === true;
-    input.addEventListener('change', () => done({ [p.key]: input.checked }));
-    row.append(input, name);
+    row = ui.toggle({ label: p.label, value: value === true, onChange: (on) => done({ [p.key]: on }) });
   } else if (p.type === 'color') {
-    input = document.createElement('input');
-    input.type = 'color';
-    input.value = /^#[0-9a-f]{6}$/i.test(value || '') ? value : p.default;
-    input.addEventListener('input', () => live({ [p.key]: input.value }));
-    input.addEventListener('change', () => done({ [p.key]: input.value }));
-    row.append(name, input);
+    row = ui.swatch({ label: p.label, value: /^#[0-9a-f]{6}$/i.test(value || '') ? value : p.default, def: p.default, onCommit: (c) => done({ [p.key]: c }) });
+    row.querySelector('input[type="color"]').addEventListener('input', (e) => live({ [p.key]: e.target.value }));
   } else {
-    input = document.createElement('input');
-    input.type = 'range';
-    Object.assign(input, { min: p.min, max: p.max, step: p.step || 'any' });
-    input.value = String(value ?? p.default);
-    const out = document.createElement('output');
-    const show = () => { out.textContent = String(Math.round(Number(input.value) * 100) / 100); };
-    show();
-    input.addEventListener('input', () => { show(); live({ [p.key]: Number(input.value) }); });
-    input.addEventListener('change', () => done({ [p.key]: Number(input.value) }));
-    row.append(name, out, input);
+    const pct = p.unit === '%';
+    row = ui.slider({ label: p.label, value: value ?? p.default, min: p.min, max: p.max, step: p.step || 0.01, def: p.default, hint: p.hint, unit: pct ? '' : (p.unit || ''),
+      onLive: (v) => live({ [p.key]: v }), onCommit: (v) => done({ [p.key]: v }) });
   }
-  input.dataset.param = p.key;
+  const input = row.querySelector('input[type="range"], input[type="color"], select, [role="switch"]');
+  if (input) input.dataset.param = p.key;
+  if (p.hint) row.title = p.hint;
   return row;
 }
 
@@ -1294,10 +1283,15 @@ function livingFills(out, sceneId) {
       commit((d) => { const f = scene(d, sceneId).fill; f.values = { ...values, ...f.values, ...patch }; }, `${curFill.name}: ${curFill.params.find((p) => p.key === k)?.label || k}`);
       keepFocus(`[data-param="${k}"]`);
     };
-    for (const p of curFill.params) panel.append(paramControl(p, values[p.key], live, done));
+    // The few settings people reach for first, then the rest behind More, by group.
+    const { main, more } = ui.splitParams(curFill.params);
+    for (const p of main) panel.append(paramControl(p, values[p.key], live, done));
     panel.append(paramControl({ key: 'opacity', label: 'Strength', type: 'range', min: 0.1, max: 1, step: 0.05, default: 1 }, cur.opacity ?? 1,
       (patch) => $(`#site [data-scene="${CSS.escape(sceneId)}"] .fill-host`)?.style.setProperty('--fill-opacity', String(patch.opacity)),
       (patch) => { commit((d) => { const f = scene(d, sceneId).fill; if (patch.opacity >= 1) delete f.opacity; else f.opacity = patch.opacity; }, `${curFill.name}: strength`); keepFocus('[data-param="opacity"]'); }));
+    for (const { group, params } of more) {
+      panel.append(ui.more(`fill-${group || 'more'}`, group ? `${group}` : `More ${curFill.name.toLowerCase()} settings`, ...params.map((p) => paramControl(p, values[p.key], live, done))));
+    }
     wrap.append(panel);
   }
   const groups = [...new Set(list.map((f) => f.group))];
@@ -1482,11 +1476,37 @@ function renderInspector() {
   body.className = 'tool-body';
   const h = document.createElement('h3');
   h.textContent = `Add to ${sceneLabel(state.doc, sceneId)}`;
-  // A selected object's settings come first, so they're in view without scrolling past the
-  // library; the library follows.
-  if (layer) body.append(layerSettings(sceneId, layer));
-  body.append(h, toolPalette(sceneId));
-  layout.append(toolRail(), body);
+  // A selected object gets a Properties panel of its own, in place of the tools: choosing a
+  // new object opens it, a tool in the rail goes back to the library, and the Properties tab at
+  // the top of the rail comes back to it. The page stays in view beside it.
+  if (layer && layer.id !== state.propsFor) { state.rightView = 'props'; state.propsFor = layer.id; }
+  if (!layer) state.propsFor = null;
+  const showProps = Boolean(layer) && state.rightView === 'props';
+  if (showProps) {
+    body.append(layerSettings(sceneId, layer));
+    body.classList.add('props-body');
+  } else body.append(h, toolPalette(sceneId));
+  const rail = toolRail();
+  if (layer) {
+    const pb = document.createElement('button');
+    pb.type = 'button';
+    pb.className = 'tool tool-props';
+    pb.dataset.tool = 'props';
+    pb.setAttribute('aria-pressed', String(showProps));
+    pb.setAttribute('aria-label', `Properties of ${layerLabel(layer)}`);
+    pb.title = `Properties of ${layerLabel(layer)}`;
+    pb.tabIndex = showProps ? 0 : -1;
+    const g = document.createElement('span'); g.className = 'tool-glyph'; g.setAttribute('aria-hidden', 'true'); g.textContent = '⚙';
+    const t = document.createElement('span'); t.className = 'tool-name'; t.setAttribute('aria-hidden', 'true'); t.textContent = 'Edit';
+    pb.append(g, t);
+    pb.addEventListener('click', () => { state.rightView = 'props'; renderInspector(); $('#inspector [data-tool="props"]')?.focus(); });
+    const sep = document.createElement('span');
+    sep.className = 'toolrail-sep';
+    sep.setAttribute('aria-hidden', 'true');
+    rail.prepend(pb, sep);
+    if (showProps) for (const b of $$('.tool:not(.tool-props)', rail)) { b.setAttribute('aria-pressed', 'false'); b.tabIndex = -1; }
+  }
+  layout.append(rail, body);
   root.append(layout);
   if (root.closest('.panel')) root.closest('.panel').scrollTop = scrollTop;
   renderSceneTools();
@@ -1509,49 +1529,75 @@ function hasWords(layer) {
   if (c.kind === 'asset') return c.assetId !== 'media-image' && !String(c.assetId).startsWith('object-');
   return !['shape', 'icon'].includes(c.kind);
 }
+// The selected object's settings, in the studio's one control pattern: what it is and its few
+// everyday settings first, then a "More" for each family of finer settings. Every setting the
+// old panel had is still here.
 function layerSettings(sceneId, layer) {
+  const name = layerLabel(layer);
   const wrap = document.createElement('section');
   wrap.className = 'layer-settings';
-  wrap.setAttribute('aria-label', `Selected: ${layerLabel(layer)}`);
+  wrap.setAttribute('aria-label', `Selected: ${name}`);
+  const head = document.createElement('div');
+  head.className = 'ls-head';
   const h = document.createElement('h3');
-  h.textContent = `Selected: ${layerLabel(layer)}`;
-  wrap.append(h);
+  const kicker = document.createElement('span');
+  kicker.className = 'ls-kicker';
+  kicker.textContent = 'Properties';
+  const nm = document.createElement('span');
+  nm.className = 'ls-name';
+  nm.textContent = name;
+  h.append(kicker, ' ', nm);
+  const rm = document.createElement('button');
+  rm.type = 'button';
+  rm.className = 'ls-remove danger';
+  rm.textContent = 'Remove';
+  rm.setAttribute('aria-label', `Remove ${name}`);
+  rm.addEventListener('click', () => removeNow(sceneId, layer.id));
+  head.append(h, rm);
+  wrap.append(head);
+
   const edit = (fn, msg) => commit((d) => fn(scene(d, sceneId).layers.find((x) => x.id === layer.id)), msg);
+  const live = () => $(`#site .layer[data-layer="${CSS.escape(layer.id)}"]`);
   const kind = layer.content.kind;
-  if (kind === 'asset') wrap.append(...assetFields(layer, edit));
+
+  // What it is, or what it says.
+  const what = [];
+  if (kind === 'asset') what.push(...assetFields(layer, edit));
   else {
     for (const [key, label] of Object.entries(LAYER_KINDS[kind].fields)) {
-      if (key === 'glyph') { wrap.append(hintText(`Symbol: ${layer.content.glyph} (pick another under Symbols)`)); continue; }
-      if (key === 'shape') { wrap.append(select(label, Object.entries(SHAPES), layer.content.shape, (v) => edit((l) => { l.content = { ...l.content, shape: v }; }, `Now a ${SHAPES[v].toLowerCase()}`))); continue; }
-      wrap.append(field(label, layer.content[key], (v) => {
+      if (key === 'glyph') { what.push(hintText(`Symbol: ${layer.content.glyph}. Pick another under Symbols.`)); continue; }
+      if (key === 'shape') {
+        const groups = SHAPE_GROUPS.map(([group, ids]) => ({ group, options: ids.filter((id) => SHAPES[id]).map((id) => [id, SHAPES[id]]) })).filter((g) => g.options.length);
+        what.push(ui.choose({ label, options: groups, value: layer.content.shape, onChange: (v) => edit((l) => { l.content = { ...l.content, shape: v }; }, `Now a ${SHAPES[v].toLowerCase()}`) }));
+        continue;
+      }
+      what.push(field(label, layer.content[key], (v) => {
         const next = { ...layer.content, [key]: String(v).slice(0, 300) };
         try { checkLayerContent(next); } catch (e) { return say(e.message, 'warn'); }
         edit((l) => { l.content = next; });
       }));
     }
   }
-  const geo = document.createElement('fieldset');
-  const lg = document.createElement('legend');
-  lg.textContent = 'Position and size (% of the scene)';
-  geo.append(lg);
-  for (const k of ['x', 'y', 'w', 'h']) {
-    geo.append(field({ x: 'Left', y: 'Top', w: 'Width', h: 'Height' }[k], layer.base[k] / 100, (v) => edit((l) => {
-      l.base = clampBase({ ...l.base, [k]: Number(v) * 100 });
-    }), { type: 'number', min: 0, max: 100, step: 0.5 }));
-  }
-  wrap.append(geo);
-  wrap.append(layerAnimation(sceneId, layer));
-  if (canFit(layer)) wrap.append(layerFit(layer, edit));
-  if (canText3d(layer)) wrap.append(layerText3d(layer, edit));
+  if (what.length) wrap.append(ui.section(kind === 'shape' ? 'Shape' : kind === 'icon' ? 'Symbol' : 'Content', ...what));
+
+  // The everyday settings for this kind of object.
   if (hasWords(layer)) wrap.append(layerTextStyle(layer, edit));
-  wrap.append(layerTurn(layer, edit));
-  wrap.append(hintText('Drag it on the page to move it. Drag the white squares to resize, the yellow knob to turn, the purple knob below to turn it in 3D and the blue diamonds to slant (hold Shift to snap). On phones, layers stack upright in order under the scene.'));
-  const rm = document.createElement('button');
-  rm.type = 'button';
-  rm.className = 'danger';
-  rm.textContent = 'Remove layer';
-  rm.addEventListener('click', () => removeNow(sceneId, layer.id));
-  wrap.append(rm);
+  if (canFit(layer)) wrap.append(ui.section('Fit', layerFit(layer, edit)));
+  wrap.append(layerAnimation(sceneId, layer));
+
+  // Finer settings, each family behind its own More.
+  const geo = ui.numbers({
+    label: 'Position and size, as a percentage of the scene',
+    fields: ['x', 'y', 'w', 'h'].map((k) => ({
+      label: { x: 'Left', y: 'Top', w: 'Width', h: 'Height' }[k], value: layer.base[k] / 100, min: 0, max: 100, step: 0.5, unit: '%',
+      onLive: (v) => { if (Number.isFinite(v)) live()?.style.setProperty(`--${k}`, `${Math.min(100, Math.max(0, v))}%`); },
+      onCommit: (v) => edit((l) => { l.base = clampBase({ ...l.base, [k]: Number(v) * 100 }); }, `${name} moved`),
+    })),
+  });
+  wrap.append(ui.more('layer-position', 'Position and size', geo,
+    hintText('Or drag it on the page: the squares resize, the yellow knob turns, the purple knob tilts in 3D and the blue diamonds slant. Shift snaps. On phones, layers stack in order under the scene.')));
+  wrap.append(layerTurn(layer, edit, live));
+  if (canText3d(layer)) wrap.append(layerText3d(layer, edit));
   return wrap;
 }
 
@@ -1569,28 +1615,49 @@ function setLayerCue(sceneId, layer, change, msg) {
     s.cues.push({ target, startMs: 400, durationMs: 800, easing: 'cinematic', ...(was || {}), ...change });
   }, msg);
 }
+const EASING_GROUPS = [
+  ['Feel', ['gentle', 'cinematic', 'spring', 'smooth', 'linear']],
+  ['Standard', ['ease-in', 'ease-out', 'ease-in-out']],
+  ['Soft', ['sine-in', 'sine-out', 'sine-in-out', 'quad-in', 'quad-out', 'quad-in-out']],
+  ['Strong', ['cubic-in', 'cubic-out', 'cubic-in-out', 'quart-in', 'quart-out', 'quart-in-out', 'quint-in', 'quint-out', 'quint-in-out', 'expo-in', 'expo-out', 'expo-in-out', 'circ-in', 'circ-out', 'circ-in-out']],
+  ['Overshoot', ['back-in', 'back-out', 'back-in-out']],
+];
+const easingLabel = (e) => e.charAt(0).toUpperCase() + e.slice(1).replace(/-/g, ' ');
+function easingOptions(list) {
+  const known = new Set(list);
+  const groups = EASING_GROUPS.map(([group, ids]) => ({ group, options: ids.filter((e) => known.has(e)).map((e) => [e, easingLabel(e)]) })).filter((g) => g.options.length);
+  const listed = new Set(EASING_GROUPS.flatMap(([, ids]) => ids));
+  const other = list.filter((e) => !listed.has(e));
+  if (other.length) groups.push({ group: 'Other', options: other.map((e) => [e, easingLabel(e)]) });
+  return groups;
+}
+
 function layerAnimation(sceneId, layer) {
-  const box = document.createElement('fieldset');
-  box.className = 'layer-animation';
-  const lg = document.createElement('legend');
-  lg.textContent = 'Animation';
-  box.append(lg);
   const cue = layerCue(sceneId, layer);
   const name = layerLabel(layer);
   const presets = Object.entries(mods.library.presets);
   if (cue && !presets.some(([id]) => id === cue.preset)) presets.unshift([cue.preset, presetLabel(cue.preset)]);
-  box.append(select('Plays', [['', 'No animation'], ...presets], cue?.preset || '', (v) => {
-    if (!v) return setLayerCue(sceneId, layer, null, `Animation removed from ${name}`);
-    setLayerCue(sceneId, layer, { preset: v }, `${name}: ${presetLabel(v)}`);
-    state.playSceneNow?.(sceneId);
+  const box = ui.section('Animation', ui.choose({
+    label: 'Plays', options: [['', 'No animation'], ...presets], value: cue?.preset || '',
+    onChange: (v) => {
+      if (!v) return setLayerCue(sceneId, layer, null, `Animation removed from ${name}`);
+      setLayerCue(sceneId, layer, { preset: v }, `${name}: ${presetLabel(v)}`);
+      state.playSceneNow?.(sceneId);
+    },
   }));
+  box.classList.add('layer-animation');
   if (cue) {
-    const ms = (label, key, [lo, hi]) => field(label, cue[key], (v) => {
-      const n = clampMs(snapMs(Number(v) || 0), [lo, hi]);
-      setLayerCue(sceneId, layer, { [key]: n }, `${name}: ${label.toLowerCase()} ${n} ms`);
-    }, { type: 'number', min: lo, max: hi, step: CUE_LIMITS.snap });
-    box.append(ms('Start (ms)', 'startMs', CUE_LIMITS.start), ms('Length (ms)', 'durationMs', CUE_LIMITS.length));
-    box.append(select('Easing', mods.library.easings.map((e) => [e, e]), cue.easing || 'gentle', (v) => setLayerCue(sceneId, layer, { easing: v }, `${name}: ${v} easing`)));
+    const ms = (label, key, [lo, hi], def) => ui.slider({
+      label, value: cue[key], min: lo, max: hi, step: CUE_LIMITS.snap, unit: 'ms', def,
+      onCommit: (v) => {
+        const n = clampMs(snapMs(Number(v) || 0), [lo, hi]);
+        setLayerCue(sceneId, layer, { [key]: n }, `${name}: ${label.toLowerCase()} ${n} ms`);
+      },
+    });
+    box.append(ui.more('layer-timing', 'Timing',
+      ms('Starts after', 'startMs', CUE_LIMITS.start, 400),
+      ms('Lasts', 'durationMs', CUE_LIMITS.length, 800),
+      ui.choose({ label: 'Easing', options: easingOptions(mods.library.easings), value: cue.easing || 'gentle', onChange: (v) => setLayerCue(sceneId, layer, { easing: v }, `${name}: ${easingLabel(v).toLowerCase()} easing`) })));
   }
   return box;
 }
@@ -1623,40 +1690,46 @@ function layerTextStyle(layer, edit) {
     try { next = cleanTypography({ ...t, ...change }); } catch (e) { return say(e.message, 'warn'); }
     edit((l) => { if (next) l.typography = next; else delete l.typography; }, 'Text style changed');
   };
-  const fs = document.createElement('fieldset');
-  const lg = document.createElement('legend');
-  lg.textContent = 'Text style';
-  fs.append(lg,
-    select('Font', [['', 'Theme font'], ...TEXT_FONTS.map((k) => [k, fontLabel(k)])], t.font, (v) => set({ font: v || undefined })),
-    field('Size (px, blank fits the box)', t.size ?? '', (v) => set({ size: v === '' ? undefined : Math.round(Number(v)) }), { type: 'number', min: 10, max: 160, step: 1 }),
-    select('Alignment', [['', 'As designed'], ['start', 'Left'], ['center', 'Centre'], ['end', 'Right'], ['justify', 'Justified']], t.align, (v) => set({ align: v || undefined })),
-    select('Weight', [['', 'As designed'], ...WEIGHTS.map((w) => [w, { 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold', 800: 'Heavy' }[w]])], t.weight, (v) => set({ weight: v ? Number(v) : undefined })),
-    check('Italic', t.italic, (v) => set({ italic: v || undefined })),
-    check('Underline', t.underline, (v) => set({ underline: v || undefined })));
-  return fs;
+  const box = ui.section('Text style',
+    ui.choose({ label: 'Font', options: [['', 'Theme font'], ...TEXT_FONTS.map((k) => [k, fontLabel(k)])], value: t.font, onChange: (v) => set({ font: v || undefined }) }),
+    ui.slider({ label: 'Size', value: t.size ?? null, min: 10, max: 160, step: 1, unit: 'px', empty: 'fit', hint: 'Leave it on fit and the words grow to fill their box', onReset: () => set({ size: undefined }), onCommit: (v) => set({ size: Math.round(v) }) }),
+    ui.toggles({ label: 'Style', items: [
+      { label: 'B', title: 'Bold', on: (t.weight || 0) >= 700, style: 'font-weight:800', onChange: (on) => set({ weight: on ? 700 : undefined }) },
+      { label: 'I', title: 'Italic', on: t.italic, style: 'font-style:italic', onChange: (on) => set({ italic: on || undefined }) },
+      { label: 'U', title: 'Underline', on: t.underline, style: 'text-decoration:underline', onChange: (on) => set({ underline: on || undefined }) },
+    ] }),
+    ui.keys({ label: 'Align', compact: true, value: t.align || '', onChange: (v) => set({ align: v || undefined }), options: [['', 'Auto', 'As designed'], ['start', '⇤', 'Left'], ['center', '↔', 'Centre'], ['end', '⇥', 'Right'], ['justify', '☰', 'Justified']] }),
+    ui.more('layer-type-more', 'More text style',
+      ui.choose({ label: 'Weight', options: [['', 'As designed'], ...WEIGHTS.map((w) => [w, { 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold', 800: 'Heavy' }[w]])], value: t.weight, onChange: (v) => set({ weight: v ? Number(v) : undefined }) })));
+  box.classList.add('layer-type');
+  return box;
 }
 
-function layerTurn(layer, edit) {
+function layerTurn(layer, edit, live) {
   const tr = layer.transform || {};
-  const fs = document.createElement('fieldset');
-  const lg = document.createElement('legend');
-  lg.textContent = 'Turn and slant (degrees)';
-  fs.append(lg);
+  const tilt = layer.tilt || {};
+  const cur = { tr: { ...tr }, tilt: { ...tilt } };
+  const show = () => { const el = live?.(); if (el) applyTransform(el, cur.tr, cur.tilt); };
+  const kids = [];
   for (const [k, label] of [['rotation', 'Turn'], ['skewX', 'Slant across'], ['skewY', 'Slant down']]) {
     const lim = TRANSFORM_LIMITS[k];
-    fs.append(field(label, tr[k] || 0, (v) => edit((l) => {
-      const next = clampTransform({ ...(l.transform || {}), [k]: Number(v) });
-      if (next) l.transform = next; else delete l.transform;
-    }, 'Layer turned'), { type: 'number', min: -lim, max: lim, step: 1 }));
+    kids.push(ui.slider({ label, value: tr[k] || 0, min: -lim, max: lim, step: 1, unit: '°', def: 0,
+      onLive: (v) => { cur.tr[k] = v; show(); },
+      onCommit: (v) => edit((l) => {
+        const next = clampTransform({ ...(l.transform || {}), [k]: Number(v) });
+        if (next) l.transform = next; else delete l.transform;
+      }, 'Layer turned') }));
   }
-  const tilt = layer.tilt || {};
-  for (const [k, label] of [['x', '3D tip back (+) or forward (-)'], ['y', '3D turn right (+) or left (-)']]) {
-    fs.append(field(label, tilt[k] || 0, (v) => edit((l) => {
-      const next = clampTilt({ ...(l.tilt || {}), [k]: Number(v) });
-      if (next) l.tilt = next; else delete l.tilt;
-    }, 'Turned in 3D'), { type: 'number', min: -TILT_LIMIT, max: TILT_LIMIT, step: 1 }));
+  for (const [k, label, hint] of [['x', 'Tip in 3D', 'Back is more than 0, forward is less'], ['y', 'Turn in 3D', 'Right is more than 0, left is less']]) {
+    kids.push(ui.slider({ label, value: tilt[k] || 0, min: -TILT_LIMIT, max: TILT_LIMIT, step: 1, unit: '°', def: 0, hint,
+      onLive: (v) => { cur.tilt[k] = v; show(); },
+      onCommit: (v) => edit((l) => {
+        const next = clampTilt({ ...(l.tilt || {}), [k]: Number(v) });
+        if (next) l.tilt = next; else delete l.tilt;
+      }, 'Turned in 3D') }));
   }
-  return fs;
+  const turned = Object.values(tr).some(Boolean) || Object.values(tilt).some(Boolean);
+  return ui.more('layer-turn', turned ? 'Turn, slant and 3D · set' : 'Turn, slant and 3D', ...kids);
 }
 
 // ---------- 3D text ----------
@@ -1700,35 +1773,29 @@ function layerText3d(layer, edit) {
     try { next = cleanText3d(change === null ? null : { depth: 10, ...(t || {}), ...change }); } catch (e) { return say(e.message, 'warn'); }
     edit((l) => { if (next) l.text3d = next; else delete l.text3d; }, msg);
   };
-  const fs = document.createElement('fieldset');
-  fs.className = 'layer-text3d';
-  const lg = document.createElement('legend');
-  lg.textContent = '3D text';
-  fs.append(lg, select('Look', text3dPresets(), presetOf(t), (v) => {
+  const kids = [ui.choose({ label: 'Look', options: text3dPresets(), value: presetOf(t), onChange: (v) => {
     const p = presetText3d(v);
     if (!p) return set(null, '3D text off');
     edit((l) => { l.text3d = cleanText3d(p); }, `3D text: ${text3dPresets().find(([k]) => k === v)?.[1] || ''}`);
-  }));
+  } })];
   if (t) {
-    fs.append(
-      field('Depth (px)', t.depth, (v) => set({ depth: Number(v) }, `3D depth ${v} px`), { type: 'number', min: 1, max: 24, step: 1 }),
-      field('Bevel (px)', t.bevel || 0, (v) => set({ bevel: Number(v) }, `Bevel ${v} px`), { type: 'number', min: 0, max: 4, step: 1 }),
-      select('Light', Object.entries(TEXT3D_LIGHTS), t.light || 'top-left', (v) => set({ light: v }, `Light ${TEXT3D_LIGHTS[v].toLowerCase()}`)),
-      select('Face', [['', 'Text colour'], ...textureChoices()], t.texture || '', (v) => set({ texture: v || undefined }, v ? `Face: ${v}` : 'Face: text colour')),
-      field('Side colour (blank matches the face)', t.side || '', (v) => {
-        const c = String(v).trim();
-        if (c && !/^#[0-9a-f]{6}$/i.test(c)) return say('Type a colour like #7a5a12, or leave it blank', 'warn');
-        set({ side: c || undefined }, c ? `Sides ${c}` : 'Sides match the face');
-      }, { placeholder: '#7a5a12', maxLength: 7 }));
+    kids.push(
+      ui.slider({ label: 'Depth', value: t.depth, min: 1, max: 24, step: 1, unit: 'px', def: 10, onCommit: (v) => set({ depth: v }, `3D depth ${v} px`) }),
+      ui.slider({ label: 'Bevel', value: t.bevel || 0, min: 0, max: 4, step: 1, unit: 'px', def: 0, onCommit: (v) => set({ bevel: v }, `Bevel ${v} px`) }),
+      ui.choose({ label: 'Light', options: Object.entries(TEXT3D_LIGHTS), value: t.light || 'top-left', onChange: (v) => set({ light: v }, `Light ${TEXT3D_LIGHTS[v].toLowerCase()}`) }),
+      ui.choose({ label: 'Face', options: [['', 'Text colour'], ...textureChoices()], value: t.texture || '', onChange: (v) => set({ texture: v || undefined }, v ? `Face: ${v}` : 'Face: text colour') }),
+      ui.swatch({ label: 'Sides', value: t.side || '', def: '#7a5a12', allowBlank: true, blankLabel: 'Match', onCommit: (c) => set({ side: c || undefined }, c ? `Sides ${c}` : 'Sides match the face') }));
   }
-  return fs;
+  const m = ui.more('layer-text3d', t ? '3D text · on' : '3D text', ...kids);
+  m.classList.add('layer-text3d');
+  return m;
 }
 
 // How a picture, symbol or 3D shape sits in its box.
 function layerFit(layer, edit) {
-  return select('Fit in its box', Object.entries(FITS), layer.fit || 'contain', (v) => edit((l) => {
+  return ui.choose({ label: 'Fit in its box', options: Object.entries(FITS), value: layer.fit || 'contain', onChange: (v) => edit((l) => {
     if (v === 'contain') delete l.fit; else l.fit = v;
-  }, `${layerLabel(layer)}: ${FITS[v].toLowerCase()}`));
+  }, `${layerLabel(layer)}: ${FITS[v].toLowerCase()}`) });
 }
 
 // Fill and stretch scale the content from its fitted size to the box; measured flat, then turned back.
@@ -1973,7 +2040,7 @@ function assetFields(layer, edit) {
     if (v) next[k] = v.slice(0, k === 'text' ? 1200 : k === 'href' ? 2048 : 300); else delete next[k];
     put(next);
   }));
-  if (id.startsWith('object-')) out.push(check('Turn slowly on its own', c.motion, (on) => put({ ...c, motion: on })));
+  if (id.startsWith('object-')) out.push(ui.toggle({ label: 'Turn slowly on its own', value: c.motion, onChange: (on) => put({ ...c, motion: on }) }));
   return out;
 }
 
@@ -2020,7 +2087,7 @@ function backdropPanel() {
     if (patch === null) { delete sc.material; return; }
     sc.material = { version: 1, preset: 'aurora', palette: 'plum', intensity: 0.7, speed: 0.5, motion: true, ...(sc.material || {}), ...patch };
   }, msg);
-  tiles.append(tile('Follow Presence', null, () => setMat(null, 'Backdrop follows the Presence dial'), { 'aria-pressed': String(!own) }));
+  tiles.append(tile('Follow Flair', null, () => setMat(null, 'Backdrop follows the Flair dial'), { 'aria-pressed': String(!own) }));
   // Only the original presets here: a saved site can store those as the hero's material. The new
   // living fills are listed above, with their own controls.
   const legacy = mods.shaders.PRESETS ? new Set(Object.keys(mods.shaders.PRESETS)) : null;
@@ -2065,7 +2132,7 @@ function selectFromTimeline(sceneId, target, layerId) {
     return;
   }
   const el = target && $(`#site [data-scene="${CSS.escape(sceneId)}"] [data-motion-id="${CSS.escape(target)}"][data-edit]`);
-  if (!el) return say('That one comes from Presence; pick a layer or words to edit');
+  if (!el) return say('That one comes from Flair; pick a layer or words to edit');
   el.scrollIntoView?.({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
   beginEdit(el);
 }
@@ -2113,7 +2180,7 @@ function renderTimeline() {
     name.type = 'button';
     name.className = 'track-name';
     const who = c ? nameOf(c.target) : layerLabel(r.layer);
-    name.textContent = c ? `${who} · ${presetLabel(c.preset)}${splitLabel(c.split)}${c.auto ? ' (Presence)' : ''}` : `${who} · no motion yet`;
+    name.textContent = c ? `${who} · ${presetLabel(c.preset)}${splitLabel(c.split)}${c.auto ? ' (Flair)' : ''}` : `${who} · no motion yet`;
     name.title = `Select ${who}`;
     const target = r.layer ? `layer-${r.layer.id}` : c?.target;
     const layerId = r.layer?.id || (target?.startsWith('layer-') && sc.layers.some((l) => `layer-${l.id}` === target) ? target.slice(6) : null);
@@ -2293,7 +2360,7 @@ function scrubTo(ms) {
 function whyStill(id) {
   if (reduced()) return stillReason();
   const err = state.motionErr.get(id);
-  return err ? `This scene didn't play: ${err}` : 'This scene has nothing set to move yet. Pick some words and choose an animation, or turn Presence up.';
+  return err ? `This scene didn't play: ${err}` : 'This scene has nothing set to move yet. Pick some words and choose an animation, or turn Flair up.';
 }
 
 function playScene() {
@@ -2310,7 +2377,7 @@ function replayAll() {
   const played = ids.filter((id) => state.playSceneNow(id));
   if (played.length) return say(`Playing the motion in ${played.length} ${played.length === 1 ? 'section' : 'sections'}`);
   const err = [...state.motionErr.values()][0];
-  say(err ? `The motion didn't play: ${err}` : 'Nothing on this page is set to move yet. Turn Presence up, or click some words and choose an animation.', 'warn');
+  say(err ? `The motion didn't play: ${err}` : 'Nothing on this page is set to move yet. Turn Flair up, or click some words and choose an animation.', 'warn');
 }
 
 // Dragging and nudging layers.
@@ -2587,7 +2654,7 @@ async function start() {
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=9c3b0e2');
+    const res = await fetch('./demo/business.json?v=9546a95');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -2597,19 +2664,86 @@ async function start() {
     if (Number.isInteger(startAt) && startAt >= 0 && startAt <= 3) state.doc.creative.presence = startAt;
     state.fileName = `${String(config.name || 'my-site').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.sing`;
     render();
-    say('Click any words on the page to change them. Turn the Presence dial for more or less flair.');
+    say('Click any words on the page to change them. Turn the Flair dial for a calmer or showier page.');
   }
   wire();
+}
+
+// ---------- preview: the site alone, as a visitor gets it ----------
+// The panels, timeline and editing marks go away and the page fills the window at its real
+// width, with links, scroll animations and motion live. Nothing here changes the work or the
+// undo history. Esc or the small exit button puts the studio back as it was: the same mode,
+// scene, selection and scroll position.
+let previewCompact = 0;
+function enterPreview() {
+  if (state.preview || !state.doc) return;
+  endEdit(true);
+  const frame = $('.frame');
+  state.preview = {
+    stage: $('#stage').scrollTop, frame: frame.scrollTop, page: window.scrollY || 0,
+    focus: document.activeElement,
+  };
+  document.body.dataset.preview = 'on';
+  render();
+  layout.refit();
+  // A visitor arrives at the top of the page.
+  frame.scrollTop = 0; $('#stage').scrollTop = 0; window.scrollTo?.(0, 0);
+  const exit = $('#preview-exit');
+  exit.hidden = false;
+  exit.classList.toggle('compact', false);
+  clearTimeout(previewCompact);
+  // The label shows for a moment, then the button shrinks to a small cross until it's pointed at.
+  previewCompact = setTimeout(() => exit.classList.toggle('compact', true), 2500);
+  const site = $('#site');
+  site.tabIndex = -1;
+  site.focus({ preventScroll: true });
+}
+
+function exitPreview() {
+  const was = state.preview;
+  if (!was) return;
+  clearTimeout(previewCompact);
+  state.preview = null;
+  document.body.dataset.preview = 'off';
+  $('#preview-exit').hidden = true;
+  $('#site').toggleAttribute('tabindex', false);
+  render();
+  layout.refit();
+  // The page's size is worked out on the next frame; put the scroll back after it.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    $('.frame').scrollTop = was.frame; $('#stage').scrollTop = was.stage; window.scrollTo?.(0, was.page);
+  }));
+  const back = was.focus?.isConnected && !was.focus.closest('#site') ? was.focus : $('#preview');
+  back.focus({ preventScroll: true });
+  say('Back to editing');
+}
+
+// A link in preview goes where a visitor's would: in-page links scroll to their scene, and links
+// to other places open in a new tab so the studio stays open.
+function previewLink(e) {
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  e.preventDefault();
+  const href = a.getAttribute('href');
+  if (href.startsWith('#')) {
+    const id = href.slice(1);
+    const to = id ? $('#site').querySelector(`#${CSS.escape(id)}`) : $('#site');
+    to?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+  } else if (/^(https?:|mailto:|tel:)/i.test(href)) {
+    window.open(href, '_blank', 'noopener');
+  }
 }
 
 function wire() {
   const site = $('#site');
   site.addEventListener('click', (e) => {
+    if (state.preview) { previewLink(e); return; }
     const t = e.target.closest('[data-edit]');
     if (t && !t.classList.contains('editing')) { e.preventDefault(); beginEdit(t); return; }
     if (!t && e.target.closest('a')) e.preventDefault();
   });
   site.addEventListener('keydown', (e) => {
+    if (state.preview) return;
     const t = e.target;
     if (editing && t === editing.el) {
       if (e.key === 'Escape') { e.preventDefault(); endEdit(false); }
@@ -2625,6 +2759,7 @@ function wire() {
   });
   site.addEventListener('focusout', (e) => { if (editing && e.target === editing.el && !$('#context-bar').contains(e.relatedTarget)) endEdit(true); });
   site.addEventListener('pointerdown', (e) => {
+    if (state.preview) return;
     const handle = e.target.closest('.handle');
     if (handle && state.mode === 'director') { startHandle(e, handle); return; }
     const layer = e.target.closest('.layer');
@@ -2665,7 +2800,7 @@ function wire() {
   $('#asset-photo-input').addEventListener('change', async (e) => { await addPictureLayer(e.target.files[0]); e.target.value = ''; });
   $('#stage').addEventListener('scroll', () => { if (editing) place($('#context-bar'), editing.el); }, { passive: true });
 
-  $('#presence').addEventListener('input', (e) => commit((d) => { d.creative.presence = Number(e.target.value); }, `Presence: ${PRESENCE[Number(e.target.value)].name}`));
+  $('#presence').addEventListener('input', (e) => commit((d) => { d.creative.presence = Number(e.target.value); }, `Flair: ${PRESENCE[Number(e.target.value)].name}`));
   for (const b of $$('[data-mode-btn]')) b.addEventListener('click', () => { endEdit(true); state.mode = b.dataset.modeBtn; render(); });
   for (const b of $$('[data-device-btn]')) b.addEventListener('click', () => { state.device = b.dataset.deviceBtn; renderChrome(); layout.refit(true); });
   $('#status').addEventListener('click', () => { clearTimeout(sayTimer); $('#status').classList.add('gone'); });
@@ -2679,6 +2814,8 @@ function wire() {
   $('#tl-scrub').addEventListener('input', (e) => scrubTo(Number(e.target.value)));
   $('#tl-play').addEventListener('click', playScene);
   $('#replay').addEventListener('click', replayAll);
+  $('#preview').addEventListener('click', enterPreview);
+  $('#preview-exit').addEventListener('click', exitPreview);
   $('#open-director').addEventListener('click', () => { endEdit(true); state.mode = 'director'; render(); $('[data-mode-btn="director"]').focus(); say('Director mode: pick a scene on the left to see its library, backdrops and motion sequences'); });
   $('#export').addEventListener('click', () => {
     const a = document.createElement('a');
@@ -2700,6 +2837,7 @@ function wire() {
   // Drop a .sing file anywhere to open it.
   addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.items || [])].some((i) => i.kind === 'file')) e.preventDefault(); });
   addEventListener('drop', async (e) => {
+    if (state.preview) { e.preventDefault(); return; }
     const f = e.dataTransfer?.files?.[0];
     if (!f) return;
     e.preventDefault();
@@ -2707,6 +2845,12 @@ function wire() {
     else await addPhoto(f);
   });
   addEventListener('keydown', (e) => {
+    if (state.preview) {
+      // Esc leaves preview. Undo and redo wait until then, so nothing changes the work meanwhile.
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); exitPreview(); }
+      else if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) e.preventDefault();
+      return;
+    }
     const mod = e.ctrlKey || e.metaKey;
     if (!mod || editing) return;
     if (e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }

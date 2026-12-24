@@ -64,8 +64,8 @@ button.danger { background: #3a1a1a; color: #ffd4cf; border-radius: 8px; margin-
   .bar button, .bar select { padding: 6px 9px; min-height: 34px; }
   .presence { gap: 8px; padding: 1px 10px; }
   .presence label { letter-spacing: .08em; }
-  .presence input { width: 110px; }
-  .presence output { min-width: 70px; }
+  .presence input { width: 88px; }
+  .presence output { min-width: 62px; }
 }
 
 .workspace {
@@ -426,3 +426,168 @@ body:not([data-mode="director"]) .scene-tools { display: none; }
 .ideas .swatches-grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
 .ideas .swatch-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ideas .swatch { position: relative; }
+
+/* ---------- preview: the site alone, as a visitor gets it ---------- */
+body[data-preview="on"] > .bar, body[data-preview="on"] > .subbar, body[data-preview="on"] > .timeline,
+body[data-preview="on"] .workspace > .panel, body[data-preview="on"] .workspace > .split,
+body[data-preview="on"] #context-bar, body[data-preview="on"] #status,
+body[data-preview="on"] #blank-start, body[data-preview="on"] #motion-off, body[data-preview="on"] #page-start { display: none !important; }
+body[data-preview="on"] .workspace { position: fixed; inset: 0; z-index: 50; display: block; }
+body[data-preview="on"] .stage { position: absolute; inset: 0; padding: 0; overflow: hidden; min-height: 0; background: #0b0d10; }
+body[data-preview="on"] .frame { margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+body[data-preview="on"] .page { transform: none; }
+.preview-exit {
+  position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; min-width: 32px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(12,14,18,.8); color: #fff;
+  font-size: 12px; line-height: 1; letter-spacing: .02em; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  backdrop-filter: blur(6px); transition: padding .25s ease, opacity .25s ease;
+}
+.preview-exit[hidden] { display: none; }
+.preview-exit .x { font-size: 13px; }
+.preview-exit .label { white-space: nowrap; overflow: hidden; max-width: 9em; transition: max-width .25s ease, opacity .2s ease; }
+/* After a moment it shrinks to a small cross, and opens again when pointed at or focused. */
+.preview-exit.compact { padding: 0 9px; opacity: .8; }
+.preview-exit.compact .label { max-width: 0; opacity: 0; }
+.preview-exit.compact:hover, .preview-exit.compact:focus-visible { padding: 0 12px; opacity: 1; }
+.preview-exit.compact:hover .label, .preview-exit.compact:focus-visible .label { max-width: 9em; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .preview-exit, .preview-exit .label { transition: none; } }
+
+/* ---------- the studio's one set of controls (controls.js) ---------- */
+:root {
+  --ui-raised: #1c2027; --ui-well: #0a0c0f; --ui-amber: #ffb547; --ui-brass: #8f7444; --ui-brass-hi: #e2c071; --ui-phosphor: #7de8a8;
+  --ui-ease: cubic-bezier(.2,.7,.1,1); --ui-t-hover: 120ms; --ui-t-press: 80ms; --ui-t-open: 180ms;
+  --ui-label: 600 11px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  --ui-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+}
+.layer-settings { display: grid; gap: 4px; margin-bottom: 14px; }
+.ls-head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--ui-line); }
+.ls-head h3 { margin: 0; flex: 1; min-width: 0; display: grid; gap: 1px; font-size: 15px; }
+.ls-kicker { font: var(--ui-label); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-dim); }
+.ls-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-remove { min-height: 28px; padding: 3px 10px; font-size: 12px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--ui-tally) 55%, transparent); background: transparent; color: #ffb3aa; }
+.ls-remove:hover { background: color-mix(in srgb, var(--ui-tally) 18%, transparent); }
+
+.ctl-section { padding: 8px 0 4px; }
+.ctl-head { margin: 2px 0 6px; font: var(--ui-label); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-dim); }
+.ctl { margin: 0 0 8px; }
+.ctl-label { font: var(--ui-label); letter-spacing: .04em; color: var(--ui-dim); }
+.ctl-choose, .ctl-swatch { display: grid; grid-template-columns: 34% 1fr; align-items: center; gap: 8px; }
+.ctl-swatch { grid-template-columns: 34% auto 1fr; }
+.ctl-select { width: 100%; min-height: 32px; padding: 4px 8px; border: 1px solid var(--ui-line); border-radius: 6px; background: var(--ui-raised); }
+.layer-settings .field { grid-template-columns: 34% 1fr; align-items: center; gap: 8px; margin: 0 0 8px; }
+.layer-settings .field span { font: var(--ui-label); letter-spacing: .04em; }
+.layer-settings .field input { min-height: 32px; padding: 4px 8px; background: var(--ui-well); }
+
+/* Slider: a recessed track with an amber fill, a fader cap, and a typed readout. */
+.ctl-slider { display: grid; gap: 4px; }
+.ctl-top { display: flex; align-items: center; gap: 6px; }
+.ctl-top .ctl-label { flex: 1; }
+.ctl-readout { display: inline-flex; align-items: baseline; gap: 2px; background: var(--ui-well); border: 1px solid var(--ui-line); border-radius: 5px; padding: 0 6px 0 2px; box-shadow: inset 0 1px 3px rgba(0,0,0,.6); }
+.ctl-read { width: 5.2ch; min-height: 24px; padding: 2px 0 2px 4px; background: transparent; border: 0; color: var(--ui-amber); font: 500 12px/1 var(--ui-mono); font-variant-numeric: tabular-nums; text-align: right; -moz-appearance: textfield; }
+.ctl-read::-webkit-inner-spin-button, .ctl-read::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ctl-read::placeholder { color: color-mix(in srgb, var(--ui-amber) 60%, transparent); }
+.ctl-hex { width: 8ch; text-align: left; padding-left: 8px; background: var(--ui-well); border: 1px solid var(--ui-line); border-radius: 5px; min-height: 28px; }
+.ctl-unit { font: 11px/1 var(--ui-mono); color: var(--ui-dim); }
+.ctl-reset { min-height: 24px; min-width: 24px; padding: 0; border-radius: 50%; background: transparent; color: var(--ui-dim); font-size: 14px; line-height: 1; transition: color var(--ui-t-hover) ease, transform var(--ui-t-open) var(--ui-ease); }
+.ctl-reset:hover { color: var(--ui-amber); transform: rotate(-60deg); }
+.ctl-reset[hidden] { display: none; }
+.ctl-range { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; padding: 0; min-height: 0; background: transparent; cursor: pointer; }
+.ctl-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--ui-amber) var(--fill, 0%), var(--ui-well) var(--fill, 0%)); box-shadow: inset 0 1px 2px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.04); }
+.ctl-range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--ui-well); box-shadow: inset 0 1px 2px rgba(0,0,0,.7); }
+.ctl-range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--ui-amber); }
+.ctl-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 18px; margin-top: -7px; border-radius: 3px; border: 1px solid #000; border-top-color: var(--ui-brass-hi); background: linear-gradient(90deg, transparent 6px, rgba(0,0,0,.55) 6px, rgba(0,0,0,.55) 8px, transparent 8px), linear-gradient(#4a4f58, #23262c); box-shadow: 0 2px 4px rgba(0,0,0,.6); transition: transform var(--ui-t-press) ease; }
+.ctl-range::-moz-range-thumb { width: 14px; height: 18px; border-radius: 3px; border: 1px solid #000; border-top-color: var(--ui-brass-hi); background: linear-gradient(90deg, transparent 6px, rgba(0,0,0,.55) 6px, rgba(0,0,0,.55) 8px, transparent 8px), linear-gradient(#4a4f58, #23262c); box-shadow: 0 2px 4px rgba(0,0,0,.6); }
+.ctl-range:active::-webkit-slider-thumb { transform: scaleY(.92); }
+.ctl-range:focus-visible { outline: none; }
+.ctl-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.ctl-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.ctl-slider.unset .ctl-range::-webkit-slider-runnable-track { background: var(--ui-well); }
+
+/* Keys: raised; the pressed one sinks and lights its lamp. */
+.ctl-keys-row { display: grid; grid-template-columns: 34% 1fr; align-items: center; gap: 8px; }
+.ctl-keys { display: flex; gap: 3px; padding: 3px; background: var(--ui-well); border-radius: 7px; box-shadow: inset 0 1px 3px rgba(0,0,0,.6); }
+.ctl-key { position: relative; flex: 1; min-width: 0; min-height: 28px; padding: 4px 6px; border-radius: 5px; font-size: 12px; background: linear-gradient(#262a32, #1b1e24); border: 1px solid #000; border-top-color: #3a3f48; color: var(--ui-text); transition: transform var(--ui-t-press) ease, background var(--ui-t-hover) ease; }
+.ctl-key:hover { background: linear-gradient(#2d323b, #20242b); }
+.ctl-key:active { transform: translateY(1px); }
+.ctl-key[aria-pressed="true"] { background: linear-gradient(#17191e, #1d2026); border-top-color: #000; box-shadow: inset 0 2px 3px rgba(0,0,0,.7); color: var(--ui-amber); }
+.ctl-key[aria-pressed="true"]::before { content: ""; position: absolute; top: 3px; left: 50%; width: 10px; height: 2px; margin-left: -5px; border-radius: 1px; background: var(--ui-amber); box-shadow: 0 0 6px var(--ui-amber); }
+
+/* Switch: a rocker with a lamp. */
+.ctl-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 12px 4px 8px; border-radius: 6px; background: linear-gradient(#262a32, #1b1e24); border: 1px solid #000; border-top-color: #3a3f48; font-size: 13px; }
+.ctl-lamp { width: 9px; height: 9px; border-radius: 50%; background: #2a2e35; box-shadow: inset 0 1px 2px rgba(0,0,0,.8); transition: background var(--ui-t-hover) ease, box-shadow var(--ui-t-hover) ease; }
+.ctl-switch[aria-checked="true"] .ctl-lamp { background: var(--ui-phosphor); box-shadow: 0 0 8px var(--ui-phosphor); }
+
+/* Swatch in a bezel. */
+.ctl-bezel { display: inline-grid; padding: 2px; border-radius: 7px; background: linear-gradient(135deg, var(--ui-brass-hi), var(--ui-brass) 60%, #4a3a1c); }
+.ctl-color { width: 28px; height: 24px; padding: 0; min-height: 0; border: 0; border-radius: 5px; background: transparent; cursor: pointer; }
+.ctl-color::-webkit-color-swatch-wrapper { padding: 0; } .ctl-color::-webkit-color-swatch { border: 0; border-radius: 4px; }
+
+/* Numbers in a grid: position and size. */
+.ctl-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.ctl-num { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ctl-numbers .ctl-read { width: 6ch; }
+
+/* More: one engraved row; opens in place. */
+.ctl-more { border-top: 1px solid var(--ui-line); }
+.ctl-more > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 34px; cursor: pointer; font: var(--ui-label); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-dim); }
+.ctl-more > summary::-webkit-details-marker { display: none; }
+.ctl-more > summary:hover { color: var(--ui-text); }
+.ctl-more-title { flex: 1; }
+.ctl-chev { width: 8px; height: 8px; border-right: 2px solid var(--ui-brass-hi); border-bottom: 2px solid var(--ui-brass-hi); transform: rotate(-45deg); transition: transform var(--ui-t-open) var(--ui-ease); margin-right: 4px; }
+.ctl-more[open] > summary .ctl-chev { transform: rotate(45deg); }
+.ctl-more[open] > summary { color: var(--ui-text); }
+.ctl-more-body { padding: 2px 0 8px; animation: ctl-open var(--ui-t-open) var(--ui-ease); }
+@keyframes ctl-open { from { opacity: 0; transform: translateY(-4px); } }
+.ctl-more-body .hint { margin: 4px 0 0; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .ctl-more-body { animation: none; }
+  .ctl-chev, .ctl-reset, .ctl-key, .ctl-lamp, .ctl-range::-webkit-slider-thumb { transition: none; }
+}
+/* Controls never push past a narrow drawer: long option names shrink their select instead. */
+.ctl-choose, .ctl-keys-row, .layer-settings .field { grid-template-columns: 34% minmax(0, 1fr); }
+.ctl-swatch { grid-template-columns: 34% auto minmax(0, 1fr); }
+.ctl-numbers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ctl-select, .ctl-hex, .ctl-top, .ctl-num { min-width: 0; }
+.layer-settings, .ctl, .ctl-more-body { min-width: 0; max-width: 100%; }
+/* The selected object's own Properties panel, and its tab at the top of the tool rail. */
+.toolrail-sep { display: block; height: 1px; margin: 4px 6px; background: var(--ui-line); }
+.tool-props .tool-glyph { font-size: 16px; }
+.props-body .layer-settings { margin-bottom: 0; }
+/* Narrow windows, 1100 px and under (a viewer panel, a small laptop, a tablet): the scenes
+   drawer floats over the stage's left side rather than taking a column, so the stage comes
+   first and stays in view. It opens from the fold on the stage's edge and shuts with its own
+   close button or Esc. */
+.drawer-close { display: none; }
+@media (max-width: 1100px) {
+  .workspace { position: relative; }
+  body[data-mode="director"] .workspace > .panel.left {
+    position: absolute; z-index: 30; top: 0; bottom: 0; left: 14px;
+    width: min(max(var(--left-w, 260px), 260px), calc(100% - 48px));
+    padding-top: 8px; box-shadow: 14px 0 40px rgba(0, 0, 0, .55);
+  }
+  body[data-mode="director"][data-left="closed"] .workspace > .panel.left { display: none; }
+  body[data-mode="director"] .split-left .grip { visibility: hidden; }
+  body[data-mode="director"] .drawer-close {
+    display: flex; align-items: center; justify-content: center; position: sticky; top: 0; z-index: 2;
+    float: right; width: 36px; height: 36px; margin: 0 -4px 4px 8px; padding: 0; border-radius: 8px;
+    font-size: 20px; line-height: 1;
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  body[data-mode="director"] .workspace { grid-template-columns: 0 14px minmax(0, 1fr) 14px var(--right-w, 320px); }
+}
+@media (max-width: 900px) {
+  /* Stacked: the scenes fold bar, then the stage, then the rest. The drawer opens as a sheet
+     from the left edge of the window. */
+  .workspace > .split-left { order: -2; }
+  .workspace > .stage { order: -1; }
+  body[data-mode="director"] .workspace > .panel.left {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; overflow: auto;
+    width: min(340px, 88vw); padding: 10px 14px;
+  }
+}
+/* Short windows: the timeline gives up room before the stage does. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .timeline { max-height: 42vh; }
+}

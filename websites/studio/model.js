@@ -1,17 +1,17 @@
-import { validPaint } from './backdrops.js?v=9c3b0e2';
+import { validPaint } from './backdrops.js?v=9546a95';
 // The studio's document model: making a document from a client config, the allowlist of
-// fields a client may edit, and the Presence dial. No DOM here, so Node tests can run it.
+// fields a client may edit, and the Flair dial (called Presence in the saved file). No DOM here, so Node tests can run it.
 
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=9c3b0e2';
-import { checkLook } from './library/check.js?v=9c3b0e2';
-import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=9c3b0e2';
-import { FONTS } from './lib/fonts.js?v=9c3b0e2';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=9546a95';
+import { checkLook } from './library/check.js?v=9546a95';
+import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=9546a95';
+import { FONTS } from './lib/fonts.js?v=9546a95';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
   { level: 1, name: 'Polished', blurb: 'Gentle reveals as people scroll.' },
   { level: 2, name: 'Cinematic', blurb: 'Big titles, letterbox hero, a living backdrop.' },
-  { level: 3, name: 'Broadcast', blurb: 'The full package: lower third, ticker, live bug.' },
+  { level: 3, name: 'Showtime', blurb: 'The full package: lower third, ticker, live bug.' },
 ];
 
 export const SECTIONS = ['hero', 'about', 'services', 'contact'];

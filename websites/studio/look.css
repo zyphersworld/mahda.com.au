@@ -1,0 +1,122 @@
+/* Greene Sites Studio: the merged look Mahda chose on 24 Dec. Quiet gunmetal with thin brass
+   edges, raised keys that sink and light a brass lamp, a tape-transport timeline, and live
+   values in etched phosphor wells. Brass marks what you can press, green marks live values,
+   amber marks warnings. Ornament stays on the chrome, never on the page, and every effect here
+   is a gradient or a shadow: nothing animates while idle. Drop this file and the studio goes
+   back to its plain look. */
+:root {
+  --ui-bg: #0d0e11;
+  --ui-panel: #14161a;
+  --ui-raised: #1d2026;
+  --ui-well: #08090b;
+  --ui-line: #2a2d34;
+  --ui-text: #ece8df;
+  --ui-dim: #aaa498;
+  --ui-brass: #a8823a;
+  --ui-brass-hi: #e2c071;
+  --ui-phosphor: #8ff0b4;
+  --ui-amber: #ffb547;
+  --ui-go: #e2c071;
+  --ui-focus: #ffd35a;
+  --ui-edge: inset 0 1px 0 rgba(226, 192, 113, .28);
+  --ui-key: linear-gradient(#262a31, #1a1d22);
+  --ui-key-hover: linear-gradient(#2e333b, #1f2228);
+  --ui-key-down: linear-gradient(#131519, #1a1c21);
+  --ui-glass: repeating-linear-gradient(0deg, rgba(143, 240, 180, .045) 0 1px, transparent 1px 3px), var(--ui-well);
+}
+
+body { background: var(--ui-bg); }
+
+/* Plates: every drawer, the bar and the deck get the same thin brass top edge. */
+.bar { background: linear-gradient(#17191e, #111317); box-shadow: var(--ui-edge); border-bottom-color: #000; }
+.subbar { background: #101215; }
+.panel { background: var(--ui-panel); box-shadow: var(--ui-edge); }
+.timeline { background: linear-gradient(#121418, #0c0d10); box-shadow: var(--ui-edge); border-top-color: #000; }
+
+/* Engraved headings with a brass rule that fades out. */
+.panel h2, .timeline h2, .ctl-head {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--ui-dim); text-shadow: 0 1px 0 #000; letter-spacing: .12em;
+}
+.panel h2::after, .ctl-head::after {
+  content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--ui-brass) 70%, transparent), transparent);
+}
+.logo b { color: var(--ui-brass-hi); }
+
+/* Keys: raised, sinking when pressed, with a small brass lamp. */
+.bar button, .group button, .tl-head button, .tpl-groups button, .fill-vars button, .browse-sort button, .ctl-key {
+  background: var(--ui-key); border: 1px solid #000; border-top-color: #3a3e46; border-radius: 6px;
+  transition: background 120ms ease, transform 80ms ease;
+}
+.group { border: 0; gap: 2px; padding: 2px; background: var(--ui-well); border-radius: 8px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .7); overflow: visible; }
+.group button + button { border-left: 1px solid #000; }
+.bar button:hover, .group button:hover, .tl-head button:hover, .tpl-groups button:hover, .fill-vars button:hover, .browse-sort button:hover { background: var(--ui-key-hover); }
+.bar button:active, .group button:active, .tl-head button:active { transform: translateY(1px); }
+.bar button[aria-pressed="true"], .group button[aria-pressed="true"], .tpl-groups button[aria-pressed="true"],
+.fill-vars button[aria-pressed="true"], .browse-sort button[aria-pressed="true"], .ctl-key[aria-pressed="true"] {
+  position: relative; background: var(--ui-key-down); color: var(--ui-brass-hi); border-top-color: #000;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, .75); font-weight: 600;
+}
+.bar button[aria-pressed="true"]::before, .group button[aria-pressed="true"]::before, .tpl-groups button[aria-pressed="true"]::before,
+.fill-vars button[aria-pressed="true"]::before, .ctl-key[aria-pressed="true"]::before {
+  content: ""; position: absolute; top: 3px; left: 50%; width: 12px; height: 2px; margin-left: -6px; border-radius: 1px;
+  background: var(--ui-brass-hi); box-shadow: 0 0 6px color-mix(in srgb, var(--ui-brass-hi) 80%, transparent);
+}
+
+/* The one primary key per screen wears a brass face. */
+button.primary { background: linear-gradient(#e9cb84, #b8913f); color: #17120a; border: 1px solid #5a4318; border-top-color: #f6e2ae; box-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
+button.primary:hover { background: linear-gradient(#f0d595, #c39b47); }
+button.danger, .ls-remove { color: #ffc0b8; }
+
+/* The tool rail: the chosen tool is a pressed brass key. */
+.tool { border: 1px solid transparent; }
+.tool:hover { background: var(--ui-key-hover); border-color: #000; }
+.tool[aria-pressed="true"] { background: linear-gradient(#e9cb84, #b8913f); color: #17120a; border-color: #5a4318; }
+
+/* Library tiles: a dark well, a brass ring when chosen. */
+.swatch { background: #0f1114; border-color: #24272d; }
+.swatch:hover { border-color: color-mix(in srgb, var(--ui-brass) 60%, #24272d); }
+.swatch[aria-pressed="true"], .tiles button[aria-pressed="true"] { border-color: var(--ui-brass-hi); box-shadow: inset 0 0 0 1px var(--ui-brass-hi), 0 0 0 1px #000; }
+
+/* Live values read like a phosphor display in etched glass. */
+.ctl-readout, #zoom-level, #tl-time, .presence output {
+  background: var(--ui-glass); border: 1px solid #000; border-radius: 5px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .05);
+}
+.ctl-read, #zoom-level, #tl-time, .presence output {
+  color: var(--ui-phosphor); text-shadow: 0 0 6px color-mix(in srgb, var(--ui-phosphor) 45%, transparent);
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums;
+}
+#zoom-level, #tl-time, .presence output { padding: 4px 8px; font-size: 12px; font-weight: 500; }
+.ctl-read { width: 6.5ch; padding-right: 2px; }
+.ctl-read::placeholder { color: color-mix(in srgb, var(--ui-phosphor) 55%, transparent); }
+.ctl-readout { flex: none; }
+
+/* Sliders: a recessed track with a brass fill and a fader cap. */
+.ctl-range::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--ui-brass) 0, var(--ui-brass-hi) var(--fill, 0%), var(--ui-well) var(--fill, 0%)); }
+.ctl-range::-moz-range-progress { background: linear-gradient(90deg, var(--ui-brass), var(--ui-brass-hi)); }
+.presence { background: var(--ui-well); border-color: #000; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .7); }
+.presence input, .scrub input { accent-color: var(--ui-brass-hi); }
+
+/* More: an engraved row with a brass chevron (from controls.js). */
+.ctl-more { border-top-color: #23262c; }
+.ctl-more > summary:hover .ctl-chev { border-color: var(--ui-text); }
+
+/* The deck: Play scene is a transport key, the time a phosphor counter. */
+#tl-play { min-width: 112px; font-weight: 600; }
+#tl-play::before { content: "▶"; margin-right: 6px; color: var(--ui-phosphor); font-size: 11px; }
+.tl-head { gap: 10px; padding: 4px 0; }
+.track-name[aria-pressed="true"] { background: color-mix(in srgb, var(--ui-brass) 22%, transparent); color: var(--ui-brass-hi); }
+
+/* Warnings stay amber; everything else stays calm. */
+.status[data-tone="warn"], .meter[data-tone="warn"] { border-color: var(--ui-amber); color: var(--ui-amber); }
+
+/* The bar keeps to one row at laptop size: the keys' wells take a little room, so the gaps shrink. */
+@media (max-width: 1500px) {
+  .bar { gap: 6px 8px; }
+  .bar button, .bar select { padding: 5px 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar button, .group button, .tl-head button, .tpl-groups button, .fill-vars button, .browse-sort button, .ctl-key { transition: none; }
+}

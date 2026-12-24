@@ -2,7 +2,7 @@
  * Whole-scene motion for Studio round 6. Plain serializable data only.
  * Same item shape as TEXT_ANIMATIONS; split is always whole, stagger is 0.
  */
-import { kf, item, timingParams, select, range, DIRECTION_OPTIONS } from './schema.js?v=9c3b0e2';
+import { kf, item, timingParams, select, range, DIRECTION_OPTIONS } from './schema.js?v=9546a95';
 
 const p3 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) =>
   `perspective(900px) translate3d(${x}px,${y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;

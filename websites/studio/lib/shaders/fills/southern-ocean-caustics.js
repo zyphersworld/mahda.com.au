@@ -1,4 +1,4 @@
-import { fragmentSource } from '../glsl.js?v=9c3b0e2';
+import { fragmentSource } from '../glsl.js?v=9546a95';
 
 const fragment = fragmentSource(`
 float caustic(vec2 p, float t){
