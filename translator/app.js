@@ -15,15 +15,17 @@ const tell = (t) => { $('#status').textContent = t; };
 
 // ---- Downloads: kept on the device after the first visit ----
 const progress = {};
+const address = (path) => new URL(`${path}?${VERSION}`, import.meta.url).href;
+const store = () => caches.open('translator-' + VERSION).catch(() => null);
 async function get(path) {
-  const url = new URL(`${path}?${VERSION}`, import.meta.url).href;
-  const cache = await caches.open('translator-' + VERSION).catch(() => null);
+  const url = address(path), cache = await store();
   const hit = await cache?.match(url);
   if (hit) return hit.arrayBuffer();
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   const chunks = [];
   progress[path] = 0;
+  expect(path);
   for (const r = res.body.getReader(); ;) {
     const { done, value } = await r.read();
     if (done) break;
@@ -36,10 +38,14 @@ async function get(path) {
   return blob.arrayBuffer();
 }
 const unzip = async (path) => new Response(new Blob([await get(path)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+// What each download weighs, in MB, for the line that shows how far along it is.
+const sizes = { 'encs-model.bin': 12.5, 'encs-lex.bin': 1.8, 'csen-model.bin': 22.8, 'csen-lex.bin': 2.5, 'jirka.onnx': 18.6, 'alba.onnx': 18.7 };
 let total = 0;
+const expected = new Set();
+const expect = (path) => { if (!expected.has(path)) { expected.add(path); total += sizes[path.split('/')[1]] || 0; } };
 const showProgress = () => {
   const mb = (n) => Math.round(n / 1e6);
-  tell(`Getting ready: ${mb(Object.values(progress).reduce((a, b) => a + b, 0))} of about ${total} MB, first visit only`);
+  tell(`Downloading: ${mb(Object.values(progress).reduce((a, b) => a + b, 0))} of ${Math.round(total)} MB, first time only`);
 };
 
 // ---- Workers ----
@@ -76,14 +82,13 @@ const audio = new AudioContext();
 const deviceVoice = (lang) => speechSynthesis?.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang) && !/espeak/i.test(v.name))
   .sort((a, b) => /google|natural|premium|enhanced/i.test(b.name) - /google|natural|premium|enhanced/i.test(a.name))[0];
 // Voices that come with this page, for a language the device has no voice for, or whose voice won't speak.
-const planned = new Set(); // voices counted in the download total from the start
 const files = { cs: ['voice.json', 'espeak-cs.data', 'jirka.onnx'], en: ['voice-en.json', 'espeak-en.data', 'alba.onnx'] };
 const bundled = {}, silent = {};
 const loadVoice = (lang) => (bundled[lang] ??= (async () => {
-  if (!planned.has(lang)) { planned.add(lang); total += 20; }
   const tts = worker('voice/tts-worker.js', { type: 'module' });
   const [voice, espeak, model] = await Promise.all(files[lang].map((f) => get('voice/' + f)));
   await tts({ load: { voice: JSON.parse(new TextDecoder().decode(voice)), espeak, model } }, [model]);
+  if ($('#status').textContent.startsWith('Downloading')) tell('');
   return tts;
 })().catch((e) => { delete bundled[lang]; throw e; }));
 
@@ -96,10 +101,10 @@ async function playSound({ pcm, rate }) {
   await new Promise((done) => { node.onended = done; node.start(); mark('sound'); });
 }
 
-function deviceSay(text, lang, voice) {
+function deviceSay(text, lang, voice, rate) {
   return new Promise((done, fail) => {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = voice.lang.replace('_', '-'); u.voice = voice;
+    u.lang = voice.lang.replace('_', '-'); u.voice = voice; u.rate = rate;
     let began = 0;
     const end = (e) => { clearTimeout(noStart); clearTimeout(noEnd); e ? (speechSynthesis.cancel(), fail(new Error('voice: ' + e))) : done(); };
     const noStart = setTimeout(() => end('never started'), 3000);
@@ -115,17 +120,18 @@ function deviceSay(text, lang, voice) {
 // Things to say aloud, in order. A bundled voice starts on its sound straight away; a device's voice when its turn comes.
 const queue = [];
 let playing = false, waiting = 0;
+const pace = () => (together ? 1.1 : 1) + 0.1 * Math.min(queue.length + playing, 3); // catch up when the talking runs ahead
 const usable = (lang) => !silent[lang] && deviceVoice(lang);
 function add(row, text, lang) {
   if (!tapped || !text) return;
-  const speed = 1 + 0.07 * Math.min(queue.length, 4); // catch up when the talking runs ahead
+  const speed = pace();
   const sound = usable(lang) ? null : loadVoice(lang).then((tts) => tts({ text, speed }));
   sound?.catch(() => {});
   queue.push({ row, text, lang, sound });
 }
 async function say({ text, lang, sound }) {
   if (sound) return playSound(await sound);
-  if (usable(lang)) try { return await deviceSay(text, lang, usable(lang)); } catch (e) { console.warn(e); silent[lang] = true; }
+  if (usable(lang)) try { return await deviceSay(text, lang, usable(lang), pace() - 0.1); } catch (e) { console.warn(e); silent[lang] = true; }
   tell('This device’s own voice didn’t speak. Getting another one…');
   await playSound(await (await loadVoice(lang))({ text }));
   tell('');
@@ -272,7 +278,8 @@ async function listen() {
     if (!heard) return;
     // Recognition can run a second or more behind the voice, so stopping it, which makes it hand over
     // everything it has heard, is what keeps the end of a sentence. It starts again straight after.
-    timer = setTimeout(() => { r.stop(); timer = setTimeout(() => { send(); if (r === rec) r.abort(); }, 2000); }, PAUSE);
+    // Where the page can listen while it speaks there's no need: late words simply come next.
+    timer = setTimeout(() => { if (together) return send(); r.stop(); timer = setTimeout(() => { send(); if (r === rec) r.abort(); }, 2000); }, PAUSE);
   };
   // Pass on what has been heard for sure, while the talking goes on.
   ticker = setInterval(() => {
@@ -429,16 +436,17 @@ linked();
 (async () => {
   if (speechSynthesis && !speechSynthesis.getVoices().length) await new Promise((r) => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 1000); });
   const needsVoice = !deviceVoice('cs');
-  total += needsVoice ? 60 : 41;
-  if (needsVoice) planned.add('cs');
   // In a room this device only needs the other language turned into its own.
   const first = room ? other[mine] : mine;
+  const cache = await store(), big = ['encs-model.bin', 'encs-lex.bin', 'csen-model.bin', 'csen-lex.bin'].map((f) => 'models/' + f);
+  if (needsVoice) big.push('voice/jirka.onnx');
+  for (const f of big) if (!(await cache?.match(address(f)))) expect(f);
   try {
     await loadModel(first);
     if (needsVoice && first === 'en') await loadVoice('cs'); // an English speaker needs the Czech voice first
     await loadModel(other[first]);
     if (needsVoice) await loadVoice('cs');
-    if ($('#status').textContent.startsWith('Getting ready')) tell('Ready');
+    if ($('#status').textContent.startsWith('Downloading')) tell('Ready');
     window.dispatchEvent(new Event('ready'));
   } catch (e) { console.error(e); tell('Something didn’t download. Check the connection and reload the page.'); }
 })();
