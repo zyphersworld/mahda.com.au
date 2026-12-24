@@ -15,7 +15,7 @@ async function load({ model, voice, espeak }) {
   await speak('Ano.'); // warm up
 }
 
-async function speak(text) {
+async function speak(text, speed = 1) {
   const ids = [1]; // start mark
   for (const { phonemes, terminator } of getPhonemes(text)) {
     for (const c of (phonemes + (terminator || '')).normalize('NFD')) if (c in cfg.ids) ids.push(0, cfg.ids[c]);
@@ -25,19 +25,16 @@ async function speak(text) {
   const out = await session.run({
     input: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
     input_lengths: new ort.Tensor('int64', BigInt64Array.of(BigInt(ids.length)), [1]),
-    scales: new ort.Tensor('float32', Float32Array.of(noise_scale, length_scale, noise_w), [3]),
+    scales: new ort.Tensor('float32', Float32Array.of(noise_scale, length_scale / speed, noise_w), [3]),
   });
   return { pcm: Object.values(out)[0].data, rate: cfg.rate };
 }
 
-let chain = Promise.resolve(), newest = 0;
-self.onmessage = ({ data: { id, load: files, text, draft } }) => {
-  newest = id;
+let chain = Promise.resolve();
+self.onmessage = ({ data: { id, load: files, text, speed } }) => {
   chain = chain.then(async () => {
     try {
-      await new Promise((r) => setTimeout(r)); // let newer messages in, so an outdated draft isn't spoken
-      if (draft && id !== newest) throw new Error('outdated');
-      const r = files ? await load(files) : await speak(text);
+      const r = files ? await load(files) : await speak(text, speed);
       self.postMessage({ id, ...r }, r ? [r.pcm.buffer] : []);
     } catch (e) { self.postMessage({ id, error: String(e) }); }
   });

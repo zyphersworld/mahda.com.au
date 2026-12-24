@@ -1,6 +1,8 @@
 // English <-> Czech voice translator.
 // Speech in: the browser's own recognition. Translation: Firefox's Bergamot models, on this device.
 // Speech out: the device's own voice, or a downloaded one where it has none or its own stays silent.
+import { Interpreter, tidy } from './interpret.js';
+
 const VERSION = 'v1'; // change when a file in models/ or voice/ changes
 const $ = (s) => document.querySelector(s);
 const other = { en: 'cs', cs: 'en' };
@@ -63,21 +65,6 @@ const loadModel = (from) => (models[from] ??= (async () => {
   await mt(['translate', { models: [{ from, to }], texts: [{ text: 'Ok.', html: false }] }]); // warm up
 })());
 
-// Recognised speech has no capitals, commas or question marks, and the models translate better with them.
-const greeting = {
-  en: /^(hello|hi|hey|good (?:morning|afternoon|evening|day)|excuse me|sorry|thanks|thank you)[, ]+(?=\p{L})/iu,
-  cs: /^(dobrý (?:den|večer)|dobré (?:ráno|odpoledne)|ahoj|čau|promiňte|prosím vás|prosím|děkuji|díky)[, ]+(?=\p{L})/iu,
-};
-const question = {
-  en: /^(what|where|when|who|why|how|which|whose|is|are|am|do|does|did|can|could|would|will|shall|should|have|has|was|were|may)\b/i,
-  cs: /^(kdo|co|kde|kdy|kam|odkud|jak|jaký|jaká|jaké|proč|kolik|který|která|které|čí|můžete|můžeš|mohu|můžu|máte|máš|chcete|chceš|víte|víš|jste|jsi|je to|znáte|umíte)(?=\s|$)/i,
-};
-const tidy = (text, lang) => {
-  text = text.trim();
-  if (/[.!?…]$/.test(text)) return text;
-  const hello = text.match(greeting[lang])?.[1] || '', rest = hello ? text.slice(hello.length).replace(/^[, ]+/, '') : text;
-  return (hello ? hello + ', ' + rest : rest).replace(/^\p{L}/u, (c) => c.toUpperCase()) + (question[lang].test(rest) ? '?' : '.');
-};
 async function translate(text, from) {
   await loadModel(from);
   const [r] = await mt(['translate', { models: [{ from, to: other[from] }], texts: [{ text, html: false }] }]);
@@ -125,161 +112,198 @@ function deviceSay(text, lang, voice) {
   });
 }
 
-// Gets the sound ready straight away and returns a function that plays it.
-function prepare(text, lang, draft) {
-  const usable = () => !silent[lang] && deviceVoice(lang);
-  const ready = usable() ? null : loadVoice(lang).then((tts) => tts({ text, draft }));
-  ready?.catch(() => {});
-  return async () => {
-    if (ready) return playSound(await ready.catch(async () => (await loadVoice(lang))({ text }))); // a skipped draft is made again
-    if (usable()) try { return await deviceSay(text, lang, usable()); } catch (e) { console.warn(e); silent[lang] = true; }
-    tell('This device’s own voice didn’t speak. Getting another one…');
-    await playSound(await (await loadVoice(lang))({ text }));
-    tell('');
-  };
-}
-
+// Things to say aloud, in order. A bundled voice starts on its sound straight away; a device's voice when its turn comes.
 const queue = [];
 let playing = false, waiting = 0;
-async function play(force) {
-  if (playing || (heard && !force) || !queue.length) return; // never talk over someone who is mid-sentence
-  playing = true;
-  await pauseMic(); // so the page doesn't hear itself, and phones let go of the microphone and play sound
-  if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; // iPhones stay silent otherwise
-  while (queue.length) {
-    const { row, say } = queue.shift();
-    row.classList.add('speaking');
-    try { await say(); row.classList.remove('silent'); } catch (e) { console.warn(e); row.classList.add('silent'); tell('No sound for that one. Tap the words to try again.'); }
-    row.classList.remove('speaking');
-  }
-  if ('audioSession' in navigator) navigator.audioSession.type = 'auto';
-  playing = false;
-  if (talking) listen(); else buttons();
+const usable = (lang) => !silent[lang] && deviceVoice(lang);
+function add(row, text, lang) {
+  if (!tapped || !text) return;
+  const speed = 1 + 0.07 * Math.min(queue.length, 4); // catch up when the talking runs ahead
+  const sound = usable(lang) ? null : loadVoice(lang).then((tts) => tts({ text, speed }));
+  sound?.catch(() => {});
+  queue.push({ row, text, lang, sound });
 }
-// Tap any translation to hear it again.
-function replayable(row, text, lang) {
-  const out = row.querySelector('.out');
-  out.onclick = () => { queue.push({ row, say: prepare(text, lang) }); play(true); };
+async function say({ text, lang, sound }) {
+  if (sound) return playSound(await sound);
+  if (usable(lang)) try { return await deviceSay(text, lang, usable(lang)); } catch (e) { console.warn(e); silent[lang] = true; }
+  tell('This device’s own voice didn’t speak. Getting another one…');
+  await playSound(await (await loadVoice(lang))({ text }));
+  tell('');
+}
+async function play(force) {
+  if (playing || (heard && !force && !together) || !queue.length) return; // never talk over someone who is mid-sentence
+  playing = true;
+  buttons();
+  if (!together) {
+    await pauseMic(); // so the page doesn't hear itself, and phones let go of the microphone and play sound
+    if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; // iPhones stay silent otherwise
+  }
+  while (queue.length) {
+    const item = queue.shift();
+    while (!item.sound && queue[0] && !queue[0].sound && queue[0].row === item.row) item.text += ' ' + queue.shift().text;
+    item.row.classList.add('speaking');
+    try { await say(item); item.row.classList.remove('silent'); } catch (e) { console.warn(e); item.row.classList.add('silent'); tell('No sound for that one. Tap the words to try again.'); }
+    item.row.classList.remove('speaking');
+  }
+  playing = false;
+  if ('audioSession' in navigator) navigator.audioSession.type = 'auto';
+  if (talking && !rec) listen(); else buttons();
 }
 
-// ---- One phrase: translate it, show it, say it ----
+// ---- What someone says: shown, translated and said while they talk ----
 const times = {};
 const mark = (what) => { times[what] = performance.now(); if (what === 'sound') window.dispatchEvent(new CustomEvent('spoken', { detail: { ...times } })); };
 let mine = /^cs/.test(navigator.language) ? 'cs' : 'en'; // the language of whoever holds this device
-const drafts = {};
 
-// Translates a phrase and starts on its sound. Called early with a draft, while the speaker may still go on.
-function work(who, text, from, to, draft) {
-  text = tidy(text, from);
-  const key = from + to + text;
-  if (drafts[who]?.key === key) return drafts[who].result;
-  const result = (async () => {
-    const out = from === to ? text : await translate(text, from);
-    return { text, out, say: tapped ? prepare(out, to, draft) : null };
-  })();
-  result.catch(() => {});
-  if (draft) drafts[who] = { key, result };
-  return result;
-}
-
-function row(from, small, big, to) {
+function row(from, to) {
   $('#hint')?.remove();
   const el = document.createElement('div');
   el.className = 'msg ' + from;
-  for (const [cls, text, lang] of [['src', small, from], ['out', big, to]]) {
+  for (const [cls, lang] of [['src', from], ['out', to]]) {
     const p = document.createElement('p');
-    p.className = cls; p.textContent = text; p.lang = lang;
+    p.className = cls; p.lang = lang;
     el.append(p);
   }
-  const log = $('#log'); log.append(el); log.scrollTop = log.scrollHeight;
+  $('#log').append(el);
   return el;
 }
+const fill = (el, small, big) => {
+  if (small != null) el.children[0].textContent = small;
+  if (big != null) el.children[1].textContent = big;
+  $('#log').scrollTop = $('#log').scrollHeight;
+};
 
-let order = Promise.resolve();
-function phrase(text, from, to = other[from], who = 'me', name = '') {
-  mark('phrase');
-  const result = work(who, text, from, to), label = name ? name + ': ' : '';
-  delete drafts[who];
-  const el = row(from, label + tidy(text, from), '…', to), out = el.querySelector('.out');
-  waiting++;
-  order = order.then(async () => {
-    try {
-      const r = await result;
-      if (from === to) { el.querySelector('.src').textContent = name; }
-      out.textContent = r.out;
-      mark('translated');
-      $('#log').scrollTop = $('#log').scrollHeight;
-      replayable(el, r.out, to);
-      if (r.say) queue.push({ row: el, say: r.say });
-    } catch (e) { console.error(e); out.textContent = '⚠'; tell('Could not translate that. Check the connection and try again.'); }
+const open = {}; // the sentence each person is in the middle of
+function interpret(text, from, to, done, who = 'me', name = '') {
+  const same = from === to, label = name ? name + ': ' : '';
+  const s = (open[who] ??= (() => {
+    const el = row(from, to);
+    fill(el, null, '…');
+    return { el, it: new Interpreter(from, (t) => (same ? t : translate(t, from)), {
+      show(out, last) {
+        fill(el, null, out);
+        if (who !== 'me') hear(el, out);
+        // Tap any translation to hear it again.
+        if (last) el.children[1].onclick = () => { add(el, out, to); play(true); };
+      },
+      say(part) { mark('translated'); add(el, part, to); play(); },
+    }) };
+  })());
+  fill(s.el, same ? name : label + (done ? tidy(text, from) : text));
+  if (done) { mark('phrase'); delete open[who]; waiting++; }
+  s.it.update(text, done).catch((e) => { console.error(e); fill(s.el, null, '⚠'); tell('Could not translate that. Check the connection and try again.'); }).then(() => {
+    if (!done) return;
     waiting--;
     play();
     if (!playing && !rec && talking) listen();
   });
 }
 
-// What this device's own speaker said: into the room if there is one, otherwise straight to the other language.
-function said(text, lang, draft) {
-  if (!room?.others) return draft ? work('me', text, lang, other[lang], true) : phrase(text, lang);
-  if (echo(text)) return;
-  room.send({ t: 'say', text, lang, draft });
-  if (!draft) row(lang, room.name || 'You', tidy(text, lang), lang);
+// What this device's own speaker says: into the room if anyone else is there, otherwise straight to the other language.
+let ownRow = null;
+function said(text, lang, done = true) {
+  if (!room?.others) return interpret(text, lang, other[lang], done);
+  if (echo(text)) { if (done) { ownRow?.remove(); ownRow = null; } return; }
+  room.send({ t: 'say', text, lang, draft: !done });
+  ownRow ??= row(lang, lang);
+  fill(ownRow, room.name || 'You', done ? tidy(text, lang) : text);
+  if (done) ownRow = null;
 }
 
 // ---- Speech in ----
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const android = /Android/.test(navigator.userAgent), phone = android || /iPhone|iPad/.test(navigator.userAgent);
 const PAUSE = 900; // ms without new words before asking recognition to finish the phrase
-const DRAFT = 350; // ms without new words before the translation and voice are made ready
+const STEADY = 400; // ms a word has to stay the same before it counts as heard
 const joins = /^(and|but|because|so|then|a|ale|protože|takže|pak|potom)$/i;
-let talking = null, rec = null, heard = '', used = 0, timer, early, tapped = false;
+let talking = null, rec = null, heard = '', timer, ticker, tapped = false;
 
-function listen() {
+// Listening while speaking needs the browser to take the page's own voice out of the microphone. Chrome on a
+// computer can do that for recognition; everywhere else the page speaks at each pause and listens again after.
+const chrome = +(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1] || 0);
+let together = !phone && chrome >= 135 && !/Edg|OPR/.test(navigator.userAgent) && !!navigator.mediaDevices?.getUserMedia;
+let mic = null;
+async function microphone() {
+  if (window.testTrack) return window.testTrack;
+  if (!mic || mic.readyState === 'ended') {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    mic = stream.getAudioTracks()[0];
+    if (mic.getSettings().echoCancellation === false) together = false; // it would hear itself
+  }
+  return mic;
+}
+const problem = (name) => {
+  stop(true);
+  tell({ 'not-allowed': 'Please allow the microphone for this page, then tap again.', network: 'Speech recognition needs an internet connection. Tap to try again.', 'audio-capture': 'No microphone found.' }[name]);
+};
+
+async function listen() {
   pauseMic();
-  const r = rec = new Recognition(), lang = talking;
+  const r = (rec = new Recognition()), lang = talking;
+  let track;
+  if (together) {
+    try { track = await microphone(); } catch (e) {
+      if (r !== rec) return;
+      if (e.name === 'NotAllowedError') return problem('not-allowed');
+      if (e.name === 'NotFoundError') return problem('audio-capture');
+      together = false;
+    }
+    if (r !== rec) return;
+  }
   r.lang = lang === 'cs' ? 'cs-CZ' : 'en-AU';
   r.continuous = !android; // Android repeats itself in continuous mode
   r.interimResults = true;
-  used = 0;
-  let send = () => {};
+  let used = 0, all = [], steady = [], sent = 0;
+  const send = (upTo = all.length) => {
+    const t = all.slice(used, upTo).join(' ');
+    used = upTo; heard = all.slice(used).join(' '); steady = []; sent = 0;
+    show(heard);
+    if (t) said(t, lang);
+  };
   r.onresult = (e) => {
     if (r !== rec) return;
-    const all = [...e.results].map((x) => x[0].transcript).join(' ').trim().split(/\s+/).filter(Boolean);
-    send = (upTo = all.length) => { const t = all.slice(used, upTo).join(' '); used = upTo; heard = all.slice(used).join(' '); show(heard); if (t) said(t, lang); };
-    clearTimeout(timer); clearTimeout(early);
+    all = [...e.results].map((x) => x[0].transcript).join(' ').trim().split(/\s+/).filter(Boolean);
+    clearTimeout(timer);
     if (e.results[e.results.length - 1].isFinal) return send();
-    // Someone talking on without a pause: hand over the first part at a joining word.
-    if (all.length - used > 16) {
-      const cut = all.findLastIndex((w, i) => i > used + 6 && i < all.length - 4 && joins.test(w));
-      if (cut > 0) send(cut);
-    }
-    heard = all.slice(used).join(' ');
+    const fresh = all.slice(used), now = performance.now(), from = fresh.findIndex((w, i) => steady[i]?.w !== w.toLowerCase());
+    steady = fresh.map((w, i) => (from < 0 || i < from ? steady[i] : { w: w.toLowerCase(), at: now }));
+    heard = fresh.join(' ');
     show(heard);
     if (!heard) return;
-    early = setTimeout(() => said(heard, lang, true), DRAFT);
     // Recognition can run a second or more behind the voice, so stopping it, which makes it hand over
     // everything it has heard, is what keeps the end of a sentence. It starts again straight after.
     timer = setTimeout(() => { r.stop(); timer = setTimeout(() => { send(); if (r === rec) r.abort(); }, 2000); }, PAUSE);
   };
+  // Pass on what has been heard for sure, while the talking goes on.
+  ticker = setInterval(() => {
+    const now = performance.now(), wobbly = steady.findIndex((x) => now - x.at < STEADY), n = wobbly < 0 ? steady.length : wobbly;
+    // Someone talking on and on without a pause: start a new sentence at a joining word.
+    if (n > 24) { const cut = steady.findLastIndex((x, i) => i > 9 && i < n - 3 && joins.test(x.w)); if (cut > 0) return send(used + cut); }
+    if (n <= sent || n < 3) return;
+    sent = n;
+    said(all.slice(used, used + n).join(' '), lang, false);
+  }, 300);
   r.onerror = (e) => {
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stop(true); tell('Please allow the microphone for this page, then tap again.'); }
-    else if (e.error === 'network') { stop(true); tell('Speech recognition needs an internet connection. Tap to try again.'); }
-    else if (e.error === 'audio-capture') { stop(true); tell('No microphone found.'); }
+    if (r !== rec) return;
+    if (e.error === 'service-not-allowed') problem('not-allowed');
+    else if (['not-allowed', 'network', 'audio-capture'].includes(e.error)) problem(e.error);
   };
   const began = performance.now();
   r.onend = () => {
     if (r !== rec) return;
-    clearTimeout(timer); clearTimeout(early);
+    clearTimeout(timer); clearInterval(ticker);
     if (heard) send();
-    if (waiting) { rec = null; return; } // something is about to be spoken: stay off the microphone until then
-    const again = () => { if (r === rec && talking && !playing) listen(); };
+    if (!talking) { rec = null; release(); return buttons(); }
+    if (waiting && !together) { rec = null; return; } // something is about to be spoken: stay off the microphone until then
+    const again = () => { if (r === rec && talking && (together || !playing)) listen(); };
     if (performance.now() - began > 1000) again(); else setTimeout(again, 500); // don't spin if it keeps failing
   };
-  try { r.start(window.testTrack); } catch (e) { console.warn(e); }
+  try { track ? r.start(track) : r.start(); } catch (e) { console.warn(e); }
   buttons();
 }
+function release() { mic?.stop(); mic = null; }
 function pauseMic() {
-  clearTimeout(timer); clearTimeout(early);
+  clearTimeout(timer); clearInterval(ticker);
   heard = ''; show('');
   const r = rec; rec = null;
   buttons();
@@ -296,7 +320,7 @@ function stop(now) {
     clearTimeout(timer); r.stop(); timer = setTimeout(() => { if (r === rec) stop(true); }, 2000);
     return buttons();
   }
-  pauseMic();
+  pauseMic(); release();
   if (t) said(t, lang);
   play();
 }
@@ -304,8 +328,8 @@ const show = (t) => { $('#live').hidden = !t; $('#live').textContent = t; };
 function buttons() {
   for (const b of document.querySelectorAll('#talk button')) {
     const on = b.dataset.lang === talking, w = words[b.dataset.lang];
-    b.setAttribute('aria-pressed', on); b.classList.toggle('paused', on && playing);
-    b.querySelector('small').textContent = !on ? w.idle : playing ? w.wait : w.on;
+    b.setAttribute('aria-pressed', on); b.classList.toggle('paused', on && playing && !together);
+    b.querySelector('small').textContent = !on ? w.idle : playing && !together ? w.wait : w.on;
   }
 }
 // Browsers only allow sound after a tap, and phones only stay awake if asked.
@@ -329,7 +353,7 @@ $('#talk').onclick = (e) => {
   if (talking === lang) return stop();
   if (talking) stop(true);
   talking = lang;
-  if (!playing) listen(); else buttons();
+  if (!playing || together) listen(); else buttons();
 };
 // No speech recognition here (Firefox, for one): type instead.
 function typed(lang) {
@@ -347,7 +371,12 @@ function echo(text) {
   const w = text.toLowerCase().match(/\p{L}+/gu) || [], now = performance.now();
   return recent.some((r) => now - r.at < 20000 && w.length > 2 && w.filter((x) => r.words.has(x)).length / w.length > 0.7);
 }
-const hear = (text) => { recent.push({ at: performance.now(), words: new Set(text.toLowerCase().match(/\p{L}+/gu)) }); if (recent.length > 8) recent.shift(); };
+function hear(row, text) {
+  const i = recent.findIndex((x) => x.row === row);
+  if (i >= 0) recent.splice(i, 1);
+  recent.push({ row, at: performance.now(), words: new Set(text.toLowerCase().match(/\p{L}+/gu)) });
+  if (recent.length > 8) recent.shift();
+}
 const code = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
 
 function join(id) {
@@ -371,11 +400,7 @@ function join(id) {
         r.others = others.length;
         if (others.length && !r.met) { r.met = true; $('#invite').open = false; }
         $('#people').textContent = others.length ? 'With you: ' + others.map((p) => `${p.name || 'Guest'} (${p.lang === 'cs' ? 'čeština' : 'English'})`).join(', ') : 'Nobody else is here yet. Share the link.';
-      } else if (m.t === 'say') {
-        if (m.draft) return void work(m.from, m.text, m.lang, mine, true);
-        work(m.from, m.text, m.lang, mine, true).then((x) => hear(x.out), () => {});
-        phrase(m.text, m.lang, mine, m.from, m.name || 'Guest');
-      }
+      } else if (m.t === 'say') interpret(m.text, m.lang, mine, !m.draft, m.from, m.name || 'Guest');
     };
     ws.onclose = (e) => {
       if (gone) return;
@@ -417,4 +442,4 @@ linked();
     window.dispatchEvent(new Event('ready'));
   } catch (e) { console.error(e); tell('Something didn’t download. Check the connection and reload the page.'); }
 })();
-window.translatorTest = { said };
+window.translatorTest = { said, sound: async (text, lang) => (await loadVoice(lang))({ text }) };
