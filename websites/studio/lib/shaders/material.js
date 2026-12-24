@@ -1,5 +1,12 @@
 // Shader Material Lab: inert data + one bounded, decorative WebGL surface.
 // No client shader source, network requests, markup interpolation, or eval.
+import { listCatalog, getFill } from './catalog.js?v=b117825';
+import { mountFill } from './engine.js?v=b117825';
+import { cleanValues } from './format.js?v=b117825';
+
+export { listFills, getFill, FILLS } from './catalog.js?v=b117825';
+export { cleanValues, checkFill, checkParams } from './format.js?v=b117825';
+
 export const PRESETS = Object.freeze({
   studio: { label: 'Studio paper', index: 0 },
   tide: { label: 'Tidal silk', index: 1 },
@@ -279,11 +286,16 @@ export function mountMaterial(host, options = {}) {
 // Adapter for the studio shell's proposed listMaterials/createMaterial interface.
 // Still returns a controller in CSS mode so preset and palette remain editable.
 export function listMaterials() {
-  return Object.entries(PRESETS).map(([id,definition])=>({id,preset:id,label:definition.label,palettes:Object.keys(PALETTES)}));
+  return listCatalog(Object.keys(PRESETS));
 }
 export function createMaterial(canvas,{preset,params={},lowPower=false,onState}={}) {
   const host=canvas?.parentElement;
   if(!host || host.querySelector(':scope > canvas')!==canvas) return null;
+  const fill=getFill(preset ?? params.preset);
+  if(fill){
+    const cleaned=cleanValues(fill.params, params||{});
+    return mountFill(canvas,{fill,values:{...cleaned,motion:params?.motion===true},lowPower,onState});
+  }
   host.classList.add('material-surface');
   canvas.setAttribute('aria-hidden','true');
   let mode='static-css';

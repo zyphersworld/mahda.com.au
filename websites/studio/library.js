@@ -3,6 +3,19 @@
 // Data only: names and allowlisted values. Nothing here is fetched, and no client text becomes
 // CSS or markup.
 
+import { FONTS } from './lib/fonts.js?v=b117825';
+import { THEMES as THEME_LIST } from './library/themes.js?v=b117825';
+import { TEMPLATES as TEMPLATE_LIST } from './library/templates.js?v=b117825';
+import * as paletteModule from './library/palettes.js?v=b117825';
+import { SYMBOLS } from './library/symbols.js?v=b117825';
+import { SHAPES3D } from './library/shapes3d.js?v=b117825';
+import { goodItems, grouped, checkTheme, checkTemplate, checkPalette, checkSymbol, checkShape } from './library/check.js?v=b117825';
+
+// Problems found in the shared library files (./library/*.js). Bad items are left out, never drawn.
+export const LIBRARY_WARNINGS = [];
+const warn = (m) => LIBRARY_WARNINGS.push(m);
+const FONT_TOKENS = new Set(Object.keys(FONTS));
+
 // Symbols from Unicode, drawn in the site's own font, so nothing is downloaded. The text
 // variation selector (U+FE0E) asks for the plain symbol rather than a coloured emoji.
 const T = '\uFE0E';
@@ -397,6 +410,17 @@ export const ICON_GROUPS = [
     ['🇿🇼', 'Zimbabwe flag'],
   ]],
 ];
+// Symbols from ./library/symbols.js join the list in their own groups; a character the studio
+// already has keeps its first name.
+{
+  const have = new Set(ICON_GROUPS.flatMap(([, list]) => list.map(([g]) => g)));
+  const extra = goodItems(SYMBOLS, checkSymbol, 'library/symbols.js', warn).filter((s) => !have.has(s.char) && have.add(s.char));
+  for (const [group, items] of grouped(extra)) {
+    const old = ICON_GROUPS.find(([g]) => g === group);
+    const list = items.map((s) => [s.char, s.name]);
+    if (old) old[1].push(...list); else ICON_GROUPS.push([group, list]);
+  }
+}
 export const ICONS = new Map(ICON_GROUPS.flatMap(([, list]) => list));
 
 // Shapes drawn with CSS 3D faces (render.js builds them; site.css shades them). They turn
@@ -413,6 +437,14 @@ export const SHAPES = {
   flower: 'Pinwheel bloom', crown: 'Crown', fan: 'Paper fan',
   helix: 'Spiral stair', reel: 'Film spool', saucer: 'Flying saucer',
 };
+// 3D objects from ./library/shapes3d.js: faces as data, drawn by render.js like the ones above.
+export const SHAPE_FACE_DATA = new Map();
+export const SHAPE_GROUPS = [['Shapes', Object.keys(SHAPES)]];
+{
+  const fresh = goodItems(SHAPES3D, checkShape, 'library/shapes3d.js', warn).filter((s) => !Object.hasOwn(SHAPES, s.id) || (warn(`library/shapes3d.js: id "${s.id}" is a studio shape already`), false));
+  for (const s of fresh) { SHAPES[s.id] = s.name; SHAPE_FACE_DATA.set(s.id, s.faces); }
+  for (const [group, items] of grouped(fresh)) SHAPE_GROUPS.push([group, items.map((s) => s.id)]);
+}
 
 // Colour themes: each passes the site build's own contrast checks (src/lib/validate.mjs), so a
 // client can't pick one that makes their site hard to read. The test suite holds them to it.
@@ -430,6 +462,27 @@ export const THEMES = {
   newsroom: { label: 'Newsroom', brand: '#b3261e', text: '#151515', background: '#ffffff', accent: '#1d4ed8' },
   stage: { label: 'Stage lights', brand: '#ffb020', text: '#f4f1ea', background: '#141218', accent: '#ff5c8a' },
 };
+
+// Themes from ./library/themes.js: colours, fonts and a whole look. One with the id of a theme
+// above replaces it (its colours may change, its id never does).
+export const THEME_GROUPS = [['Colour themes', Object.keys(THEMES)]];
+{
+  const fresh = goodItems(THEME_LIST, (t, w) => checkTheme(t, w, FONT_TOKENS), 'library/themes.js', warn);
+  for (const t of fresh) {
+    const look = Object.fromEntries(Object.entries({ layout: t.layout, type: t.type, shape: t.shape, spacing: t.spacing, button: t.button, picture: t.picture }).filter(([, v]) => v !== undefined));
+    THEMES[t.id] = { label: t.name, ...t.colors, font: t.fonts?.body, headingFont: t.fonts?.heading, look: { theme: t.id, ...look } };
+  }
+  const own = new Set(THEME_LIST.map((t) => t.id));
+  THEME_GROUPS[0][1] = THEME_GROUPS[0][1].filter((id) => !own.has(id));
+  if (!THEME_GROUPS[0][1].length) THEME_GROUPS.shift();
+  for (const [group, items] of grouped(fresh)) THEME_GROUPS.push([group, items.map((t) => t.id)]);
+}
+
+// Templates, palettes and colour helpers from ./library/, for the start screen and the palette tool.
+export const TEMPLATES = goodItems(TEMPLATE_LIST, checkTemplate, 'library/templates.js', warn);
+export const PALETTES = goodItems(paletteModule.PALETTES, checkPalette, 'library/palettes.js', warn);
+export const PALETTE_TOOLS = Object.freeze(Object.fromEntries(['harmony', 'contrast', 'readableOn']
+  .filter((k) => typeof paletteModule[k] === 'function').map((k) => [k, paletteModule[k]])));
 
 // Backgrounds for the scenes under the hero, made from the theme's own colours so text stays
 // readable. "dark" ones switch the scene's words to the background colour.

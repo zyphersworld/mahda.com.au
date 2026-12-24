@@ -4,16 +4,23 @@
 
 const KEY = 'sws-studio-layout';
 const PAGE_W = { desktop: 1280, phone: 375 };
+// The screen each preview stands for: a 16:10 laptop, and a common phone. Best fit shows one
+// screenful at that shape, and the page scrolls inside it like the real thing.
+const VIEW_H = { desktop: 800, phone: 812 };
 const LIMITS = { left: [160, 420], right: [240, 520], timeline: [96, 640] };
 // The timeline starts at about a fifth of the window's height, so a laptop screen keeps most of
 // its room for the page.
-const DEFAULTS = { left: 240, right: 320, timeline: Math.round(Math.max(110, Math.min(220, (globalThis.innerHeight || 900) * 0.2))), leftOpen: true, rightOpen: true, timelineOpen: true, zoom: 'width' };
+const DEFAULTS = { left: 240, right: 320, timeline: Math.round(Math.max(110, Math.min(220, (globalThis.innerHeight || 900) * 0.2))), leftOpen: true, rightOpen: true, timelineOpen: true, zoom: 'fit', v: 2 };
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, Math.round(v)));
 
 function load() {
-  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEFAULTS }; }
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { /* start fresh */ }
+  // Before best fit existed every studio saved Fit width as its zoom; start those on best fit once.
+  if (saved.v !== 2) { delete saved.zoom; saved.v = 2; }
+  return { ...DEFAULTS, ...saved };
 }
 
 export function initLayout({ getDevice, onChange = () => {} } = {}) {
@@ -118,17 +125,24 @@ export function initLayout({ getDevice, onChange = () => {} } = {}) {
     const border = device === 'phone' ? 16 : 0;
     const roomW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - border;
     const note = $('#motion-off');
-    const roomH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - border - (note && !note.hidden ? note.offsetHeight + 8 : 0);
+    let roomH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - border - (note && !note.hidden ? note.offsetHeight + 8 : 0);
+    // On a narrow screen the whole studio scrolls and the stage has no height of its own.
+    if (roomH < 240) roomH = Math.round((window.innerHeight || 800) * 0.78);
     const pageH = page.scrollHeight || 1;
-    let s = Math.min(1, roomW / w);
-    if (prefs.zoom === 'page') s = Math.min(s, roomH / pageH);
+    const fitMode = prefs.zoom === 'fit';
+    stage.dataset.zoom = prefs.zoom;
+    // In best fit the frame scrolls; room for its scrollbar comes off the page's width.
+    const bar = fitMode ? Math.max(0, frame.offsetWidth - frame.clientWidth - border) : 0;
+    const viewH = VIEW_H[device] || VIEW_H.desktop;
+    let s = Math.min(1, (roomW - bar) / w);
+    if (fitMode) s = Math.min(s, roomH / viewH);
+    else if (prefs.zoom === 'page') s = Math.min(s, roomH / pageH);
     else if (prefs.zoom === 'actual') s = 1;
     s = Math.max(0.05, s);
     page.style.width = `${w}px`;
     frame.style.setProperty('--s', s.toFixed(4));
-    frame.style.width = `${Math.round(w * s) + border}px`;
-    frame.style.height = `${Math.round(pageH * s) + border}px`;
-    stage.dataset.zoom = prefs.zoom;
+    frame.style.width = `${Math.round(w * s) + border + bar}px`;
+    frame.style.height = `${Math.round((fitMode ? Math.min(pageH, viewH) : pageH) * s) + border}px`;
     const out = $('#zoom-level');
     if (out) out.textContent = `${Math.round(s * 100)}%`;
   }

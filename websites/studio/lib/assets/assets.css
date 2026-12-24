@@ -49,7 +49,7 @@
 @media(prefers-reduced-motion:reduce) { .asset-specimen .asset-sculpture { animation:none!important; } }
 @media(forced-colors:active) { .asset-specimen .asset-object-motion { display:none; } .asset-web,.asset-media,.asset-unavailable { border:1px solid CanvasText; } }
 
-/* Original South West Sites pieces. Size type to the available panel. */
+/* Original Greene Sites pieces. Size type to the available panel. */
 .layer-asset .asset-host:has(.asset-web) { container-type:inline-size; }
 .layer-asset .asset-specimen:has(.asset-web) { overflow:auto; align-content:safe center; }
 .layer-asset .asset-web { font-size:clamp(14px,4cqi,22px); padding:.65em; }

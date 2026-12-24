@@ -1,4 +1,4 @@
-import {validateAsset,safeSource,safeHttps} from './catalog.js?v=b3410e3';
+import {listAssets,validateAsset,safeSource,safeHttps} from './catalog.js?v=b117825';
 const OBJECTS=new Set(['object-cube','object-orb','object-torus','object-prism']);
 const ID=/^[a-z][a-z0-9-]{0,63}$/;
 function make(doc,tag,cls,text){
@@ -144,4 +144,51 @@ export function mountAsset(host,record,options={}){
  const controller=renderAsset(record,{...options,document:host.ownerDocument});
  host.replaceChildren(controller.element);
  return {...controller,destroy(){controller.destroy();if(controller.element.parentNode===host)controller.element.remove();}};
+}
+
+// Expand only trusted catalogue entries. No recipe IDs or picker settings
+// enter the document. The editor can insert the result as one undoable group.
+export function compositionLayers(category, id, existing = [], values = {}) {
+  if (category !== 'pieces' && category !== 'tv') throw new RangeError('Unknown collection');
+  const item = listAssets(category, id).find(entry => entry.id === id);
+  if (!item) throw new RangeError('Unknown composition');
+  if (existing.length + item.layers.length > 100) throw new RangeError('Scene layer limit reached');
+  const used = new Set(existing.map(layer => layer.id));
+  let z = Math.max(0, ...existing.map(layer => layer.base.z ?? 0));
+  if (z + item.layers.length > 999) throw new RangeError('Restack the scene before inserting');
+  let suffix = 0;
+  return item.layers.map(({ base, content }) => {
+    let layerId;
+    do { layerId = id + '-' + (++suffix); } while (used.has(layerId));
+    const x = values?.mirror === true ? 10000 - base.x - base.w : base.x;
+    return { id: layerId, base: { ...base, x, z: ++z }, content: { ...content } };
+  });
+}
+
+// Preview inside an empty Studio scene. Pass Studio's renderLayer so TV
+// text, mobile stacking and reduced motion use the same rules as the stage.
+// The caller owns the returned .layers element and disposes the controller.
+export function renderComposition(category, id, {
+  document: doc = globalThis.document, renderLayer, sceneId = 'hero', values,
+} = {}) {
+  const layers = compositionLayers(category, id, [], values);
+  const element = make(doc, 'div', 'layers');
+  const mounted = [];
+  function destroy() {
+    for (const piece of mounted.splice(0)) piece.destroy();
+    element.replaceChildren();
+  }
+  try {
+    for (const layer of layers) {
+      const node = renderLayer(layer, sceneId);
+      if (layer.content.kind === 'asset') {
+        mounted.push(mountAsset(node.querySelector('.asset-host'), layer.content, { lowPower: true }));
+      }
+      element.append(node);
+    }
+  } catch (error) {
+    destroy();
+    throw error;
+  }
+  return { element, destroy };
 }
