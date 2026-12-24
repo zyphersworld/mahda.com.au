@@ -1,4 +1,4 @@
-import {listAssets,validateAsset,safeSource,safeHttps} from './catalog.js?v=b117825';
+import {listAssets,validateAsset,safeSource,safeHttps} from './catalog.js?v=9c3b0e2';
 const OBJECTS=new Set(['object-cube','object-orb','object-torus','object-prism']);
 const ID=/^[a-z][a-z0-9-]{0,63}$/;
 function make(doc,tag,cls,text){

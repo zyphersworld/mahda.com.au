@@ -3,7 +3,7 @@
  * Each item matches agents#16: id, name, group, tags, split, keyframes,
  * durationMs, easing, staggerMs, params. Keyframes are reversible (offset 0→1).
  */
-import { kf, item, timingParams, select, toggle, range, DIRECTION_OPTIONS } from './schema.js?v=b117825';
+import { kf, item, timingParams, select, toggle, range, DIRECTION_OPTIONS } from './schema.js?v=9c3b0e2';
 
 const dir = select('direction', 'Direction', DIRECTION_OPTIONS, 'up');
 const glow = (hex) => ({ key: 'glow', label: 'Glow colour', type: 'color', default: hex });

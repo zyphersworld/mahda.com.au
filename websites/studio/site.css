@@ -457,7 +457,7 @@
 
 /* Living fills: a WebGL shader behind a whole scene (studio-lab/shaders). */
 .scene[data-fill] { isolation: isolate; overflow: hidden; }
-.fill-host { position: absolute; inset: 0; z-index: 0; opacity: var(--fill-opacity, 1); pointer-events: none; }
-.fill-host canvas { display: block; width: 100%; height: 100%; }
+.site .fill-host, .site .fill-host.material-surface { position: absolute; inset: 0; z-index: 0; opacity: var(--fill-opacity, 1); pointer-events: none; }
+.site .fill-host > canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .scene[data-fill] > .wrap { position: relative; z-index: 1; }
 .hero .backdrop > .fill-host { z-index: 0; }

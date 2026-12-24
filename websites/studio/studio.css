@@ -149,7 +149,7 @@ body[data-mode="director"] .timeline.director-only { display: grid; }
 .group-name:hover, .group-name:focus { border-color: var(--ui-line); background: var(--ui-bg); }
 .part.in-group { margin-left: 14px; border-left: 2px solid var(--ui-line); padding-left: 2px; }
 .scene-add { display: flex; gap: 6px; padding: 10px 4px 4px; flex-wrap: wrap; }
-.add-scene { flex: 1; border: 1px dashed var(--ui-line); background: transparent; color: var(--ui-text); border-radius: 8px; min-height: 34px; font-weight: 600; }
+.add-scene { flex: 1 1 96px; min-width: 0; white-space: nowrap; padding: 0 8px; border: 1px dashed var(--ui-line); background: transparent; color: var(--ui-text); border-radius: 8px; min-height: 34px; font-weight: 600; }
 .add-scene:hover { border-color: var(--ui-go); color: var(--ui-go); }
 .restore-scene { flex: 1; min-width: 8em; }
 
