@@ -1,4 +1,4 @@
-// Czech voice for devices that don't have one: eSpeak NG turns text into sounds, a Piper model speaks them.
+// Voice for devices that don't have one: eSpeak NG turns text into sounds, a Piper model speaks them.
 import * as ort from './ort.wasm.min.mjs';
 import { initialize, setVoice, getPhonemes } from './espeak.mjs';
 
@@ -10,7 +10,7 @@ async function load({ model, voice, espeak }) {
   ort.env.wasm.wasmPaths = { mjs: at('ort-wasm-simd-threaded.mjs'), wasm: at('ort-wasm-simd-threaded.wasm') };
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
   await initialize({ wasm: at('wasm/espeak-ng.wasm'), manifest: cfg.espeak, data: new Blob([espeak]) });
-  await setVoice('cs');
+  await setVoice(cfg.speak || 'cs');
   session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'] });
   await speak('Ano.'); // warm up
 }

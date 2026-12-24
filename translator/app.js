@@ -1,6 +1,6 @@
 // English <-> Czech voice translator.
 // Speech in: the browser's own recognition. Translation: Firefox's Bergamot models, on this device.
-// Speech out: the device's own voice, or a downloaded Czech one where there is none.
+// Speech out: the device's own voice, or a downloaded one where it has none or its own stays silent.
 const VERSION = 'v1'; // change when a file in models/ or voice/ changes
 const $ = (s) => document.querySelector(s);
 const other = { en: 'cs', cs: 'en' };
@@ -8,6 +8,7 @@ const words = {
   en: { idle: 'Tap and talk', on: 'Listening… tap to stop', wait: 'Speaking…' },
   cs: { idle: 'Klepněte a mluvte', on: 'Poslouchám… klepněte pro konec', wait: 'Mluvím…' },
 };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const tell = (t) => { $('#status').textContent = t; };
 
 // ---- Downloads: kept on the device after the first visit ----
@@ -87,56 +88,78 @@ async function translate(text, from) {
 const audio = new AudioContext();
 const deviceVoice = (lang) => speechSynthesis?.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang) && !/espeak/i.test(v.name))
   .sort((a, b) => /google|natural|premium|enhanced/i.test(b.name) - /google|natural|premium|enhanced/i.test(a.name))[0];
-let czech;
-const loadCzech = () => (czech ??= (async () => {
+// Voices that come with this page, for a language the device has no voice for, or whose voice won't speak.
+const planned = new Set(); // voices counted in the download total from the start
+const files = { cs: ['voice.json', 'espeak-cs.data', 'jirka.onnx'], en: ['voice-en.json', 'espeak-en.data', 'alba.onnx'] };
+const bundled = {}, silent = {};
+const loadVoice = (lang) => (bundled[lang] ??= (async () => {
+  if (!planned.has(lang)) { planned.add(lang); total += 20; }
   const tts = worker('voice/tts-worker.js', { type: 'module' });
-  const [voice, espeak, model] = await Promise.all([get('voice/voice.json'), get('voice/espeak-cs.data'), get('voice/jirka.onnx')]);
+  const [voice, espeak, model] = await Promise.all(files[lang].map((f) => get('voice/' + f)));
   await tts({ load: { voice: JSON.parse(new TextDecoder().decode(voice)), espeak, model } }, [model]);
   return tts;
-})());
+})().catch((e) => { delete bundled[lang]; throw e; }));
 
-// Gets the sound ready straight away and returns a function that plays it.
-function prepare(text, lang, draft) {
-  const voice = deviceVoice(lang);
-  if (lang === 'cs' && !voice) {
-    const ready = loadCzech().then((tts) => tts({ text, draft }));
-    ready.catch(() => {});
-    return async () => {
-      // A draft the voice skipped because newer words came in is made again here.
-      const { pcm, rate } = await ready.catch(async () => (await loadCzech())({ text }));
-      const buffer = audio.createBuffer(1, pcm.length, rate), node = audio.createBufferSource();
-      buffer.copyToChannel(pcm, 0);
-      node.buffer = buffer; node.connect(audio.destination);
-      await audio.resume();
-      await new Promise((done) => { node.onended = done; node.start(); mark('sound'); });
-    };
-  }
-  return () => new Promise((done, fail) => {
+async function playSound({ pcm, rate }) {
+  if (audio.state !== 'running') await Promise.race([audio.resume(), sleep(1000)]);
+  if (audio.state !== 'running') throw new Error('sound is blocked');
+  const buffer = audio.createBuffer(1, pcm.length, rate), node = audio.createBufferSource();
+  buffer.copyToChannel(pcm, 0);
+  node.buffer = buffer; node.connect(audio.destination);
+  await new Promise((done) => { node.onended = done; node.start(); mark('sound'); });
+}
+
+function deviceSay(text, lang, voice) {
+  return new Promise((done, fail) => {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === 'cs' ? 'cs-CZ' : 'en-AU';
-    if (voice) u.voice = voice;
-    const stuck = setTimeout(done, 5000 + text.length * 120); // some browsers never report the end
-    u.onstart = () => mark('sound');
-    u.onend = () => { clearTimeout(stuck); done(); };
-    u.onerror = (e) => { clearTimeout(stuck); fail(new Error('voice: ' + e.error)); };
+    u.lang = voice.lang.replace('_', '-'); u.voice = voice;
+    let began = 0;
+    const end = (e) => { clearTimeout(noStart); clearTimeout(noEnd); e ? (speechSynthesis.cancel(), fail(new Error('voice: ' + e))) : done(); };
+    const noStart = setTimeout(() => end('never started'), 3000);
+    const noEnd = setTimeout(end, 6000 + text.length * 120); // some browsers never report the end
+    u.onstart = () => { clearTimeout(noStart); began = performance.now(); mark('sound'); };
+    // Some devices list a voice they can't use: it "finishes" at once and nothing is heard.
+    u.onend = () => end(!began || performance.now() - began < Math.min(250, text.length * 10) ? 'no sound' : '');
+    u.onerror = (e) => end(e.error);
     speechSynthesis.speak(u);
   });
 }
 
+// Gets the sound ready straight away and returns a function that plays it.
+function prepare(text, lang, draft) {
+  const usable = () => !silent[lang] && deviceVoice(lang);
+  const ready = usable() ? null : loadVoice(lang).then((tts) => tts({ text, draft }));
+  ready?.catch(() => {});
+  return async () => {
+    if (ready) return playSound(await ready.catch(async () => (await loadVoice(lang))({ text }))); // a skipped draft is made again
+    if (usable()) try { return await deviceSay(text, lang, usable()); } catch (e) { console.warn(e); silent[lang] = true; }
+    tell('This device’s own voice didn’t speak. Getting another one…');
+    await playSound(await (await loadVoice(lang))({ text }));
+    tell('');
+  };
+}
+
 const queue = [];
-let playing = false;
-async function play() {
-  if (playing || heard || !queue.length) return; // never talk over someone who is mid-sentence
+let playing = false, waiting = 0;
+async function play(force) {
+  if (playing || (heard && !force) || !queue.length) return; // never talk over someone who is mid-sentence
   playing = true;
-  pauseMic(); // so the page doesn't hear itself
+  await pauseMic(); // so the page doesn't hear itself, and phones let go of the microphone and play sound
+  if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; // iPhones stay silent otherwise
   while (queue.length) {
     const { row, say } = queue.shift();
     row.classList.add('speaking');
-    try { await say(); } catch (e) { console.warn(e); tell('No sound for that one. The words are on the screen.'); }
+    try { await say(); row.classList.remove('silent'); } catch (e) { console.warn(e); row.classList.add('silent'); tell('No sound for that one. Tap the words to try again.'); }
     row.classList.remove('speaking');
   }
+  if ('audioSession' in navigator) navigator.audioSession.type = 'auto';
   playing = false;
-  if (talking) listen();
+  if (talking) listen(); else buttons();
+}
+// Tap any translation to hear it again.
+function replayable(row, text, lang) {
+  const out = row.querySelector('.out');
+  out.onclick = () => { queue.push({ row, say: prepare(text, lang) }); play(true); };
 }
 
 // ---- One phrase: translate it, show it, say it ----
@@ -178,6 +201,7 @@ function phrase(text, from, to = other[from], who = 'me', name = '') {
   const result = work(who, text, from, to), label = name ? name + ': ' : '';
   delete drafts[who];
   const el = row(from, label + tidy(text, from), '…', to), out = el.querySelector('.out');
+  waiting++;
   order = order.then(async () => {
     try {
       const r = await result;
@@ -185,14 +209,18 @@ function phrase(text, from, to = other[from], who = 'me', name = '') {
       out.textContent = r.out;
       mark('translated');
       $('#log').scrollTop = $('#log').scrollHeight;
-      if (r.say) { queue.push({ row: el, say: r.say }); play(); }
+      replayable(el, r.out, to);
+      if (r.say) queue.push({ row: el, say: r.say });
     } catch (e) { console.error(e); out.textContent = '⚠'; tell('Could not translate that. Check the connection and try again.'); }
+    waiting--;
+    play();
+    if (!playing && !rec && talking) listen();
   });
 }
 
 // What this device's own speaker said: into the room if there is one, otherwise straight to the other language.
 function said(text, lang, draft) {
-  if (!room) return draft ? work('me', text, lang, other[lang], true) : phrase(text, lang);
+  if (!room?.others) return draft ? work('me', text, lang, other[lang], true) : phrase(text, lang);
   if (echo(text)) return;
   room.send({ t: 'say', text, lang, draft });
   if (!draft) row(lang, room.name || 'You', tidy(text, lang), lang);
@@ -200,7 +228,7 @@ function said(text, lang, draft) {
 
 // ---- Speech in ----
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-const android = /Android/.test(navigator.userAgent);
+const android = /Android/.test(navigator.userAgent), phone = android || /iPhone|iPad/.test(navigator.userAgent);
 const PAUSE = 900; // ms without new words before asking recognition to finish the phrase
 const DRAFT = 350; // ms without new words before the translation and voice are made ready
 const joins = /^(and|but|because|so|then|a|ale|protože|takže|pak|potom)$/i;
@@ -243,13 +271,24 @@ function listen() {
     if (r !== rec) return;
     clearTimeout(timer); clearTimeout(early);
     if (heard) send();
+    if (waiting) { rec = null; return; } // something is about to be spoken: stay off the microphone until then
     const again = () => { if (r === rec && talking && !playing) listen(); };
     if (performance.now() - began > 1000) again(); else setTimeout(again, 500); // don't spin if it keeps failing
   };
   try { r.start(window.testTrack); } catch (e) { console.warn(e); }
   buttons();
 }
-function pauseMic() { clearTimeout(timer); clearTimeout(early); heard = ''; show(''); const r = rec; rec = null; r?.abort(); buttons(); }
+function pauseMic() {
+  clearTimeout(timer); clearTimeout(early);
+  heard = ''; show('');
+  const r = rec; rec = null;
+  buttons();
+  const settle = phone ? 200 : 0; // phones need a moment to switch from listening to speaking
+  if (!r) return sleep(settle);
+  const off = new Promise((done) => r.addEventListener('end', done));
+  r.abort();
+  return Promise.race([off.then(() => sleep(settle)), sleep(700)]);
+}
 function stop(now) {
   const t = heard, lang = talking, r = rec;
   talking = null;
@@ -271,15 +310,20 @@ function buttons() {
 }
 // Browsers only allow sound after a tap, and phones only stay awake if asked.
 function wake() {
-  if (!tapped) { audio.resume(); speechSynthesis?.speak(new SpeechSynthesisUtterance('')); }
+  if (!tapped) {
+    audio.resume();
+    // iPhones only let a page talk if the first word comes from a tap. Elsewhere an empty one can block the queue.
+    if (/iPhone|iPad/.test(navigator.userAgent)) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+  }
   tapped = true;
-  navigator.wakeLock?.request('screen').catch(() => {});
+  document.body.classList.add('tapped');
+  if (!wake.lock || wake.lock.released) navigator.wakeLock?.request('screen').then((l) => { wake.lock = l; }, () => {});
 }
+document.addEventListener('click', wake, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tapped) wake(); });
 $('#talk').onclick = (e) => {
   const lang = e.target.closest('button')?.dataset.lang;
   if (!lang) return;
-  wake();
   if (mine !== lang) { mine = lang; room?.me(); }
   if (!Recognition) { typed(lang); return; }
   if (talking === lang) return stop();
@@ -324,13 +368,13 @@ function join(id) {
       const m = JSON.parse(data);
       if (m.t === 'people') {
         const others = m.people.filter((p) => p.id !== self);
+        r.others = others.length;
         if (others.length && !r.met) { r.met = true; $('#invite').open = false; }
         $('#people').textContent = others.length ? 'With you: ' + others.map((p) => `${p.name || 'Guest'} (${p.lang === 'cs' ? 'čeština' : 'English'})`).join(', ') : 'Nobody else is here yet. Share the link.';
       } else if (m.t === 'say') {
         if (m.draft) return void work(m.from, m.text, m.lang, mine, true);
         work(m.from, m.text, m.lang, mine, true).then((x) => hear(x.out), () => {});
         phrase(m.text, m.lang, mine, m.from, m.name || 'Guest');
-        if (!tapped) tell('Tap your language to hear everyone · Klepněte na svůj jazyk');
       }
     };
     ws.onclose = (e) => {
@@ -347,7 +391,7 @@ function join(id) {
   $('#name').value = r.name;
   import('./lib/qrcode.mjs').then(({ qrcode, default: d }) => { const q = (qrcode || d)(0, 'L'); q.addData(location.href); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); });
 }
-$('#start').onclick = () => { wake(); if (room) return room.leave(); join(code(16)); $('#invite').open = true; };
+$('#start').onclick = () => { if (room) return room.leave(); join(code(16)); $('#invite').open = true; };
 $('#name').onchange = (e) => { if (!room) return; room.name = localStorage.translatorName = e.target.value.trim().slice(0, 24); room.me(); };
 $('#share').onclick = async () => {
   try { if (navigator.share && /Android|iPhone|iPad/.test(navigator.userAgent)) await navigator.share({ url: location.href }); else { await navigator.clipboard.writeText(location.href); tell('Link copied'); } } catch {}
@@ -360,13 +404,15 @@ linked();
 (async () => {
   if (speechSynthesis && !speechSynthesis.getVoices().length) await new Promise((r) => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 1000); });
   const needsVoice = !deviceVoice('cs');
-  total = needsVoice ? 60 : 41;
+  total += needsVoice ? 60 : 41;
+  if (needsVoice) planned.add('cs');
   // In a room this device only needs the other language turned into its own.
   const first = room ? other[mine] : mine;
   try {
     await loadModel(first);
+    if (needsVoice && first === 'en') await loadVoice('cs'); // an English speaker needs the Czech voice first
     await loadModel(other[first]);
-    if (needsVoice) await loadCzech();
+    if (needsVoice) await loadVoice('cs');
     if ($('#status').textContent.startsWith('Getting ready')) tell('Ready');
     window.dispatchEvent(new Event('ready'));
   } catch (e) { console.error(e); tell('Something didn’t download. Check the connection and reload the page.'); }

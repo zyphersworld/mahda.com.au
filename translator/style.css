@@ -41,3 +41,11 @@ summary { padding: 8px 0; color: var(--brass); font-size: 16px; cursor: pointer;
 #invite > div > div:last-child { flex: 1; min-width: 0; display: grid; gap: 8px; justify-items: start; }
 #link { margin: 0; font-size: 14px; color: var(--dim); overflow-wrap: anywhere; }
 #name { width: 100%; font-size: 16px; padding: 8px 10px; }
+
+/* Sound */
+.msg .out { cursor: pointer; }
+.msg .out::after { content: " 🔊"; font-size: 16px; opacity: .45; }
+.msg.speaking .out::after { opacity: 1; }
+.msg.silent .out::after { content: " 🔇 "; opacity: 1; }
+#unlock { display: none; padding: 14px; margin: 8px 0; background: var(--glow); color: #1a1206; border-color: var(--glow); }
+body.room:not(.tapped) #unlock { display: block; }

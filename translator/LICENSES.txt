@@ -4,3 +4,4 @@ ONNX Runtime Web (voice/ort*): MIT, https://github.com/microsoft/onnxruntime
 eSpeak NG, espeak-phonemizer 0.2.0 build (voice/espeak*, voice/wasm/, voice/constants.mjs, voice/version.mjs): GPL 3.0, https://github.com/espeak-ng/espeak-ng https://www.npmjs.com/package/espeak-phonemizer
 Piper voice cs_CZ jirka medium (voice/jirka.onnx): CC0 dataset, https://github.com/rhasspy/piper
 QR code generator (lib/qrcode.mjs): MIT, https://github.com/kazuhikoarase/qrcode-generator
+Piper voice en_GB alba medium (voice/alba.onnx): voice data CC BY 4.0, University of Edinburgh, https://datashare.ed.ac.uk/handle/10283/3270
