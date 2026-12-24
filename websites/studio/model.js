@@ -1,11 +1,11 @@
-import { validPaint } from './backdrops.js?v=b117825';
+import { validPaint } from './backdrops.js?v=9c3b0e2';
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Presence dial. No DOM here, so Node tests can run it.
 
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b117825';
-import { checkLook } from './library/check.js?v=b117825';
-import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=b117825';
-import { FONTS } from './lib/fonts.js?v=b117825';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=9c3b0e2';
+import { checkLook } from './library/check.js?v=9c3b0e2';
+import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=9c3b0e2';
+import { FONTS } from './lib/fonts.js?v=9c3b0e2';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },

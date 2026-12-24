@@ -1,24 +1,24 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=b117825';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=9c3b0e2';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=b117825';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=9c3b0e2';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   blankDocument, useTemplate, addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=b117825';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=b117825';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=b117825';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=b117825';
-import { loadFonts, fontsIn } from './fonts.js?v=b117825';
-import { FONTS } from './lib/fonts.js?v=b117825';
-import { keepFitted } from './fit.js?v=b117825';
-import { loadModules } from './modules.js?v=b117825';
-import { contrast, onColour, mix } from './lib/color.js?v=b117825';
-import { initLayout } from './layout.js?v=b117825';
+} from './model.js?v=9c3b0e2';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=9c3b0e2';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=9c3b0e2';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=9c3b0e2';
+import { loadFonts, fontsIn } from './fonts.js?v=9c3b0e2';
+import { FONTS } from './lib/fonts.js?v=9c3b0e2';
+import { keepFitted } from './fit.js?v=9c3b0e2';
+import { loadModules } from './modules.js?v=9c3b0e2';
+import { contrast, onColour, mix } from './lib/color.js?v=9c3b0e2';
+import { initLayout } from './layout.js?v=9c3b0e2';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2021,7 +2021,10 @@ function backdropPanel() {
     sc.material = { version: 1, preset: 'aurora', palette: 'plum', intensity: 0.7, speed: 0.5, motion: true, ...(sc.material || {}), ...patch };
   }, msg);
   tiles.append(tile('Follow Presence', null, () => setMat(null, 'Backdrop follows the Presence dial'), { 'aria-pressed': String(!own) }));
-  for (const m of mods.shaders.listMaterials?.() || []) {
+  // Only the original presets here: a saved site can store those as the hero's material. The new
+  // living fills are listed above, with their own controls.
+  const legacy = mods.shaders.PRESETS ? new Set(Object.keys(mods.shaders.PRESETS)) : null;
+  for (const m of (mods.shaders.listMaterials?.() || []).filter((x) => !legacy || legacy.has(x.preset))) {
     tiles.append(tile(m.label, null, () => setMat({ preset: m.preset }, `Backdrop: ${m.label}`), { 'aria-pressed': String(own?.preset === m.preset) }));
   }
   box.append(tiles);
@@ -2584,7 +2587,7 @@ async function start() {
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=b117825');
+    const res = await fetch('./demo/business.json?v=9c3b0e2');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
