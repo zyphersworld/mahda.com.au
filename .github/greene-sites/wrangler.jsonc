@@ -1,0 +1,15 @@
+// The Greene Sites website on its own domain: the websites/ folder of this repo, served from the
+// root. The domain is connected to this Worker in the Cloudflare dashboard, not here.
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "site-greene-sites",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../../.greene-sites-build",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
+}

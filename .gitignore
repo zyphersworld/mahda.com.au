@@ -5,3 +5,6 @@ cyber/data/streets/**/*.tmp
 **/graph-living.json
 living-tree/kinship-index.json
 living-tree/kinship_index.json
+
+# Built by .github/greene-sites/build.mjs
+.greene-sites-build/
