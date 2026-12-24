@@ -44,7 +44,8 @@ def pin():
     out = {'languages': {}}
     for lang, about in langs.items():
         entry = out['languages'][lang] = {'from-en': {}, 'to-en': {}}
-        for way, key in (('from-en', 'en-' + lang), ('to-en', lang + '-en')):
+        code = about.get('model', lang) # Mozilla's name for it, where it differs
+        for way, key in (('from-en', 'en-' + code), ('to-en', code + '-en')):
             f = pick(models[key], about.get(way))['files']
             entry[way] = {'model': f['model']['path'], 'vocabs': [f[v]['path'] for v in ('vocab', 'srcVocab', 'trgVocab') if v in f]}
             for p in [entry[way]['model'], *entry[way]['vocabs']]: want[MOZ + p] = None
