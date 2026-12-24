@@ -1,4 +1,4 @@
-// Original South West Sites CSS materials. Assign face/side to background-image.
+// Original Greene Sites CSS materials. Assign face/side to background-image.
 // Preview is a CSS image too. Persist the id only, never CSS from a document.
 const linear = (angle, stops) => 'linear-gradient(' + angle + 'deg,' + stops + ')';
 const grain = 'repeating-linear-gradient(0deg,#ffffff25 0 1px,#0002 1px 2px),';

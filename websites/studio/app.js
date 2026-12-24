@@ -1,23 +1,24 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=b3410e3';
-// South West Sites Studio: the shell. Simple mode edits the real page in place; Director
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=b117825';
+// Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing.js?v=b3410e3';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=b117825';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
-  addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
+  blankDocument, useTemplate, addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=b3410e3';
-import { ICON_GROUPS, ICONS, SHAPES, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues } from './library.js?v=b3410e3';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=b3410e3';
-import { loadFonts, fontsIn } from './fonts.js?v=b3410e3';
-import { FONTS } from './lib/fonts.js?v=b3410e3';
-import { keepFitted } from './fit.js?v=b3410e3';
-import { loadModules } from './modules.js?v=b3410e3';
-import { contrast } from './lib/color.js?v=b3410e3';
-import { initLayout } from './layout.js?v=b3410e3';
+} from './model.js?v=b117825';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=b117825';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=b117825';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=b117825';
+import { loadFonts, fontsIn } from './fonts.js?v=b117825';
+import { FONTS } from './lib/fonts.js?v=b117825';
+import { keepFitted } from './fit.js?v=b117825';
+import { loadModules } from './modules.js?v=b117825';
+import { contrast, onColour, mix } from './lib/color.js?v=b117825';
+import { initLayout } from './layout.js?v=b117825';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -60,7 +61,8 @@ function say(msg, tone = 'info') {
 }
 
 // ---------- undo ----------
-function snapshot() { return JSON.stringify({ config: state.doc.config, creative: state.doc.creative, assets: state.doc.assets }); }
+// Studio settings (doc.studio: scene names, show/hide, groups) are part of every undo step too.
+function snapshot() { return JSON.stringify({ config: state.doc.config, creative: state.doc.creative, assets: state.doc.assets, studio: state.doc.studio }); }
 function commit(mutator, label) {
   const before = snapshot();
   mutator(state.doc);
@@ -74,6 +76,8 @@ function commit(mutator, label) {
 }
 function restore(snap) {
   const s = JSON.parse(snap);
+  // A key the older step didn't have (doc.studio before the first group) goes, not lingers.
+  if (!('studio' in s)) delete state.doc.studio;
   Object.assign(state.doc, s);
   render();
   autosave();
@@ -98,6 +102,7 @@ function assetUrl(path) {
 function teardown() {
   for (const x of state.live) { try { x.destroy(); } catch { /* already gone */ } }
   state.live = [];
+  state.fills = new Map();
 }
 
 // Cues the runtime can play here: one per target, and only where that target is on the page
@@ -142,9 +147,11 @@ function render() {
   fitScaled(root);
 
   paintHero($('.hero .backdrop', root), scene(state.doc, 'hero').background);
+  showBlankStart();
+  mountFills(root);
   // Backdrop material on the hero: the scene's own choice, or the one Presence suggests.
   const own = scene(state.doc, 'hero').material;
-  const mat = own || presenceMaterial(level());
+  const mat = own || (isBlank(state.doc) ? null : presenceMaterial(level()));
   const canvas = $('.hero .material', root);
   if (mat && canvas) {
     const { preset, ...params } = mat;
@@ -161,8 +168,8 @@ function render() {
   // the playhead, which follows the runtime's own clock.
   state.motionErr = new Map();
   const timelines = new Map();
-  for (const id of SECTIONS) {
-    const el = $(`[data-scene="${id}"]`, root);
+  for (const id of drawnScenes(state.doc)) {
+    const el = $(`[data-scene="${CSS.escape(id)}"]`, root);
     if (!el) continue;
     const cues = playableCues(el, sceneCues(state.doc, id));
     if (!cues.length) continue;
@@ -190,16 +197,19 @@ function render() {
     return ok;
   };
   state.playSceneNow = playScene;
-  if (state.mode === 'simple' && !reduced()) {
+  if (!reduced()) {
     // Each scene plays when a quarter of it is in view, and again every time it comes back after
-    // going right out of view, scrolling up or down. The window is the root, so this works both
-    // when the stage scrolls (laptop) and when the whole studio scrolls (phone).
+    // going right out of view, scrolling up or down, in Simple and Director mode alike. The
+    // window is the root, so this works when the preview scrolls inside its frame (best fit),
+    // when the stage scrolls, and when the whole studio scrolls (phone).
     const out = new Set();
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         const id = e.target.dataset.scene;
         if (!e.isIntersecting) { out.add(id); e.target.dataset.away = String(Number(e.target.dataset.away || 0) + 1); }
-        else if (e.intersectionRatio >= 0.25 && (out.has(id) || !e.target.dataset.plays)) {
+        // In Director the page redraws on every edit, so a scene only replays when it comes back
+        // into view, not each time something on it changes.
+        else if (e.intersectionRatio >= 0.25 && (out.has(id) || (!e.target.dataset.plays && state.mode === 'simple'))) {
           out.delete(id);
           // Counted here, so a check can see the scene was asked to play each time it came back.
           e.target.dataset.plays = String(Number(e.target.dataset.plays || 0) + 1);
@@ -249,6 +259,15 @@ function renderChrome() {
 
 // ---------- the Look panel: colours with a live contrast check ----------
 // The theme picker shows the theme whose four colours match, or "Your own colours".
+// Picking a theme sets its colours, its fonts when it has them, and its whole look (layout, type,
+// shape); a theme without a look clears the last one, so nothing from it lingers.
+function applyTheme(d, th) {
+  const theme = { ...(d.config.theme || {}), brand: th.brand, text: th.text, background: th.background, accent: th.accent };
+  if (th.font) theme.font = th.font;
+  if (th.headingFont) theme.headingFont = th.headingFont;
+  d.config.theme = theme;
+  if (th.look) d.config.look = structuredClone(th.look); else delete d.config.look;
+}
 function matchingTheme(t) {
   return Object.entries(THEMES).find(([, th]) => ['brand', 'text', 'background', 'accent'].every((k) => (t[k] || '').toLowerCase() === th[k]))?.[0] || '';
 }
@@ -273,6 +292,107 @@ function renderLook() {
     out.textContent = `Text ${r.toFixed(1)}:1 · Brand ${rb.toFixed(1)}:1 ${ok ? '· easy to read' : '· too faint, pick a stronger colour'}`;
     out.dataset.tone = ok ? 'ok' : 'warn';
   } catch { out.textContent = ''; }
+  renderLookDesign();
+}
+
+// ---------- the colour design panel: palettes, each pairing's readability, and colour ideas ----------
+// A palette's roles map onto the site theme: background and text as they are, the palette's
+// accent (also its link ink) as the brand, and its highlight as the theme's accent.
+const PALETTE_ROLE = { background: 'background', text: 'text', accent: 'brand', highlight: 'accent' };
+function applyPalette(d, p) {
+  const theme = { ...(d.config.theme || {}) };
+  for (const [role, key] of Object.entries(PALETTE_ROLE)) theme[key] = p.roles[role];
+  d.config.theme = theme;
+}
+function pairRow(label, fg, bg, need) {
+  const row = document.createElement('li');
+  row.className = 'pair';
+  let r = 0;
+  try { r = contrast(fg, bg); } catch { /* a colour still being typed */ }
+  const sample = document.createElement('span');
+  sample.className = 'pair-sample';
+  sample.setAttribute('aria-hidden', 'true');
+  sample.textContent = 'Aa';
+  if (/^#[0-9a-f]{6}$/i.test(fg || '')) sample.style.setProperty('color', fg);
+  if (/^#[0-9a-f]{6}$/i.test(bg || '')) sample.style.setProperty('background', bg);
+  const name = document.createElement('span');
+  name.className = 'pair-name';
+  name.textContent = label;
+  const verdict = document.createElement('span');
+  verdict.className = 'pair-verdict';
+  const ok = r >= need;
+  verdict.dataset.tone = ok ? 'ok' : 'warn';
+  verdict.textContent = `${r.toFixed(1)}:1 ${ok ? (r >= 7 ? 'excellent' : 'good') : 'too faint'}`;
+  row.append(sample, name, verdict);
+  return row;
+}
+// The hero's base colour, as render.js shades it: the brand darkened until white reads at 7:1.
+function heroBase(brand) {
+  try {
+    let pct = 85;
+    while (pct > 10 && contrast(mix(brand, pct, '#0b0d10'), '#ffffff') < 7) pct -= 5;
+    return mix(brand, pct, '#0b0d10');
+  } catch { return '#0b0d10'; }
+}
+function renderLookDesign() {
+  const host = $('#look-design');
+  if (!host) return;
+  const open = host.querySelector('details[open]')?.dataset.part;
+  host.replaceChildren();
+  const t = state.doc.config.theme || {};
+
+  // How each pairing reads, so a change shows its effect straight away.
+  const pairs = document.createElement('ul');
+  pairs.className = 'pairs';
+  pairs.setAttribute('aria-label', 'How each colour pairing reads');
+  let onBrand = '#ffffff';
+  try { onBrand = onColour(t.brand); } catch { /* still typing */ }
+  pairs.append(
+    pairRow('Words on the background', t.text, t.background, 4.5),
+    pairRow('Links on the background', t.brand, t.background, 4.5),
+    pairRow('Button words on the brand', onBrand, t.brand, 4.5),
+    pairRow('Accent words on the hero', t.accent || t.brand, heroBase(t.brand), 4.5));
+  host.append(pairs);
+
+  const part = (key, title) => {
+    const d = document.createElement('details');
+    d.className = 'look-part';
+    d.dataset.part = key;
+    if (open === key) d.open = true;
+    const s = document.createElement('summary');
+    s.textContent = title;
+    d.append(s);
+    host.append(d);
+    return d;
+  };
+
+  if (PALETTES.length) {
+    const pal = part('palettes', `Palettes (${PALETTES.length})`);
+    for (const g of [...new Set(PALETTES.map((p) => p.group))]) {
+      pal.append(paletteSection(g, PALETTES.filter((p) => p.group === g).map((p) => {
+        const prev = box('sw-palette');
+        for (const role of ['background', 'surface', 'text', 'accent', 'highlight']) { const chip = box('sw-chip'); chip.style.setProperty('background', p.roles[role]); prev.append(chip); }
+        const on = Object.entries(PALETTE_ROLE).every(([role, key]) => (t[key] || '').toLowerCase() === p.roles[role].toLowerCase());
+        return swatch(p.name, prev, () => { commit((d) => applyPalette(d, p), `Palette: ${p.name}. Check how each pairing reads above.`); $(`#look-design [title="${CSS.escape(p.name)}"]`)?.focus(); }, { 'aria-pressed': String(on) });
+      }), 'palettes'));
+    }
+  }
+
+  if (PALETTE_TOOLS.harmony && /^#[0-9a-f]{6}$/i.test(t.brand || '')) {
+    const ideas = part('ideas', 'Colour ideas from your brand');
+    const kinds = [['complementary', 'Opposite'], ['analogous', 'Neighbours'], ['triadic', 'Three-way'], ['split', 'Split']];
+    for (const [kind, label] of kinds) {
+      let list = [];
+      try { list = PALETTE_TOOLS.harmony(t.brand, kind).slice(1); } catch { list = []; }
+      if (!list.length) continue;
+      ideas.append(paletteSection(label, list.map((hex) => {
+        const chip = box('sw-idea');
+        chip.style.setProperty('background', hex);
+        return swatch(`Use ${hex} as the accent`, chip, () => { commit((d) => { d.config.theme = { ...(d.config.theme || {}), accent: hex }; }, `Accent: ${hex}`); $('#look-design details[data-part="ideas"]')?.setAttribute('open', ''); }, { 'aria-pressed': String((t.accent || '').toLowerCase() === hex) });
+      }), 'ideas'));
+    }
+    ideas.append(hintText('Each idea turns your brand colour around the colour wheel. Picking one sets the accent; Undo goes back.'));
+  }
 }
 
 // ---------- in-place editing (Aloha, modernised) ----------
@@ -435,13 +555,29 @@ function styleField(change) {
 }
 
 function hideBar() { $('#context-bar').hidden = true; }
+// The bar never sits on the words it edits: above them, else below, else beside them, else
+// wherever it covers the least of them, inside the window.
 function place(bar, el) {
   const r = el.getBoundingClientRect();
-  const bw = bar.offsetWidth || 320;
-  const left = Math.max(8, Math.min(innerWidth - bw - 8, r.left));
-  const top = r.top > 64 ? r.top - bar.offsetHeight - 8 : r.bottom + 8;
-  bar.style.left = `${left}px`;
-  bar.style.top = `${Math.max(8, top)}px`;
+  const bw = bar.offsetWidth || 320, bh = bar.offsetHeight || 120;
+  const W = innerWidth, H = innerHeight, gap = 8;
+  const clampX = (x) => Math.max(gap, Math.min(W - bw - gap, x));
+  const clampY = (y) => Math.max(gap, Math.min(H - bh - gap, y));
+  const spots = [
+    [clampX(r.left), r.top - bh - gap],
+    [clampX(r.left), r.bottom + gap],
+    [r.right + gap, clampY(r.top)],
+    [r.left - bw - gap, clampY(r.top)],
+    [clampX(r.left), gap],
+    [clampX(r.left), H - bh - gap],
+  ];
+  const cover = ([x, y]) => Math.max(0, Math.min(x + bw, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + bh, r.bottom) - Math.max(y, r.top));
+  const fits = ([x, y]) => x >= gap - 0.5 && y >= gap - 0.5 && x + bw <= W - gap + 0.5 && y + bh <= H - gap + 0.5;
+  const ok = spots.filter(fits);
+  const best = ok.find((s) => cover(s) === 0) || [...(ok.length ? ok : spots)].sort((a, b) => cover(a) - cover(b))[0];
+  bar.style.left = `${Math.round(clampX(best[0]))}px`;
+  bar.style.top = `${Math.round(clampY(best[1]))}px`;
+  bar.dataset.covers = String(cover([clampX(best[0]), clampY(best[1])]) > 0);
 }
 function labelFor(path) {
   const names = { name: 'Business name', tagline: 'Tagline', cta: 'Button', 'hero.heading': 'Main heading', 'hero.eyebrow': 'Small heading', servicesIntro: 'Services intro', contactIntro: 'Contact intro', 'about.heading': 'About heading', 'contact.email': 'Email', 'contact.phone': 'Phone', 'location.town': 'Town' };
@@ -507,7 +643,7 @@ function renderDirector() {
 // Layers are listed front to back. Drag one up or down (or use its arrows) to change what sits
 // in front; the cross removes it (Undo brings it back). The scene's own words are listed too:
 // pick one to edit it on the page.
-function sceneName(id) { return id[0].toUpperCase() + id.slice(1); }
+function sceneName(id) { return sceneLabel(state.doc, id); }
 function restackNow(sceneId, ids, label) { commit((d) => restackLayers(d, sceneId, ids), label); }
 function moveNow(sceneId, id, step) {
   const l = (scene(state.doc, sceneId).layers || []).find((x) => x.id === id);
@@ -534,13 +670,20 @@ function renderSceneList() {
   const list = $('#scene-list');
   const keepFocus = document.activeElement?.closest?.('#scene-list') ? document.activeElement.dataset.focusKey : null;
   list.replaceChildren();
-  state.openScenes ??= new Set([state.selected.scene]);
-  for (const id of SECTIONS) {
+  // One scene open at a time: selecting something in another scene opens that one instead.
+  if (state.selected.scene !== state.openFor) { state.openScene = state.selected.scene; state.openFor = state.selected.scene; }
+  state.openGroups ??= new Set();
+  const toggleOpen = (id) => { state.openScene = state.openScene === id ? null : id; renderSceneList(); };
+  for (const id of sceneOrder(state.doc)) {
     const s = scene(state.doc, id);
-    const open = state.openScenes.has(id);
+    const open = state.openScene === id;
+    const hidden = sceneHidden(state.doc, id);
+    const name = sceneLabel(state.doc, id);
     const li = document.createElement('li');
     li.className = 'scene-item';
     li.dataset.open = String(open);
+    li.dataset.scene = id;
+    if (hidden) li.dataset.hidden = '';
     const row = document.createElement('div');
     row.className = 'scene-row';
     const twisty = document.createElement('button');
@@ -548,41 +691,68 @@ function renderSceneList() {
     twisty.className = 'twisty';
     twisty.setAttribute('aria-expanded', String(open));
     twisty.setAttribute('aria-controls', `parts-${id}`);
-    twisty.setAttribute('aria-label', `${open ? 'Close' : 'Open'} ${sceneName(id)}`);
+    twisty.setAttribute('aria-label', `${open ? 'Close' : 'Open'} ${name}`);
     twisty.dataset.focusKey = `twisty-${id}`;
-    twisty.addEventListener('click', () => {
-      if (state.openScenes.has(id)) state.openScenes.delete(id); else state.openScenes.add(id);
-      renderSceneList();
-    });
+    twisty.addEventListener('click', () => toggleOpen(id));
+    const eye = eyeButton(!hidden, `${hidden ? 'Show' : 'Hide'} the ${name} scene`, () => commit((d) => setSceneHidden(d, id, !hidden), `${name} ${hidden ? 'shown' : 'hidden'} on the page`));
+    eye.dataset.focusKey = `eye-${id}`;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'scene-btn';
-    btn.textContent = sceneName(id);
+    btn.textContent = name;
+    btn.title = 'Click to select, double-click to open or close';
     btn.dataset.focusKey = `scene-${id}`;
     btn.setAttribute('aria-pressed', String(state.selected.scene === id && !state.selected.layer));
     btn.addEventListener('click', () => {
       state.selected = { scene: id, layer: null };
-      state.openScenes.add(id);
+      state.openScene = id;
+      state.openFor = id;
       renderChrome();
-      $(`#site [data-scene="${id}"]`)?.scrollIntoView?.({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+      if (!hidden) $(`#site [data-scene="${CSS.escape(id)}"]`)?.scrollIntoView?.({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
     });
+    // A double click opens or closes, like a folder; the first click of it already selected.
+    btn.addEventListener('dblclick', (e) => { e.preventDefault(); toggleOpen(id); });
     const own = layersFrontToBack(s);
     const auto = id === 'hero' ? presenceLayers(level(), state.doc) : [];
-    const sceneEl = $(`#site [data-scene="${id}"]`);
+    const sceneEl = $(`#site [data-scene="${CSS.escape(id)}"]`);
     const words = sceneEl ? $$('[data-edit]', sceneEl).filter((el) => !el.closest('.layer')) : [];
     const count = document.createElement('span');
     count.className = 'part-count';
     count.textContent = String(own.length + auto.length + words.length);
     count.setAttribute('aria-label', `${own.length + auto.length + words.length} pieces`);
-    row.append(twisty, btn, count);
+    row.append(twisty, eye, btn, count);
+    if (id !== 'hero') {
+      const rm = iconButton('\u2715', `Remove the ${name} scene`, () => commit((d) => removeScene(d, id), isBuiltIn(id) ? `${name} removed. Add scene brings it back, or Undo.` : `${name} removed. Undo brings it back.`));
+      rm.classList.add('part-remove', 'scene-remove');
+      rm.dataset.focusKey = `rm-${id}`;
+      row.append(rm);
+    }
     li.append(row);
 
     const parts = document.createElement('ul');
     parts.id = `parts-${id}`;
     parts.className = 'parts';
     parts.hidden = !open;
-    if (own.length || auto.length) parts.append(groupLabel('Layers, front to back'));
-    own.forEach((l, i) => parts.append(layerItem(id, l, i, own)));
+    if (own.length || auto.length) {
+      const head = groupLabel('Layers, front to back');
+      const mine = own.find((l) => l.id === state.selected.layer);
+      const g = iconButton('\u29C9', mine ? `Put ${layerLabel(mine)} in a new group` : 'New layer group', () => {
+        commit((d) => { const gid = addGroup(d, id, mine ? [mine.id] : []); state.openGroups.add(gid); }, mine ? `${layerLabel(mine)} is in a new group` : 'New group: drag layers onto it');
+      });
+      g.classList.add('new-group');
+      g.dataset.focusKey = `group-new-${id}`;
+      head.append(g);
+      ungroupDrop(head, id);
+      parts.append(head);
+    }
+    // Groups first, each with its layers, then the layers in no group; all front to back.
+    const groups = groupsIn(state.doc, id);
+    for (const gr of groups) {
+      const members = own.filter((l) => l.group === gr.id);
+      parts.append(groupItem(id, gr, members.length));
+      if (state.openGroups.has(gr.id)) members.forEach((l) => parts.append(layerItem(id, l, own.indexOf(l), own, true)));
+    }
+    own.forEach((l, i) => { if (!groups.some((g) => g.id === l.group)) parts.append(layerItem(id, l, i, own)); });
     for (const l of auto) {
       const item = document.createElement('li');
       item.className = 'part auto';
@@ -611,11 +781,107 @@ function renderSceneList() {
       item.append(b);
       parts.append(item);
     }
-    if (!parts.children.length) parts.append(groupLabel('Nothing here yet'));
+    if (!parts.children.length) parts.append(groupLabel(hidden ? 'Hidden on the page' : 'Nothing here yet: add pieces from the toolbox'));
     li.append(parts);
     list.append(li);
   }
+  // Add a blank scene, or bring back a built-in one that was removed.
+  const add = document.createElement('li');
+  add.className = 'scene-add';
+  const addBtn = document.createElement('button');
+  addBtn.type = 'button';
+  addBtn.className = 'add-scene';
+  addBtn.textContent = '+ Add scene';
+  addBtn.dataset.focusKey = 'add-scene';
+  addBtn.addEventListener('click', () => {
+    let made;
+    try { commit((d) => { made = addCanvasScene(d); }, 'New scene added: a blank canvas for layers'); } catch (e) { return say(e.message, 'warn'); }
+    state.selected = { scene: made, layer: null };
+    renderChrome();
+    $(`#site [data-scene="${CSS.escape(made)}"]`)?.scrollIntoView?.({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+  });
+  const tplBtn = document.createElement('button');
+  tplBtn.type = 'button';
+  tplBtn.className = 'add-scene';
+  tplBtn.textContent = 'Templates';
+  tplBtn.dataset.focusKey = 'open-templates';
+  tplBtn.addEventListener('click', () => openTemplates(tplBtn));
+  add.append(addBtn, tplBtn);
+  const gone = removedScenes(state.doc);
+  if (gone.length) {
+    const back = document.createElement('select');
+    back.className = 'restore-scene';
+    back.setAttribute('aria-label', 'Bring back a removed scene');
+    for (const [v, l] of [['', 'Bring back…'], ...gone.map((g) => [g, sceneLabel(state.doc, g)])]) { const o = document.createElement('option'); o.value = v; o.textContent = l; back.append(o); }
+    back.addEventListener('change', () => { const g = back.value; if (g) commit((d) => restoreScene(d, g), `${sceneLabel(state.doc, g)} is back`); });
+    add.append(back);
+  }
+  list.append(add);
   if (keepFocus) $(`#scene-list [data-focus-key="${CSS.escape(keepFocus)}"]`)?.focus();
+}
+
+// An eye that shows or hides, like a paint program's layers.
+function eyeButton(shown, label, onClick) {
+  const b = iconButton(shown ? '\u25C9' : '\u25CB', label, onClick);
+  b.classList.add('eye');
+  b.setAttribute('aria-pressed', String(shown));
+  return b;
+}
+
+function groupItem(sceneId, gr, n) {
+  const item = document.createElement('li');
+  item.className = 'part group-row';
+  item.dataset.groupId = gr.id;
+  if (gr.hidden) item.dataset.hidden = '';
+  const open = state.openGroups.has(gr.id);
+  const tw = document.createElement('button');
+  tw.type = 'button';
+  tw.className = 'twisty';
+  tw.setAttribute('aria-label', `${open ? 'Close' : 'Open'} ${gr.name}`);
+  tw.addEventListener('click', () => { if (open) state.openGroups.delete(gr.id); else state.openGroups.add(gr.id); renderSceneList(); });
+  tw.setAttribute('aria-expanded', String(open));
+  tw.dataset.focusKey = `gtw-${gr.id}`;
+  const eye = eyeButton(!gr.hidden, `${gr.hidden ? 'Show' : 'Hide'} ${gr.name}`, () => commit((d) => setGroupHidden(d, gr.id, !gr.hidden), `${gr.name} ${gr.hidden ? 'shown' : 'hidden'}`));
+  eye.dataset.focusKey = `geye-${gr.id}`;
+  const label = document.createElement('input');
+  label.className = 'group-name';
+  label.value = gr.name;
+  label.maxLength = 40;
+  label.setAttribute('aria-label', 'Group name');
+  label.addEventListener('change', () => commit((d) => renameGroup(d, gr.id, label.value), 'Group renamed'));
+  const count = document.createElement('span');
+  count.className = 'part-count';
+  count.textContent = String(n);
+  count.setAttribute('aria-label', `${n} layers`);
+  const un = iconButton('\u2715', `Ungroup ${gr.name} (its layers stay)`, () => commit((d) => ungroup(d, gr.id), `${gr.name} ungrouped; its layers stay`));
+  un.classList.add('part-remove');
+  item.append(tw, eye, label, count, un);
+  // Drop a layer here to put it in this group.
+  item.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('text/x-sws-layer')) { e.preventDefault(); item.dataset.drop = 'into'; } });
+  item.addEventListener('dragleave', () => { delete item.dataset.drop; });
+  item.addEventListener('drop', (e) => {
+    const [from, id] = (e.dataTransfer.getData('text/x-sws-layer') || '').split('|');
+    delete item.dataset.drop;
+    if (from !== sceneId || !id) return;
+    e.preventDefault();
+    e.stopPropagation();
+    state.openGroups.add(gr.id);
+    commit((d) => setLayerGroup(d, sceneId, id, gr.id), `Moved into ${gr.name}`);
+  });
+  return item;
+}
+
+// Dropping a layer on the scene's "Layers" heading takes it out of its group.
+function ungroupDrop(el, sceneId) {
+  el.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('text/x-sws-layer')) { e.preventDefault(); el.dataset.drop = 'into'; } });
+  el.addEventListener('dragleave', () => { delete el.dataset.drop; });
+  el.addEventListener('drop', (e) => {
+    const [from, id] = (e.dataTransfer.getData('text/x-sws-layer') || '').split('|');
+    delete el.dataset.drop;
+    if (from !== sceneId || !id) return;
+    e.preventDefault();
+    commit((d) => setLayerGroup(d, sceneId, id, null), 'Out of its group');
+  });
 }
 
 function groupLabel(text) {
@@ -625,9 +891,10 @@ function groupLabel(text) {
   return li;
 }
 
-function layerItem(sceneId, l, i, own) {
+function layerItem(sceneId, l, i, own, inGroup = false) {
   const item = document.createElement('li');
-  item.className = 'part';
+  item.className = `part${inGroup ? ' in-group' : ''}`;
+  if (l.hidden) item.dataset.hidden = '';
   item.dataset.layerId = l.id;
   item.draggable = true;
   const b = document.createElement('button');
@@ -654,7 +921,9 @@ function layerItem(sceneId, l, i, own) {
   const rm = iconButton('\u2715', `Remove ${layerLabel(l)}`, () => removeNow(sceneId, l.id));
   rm.classList.add('part-remove');
   tools.append(up, down, rm);
-  item.append(grip, b, tools);
+  const eye = eyeButton(!l.hidden, `${l.hidden ? 'Show' : 'Hide'} ${layerLabel(l)}`, () => commit((d) => setLayerHidden(d, sceneId, l.id, !l.hidden), `${layerLabel(l)} ${l.hidden ? 'shown' : 'hidden'}`));
+  eye.dataset.focusKey = `leye-${l.id}`;
+  item.append(grip, eye, b, tools);
 
   // Drag within the scene's list to restack.
   item.addEventListener('dragstart', (e) => {
@@ -715,22 +984,26 @@ const TOOLS = [
   ['themes', '\u25D0', 'Themes', 'Colour themes'],
   ['motion', '\u279A', 'Motion', 'Motion sequences'],
 ];
-function toolRail() {
-  state.tool ??= 'pieces';
+// Objects go into a scene (right-hand toolbox); fills, themes and motion style the scene itself,
+// so they sit with the scenes on the left.
+const OBJECT_TOOLS = TOOLS.slice(0, 4);
+const SCENE_TOOLS = TOOLS.slice(4);
+function toolRail(tools = OBJECT_TOOLS, key = 'tool', rerender = renderInspector, where = '#inspector', label = 'Tools') {
+  if (!tools.some(([id]) => id === state[key])) state[key] = tools[0][0];
   const rail = document.createElement('div');
   rail.className = 'toolrail';
   rail.setAttribute('role', 'toolbar');
-  rail.setAttribute('aria-orientation', 'vertical');
-  rail.setAttribute('aria-label', 'Tools');
-  for (const [id, glyph, short, long] of TOOLS) {
+  rail.setAttribute('aria-orientation', key === 'tool' ? 'vertical' : 'horizontal');
+  rail.setAttribute('aria-label', label);
+  for (const [id, glyph, short, long] of tools) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'tool';
     b.dataset.tool = id;
-    b.setAttribute('aria-pressed', String(state.tool === id));
+    b.setAttribute('aria-pressed', String(state[key] === id));
     b.setAttribute('aria-label', long);
     b.title = long;
-    b.tabIndex = state.tool === id ? 0 : -1;
+    b.tabIndex = state[key] === id ? 0 : -1;
     const g = document.createElement('span');
     g.className = 'tool-glyph';
     g.setAttribute('aria-hidden', 'true');
@@ -740,7 +1013,7 @@ function toolRail() {
     t.setAttribute('aria-hidden', 'true');
     t.textContent = short;
     b.append(g, t);
-    b.addEventListener('click', () => { state.tool = id; renderInspector(); $(`#inspector [data-tool="${id}"]`)?.focus(); });
+    b.addEventListener('click', () => { state[key] = id; rerender(); $(`${where} [data-tool="${id}"]`)?.focus(); });
     rail.append(b);
   }
   // Up and down move between tools, as in a paint program's tool column.
@@ -804,9 +1077,246 @@ function addLayerNow(sceneId, kind, extra, label, cue) {
   renderChrome();
 }
 
-function toolPalette(sceneId) {
-  state.tool ??= 'pieces';
-  const tool = state.tool;
+// ---------- browsing a library: search, a group to show (View all first), grouped or A to Z ----------
+// Every object tool lists entries { group, name, find, el }. The palette shows them under their
+// group, or as one A to Z list; the search box hides what doesn't match without redrawing.
+function browse(out, tool, entries, cls = '') {
+  const st = (state.browse ??= {})[tool] ??= { group: '', sort: 'grouped', q: '' };
+  const groups = [...new Set(entries.map((e) => e.group))];
+  if (st.group && !groups.includes(st.group)) st.group = '';
+  const bar = document.createElement('div');
+  bar.className = 'browse';
+  const find = document.createElement('input');
+  find.type = 'search';
+  find.className = 'browse-find';
+  find.placeholder = 'Search';
+  find.setAttribute('aria-label', `Search ${TOOLS.find(([id]) => id === tool)[3].toLowerCase()}`);
+  find.value = st.q;
+  const pick = document.createElement('select');
+  pick.className = 'browse-group';
+  pick.setAttribute('aria-label', 'Show');
+  for (const [v, l] of [['', `View all (${entries.length})`], ...groups.map((g) => [g, `${g} (${entries.filter((e) => e.group === g).length})`])]) {
+    const o = document.createElement('option');
+    o.value = v;
+    o.textContent = l;
+    o.selected = st.group === v;
+    pick.append(o);
+  }
+  pick.addEventListener('change', () => { st.group = pick.value; renderInspector(); $('#inspector .browse-group')?.focus(); });
+  const sort = document.createElement('div');
+  sort.className = 'browse-sort';
+  sort.setAttribute('role', 'group');
+  sort.setAttribute('aria-label', 'Order');
+  for (const [v, l] of [['grouped', 'Groups'], ['az', 'A\u2013Z']]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = l;
+    b.dataset.sort = v;
+    b.setAttribute('aria-pressed', String(st.sort === v));
+    b.addEventListener('click', () => { st.sort = v; renderInspector(); $(`#inspector .browse-sort [data-sort="${v}"]`)?.focus(); });
+    sort.append(b);
+  }
+  bar.append(find, pick, sort);
+  out.append(bar);
+  const shown = entries.filter((e) => !st.group || e.group === st.group);
+  const body = document.createElement('div');
+  body.className = 'browse-body';
+  if (st.sort === 'az') {
+    const sorted = [...shown].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+    body.append(paletteSection(st.group ? `${st.group}, A to Z` : 'All, A to Z', sorted.map((e) => e.el), cls));
+  } else {
+    for (const g of groups) {
+      const list = shown.filter((e) => e.group === g);
+      if (list.length) body.append(paletteSection(g, list.map((e) => e.el), list[0].cls ?? cls));
+    }
+  }
+  for (const e of entries) e.el.dataset.find = `${e.name} ${e.group} ${e.find || ''}`.toLowerCase();
+  const none = hintText('Nothing matches. Try another word, or View all.');
+  none.classList.add('browse-none');
+  none.hidden = true;
+  body.append(none);
+  out.append(body);
+  const filter = () => {
+    st.q = find.value;
+    const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+    let any = false;
+    for (const sec of $$('.palette-group', body)) {
+      let seen = 0;
+      for (const sw of $$('.swatch', sec)) { const ok = words.every((w) => sw.dataset.find.includes(w)); sw.hidden = !ok; if (ok) seen++; }
+      sec.hidden = !seen;
+      if (seen) any = true;
+    }
+    none.hidden = any;
+  };
+  find.addEventListener('input', filter);
+  if (st.q) filter();
+}
+
+// A small drawing of a composition's layers, so a group reads at a glance before it's added.
+function miniLayout(layers) {
+  const prev = themeVars(box('sw-mini'));
+  for (const l of layers) {
+    const r = box(`sw-mini-l ${l.content.kind === 'asset' ? 'piece' : 'tv'}`);
+    r.style.setProperty('left', `${l.base.x / 100}%`);
+    r.style.setProperty('top', `${l.base.y / 100}%`);
+    r.style.setProperty('width', `${l.base.w / 100}%`);
+    r.style.setProperty('height', `${l.base.h / 100}%`);
+    prev.append(r);
+  }
+  return prev;
+}
+
+// A composition goes in as its own named group of layers, in one undo step.
+function addComposition(sceneId, category, item) {
+  if (!mods.assets?.compose) return say('Ready-made groups aren\'t available here.', 'warn');
+  let made = [];
+  try {
+    commit((d) => {
+      const s = scene(d, sceneId);
+      made = mods.assets.compose(category, item.id, s.layers);
+      const gid = addGroup(d, sceneId, [], item.name.slice(0, 40));
+      for (const l of made) { l.group = gid; s.layers.push(l); }
+    }, `${item.name} added: ${made.length} layers in one group. Undo takes them all away.`);
+  } catch (e) { return say(e.message, 'warn'); }
+  state.selected = { scene: sceneId, layer: made[0]?.id || null };
+  state.openScene = sceneId;
+  renderChrome();
+}
+
+// ---------- living fills: WebGL shaders behind a whole scene, with their own controls ----------
+function mountFills(root) {
+  state.fills ??= new Map();
+  for (const host of $$('.fill-host', root)) {
+    const sceneId = host.closest('[data-scene]')?.dataset.scene;
+    const f = sceneId && scene(state.doc, sceneId).fill;
+    if (!f || !mods.shaders.getFill?.(f.id)) continue;
+    let m = null;
+    try { m = mods.shaders.createMaterial(host.querySelector('canvas'), { preset: f.id, params: { ...f.values, motion: false } }); } catch { m = null; }
+    if (!m) continue;
+    state.live.push(m);
+    state.fills.set(sceneId, m);
+    if (!reduced()) m.start();
+  }
+}
+const fillDefaults = (fill) => Object.fromEntries(fill.params.map((p) => [p.key, p.default]));
+
+// One control for one param of any library item: range, colour, on/off or a choice. `live` runs
+// while a slider moves (no undo step); `done` runs once when the value is set.
+function paramControl(p, value, live, done) {
+  const row = document.createElement('label');
+  row.className = `param param-${p.type}`;
+  const name = document.createElement('span');
+  name.className = 'param-name';
+  name.textContent = p.label;
+  let input;
+  if (p.type === 'select') {
+    input = document.createElement('select');
+    for (const [v, l] of p.options) { const o = document.createElement('option'); o.value = v; o.textContent = l; o.selected = v === value; input.append(o); }
+    input.addEventListener('change', () => done({ [p.key]: input.value }));
+    row.append(name, input);
+  } else if (p.type === 'toggle') {
+    input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = value === true;
+    input.addEventListener('change', () => done({ [p.key]: input.checked }));
+    row.append(input, name);
+  } else if (p.type === 'color') {
+    input = document.createElement('input');
+    input.type = 'color';
+    input.value = /^#[0-9a-f]{6}$/i.test(value || '') ? value : p.default;
+    input.addEventListener('input', () => live({ [p.key]: input.value }));
+    input.addEventListener('change', () => done({ [p.key]: input.value }));
+    row.append(name, input);
+  } else {
+    input = document.createElement('input');
+    input.type = 'range';
+    Object.assign(input, { min: p.min, max: p.max, step: p.step || 'any' });
+    input.value = String(value ?? p.default);
+    const out = document.createElement('output');
+    const show = () => { out.textContent = String(Math.round(Number(input.value) * 100) / 100); };
+    show();
+    input.addEventListener('input', () => { show(); live({ [p.key]: Number(input.value) }); });
+    input.addEventListener('change', () => done({ [p.key]: Number(input.value) }));
+    row.append(name, out, input);
+  }
+  input.dataset.param = p.key;
+  return row;
+}
+
+function livingFills(out, sceneId) {
+  const list = mods.shaders.listFills?.() || [];
+  if (!list.length) return;
+  const cur = scene(state.doc, sceneId).fill;
+  const curFill = cur && list.find((f) => f.id === cur.id);
+  const wrap = document.createElement('section');
+  wrap.className = 'living-fills';
+  const h = document.createElement('h4');
+  h.textContent = 'Living fills';
+  wrap.append(h);
+  const keepFocus = (sel) => $(`#scene-tools ${sel}`)?.focus();
+  if (curFill) {
+    const panel = document.createElement('div');
+    panel.className = 'fill-settings';
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', `${curFill.name} settings`);
+    const top = document.createElement('div');
+    top.className = 'fill-top';
+    const nm = document.createElement('strong');
+    nm.textContent = curFill.name;
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'quiet small';
+    rm.textContent = 'Remove';
+    rm.addEventListener('click', () => commit((d) => { delete scene(d, sceneId).fill; }, `${curFill.name} removed from this scene`));
+    top.append(nm, rm);
+    panel.append(top);
+    const values = { ...fillDefaults(curFill), ...(cur.values || {}) };
+    if (curFill.variations?.length) {
+      const vars = document.createElement('div');
+      vars.className = 'fill-vars';
+      vars.setAttribute('role', 'group');
+      vars.setAttribute('aria-label', 'Variations');
+      for (const v of [{ id: 'default', name: 'Default', values: {} }, ...curFill.variations]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = v.name;
+        b.dataset.variation = v.id;
+        const vals = { ...fillDefaults(curFill), ...v.values };
+        b.setAttribute('aria-pressed', String(Object.entries(vals).every(([k, x]) => values[k] === x)));
+        b.addEventListener('click', () => { commit((d) => { scene(d, sceneId).fill.values = vals; }, `${curFill.name}: ${v.name}`); keepFocus(`[data-variation="${v.id}"]`); });
+        vars.append(b);
+      }
+      panel.append(vars);
+    }
+    const live = (patch) => state.fills?.get(sceneId)?.setParams(patch);
+    const done = (patch) => {
+      const [k] = Object.keys(patch);
+      commit((d) => { const f = scene(d, sceneId).fill; f.values = { ...values, ...f.values, ...patch }; }, `${curFill.name}: ${curFill.params.find((p) => p.key === k)?.label || k}`);
+      keepFocus(`[data-param="${k}"]`);
+    };
+    for (const p of curFill.params) panel.append(paramControl(p, values[p.key], live, done));
+    panel.append(paramControl({ key: 'opacity', label: 'Strength', type: 'range', min: 0.1, max: 1, step: 0.05, default: 1 }, cur.opacity ?? 1,
+      (patch) => $(`#site [data-scene="${CSS.escape(sceneId)}"] .fill-host`)?.style.setProperty('--fill-opacity', String(patch.opacity)),
+      (patch) => { commit((d) => { const f = scene(d, sceneId).fill; if (patch.opacity >= 1) delete f.opacity; else f.opacity = patch.opacity; }, `${curFill.name}: strength`); keepFocus('[data-param="opacity"]'); }));
+    wrap.append(panel);
+  }
+  const groups = [...new Set(list.map((f) => f.group))];
+  for (const g of groups) {
+    wrap.append(paletteSection(g, list.filter((f) => f.group === g).map((f) => {
+      const sample = document.createElement('span');
+      sample.className = 'sw-bg sw-fill';
+      if (typeof f.fallback === 'string') sample.style.background = f.fallback;
+      return swatch(f.name, sample, () => {
+        if (cur?.id === f.id) return;
+        commit((d) => { scene(d, sceneId).fill = { id: f.id, values: fillDefaults(f) }; }, `${f.name} fills this scene. Its settings are above the list.`);
+        keepFocus('.fill-settings button');
+      }, { 'aria-pressed': String(cur?.id === f.id) });
+    }), 'fills'));
+  }
+  out.append(wrap);
+}
+
+function toolPalette(sceneId, tool = state.tool) {
   const sel = selectedLayer();
   const out = document.createElement('div');
   out.className = 'palette';
@@ -815,29 +1325,47 @@ function toolPalette(sceneId) {
 
   if (tool === 'pieces') {
     if (!mods.assets) { out.append(hintText('The library pieces aren\'t available here.')); return out; }
-    for (const [cat, title] of [['web', 'Web pieces'], ['media', 'Your media']]) {
-      out.append(paletteSection(title, mods.assets.list(cat).map((a) => {
+    const entries = [];
+    for (const [cat, title] of [['web', 'Building blocks'], ['media', 'Your media']]) {
+      for (const a of mods.assets.list(cat)) {
         const glyph = { 'web-callout': '\u2759', 'web-quote': '\u275D', 'web-card': '\u25A4', 'web-link': '\u2197', 'media-image': '\u25A3', 'media-audio': '\u266A', 'media-video': '\u25B6' }[a.id] || '\u25C7';
-        if (!a.portable) return swatch(`${a.label} (later)`, box('sw-glyph', glyph), () => say(`${a.label} can't be kept in a .sing file yet, so it isn't offered. Pictures work now.`, 'warn'), { 'aria-disabled': 'true' });
-        return swatch(a.label, box('sw-glyph', glyph), () => addPiece(sceneId, a));
-      })));
+        const el = a.portable
+          ? swatch(a.label, box('sw-glyph', glyph), () => addPiece(sceneId, a))
+          : swatch(`${a.label} (later)`, box('sw-glyph', glyph), () => say(`${a.label} can't be kept in a .sing file yet, so it isn't offered. Pictures work now.`, 'warn'), { 'aria-disabled': 'true' });
+        entries.push({ group: title, name: a.label, find: (a.tags || []).join(' '), el });
+      }
     }
+    // Ready-made groups of pieces from the asset catalogue, by what they're for.
+    for (const item of mods.assets.list('pieces') || []) {
+      entries.push({ group: item.group, name: item.name, find: (item.tags || []).join(' '), cls: 'comps', el: swatch(item.name, miniLayout(item.layers), () => addComposition(sceneId, 'pieces', item)) });
+    }
+    browse(out, 'pieces', entries);
   } else if (tool === 'shapes') {
     const isShape = sel?.content?.kind === 'shape';
-    out.append(paletteSection('Shapes', Object.entries(SHAPES).map(([id, label]) => {
+    if (isShape) out.append(hintText('Pick a shape to swap the selected one.'));
+    const entries = [];
+    const grouped = new Set();
+    const shapeEntry = (id, group) => {
+      const label = SHAPES[id];
+      grouped.add(id);
       const prev = themeVars(box('sw-shape'));
       const stage = document.createElement('span');
       stage.className = 'shape-stage';
       stage.append(buildShape(id));
       prev.append(stage);
-      return swatch(label, prev, () => {
+      entries.push({ group, name: label, find: id.replace(/-/g, ' '), cls: 'shapes', el: swatch(label, prev, () => {
         if (isShape) return commit((d) => { scene(d, sceneId).layers.find((l) => l.id === sel.id).content.shape = id; }, `Now a ${label.toLowerCase()}`);
         addLayerNow(sceneId, 'shape', { shape: id }, label, { preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift' });
-      }, { 'aria-pressed': String(isShape && sel.content.shape === id) });
-    }), 'shapes'));
+      }, { 'aria-pressed': String(isShape && sel.content.shape === id) }) });
+    };
+    for (const [group, ids] of SHAPE_GROUPS) for (const id of ids) if (SHAPES[id] && !grouped.has(id)) shapeEntry(id, group);
+    for (const id of Object.keys(SHAPES)) if (!grouped.has(id)) shapeEntry(id, 'More shapes');
     if (mods.assets) {
-      out.append(paletteSection('Turning objects', mods.assets.list('objects').filter((a) => a.portable).map((a) => swatch(a.label, box('sw-glyph', { 'object-cube': '\u25A3', 'object-orb': '\u25CF', 'object-torus': '\u25CE', 'object-prism': '\u25C6' }[a.id] || '\u2B22'), () => addPiece(sceneId, a)))));
+      for (const a of mods.assets.list('objects').filter((x) => x.portable)) {
+        entries.push({ group: 'Turning objects', name: a.label, find: (a.tags || []).join(' '), el: swatch(a.label, box('sw-glyph', { 'object-cube': '\u25A3', 'object-orb': '\u25CF', 'object-torus': '\u25CE', 'object-prism': '\u25C6' }[a.id] || '\u2B22'), () => addPiece(sceneId, a)) });
+      }
     }
+    browse(out, 'shapes', entries, 'shapes');
   } else if (tool === 'symbols') {
     const isIcon = sel?.content?.kind === 'icon';
     const iconPreview = (glyph) => {
@@ -853,19 +1381,29 @@ function toolPalette(sceneId) {
       return preview;
     };
     if (isIcon) out.append(hintText('Pick a symbol to swap the selected one.'));
+    const entries = [];
     for (const [title, list] of ICON_GROUPS) {
-      out.append(paletteSection(title, list.map(([glyph, label]) => swatch(label, iconPreview(glyph), () => {
-        if (isIcon) return commit((d) => { scene(d, sceneId).layers.find((l) => l.id === sel.id).content.glyph = glyph; }, `Symbol: ${label}`);
-        addLayerNow(sceneId, 'icon', { glyph, label: '' }, `${label} symbol`, { preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift' });
-      }, { 'aria-pressed': String(isIcon && sel.content.glyph === glyph) })), 'icons'));
+      for (const [glyph, label] of list) {
+        entries.push({ group: title, name: label, el: swatch(label, iconPreview(glyph), () => {
+          if (isIcon) return commit((d) => { scene(d, sceneId).layers.find((l) => l.id === sel.id).content.glyph = glyph; }, `Symbol: ${label}`);
+          addLayerNow(sceneId, 'icon', { glyph, label: '' }, `${label} symbol`, { preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift' });
+        }, { 'aria-pressed': String(isIcon && sel.content.glyph === glyph) }) });
+      }
     }
+    browse(out, 'symbols', entries, 'icons');
   } else if (tool === 'broadcast') {
-    out.append(paletteSection('Broadcast graphics', Object.entries(LAYER_KINDS).filter(([, def]) => !def.group).map(([kind, def]) => {
+    const entries = Object.entries(LAYER_KINDS).filter(([, def]) => !def.group).map(([kind, def]) => {
       const prev = themeVars(box(`sw-tv sw-tv-${kind}`));
       prev.append(box('sw-tv-a', { title: 'Aa', lowerThird: 'NAME', ticker: 'NEWS \u00B7 NEWS', bug: 'LIVE', countdown: '3d 04:12', scoreboard: '2 \u2013 1', breaking: 'BREAKING', clock: '9:41', social: '@you' }[kind] || def.label));
-      return swatch(def.label, prev, () => addLayerNow(sceneId, kind, {}, def.label, kind === 'ticker' ? null : { preset: kind === 'lowerThird' || kind === 'breaking' ? 'reveal' : 'lift' }));
-    })));
+      return { group: 'Single graphics', name: def.label, find: kind, el: swatch(def.label, prev, () => addLayerNow(sceneId, kind, {}, def.label, kind === 'ticker' ? null : { preset: kind === 'lowerThird' || kind === 'breaking' ? 'reveal' : 'lift' })) };
+    });
+    // Ready-made broadcast packages: several graphics laid out together, added as one group.
+    for (const item of mods.assets?.list('tv') || []) {
+      entries.push({ group: item.group, name: item.name, find: (item.tags || []).join(' '), cls: 'comps', el: swatch(item.name, miniLayout(item.layers), () => addComposition(sceneId, 'tv', item)) });
+    }
+    browse(out, 'broadcast', entries);
   } else if (tool === 'backgrounds') {
+    livingFills(out, sceneId);
     if (sceneId === 'hero') {
       out.append(hintText('Layer a fill over the photo or shader. Reduce opacity to see more of the base.'), backdropPanel());
     } else {
@@ -890,7 +1428,7 @@ function toolPalette(sceneId) {
       const prev = box('sw-theme');
       for (const k of ['background', 'text', 'brand', 'accent']) { const chip = box('sw-chip'); chip.style.setProperty('background', th[k]); prev.append(chip); }
       const on = ['brand', 'text', 'background', 'accent'].every((k) => (t[k] || '').toLowerCase() === th[k]);
-      return swatch(th.label, prev, () => commit((d) => { d.config.theme = { ...(d.config.theme || {}), brand: th.brand, text: th.text, background: th.background, accent: th.accent }; }, `Theme: ${th.label}. Every theme passes the readability checks.`), { 'aria-pressed': String(on) });
+      return swatch(th.label, prev, () => commit((d) => applyTheme(d, th), `Theme: ${th.label}. Every theme passes the readability checks.`), { 'aria-pressed': String(on) });
     }), 'themes'));
     out.append(hintText('Fine-tune each colour under Look below. Every theme here is easy to read.'));
   } else if (tool === 'motion') {
@@ -898,16 +1436,8 @@ function toolPalette(sceneId) {
       ...Object.entries(mods.library.sequences).map(([id, label]) => [id, label, 'motion']),
       ...Object.entries(STUDIO_SEQUENCES).map(([id, label]) => [id, label, 'studio']),
     ];
-    if (sel) {
-      const now = layerCue(sceneId, sel)?.preset || '';
-      const name = layerLabel(sel);
-      out.append(paletteSection(`Animation for ${name}`, [
-        swatch('No animation', box('sw-motion', '\u2013'), () => setLayerCue(sceneId, sel, null, `Animation removed from ${name}`), { 'aria-pressed': String(!now) }),
-        ...Object.entries(mods.library.presets).map(([id, label]) => swatch(label, box('sw-motion', '\u279A'), () => { setLayerCue(sceneId, sel, { preset: id }, `${name}: ${label}`); state.playSceneNow?.(sceneId); }, { 'aria-pressed': String(now === id) })),
-      ]));
-    }
     out.append(paletteSection('Motion sequences', all.map(([id, label, from]) => swatch(label, box('sw-motion', '\u279A'), () => applySequence(sceneId, id, label, from)))));
-    out.append(hintText('A sequence sets the motion for this scene\'s words and its first 3D object. Press Play scene to watch it.'));
+    out.append(hintText('A sequence sets the motion for this scene\'s words and its first 3D object. Press Play scene to watch it. A selected object\'s own animation is in its settings on the right.'));
   }
   return out;
 }
@@ -945,19 +1475,40 @@ function renderInspector() {
   root.replaceChildren();
   const sceneId = state.selected.scene;
   const layer = selectedLayer();
+  if (!OBJECT_TOOLS.some(([id]) => id === state.tool)) state.tool = OBJECT_TOOLS[0][0];
   const layout = document.createElement('div');
   layout.className = 'tool-layout';
   const body = document.createElement('div');
   body.className = 'tool-body';
   const h = document.createElement('h3');
-  h.textContent = `Scene: ${sceneId[0].toUpperCase()}${sceneId.slice(1)}`;
-  body.append(h, toolPalette(sceneId));
+  h.textContent = `Add to ${sceneLabel(state.doc, sceneId)}`;
+  // A selected object's settings come first, so they're in view without scrolling past the
+  // library; the library follows.
   if (layer) body.append(layerSettings(sceneId, layer));
+  body.append(h, toolPalette(sceneId));
   layout.append(toolRail(), body);
   root.append(layout);
   if (root.closest('.panel')) root.closest('.panel').scrollTop = scrollTop;
+  renderSceneTools();
 }
 
+// The scene's own style, under the scenes: fills, themes and motion sequences.
+function renderSceneTools() {
+  const host = $('#scene-tools');
+  if (!host) return;
+  const sceneId = state.selected.scene;
+  host.replaceChildren();
+  const h = document.createElement('h3');
+  h.textContent = `Style ${sceneLabel(state.doc, sceneId)}`;
+  host.append(h, toolRail(SCENE_TOOLS, 'sceneTool', renderSceneTools, '#scene-tools', 'Scene style tools'), toolPalette(sceneId, state.sceneTool));
+}
+
+// Only objects with words get font settings: not pictures, symbols or 3D objects.
+function hasWords(layer) {
+  const c = layer.content || {};
+  if (c.kind === 'asset') return c.assetId !== 'media-image' && !String(c.assetId).startsWith('object-');
+  return !['shape', 'icon'].includes(c.kind);
+}
 function layerSettings(sceneId, layer) {
   const wrap = document.createElement('section');
   wrap.className = 'layer-settings';
@@ -992,9 +1543,9 @@ function layerSettings(sceneId, layer) {
   wrap.append(layerAnimation(sceneId, layer));
   if (canFit(layer)) wrap.append(layerFit(layer, edit));
   if (canText3d(layer)) wrap.append(layerText3d(layer, edit));
-  if (kind !== 'shape') wrap.append(layerTextStyle(layer, edit));
+  if (hasWords(layer)) wrap.append(layerTextStyle(layer, edit));
   wrap.append(layerTurn(layer, edit));
-  wrap.append(hintText('Drag it on the page to move it. Drag the white squares to resize, the yellow knob to turn and the blue diamonds to slant (hold Shift to snap). On phones, layers stack upright in order under the scene.'));
+  wrap.append(hintText('Drag it on the page to move it. Drag the white squares to resize, the yellow knob to turn, the purple knob below to turn it in 3D and the blue diamonds to slant (hold Shift to snap). On phones, layers stack upright in order under the scene.'));
   const rm = document.createElement('button');
   rm.type = 'button';
   rm.className = 'danger';
@@ -1502,6 +2053,19 @@ const CUE_LIMITS = { start: [0, 10000], length: [100, 3000], snap: 50 };
 const snapMs = (v) => Math.round(v / CUE_LIMITS.snap) * CUE_LIMITS.snap;
 const clampMs = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 
+function selectFromTimeline(sceneId, target, layerId) {
+  if (layerId) {
+    state.selected = { scene: sceneId, layer: layerId };
+    renderChrome();
+    $(`#site .layer[data-layer="${CSS.escape(layerId)}"]`)?.scrollIntoView?.({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    say(`${layerLabel(scene(state.doc, sceneId).layers.find((l) => l.id === layerId))} selected`);
+    return;
+  }
+  const el = target && $(`#site [data-scene="${CSS.escape(sceneId)}"] [data-motion-id="${CSS.escape(target)}"][data-edit]`);
+  if (!el) return say('That one comes from Presence; pick a layer or words to edit');
+  el.scrollIntoView?.({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+  beginEdit(el);
+}
 function renderTimeline() {
   const sceneId = state.selected.scene;
   const sc = scene(state.doc, sceneId);
@@ -1540,11 +2104,18 @@ function renderTimeline() {
     const grip = document.createElement('span');
     grip.className = 'track-grip';
     grip.setAttribute('aria-hidden', 'true');
-    const name = document.createElement('span');
+    // The name selects what the row moves: a layer gets its handles and settings, words open
+    // for editing on the page.
+    const name = document.createElement('button');
+    name.type = 'button';
     name.className = 'track-name';
     const who = c ? nameOf(c.target) : layerLabel(r.layer);
     name.textContent = c ? `${who} · ${presetLabel(c.preset)}${splitLabel(c.split)}${c.auto ? ' (Presence)' : ''}` : `${who} · no motion yet`;
-    name.title = name.textContent;
+    name.title = `Select ${who}`;
+    const target = r.layer ? `layer-${r.layer.id}` : c?.target;
+    const layerId = r.layer?.id || (target?.startsWith('layer-') && sc.layers.some((l) => `layer-${l.id}` === target) ? target.slice(6) : null);
+    if (layerId) name.setAttribute('aria-pressed', String(state.selected.layer === layerId));
+    name.addEventListener('click', () => selectFromTimeline(sceneId, target, layerId));
     const lane = document.createElement('span');
     lane.className = 'lane';
     if (c) lane.append(cueBar(c, dur, name.textContent, sceneId));
@@ -1887,17 +2458,133 @@ async function checkDocument(doc, assets) {
   checkStudioExtras(splitLayerContent(doc).extras);
 }
 
+// ---------- blank start and templates ----------
+// The blank page shows a small prompt in the stage until it has something on it.
+function pageIsEmpty(doc) {
+  if (!isBlank(doc)) return false;
+  return Object.values(doc.creative?.scenes || {}).every((s) => !(s.layers || []).length && !s.background && !s.material && !s.fill);
+}
+function showBlankStart() {
+  const box = $('#blank-start');
+  if (box) box.hidden = !(pageIsEmpty(state.doc) && !state.blankStarted);
+}
+
+let templatesReturn = null;
+let templatesGroup = '';
+function templateCard(t) {
+  const th = t.doc.config.theme || {};
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tpl-card';
+  b.dataset.template = t.id;
+  const prev = document.createElement('span');
+  prev.className = 'tpl-preview';
+  prev.setAttribute('aria-hidden', 'true');
+  for (const [k, v] of [['--tp-brand', th.brand], ['--tp-ink', th.text], ['--tp-paper', th.background], ['--tp-accent', th.accent || th.brand]]) if (/^#[0-9a-f]{6}$/i.test(v || '')) prev.style.setProperty(k, v);
+  prev.style.setProperty('--tp-head', (FONTS[th.headingFont || th.font] || FONTS.sans).stack);
+  prev.style.setProperty('--tp-body', (FONTS[th.font] || FONTS.sans).stack);
+  const band = document.createElement('span');
+  band.className = 'tpl-hero';
+  const eb = document.createElement('span');
+  eb.className = 'tpl-eyebrow';
+  eb.textContent = t.doc.config.hero?.eyebrow || '';
+  const hd = document.createElement('span');
+  hd.className = 'tpl-heading';
+  hd.textContent = t.doc.config.hero?.heading || t.name;
+  band.append(eb, hd);
+  const rows = document.createElement('span');
+  rows.className = 'tpl-rows';
+  for (let i = 0; i < 3; i++) rows.append(document.createElement('span'));
+  prev.append(band, rows);
+  const name = document.createElement('span');
+  name.className = 'tpl-name';
+  name.textContent = t.name;
+  const meta = document.createElement('span');
+  meta.className = 'tpl-meta';
+  meta.textContent = [t.group, ...(t.tags || [])].join(' · ');
+  b.append(prev, name, meta);
+  b.addEventListener('click', () => chooseTemplate(t));
+  return b;
+}
+function renderTemplates() {
+  const groups = [...new Set(TEMPLATES.map((t) => t.group))];
+  const bar = $('#templates-groups');
+  bar.replaceChildren();
+  for (const [g, label] of [['', 'All'], ...groups.map((x) => [x, x])]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', String(templatesGroup === g));
+    b.addEventListener('click', () => { templatesGroup = g; renderTemplates(); bar.querySelector('[aria-pressed="true"]')?.focus(); });
+    bar.append(b);
+  }
+  const grid = $('#templates-grid');
+  grid.replaceChildren();
+  const blank = document.createElement('button');
+  blank.type = 'button';
+  blank.className = 'tpl-card tpl-blank';
+  blank.dataset.template = '';
+  const bp = document.createElement('span');
+  bp.className = 'tpl-preview';
+  bp.setAttribute('aria-hidden', 'true');
+  const bn = document.createElement('span');
+  bn.className = 'tpl-name';
+  bn.textContent = 'Blank page';
+  const bm = document.createElement('span');
+  bm.className = 'tpl-meta';
+  bm.textContent = 'Start from nothing';
+  blank.append(bp, bn, bm);
+  blank.addEventListener('click', () => chooseTemplate(null));
+  grid.append(blank);
+  for (const t of TEMPLATES) if (!templatesGroup || t.group === templatesGroup) grid.append(templateCard(t));
+}
+function openTemplates(from) {
+  const dlg = $('#templates');
+  templatesReturn = from || document.activeElement;
+  loadFonts(new Set(TEMPLATES.flatMap((t) => [t.doc.config.theme?.font, t.doc.config.theme?.headingFont]).filter(Boolean)));
+  renderTemplates();
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelector('.tpl-card')?.focus();
+}
+function chooseTemplate(t) {
+  endEdit(true);
+  const dlg = $('#templates');
+  if (dlg.open) dlg.close();
+  if (!t) {
+    commit((d) => useTemplate(d, { doc: blankDocument() }), 'A blank page. Undo brings back what was here.');
+    state.blankStarted = false;
+  } else {
+    commit((d) => useTemplate(d, t), `Template: ${t.name}. Click any words to make them yours. Undo brings back what was here.`);
+  }
+  state.selected = { scene: 'hero', layer: null };
+  state.fileName = t ? `${t.id}.sing` : 'my-site.sing';
+  renderChrome();
+  $('#stage').scrollTo?.({ top: 0 });
+}
+
 // ---------- start ----------
 async function start() {
   mods = await loadModules();
+  // A bad item in a shared library file is left out; say which, for whoever is editing it.
+  for (const w of LIBRARY_WARNINGS) console.warn('Studio library:', w);
   layout = initLayout({ getDevice: () => state.device });
   let opened = false;
   try {
     const saved = await idbGet('current');
     if (saved) { await openBytes(saved, 'your last session'); opened = Boolean(state.doc); }
   } catch { /* no saved copy */ }
+  // A new studio opens on a blank page. ?start=example (or <html data-start="example">)
+  // opens the demo business site instead, as the browser checks and showcase do.
+  const startOn = new URLSearchParams(location.search).get('start') || document.documentElement.dataset.start;
+  if (!opened && startOn !== 'example') {
+    state.doc = blankDocument();
+    state.fileName = 'my-site.sing';
+    render();
+    say('A blank page. Choose a template, or build it yourself from the left.');
+    opened = true;
+  }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=b3410e3');
+    const res = await fetch('./demo/business.json?v=b117825');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -1943,6 +2630,16 @@ function wire() {
   site.addEventListener('dragover', (e) => e.preventDefault());
 
   $('#cb-done').addEventListener('click', () => endEdit(true));
+  $('#blank-template').addEventListener('click', (e) => openTemplates(e.currentTarget));
+  $('#blank-scratch').addEventListener('click', () => {
+    state.blankStarted = true;
+    state.mode = 'director';
+    state.selected = { scene: 'hero', layer: null };
+    render();
+    $('[data-mode-btn="director"]').focus();
+    say('Director mode: add words, shapes, pictures and fills from the left and right drawers');
+  });
+  $('#templates').addEventListener('close', () => { templatesReturn?.focus?.(); templatesReturn = null; });
   // Buttons in the bar keep the cursor in the words (some browsers would end the edit).
   $('#context-bar').addEventListener('pointerdown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
   fillFontSelect($('#cb-font'), 'Theme font');
@@ -1993,7 +2690,7 @@ function wire() {
   $('#look-theme').addEventListener('change', (e) => {
     const th = THEMES[e.target.value];
     if (!th) return renderLook();
-    commit((d) => { d.config.theme = { ...(d.config.theme || {}), brand: th.brand, text: th.text, background: th.background, accent: th.accent }; }, `Theme: ${th.label}. Every theme passes the readability checks.`);
+    commit((d) => applyTheme(d, th), `Theme: ${th.label}. Every theme passes the readability checks.`);
   });
   media.addEventListener?.('change', render);
 

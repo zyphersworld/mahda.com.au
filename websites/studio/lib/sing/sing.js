@@ -1,4 +1,4 @@
-// SING for South West Sites Studio: a site file in Mahda's SING FORMAT-v0 layout.
+// SING for Greene Sites Studio: a site file in Mahda's SING FORMAT-v0 layout.
 //
 // Wire layout follows SING_CAS_TECHNICAL.md (cid sing-20260908), little-endian, absolute offsets:
 //

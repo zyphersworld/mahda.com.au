@@ -1,9 +1,11 @@
-import { validPaint } from './backdrops.js?v=b3410e3';
+import { validPaint } from './backdrops.js?v=b117825';
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Presence dial. No DOM here, so Node tests can run it.
 
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b3410e3';
-import { FONTS } from './lib/fonts.js?v=b3410e3';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b117825';
+import { checkLook } from './library/check.js?v=b117825';
+import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=b117825';
+import { FONTS } from './lib/fonts.js?v=b117825';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
@@ -122,6 +124,32 @@ export function newDocument(config) {
     assets: [],
     creative: { version: 1, presence: 1, scenes: Object.fromEntries(SECTIONS.map((s) => [s, { layers: [], cues: [] }])) },
   };
+}
+
+// The page a new studio opens on: nothing drawn, a quiet neutral theme, and the built-in
+// sections marked removed, so a template or the user's own layers fill it.
+export function blankDocument() {
+  return {
+    format: 'sww-site',
+    version: 1,
+    config: {
+      name: '',
+      theme: { brand: '#2f4a5c', text: '#17202a', background: '#fbfaf7', accent: '#e3a84a', font: 'inter', headingFont: 'inter' },
+    },
+    assets: [],
+    creative: { version: 1, presence: 0, scenes: { hero: { layers: [], cues: [] } } },
+    studio: { blank: true, scenes: { about: { removed: true }, services: { removed: true }, contact: { removed: true } } },
+  };
+}
+
+// A template is a whole studio document; using one replaces the page (one undo step).
+export function useTemplate(doc, template) {
+  const t = structuredClone(template.doc);
+  doc.config = t.config;
+  doc.creative = t.creative;
+  doc.assets = t.assets || [];
+  if (t.studio) doc.studio = t.studio; else delete doc.studio;
+  return doc;
 }
 
 export function scene(doc, id) {
@@ -492,22 +520,50 @@ export function checkBackground(b) {
 // with a scoreboard or a dotted background still opens. (Saoirse can add them to the shared
 // checks later; then this list gets shorter.)
 const SHARED_KINDS = new Set(['title', 'lowerThird', 'ticker', 'bug', 'countdown', 'asset']);
+// A living (WebGL) fill behind a whole scene, from studio-lab/shaders: { id, values, opacity? }.
+// The values are the fill's own params; the shader module cleans them against its list when it
+// draws, so here only their shape is checked. Studio-only until document.mjs knows fill ids.
+export function checkSceneFill(f) {
+  const bad = (why) => { throw new Error(`scene fill: ${why}`); };
+  if (!f || typeof f !== 'object' || Array.isArray(f)) bad('must be an object');
+  for (const k of Object.keys(f)) if (!['id', 'values', 'opacity'].includes(k)) bad(`unknown setting "${k}"`);
+  if (typeof f.id !== 'string' || !/^[a-z][a-z0-9-]{1,63}$/.test(f.id)) bad('id must be a fill id');
+  const v = f.values ?? {};
+  if (typeof v !== 'object' || Array.isArray(v) || Object.getPrototypeOf(v) !== Object.prototype) bad('values must be a plain object');
+  if (Object.keys(v).length > 24) bad('too many values');
+  for (const [k, x] of Object.entries(v)) {
+    if (!/^[a-z][a-zA-Z0-9]{0,31}$/.test(k)) bad(`value name "${k}"`);
+    const ok = (typeof x === 'number' && Number.isFinite(x)) || typeof x === 'boolean' || (typeof x === 'string' && /^(#[0-9a-f]{6}|[a-z0-9-]{1,32})$/i.test(x));
+    if (!ok) bad(`value "${k}" must be a number, true or false, a #rrggbb colour or a short name`);
+  }
+  if (f.opacity !== undefined && !(typeof f.opacity === 'number' && f.opacity >= 0.1 && f.opacity <= 1)) bad('opacity must be 0.1 to 1');
+}
+
 export function splitStudioOnly(doc) {
   const copy = structuredClone(doc);
-  const contents = [], backgrounds = [], tilts = [], fits = [], text3d = [], text3dMaps = [];
+  const contents = [], backgrounds = [], tilts = [], fits = [], text3d = [], text3dMaps = [], looks = [], flags = [], fills = [];
+  if (copy.config && copy.config.look !== undefined) { looks.push(copy.config.look); delete copy.config.look; }
+  const studio = copy.studio;
+  delete copy.studio;
   for (const s of Object.values(copy.creative?.scenes || {})) {
     if (s.background !== undefined) { backgrounds.push(s.background); delete s.background; }
     if (s.text3d !== undefined) { text3dMaps.push(s.text3d); delete s.text3d; }
+    if (s.fill !== undefined) { fills.push(s.fill); delete s.fill; }
     for (const l of s.layers || []) {
       if (l.content && !SHARED_KINDS.has(l.content.kind)) { contents.push(l.content); delete l.content; }
       if (l.tilt !== undefined) { tilts.push(l.tilt); delete l.tilt; }
       if (l.fit !== undefined) { fits.push(l.fit); delete l.fit; }
       if (l.text3d !== undefined) { text3d.push(l.text3d); delete l.text3d; }
+      if (l.hidden !== undefined || l.group !== undefined) { flags.push({ hidden: l.hidden, group: l.group }); delete l.hidden; delete l.group; }
     }
   }
-  return { doc: copy, contents, backgrounds, tilts, fits, text3d, text3dMaps };
+  return { doc: copy, contents, backgrounds, tilts, fits, text3d, text3dMaps, looks, studio, flags, fills };
 }
-export function checkStudioOnly({ contents, backgrounds, tilts = [], fits = [], text3d = [], text3dMaps = [] }) {
+export function checkStudioOnly({ contents, backgrounds, tilts = [], fits = [], text3d = [], text3dMaps = [], looks = [], studio, flags = [], fills = [] }) {
+  for (const f of fills) checkSceneFill(f);
+  checkStudioDoc(studio);
+  for (const f of flags) checkLayerFlags(f);
+  for (const l of looks) checkLook(l);
   for (const t of text3d) checkText3d(t);
   for (const m of text3dMaps) checkText3dMap(m);
   for (const c of contents) checkLayerContent(c);

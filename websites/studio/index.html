@@ -7,17 +7,17 @@
   <meta name="description" content="Try the Greene Sites Studio: click words on a website to change them, turn one dial from plain to broadcast, and keep the whole site in one file you own.">
   <meta property="og:title" content="Greene Sites Studio">
   <meta property="og:description" content="Edit your own website by touching it. One dial from plain to broadcast. Your whole site in one file you keep.">
-  <meta property="og:url" content="https://greenesites.com/studio/">
-  <link rel="canonical" href="https://greenesites.com/studio/">
-  <link rel="stylesheet" href="studio.css?v=b3410e3">
-  <link rel="stylesheet" href="site.css?v=b3410e3">
+  <meta property="og:url" content="https://mahda.com.au/websites/studio/">
+  <link rel="canonical" href="https://mahda.com.au/websites/studio/">
+  <link rel="stylesheet" href="studio.css?v=b117825">
+  <link rel="stylesheet" href="site.css?v=b117825">
   <!-- Scoped to .asset-* (studio-lab/assets). -->
-  <link rel="stylesheet" href="lib/assets/assets.css?v=b3410e3">
+  <link rel="stylesheet" href="lib/assets/assets.css?v=b117825">
   <!-- Material surface styles from studio-lab/shaders (scoped to .material-surface). Motion's
        two word rules are copied into site.css, as its README asks: motion.css itself is the
        motion lab's page stylesheet and restyles .stage, .track, buttons and headings. -->
-  <link rel="stylesheet" href="lib/shaders/material.css?v=b3410e3">
-  <script type="module" src="app.js?v=b3410e3"></script>
+  <link rel="stylesheet" href="lib/shaders/material.css?v=b117825">
+  <script type="module" src="app.js?v=b117825"></script>
 </head>
 <body data-mode="simple">
   <a class="skip" href="#page-start">Skip to your page</a>
@@ -45,6 +45,7 @@
 
     <label class="zoom"><span class="vh">Zoom</span>
       <select id="zoom">
+        <option value="fit">Best fit</option>
         <option value="width">Fit width</option>
         <option value="page">Whole page</option>
         <option value="actual">Actual size</option>
@@ -65,13 +66,14 @@
 
   <div class="subbar">
     <p id="presence-blurb" class="blurb">Gentle reveals as people scroll.</p>
-    <p class="demo-note">Demo with a made-up bike shop: your changes stay in this browser. <a href="/websites/">Back to Greene Sites</a></p>
+    <p class="demo-note">Demo: start blank or from a template. Your changes stay in this browser. <a href="/websites/">Back to Greene Sites</a></p>
   </div>
 
   <div class="workspace">
     <aside class="panel left" id="drawer-left" aria-label="Scenes and layers">
       <h2>Scenes</h2>
       <ul id="scene-list" class="scenes"></ul>
+      <section id="scene-tools" class="scene-tools" aria-label="Scene style"></section>
     </aside>
     <div class="split split-left">
       <button type="button" class="fold" data-fold="left" aria-controls="drawer-left" data-hide="Hide the scenes drawer" data-show="Show the scenes drawer"><span aria-hidden="true"></span></button>
@@ -81,6 +83,11 @@
     <main id="stage" class="stage" data-device="desktop">
       <h2 id="page-start" class="vh" tabindex="-1">Your page</h2>
       <p id="motion-off" class="motion-off" role="status" hidden>Your computer is set to reduce motion, so the preview stays still. To watch the animations, turn animation effects back on in your system settings (on Windows: Settings, Accessibility, Visual effects, Animation effects), then reload.</p>
+      <div id="blank-start" class="blank-start" hidden>
+        <h2>A blank page</h2>
+        <p>Fill it with a template you can change, or build it yourself with words, shapes, pictures and fills.</p>
+        <div class="row"><button type="button" id="blank-template" class="primary">Choose a template</button><button type="button" id="blank-scratch">Start from scratch</button></div>
+      </div>
       <div class="frame">
         <div class="page">
           <div id="site" class="site" aria-label="Your page, editable"></div>
@@ -112,6 +119,7 @@
           <label>Accent <input type="color" id="look-accent"></label>
         </div>
         <p id="contrast" class="meter"></p>
+        <div id="look-design" class="look-design"></div>
       </section>
 
       <section>
@@ -148,6 +156,15 @@
     <ol id="tl-tracks" class="tracks"></ol>
   </section>
 
+  <dialog id="templates" class="dialog wide" aria-labelledby="templates-title">
+    <form method="dialog">
+      <h2 id="templates-title">Start from a template</h2>
+      <p class="hint">Each one is a whole page you can change. Using one replaces this page, and Undo brings it back.</p>
+      <div id="templates-groups" class="tpl-groups" role="group" aria-label="Show templates for"></div>
+      <div id="templates-grid" class="tpl-grid"></div>
+      <div class="row"><button value="cancel">Close</button></div>
+    </form>
+  </dialog>
   <dialog id="alt-dialog" class="dialog" aria-labelledby="alt-title">
     <form method="dialog">
       <h2 id="alt-title">Describe this picture</h2>

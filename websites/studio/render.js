@@ -5,10 +5,12 @@
 // Everything is built with DOM calls and textContent, never innerHTML, so text a client types
 // (or text inside an opened .sing file) can't become markup.
 
-import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=b3410e3';
-import { FONTS } from './lib/fonts.js?v=b3410e3';
-import { onColour } from './lib/color.js?v=b3410e3';
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b3410e3';
+import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=b117825';
+import { FONTS } from './lib/fonts.js?v=b117825';
+import { onColour, contrast, mix } from './lib/color.js?v=b117825';
+import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=b117825';
+import { faceTransform, LOOK } from './library/check.js?v=b117825';
+import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank } from './scenes.js?v=b117825';
 
 // A text style becomes CSS custom properties plus one data attribute per setting, so a style
 // only changes what it sets (site.css reads them). CSSOM only: no style attributes or markup.
@@ -119,12 +121,23 @@ export function renderSite(root, doc, { assetUrl, level }) {
   for (const [k, v] of Object.entries(vars)) if (/^#[0-9a-f]{6}$/i.test(v || '')) root.style.setProperty(k, v);
   // Words on a brand-coloured background use the same colour as the site's buttons do.
   try { root.style.setProperty('--on-brand', onColour(t.brand)); } catch { /* theme still being typed */ }
+  // The hero's words are white, so its base colour is the brand shaded until white reads on it
+  // at 7:1 (AAA): a pale brand (a night theme's sky blue, a gig poster's amber) gets a deep shade.
+  root.style.removeProperty('--hero-base');
+  try {
+    let pct = 85;
+    while (pct > 10 && contrast(mix(t.brand, pct, '#0b0d10'), '#ffffff') < 7) pct -= 5;
+    root.style.setProperty('--hero-base', mix(t.brand, pct, '#0b0d10'));
+  } catch { /* theme still being typed */ }
   // The theme's fonts, as the built site would use them.
   root.style.setProperty('--font-body', (FONTS[t.font] || FONTS.sans).stack);
   root.style.setProperty('--font-head', (FONTS[t.headingFont || t.font] || FONTS.sans).stack);
+  applyLook(root, c.look);
 
+  const blank = isBlank(doc);
+  root.classList.toggle('blank', blank);
   const initials = String(c.name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-  root.append(h('header', { class: 'site-header' },
+  if (!blank) root.append(h('header', { class: 'site-header' },
     h('a', { class: 'brand', href: '#hero' }, h('span', { class: 'mark', 'aria-hidden': 'true', text: initials }), h('span', { ...ed('name'), text: c.name || '' })),
     h('nav', { 'aria-label': 'Main' }, h('ul', {}, ...[['About', '#about'], ['Services', '#services'], ['Contact', '#contact']].map(([l, href]) => h('li', {}, h('a', { href, text: l }))))),
     h('a', { class: 'button', href: '#contact', ...ed('cta'), text: c.cta || 'Get in touch' }),
@@ -133,11 +146,15 @@ export function renderSite(root, doc, { assetUrl, level }) {
   // Hero: a backdrop (photo, shader canvas or plain colour), then the words, then layers.
   const hero = c.hero || {};
   const photo = hero.image ? assetUrl(hero.image) : null;
-  const heroEl = h('section', { class: 'scene hero', id: 'hero', 'data-scene': 'hero', 'aria-label': 'Introduction' },
-    h('div', { class: 'backdrop', 'aria-hidden': 'true' },
-      photo ? h('img', { class: 'photo', src: photo, alt: '' }) : h('div', { class: 'photo empty' }),
-      h('div', { class: 'material-host' }, h('canvas', { class: 'material', 'aria-hidden': 'true' })),
-      h('div', { class: 'letterbox top' }), h('div', { class: 'letterbox bottom' })),
+  const backdrop = h('div', { class: 'backdrop', 'aria-hidden': 'true' },
+    photo ? h('img', { class: 'photo', src: photo, alt: '' }) : h('div', { class: 'photo empty' }),
+    h('div', { class: 'material-host' }, h('canvas', { class: 'material', 'aria-hidden': 'true' })),
+    h('div', { class: 'letterbox top' }), h('div', { class: 'letterbox bottom' }));
+  // A blank page's first scene is a canvas: its backdrop and layers, no words of its own.
+  const heroEl = blank
+    ? h('section', { class: 'scene hero canvas', id: 'hero', 'data-scene': 'hero', 'aria-label': sceneLabel(doc, 'hero') }, backdrop, h('div', { class: 'layers' }))
+    : h('section', { class: 'scene hero', id: 'hero', 'data-scene': 'hero', 'aria-label': 'Introduction' },
+    backdrop,
     h('div', { class: 'hero-copy' },
       h('p', { class: 'eyebrow', ...ed('hero.eyebrow'), text: hero.eyebrow || '' }),
       h('h1', { ...ed('hero.heading'), text: hero.heading || c.name || '' }),
@@ -146,16 +163,16 @@ export function renderSite(root, doc, { assetUrl, level }) {
     h('button', { type: 'button', class: 'photo-slot', 'data-edit': 'hero.image', 'data-edit-type': 'image' },
       photo ? 'Change main photo' : 'Add main photo'),
     h('div', { class: 'layers' }));
-  root.append(heroEl);
+  const sections = { hero: heroEl };
 
   const about = c.about || {};
-  root.append(h('section', { class: 'scene', id: 'about', 'data-scene': 'about' },
+  sections.about = (h('section', { class: 'scene', id: 'about', 'data-scene': 'about' },
     h('div', { class: 'wrap' },
       h('h2', { ...ed('about.heading'), text: about.heading || `About ${c.name || ''}` }),
       ...(about.body || []).map((p, i) => h('p', { ...ed(`about.body.${i}`, 'rich'), text: p }))),
     h('div', { class: 'layers' })));
 
-  root.append(h('section', { class: 'scene alt', id: 'services', 'data-scene': 'services' },
+  sections.services = (h('section', { class: 'scene alt', id: 'services', 'data-scene': 'services' },
     h('div', { class: 'wrap' },
       h('h2', { text: 'Services' }),
       h('p', { class: 'intro', ...ed('servicesIntro'), text: c.servicesIntro || '' }),
@@ -166,7 +183,7 @@ export function renderSite(root, doc, { assetUrl, level }) {
     h('div', { class: 'layers' })));
 
   const ct = c.contact || {};
-  root.append(h('section', { class: 'scene', id: 'contact', 'data-scene': 'contact' },
+  sections.contact = (h('section', { class: 'scene', id: 'contact', 'data-scene': 'contact' },
     h('div', { class: 'wrap' },
       h('h2', { text: 'Contact' }),
       h('p', { class: 'intro', ...ed('contactIntro'), text: c.contactIntro || '' }),
@@ -176,7 +193,13 @@ export function renderSite(root, doc, { assetUrl, level }) {
         h('li', {}, 'Town: ', h('span', { ...ed('location.town'), text: c.location?.town || '' })))),
     h('div', { class: 'layers' })));
 
-  root.append(h('footer', { class: 'site-footer' }, h('p', { text: `${c.name || ''}${c.abn ? ` · ABN ${c.abn}` : ''}` })));
+  // Scenes added in the studio are free canvases: a backdrop and layers. Hidden and removed
+  // scenes aren't drawn; the rest follow the scenes drawer's order.
+  for (const id of drawnScenes(doc)) {
+    if (!sections[id] && !isBuiltIn(id)) sections[id] = h('section', { class: 'scene canvas', id, 'data-scene': id, 'aria-label': sceneLabel(doc, id) }, h('div', { class: 'layers' }));
+    if (sections[id]) root.append(sections[id]);
+  }
+  if (!blank) root.append(h('footer', { class: 'site-footer' }, h('p', { text: `${c.name || ''}${c.abn ? ` · ABN ${c.abn}` : ''}` }), h('a', { class: 'to-top', href: '#hero', text: 'Back to top' })));
 
   for (const sceneId of Object.keys(doc.creative?.scenes || {})) {
     const host = root.querySelector(`[data-scene="${CSS.escape(sceneId)}"] .layers`);
@@ -188,9 +211,21 @@ export function renderSite(root, doc, { assetUrl, level }) {
       sceneBox.dataset.bg = bg;
       if (BACKGROUNDS[bg].dark) sceneBox.dataset.bgDark = '';
     }
+    // A living fill behind the whole scene: a canvas the studio mounts after drawing.
+    const fill = doc.creative.scenes[sceneId].fill;
+    if (fill && /^[a-z][a-z0-9-]{1,63}$/.test(fill.id || '')) {
+      const fillHost = h('div', { class: 'fill-host', 'aria-hidden': 'true' }, h('canvas', { class: 'fill' }));
+      if (typeof fill.opacity === 'number') fillHost.style.setProperty('--fill-opacity', String(fill.opacity));
+      const back = sceneId === 'hero' ? sceneBox.querySelector('.backdrop') : sceneBox;
+      back?.prepend(fillHost);
+      sceneBox.dataset.fill = fill.id;
+      // Words go light on a dark fill: judged from the fill's first colour.
+      const first = Object.values(fill.values || {}).find((v) => /^#[0-9a-f]{6}$/i.test(String(v)));
+      if (sceneId !== 'hero' && first && contrast(first, '#ffffff') > contrast(first, '#111111')) sceneBox.dataset.bgDark = '';
+    }
     const own = doc.creative.scenes[sceneId].layers || [];
-    const auto = sceneId === 'hero' ? presenceLayers(level, doc) : [];
-    for (const layer of [...auto, ...own]) host.append(renderLayer(layer, sceneId));
+    const auto = sceneId === 'hero' && !blank ? presenceLayers(level, doc) : [];
+    for (const layer of [...auto, ...own.filter((l) => layerShown(doc, l))]) host.append(renderLayer(layer, sceneId));
     // Whole-field text styles for the scene's own words.
     const sceneEl = host.closest('[data-scene]');
     for (const [target, style] of Object.entries(doc.creative.scenes[sceneId].textStyles || {})) {
@@ -382,6 +417,38 @@ const SHAPE_FACES = {
 export function buildShape(name) {
   const box = document.createElement('div');
   box.className = `shape3d shape-${name}`;
-  for (const f of SHAPE_FACES[name]()) box.append(face(f));
+  const data = SHAPE_FACE_DATA.get(name);
+  // Library shapes (./library/shapes3d.js) are checked data: numbers and allowlisted operations.
+  const faces = data ? data.map((f) => ({ ...f, y: (f.y ?? 0) - f.h / 2, t: faceTransform(f.ops) })) : (SHAPE_FACES[name] || SHAPE_FACES.pyramid)();
+  for (const f of faces) box.append(face(f));
   return box;
+}
+
+// ---------- the look: a theme's layout, type and shape (config.look, studio-only) ----------
+// Each choice becomes a data attribute and each number a custom property, so site.css only
+// changes what a look sets. The look is checked before it gets here (model.js checkLook).
+const LOOK_ATTRS = ['hero', 'section', 'footer', 'spacing', 'button', 'picture', 'shadow'];
+const TYPE_PROPS = ['size', 'weight', 'tracking', 'leading', 'case'];
+const CASES = { none: 'none', upper: 'uppercase', title: 'capitalize' };
+// Sizes are given at desktop width; on narrower pages they shrink, but never below 62%.
+const fluid = (px) => `clamp(${+(px * 0.62).toFixed(1)}px, ${+(px / 12.8).toFixed(3)}cqi, ${px}px)`;
+export function applyLook(root, look) {
+  for (const a of LOOK_ATTRS) root.removeAttribute(`data-look-${a}`);
+  for (const r of LOOK.typeRoles) for (const p of TYPE_PROPS) root.style.removeProperty(`--t-${r}-${p}`);
+  for (const p of ['--look-radius', '--look-border']) root.style.removeProperty(p);
+  if (!look || typeof look !== 'object') return;
+  const set = (a, v) => { if (v && (LOOK[a] || []).includes(v)) root.setAttribute(`data-look-${a}`, v); };
+  for (const a of ['hero', 'section', 'footer']) set(a, look.layout?.[a]);
+  for (const a of ['spacing', 'button', 'picture']) set(a, look[a]);
+  set('shadow', look.shape?.shadow);
+  if (Number.isFinite(look.shape?.radius)) root.style.setProperty('--look-radius', `${look.shape.radius}px`);
+  if (Number.isFinite(look.shape?.border)) root.style.setProperty('--look-border', `${look.shape.border}px`);
+  for (const [role, t] of Object.entries(look.type || {})) {
+    if (!LOOK.typeRoles.includes(role) || !t) continue;
+    if (Number.isFinite(t.size)) root.style.setProperty(`--t-${role}-size`, role === 'body' || role === 'small' ? `${t.size}px` : fluid(t.size));
+    if (Number.isFinite(t.weight)) root.style.setProperty(`--t-${role}-weight`, String(t.weight));
+    if (Number.isFinite(t.tracking)) root.style.setProperty(`--t-${role}-tracking`, `${t.tracking}em`);
+    if (Number.isFinite(t.leading)) root.style.setProperty(`--t-${role}-leading`, String(t.leading));
+    if (CASES[t.case]) root.style.setProperty(`--t-${role}-case`, CASES[t.case]);
+  }
 }

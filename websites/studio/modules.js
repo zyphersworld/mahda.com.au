@@ -1,8 +1,8 @@
 // Uses Saoirse's modules (studio-lab/motion, /shaders, /document, /assets) when they are in the
 // repo, and the small stand-ins in ./standins/ until then. See studio-lab/CONTRACT.md.
-import * as motionStandIn from './standins/motion.js?v=b3410e3';
-import * as shaderStandIn from './standins/shader.js?v=b3410e3';
-import { TEXTURES } from './textures.js?v=b3410e3';
+import * as motionStandIn from './standins/motion.js?v=b117825';
+import * as shaderStandIn from './standins/shader.js?v=b117825';
+import { TEXTURES } from './textures.js?v=b117825';
 
 async function tryImport(path) {
   try { return await import(path); } catch { return null; }
@@ -10,11 +10,11 @@ async function tryImport(path) {
 
 export async function loadModules() {
   const [motion, shaders, document, catalog, assetRender] = await Promise.all([
-    tryImport('./lib/motion/director.js?v=b3410e3'),
-    tryImport('./lib/shaders/material.js?v=b3410e3'),
-    tryImport('./lib/document/document.js?v=b3410e3'),
-    tryImport('./lib/assets/catalog.js?v=b3410e3'),
-    tryImport('./lib/assets/render.js?v=b3410e3'),
+    tryImport('./lib/motion/director.js?v=b117825'),
+    tryImport('./lib/shaders/material.js?v=b117825'),
+    tryImport('./lib/document/document.js?v=b117825'),
+    tryImport('./lib/assets/catalog.js?v=b117825'),
+    tryImport('./lib/assets/render.js?v=b117825'),
   ]);
   const m = motion?.createDirector ? motion : motionStandIn;
   return {
@@ -36,7 +36,7 @@ export async function loadModules() {
       validateCues: motion?.validateCues || ((c) => c),
       splits: motion?.graphemeParts ? ['none', 'words', 'graphemes'] : ['none', 'words'],
     },
-    assets: catalog?.listAssets && assetRender?.mountAsset ? { list: catalog.listAssets, validate: catalog.validateAsset, mount: assetRender.mountAsset } : null,
+    assets: catalog?.listAssets && assetRender?.mountAsset ? { list: catalog.listAssets, validate: catalog.validateAsset, mount: assetRender.mountAsset, compose: assetRender.compositionLayers || null } : null,
     shaders: shaders?.createMaterial ? shaders : shaderStandIn,
     // Face textures for 3D text, from Saoirse's ./textures.js: { id: { label, face, side, preview } }.
     textures: TEXTURES,
