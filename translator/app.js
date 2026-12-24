@@ -9,7 +9,7 @@ const VERSION = 'v1'; // change when a file in models/ or voice/ changes
 const $ = (s) => document.querySelector(s);
 const known = (code) => (L[code] ? code : '');
 // A browser's language ("pt-BR", "no", "zh-TW") as one of ours.
-const ours = (tag) => known({ no: 'nb', nn: 'nb', iw: 'he', in: 'id', fil: 'tl' }[tag.split('-')[0]] || (/^zh-(TW|HK|MO|Hant)/i.test(tag) ? 'zh_hant' : tag.split('-')[0]));
+const ours = (tag) => known({ no: 'nb', nn: 'nb', iw: 'he', in: 'id', fil: 'tl' }[tag.split('-')[0]] || (/^zh-(TW|HK|MO|Hant)/i.test(tag) ? 'zh-tw' : tag.split('-')[0]));
 const spoken = [...new Set((navigator.languages || [navigator.language]).map(ours).filter(Boolean))];
 // One button is always English. The other is the last language picked, or the one this browser is set to, or Czech.
 let theirs = (localStorage.translatorLanguage !== 'en' && known(localStorage.translatorLanguage || '')) || spoken.find((x) => x !== 'en') || 'cs';
@@ -357,7 +357,7 @@ async function listen() {
     }
     if (r !== rec) return;
   }
-  r.lang = navigator.languages?.find((x) => x.length > 3 && ours(x) === lang) || L[lang].tag; // the speaker's own kind of English, Spanish…
+  r.lang = L[lang].hear || navigator.languages?.find((x) => x.length > 3 && ours(x) === lang) || L[lang].tag; // the speaker's own kind of English, Spanish…
   r.continuous = !android; // Android repeats itself in continuous mode
   r.interimResults = true;
   let used = 0, all = [], steady = [], sent = 0, settled = false, last = 0, sure = 0;
