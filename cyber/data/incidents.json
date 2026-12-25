@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-25T06:18:19Z",
+  "generated": "2026-12-25T20:13:21Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
@@ -31,15 +31,105 @@
           "name": "Report URI: HybridWS WebSocket Loader threat intel",
           "url": "https://report-uri.com/threat-intel/hybridws-websocket-loader",
           "type": "tracker"
+        },
+        {
+          "name": "ABC News: Electrolux customers exposed in latest credit card skimming attack (25 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-25/card-skimming-attack-confirmed-on-electrolux-australia-websites/107537006",
+          "type": "media"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
         }
       ],
-      "summary": "On 25 December 2026, OzBreach reported finding hidden JavaScript linked to a suspected payment-card skimming campaign (clarityws[.]org, originally detected by Report URI founder Scott Helme) on five Australian parts and accessories online stores operated by Electrolux Group (Electrolux, Westinghouse, AEG, BeefEater and Unilux), with archived pages showing the script present since early September 2026. In a press release sent to OzBreach on 25 December 2026, Electrolux Group confirmed it is investigating a potential breach across those five online portals and has halted access to their payment gateways as a precaution; it has not yet stated whether any customer card details were exfiltrated.",
+      "summary": "On 25 December 2026, OzBreach and the ABC reported hidden JavaScript linked to a suspected payment-card skimming campaign (clarityws[.]org, originally detected by Report URI founder Scott Helme) on five Australian parts and accessories online stores operated by Electrolux Group (Electrolux, Westinghouse, AEG, BeefEater and Unilux), with archived pages showing the script present since early September 2026. Electrolux Group confirmed on 25 December 2026 that it is investigating a potential breach across those five online portals and has disabled access to their payment gateways as a precaution; it has not yet confirmed whether any customer or payment details were exfiltrated.",
       "severity": null,
       "legacy_key": [
         "electrolux",
         "westinghouse",
         "beefeater",
         "unilux"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "mantina-quarries-mantina-concrete-2026-12-25",
+      "title": "Mantina Quarries and Mantina Concrete: unverified INC Ransom ransomware claim",
+      "organisation": "Mantina Quarries and Mantina Concrete (Mantina Earthmovers & Constructions Pty Ltd)",
+      "date_disclosed": "2026-12-25",
+      "status": "claimed",
+      "type": "ransomware",
+      "sector": "Manufacturing",
+      "states": [
+        "SA"
+      ],
+      "national": false,
+      "data_exposed": [
+        "claimed: confidential documents",
+        "claimed: client data",
+        "claimed: NDAs",
+        "claimed: financial data",
+        "claimed: operations data",
+        "claimed: corporate data",
+        "claimed: business agreements",
+        "claimed: development data"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: Mantina Quarries and Mantina Concrete (INC Ransom)",
+          "url": "https://www.ransomware.live/id/TWFudGluYSBRdWFycmllcyBhbmQgTWFudGluYSBDb25jcmV0ZUBpbmNyYW5zb20=",
+          "type": "tracker"
+        }
+      ],
+      "summary": "The INC Ransom group listed South Australian quarry and concrete supplier Mantina Quarries and Mantina Concrete (Mantina Earthmovers & Constructions Pty Ltd, SA) on its leak site on 25 December 2026, claiming to have exfiltrated confidential documents, client data, NDAs, financial, operations, corporate and development data, and business agreements. The claim has not been independently verified or confirmed by the company.",
+      "severity": null,
+      "legacy_key": [
+        "mantina",
+        "mantina quarries",
+        "mantina concrete",
+        "mantina earthmovers"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "officeworks-fujifilm-2026-12-25",
+      "title": "Officeworks: photo printing customer contact details potentially accessed in Fujifilm third-party breach",
+      "organisation": "Officeworks",
+      "date_disclosed": "2026-12-25",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "email addresses",
+        "phone numbers"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Officeworks: FUJIFILM Reimagine IT Security Incident (PDF)",
+          "url": "https://www.officeworks.com.au/resources/pdfs/media-centre/2026/media_release_fujifilm.pdf",
+          "type": "company"
+        },
+        {
+          "name": "OzBreach: Officeworks / Fujifilm photo printing (25 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/officeworks-fujifilm-photo-printing-december-2026",
+          "type": "tracker"
+        },
+        {
+          "name": "SBS News: Officeworks, Big W and Harvey Norman photo services down as Fujifilm investigates (11 Dec 2026)",
+          "url": "https://www.sbs.com.au/news/article/fujifilm-officeworks-big-w-harvey-norman-photo-services-outage/w9dk2u8kg",
+          "type": "media"
+        }
+      ],
+      "summary": "Officeworks published a statement ('FUJIFILM Reimagine IT Security Incident') confirming that its photo printing provider Fujifilm notified it of unauthorised third-party access to Fujifilm's systems, and that some Officeworks photo printing customers' email addresses and phone numbers may have been accessed. Officeworks stated that no credit card or other payment details were affected and that it is working with Fujifilm to determine the full extent of the incident (separate from its earlier December Moorup and Bazaarvoice third-party incidents).",
+      "severity": null,
+      "legacy_key": [
+        "officeworks",
+        "fujifilm"
       ],
       "tag": "CWR"
     },
@@ -329,6 +419,11 @@
         {
           "name": "7NEWS: More than 30,000 Supré customers caught up in card-skimming cyberattack (24 Dec 2026)",
           "url": "https://7news.com.au/news/cyber-attack/more-than-30000-supr-customers-caught-up-in-card-skimming-cyberattack-c-23339727",
+          "type": "media"
+        },
+        {
+          "name": "The Sydney Morning Herald: Customer card details exposed in cyberattack on popular fashion label (25 Dec 2026)",
+          "url": "https://www.smh.com.au/business/companies/customer-card-details-exposed-in-cyberattack-on-popular-fashion-label-20261225-p61ory.html",
           "type": "media"
         }
       ],
@@ -7307,6 +7402,41 @@
           "tag": "CWR"
         },
         {
+          "id": "bydee-yotpo-2026-12-17",
+          "title": "Bydee: customer contact details accessed in Yotpo third-party breach",
+          "organisation": "Bydee",
+          "date_disclosed": "2026-12-17",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Nine.com.au: Cyber crisis live updates — Bydee customer email (17 Dec 2026)",
+              "url": "https://www.nine.com.au/australia-news/live-updates-woolworths-cyber-attacks-cyber-crisis-continues-at-woolworths-20261217-p61n4v.html?post=p5bmdz",
+              "type": "media"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Australian swimwear brand Bydee emailed customers on 17 December 2026 confirming that their names, phone numbers and email addresses were accessed in the third-party breach at e-commerce reviews provider Yotpo, as reported by Nine.",
+          "severity": null,
+          "legacy_key": [
+            "bydee"
+          ],
+          "tag": "CWR"
+        },
+        {
           "id": "endota-spa-yotpo-2026-12-17",
           "title": "endota spa: customer and order details downloaded in Yotpo third-party breach",
           "organisation": "endota spa",
@@ -7345,6 +7475,78 @@
           "legacy_key": [
             "endota",
             "endota spa"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "loop-australia-yotpo-2026-12-17",
+          "title": "Loop Australia: customer order and contact details potentially affected in Yotpo third-party breach",
+          "organisation": "Loop Australia",
+          "date_disclosed": "2026-12-17",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Loop Australia: Yotpo Security Incident Notice (17 Dec 2026)",
+              "url": "https://au.loopearplugs.com/pages/yotpo-incidents-notice",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Earplug retailer Loop published a notice on its Australian website on 17 December 2026 confirming unauthorised access at its product reviews provider Yotpo, advising customers who ordered since 2022 (including from its Australian store) to assume names, email addresses and order details may be involved. Loop said it disconnected Yotpo on 11 December and notified data protection authorities.",
+          "severity": null,
+          "legacy_key": [
+            "loop australia",
+            "loop earplugs"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "meshki-yotpo-2026-12-17",
+          "title": "Meshki: customer contact and order details accessed in Yotpo third-party breach",
+          "organisation": "Meshki",
+          "date_disclosed": "2026-12-17",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Nine.com.au: Cyber crisis live updates — Meshki customer email (17 Dec 2026)",
+              "url": "https://www.nine.com.au/australia-news/live-updates-woolworths-cyber-attacks-cyber-crisis-continues-at-woolworths-20261217-p61n4v.html?post=p5bmdz",
+              "type": "media"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Australian fashion brand Meshki emailed customers on 17 December 2026 confirming that their names, email addresses, phone numbers and order details were accessed in the third-party breach at reviews provider Yotpo, while stating that payment details, passwords and Meshki's own systems were not affected.",
+          "severity": null,
+          "legacy_key": [
+            "meshki"
           ],
           "tag": "CWR"
         },
