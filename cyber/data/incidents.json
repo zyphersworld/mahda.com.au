@@ -1,9 +1,86 @@
 {
-  "generated": "2026-12-24T20:17:49Z",
+  "generated": "2026-12-25T06:18:19Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "electrolux-australia-2026-12-25",
+      "title": "Electrolux Australia: suspected payment-card skimming code on five Australian online stores",
+      "organisation": "Electrolux Australia",
+      "date_disclosed": "2026-12-25",
+      "status": "confirmed",
+      "type": "payment card skimming",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "OzBreach: Electrolux Australia reported cyber incident (25 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/electrolux-card-skimming-december-2026",
+          "type": "tracker"
+        },
+        {
+          "name": "OzBreach Special Report: Hidden code linked to suspected card skimming on five Electrolux online shops (25 Dec 2026)",
+          "url": "https://ozbreach.com/reports/electrolux-card-skimmer",
+          "type": "tracker"
+        },
+        {
+          "name": "Report URI: HybridWS WebSocket Loader threat intel",
+          "url": "https://report-uri.com/threat-intel/hybridws-websocket-loader",
+          "type": "tracker"
+        }
+      ],
+      "summary": "On 25 December 2026, OzBreach reported finding hidden JavaScript linked to a suspected payment-card skimming campaign (clarityws[.]org, originally detected by Report URI founder Scott Helme) on five Australian parts and accessories online stores operated by Electrolux Group (Electrolux, Westinghouse, AEG, BeefEater and Unilux), with archived pages showing the script present since early September 2026. In a press release sent to OzBreach on 25 December 2026, Electrolux Group confirmed it is investigating a potential breach across those five online portals and has halted access to their payment gateways as a precaution; it has not yet stated whether any customer card details were exfiltrated.",
+      "severity": null,
+      "legacy_key": [
+        "electrolux",
+        "westinghouse",
+        "beefeater",
+        "unilux"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "adapt-landscaping-2026-12-24",
+      "title": "Adapt Landscaping: business email compromise targeting clients with fraudulent bank details",
+      "organisation": "Adapt Landscaping",
+      "date_disclosed": "2026-12-24",
+      "status": "media",
+      "type": "business email compromise",
+      "sector": "Construction",
+      "states": [
+        "ACT"
+      ],
+      "national": false,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "The New Daily / AAP: 'At risk': Aussie travellers warned amid cyberattack threats (24 Dec 2026)",
+          "url": "https://www.thenewdaily.com.au/news/2026/12/24/smartraveller-cyber-threat-warning",
+          "type": "media"
+        },
+        {
+          "name": "Canberra CityNews / AAP: Small firms fear hacks as government shuts services (24 Dec 2026)",
+          "url": "https://citynews.com.au/2026/small-firms-fear-hacks-as-government-shuts-services/",
+          "type": "media"
+        },
+        {
+          "name": "OzBreach: Adapt Landscaping email compromise (24 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/adapt-landscaping-email-compromise-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "AAP reported on 24 December 2026 that an unauthorised party gained access to the email account of Canberra business Adapt Landscaping earlier in 2026 and sent clients fraudulent instructions to update banking details, resulting in one client transferring a substantial sum. The business engaged Canberra cyber security firm CyberNova to trace the attacker; no official public notice detailing whether personal information was taken has been published.",
+      "severity": null,
+      "legacy_key": [
+        "adapt landscaping"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "canberra-health-services-everlight-radiology-2026-12-24",
       "title": "Canberra Health Services: patient medical imaging data accessed in Everlight Radiology breach",
@@ -39,6 +116,135 @@
       "legacy_key": [
         "canberra health services",
         "everlight radiology"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "entertainment-rewards-2026-12-24",
+      "title": "Entertainment Rewards: unauthorised system activity exposing member details",
+      "organisation": "Entertainment Rewards",
+      "date_disclosed": "2026-12-24",
+      "status": "confirmed",
+      "type": "data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "email addresses",
+        "phone numbers",
+        "postal addresses",
+        "dates of birth (where provided)",
+        "membership numbers, types and dates",
+        "order and redemption history"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Entertainment Rewards: Cyber Incident Notice (24 Dec 2026)",
+          "url": "https://www.entertainment.com.au/cyber-incident",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "OzBreach: Entertainment Rewards cyber incident (24 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/entertainment-rewards-cyber-incident-december-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Membership program Entertainment Rewards disclosed on 24 December 2026 that unauthorised activity in its systems caused a recent platform outage and impacted member records containing names, email addresses, phone numbers, postal addresses, dates of birth (where provided), membership details, and order and redemption history. The company said there is no evidence payment card details or account passwords were affected, has restored its app and website, is notifying affected members and relevant agencies, and has not disclosed the number of members impacted.",
+      "severity": null,
+      "legacy_key": [
+        "entertainment rewards",
+        "entertainment book"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "ipc-health-2026-12-24",
+      "title": "IPC Health: unauthorised access and download of internal files containing personal information",
+      "organisation": "IPC Health",
+      "date_disclosed": "2026-12-24",
+      "status": "confirmed",
+      "type": "data breach",
+      "sector": "Healthcare",
+      "states": [
+        "VIC"
+      ],
+      "national": false,
+      "data_exposed": [
+        "personal information (types not yet detailed)"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IPC Health: Cyber incident statement (24 Dec 2026)",
+          "url": "https://www.ipchealth.com.au/",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "OzBreach: IPC Health cyber incident (24 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/ipc-health-december-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Melbourne community health provider IPC Health disclosed on 24 December 2026 that unauthorised access to its internal information occurred on 10 December 2026 and some files containing personal information were downloaded. IPC Health stated that its electronic records and client information systems were not compromised, clinical services were not disrupted, and an investigation with cyber security specialists and authorities is under way to determine who was affected.",
+      "severity": null,
+      "legacy_key": [
+        "ipc health"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "papinelle-2026-12-24",
+      "title": "Papinelle: Australian online store customer records potentially copied via Triple Whale breach",
+      "organisation": "Papinelle",
+      "date_disclosed": "2026-12-24",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "email addresses",
+        "postal addresses",
+        "phone numbers",
+        "customer segmentation",
+        "total spend"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Papinelle: Triple Whale Data Incident statement (24 Dec 2026)",
+          "url": "https://www.papinelle.com/pages/faq",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "OzBreach: Papinelle Triple Whale incident (24 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/papinelle-triple-whale-december-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Australian sleepwear retailer Papinelle disclosed on 24 December 2026 that an unauthorised party exploited a vulnerability at its former US analytics provider Triple Whale on or about 30 October 2026 and may have copied customer records from its Australian online store, potentially including names, email and postal addresses, phone numbers, customer segments and total spend. Papinelle said its US and New Zealand stores were unaffected, Triple Whale found no evidence passwords, bank details or payment cards were involved, and Papinelle has terminated its agreement with Triple Whale.",
+      "severity": null,
+      "legacy_key": [
+        "papinelle",
+        "triple whale"
       ],
       "tag": "CWR"
     },
@@ -98,7 +304,7 @@
         "phone numbers",
         "postal addresses"
       ],
-      "scale": null,
+      "scale": "Up to 32,462 customers potentially impacted",
       "sources": [
         {
           "name": "ABC News: Supré customers' card details stolen by hackers in six-week mass skimming attack (24 Dec 2026)",
@@ -119,9 +325,14 @@
           "name": "Assured Australian Breach and Attack Tracker",
           "url": "https://assured.au/insights/australian-breach-tracker/",
           "type": "tracker"
+        },
+        {
+          "name": "7NEWS: More than 30,000 Supré customers caught up in card-skimming cyberattack (24 Dec 2026)",
+          "url": "https://7news.com.au/news/cyber-attack/more-than-30000-supr-customers-caught-up-in-card-skimming-cyberattack-c-23339727",
+          "type": "media"
         }
       ],
-      "summary": "Australian fashion retailer Supré confirmed to ABC News on 24 December 2026 that a payment-card skimming attack attributed to the QuickFetch group ran on its online store from 10 November to 24 December 2026 via a compromised third-party analytics tool (SkyGlue). Independent researchers (Sansec, Scott Helme and Dvuln) found the fake checkout overlay captured card numbers, expiry dates, CVVs, names, emails, phone numbers and postal addresses; Supré disabled the tool, verified its site is operating securely and said it has notified affected customers without disclosing the number impacted.",
+      "summary": "Australian fashion retailer Supré (part of Cotton On Group) confirmed on 24 December 2026 that a payment-card skimming attack attributed to the QuickFetch group ran on its online store (supre.com.au) from 10 November to 24 December 2026 via a compromised third-party analytics tool (SkyGlue). Independent researchers (Sansec, Scott Helme and Dvuln) found the fake checkout overlay captured card numbers, expiry dates, CVVs, names, emails, phone numbers and postal addresses; Supré stated that 32,462 customers were potentially impacted, all were contacted directly on 24 December 2026, the site has been verified as operating securely, and both the OAIC and ACSC have been notified.",
       "severity": null,
       "legacy_key": [
         "supre",
@@ -166,6 +377,75 @@
       "severity": null,
       "legacy_key": [
         "melbourne dental clinic"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "merit-software-2026-12-23",
+      "title": "Merit Software (Merit Technology): unverified Rhysida ransomware claim (165 GB)",
+      "organisation": "Merit Software (Merit Technology)",
+      "date_disclosed": "2026-12-23",
+      "status": "claimed",
+      "type": "ransomware",
+      "sector": "Technology",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "claimed: client databases (BMS border management and Proclaim local council systems)",
+        "claimed: passport records and photographs",
+        "claimed: local council ratepayer, property and service request records (NSW and VIC councils)",
+        "claimed: Exchange mailboxes and corporate emails",
+        "claimed: helpdesk tickets"
+      ],
+      "scale": "claimed: 165 GB (21 files, 10 databases and Exchange mailbox)",
+      "sources": [
+        {
+          "name": "ransomware.live: Merit Software (Rhysida)",
+          "url": "https://www.ransomware.live/id/TWVyaXQgU29mdHdhcmVAcmh5c2lkYQ",
+          "type": "tracker"
+        }
+      ],
+      "summary": "The Rhysida ransomware group listed Australian software vendor Merit Software (Merit Technology) on its leak site on 23 December 2026, claiming to have exfiltrated 165 GB (21 files) in November 2026 from vendor-hosted client databases and Exchange mailboxes for its BMS border management and Proclaim local council systems (naming councils in NSW and VIC). The claim has not been independently verified or confirmed by the company.",
+      "severity": null,
+      "legacy_key": [
+        "merit software",
+        "merit technology"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "nous-group-2026-12-23",
+      "title": "Nous Group: unauthorised access to IT environment involving supplier Dicker Data",
+      "organisation": "Nous Group",
+      "date_disclosed": "2026-12-23",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Professional services",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Nous Group: Operational update — cyber security (23 Dec 2026)",
+          "url": "https://nousgroup.com/news-media/operational-update-cyber-security",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "OzBreach: Nous Group cyber incident via Dicker Data (23 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/nous-group-dicker-data-december-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Management consultancy Nous Group disclosed on 23 December 2026 that unauthorised access occurred to its IT environment involving third-party technology supply-chain provider Dicker Data. Nous Group stated the incident is contained and it is contacting affected staff, clients (including Queensland Health) and suppliers directly, without yet disclosing what specific data was involved.",
+      "severity": null,
+      "legacy_key": [
+        "nous group"
       ],
       "tag": "CWR"
     },
@@ -219,6 +499,53 @@
       "legacy_key": [
         "petbarn",
         "greencross"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "priceline-pharmacy-2026-12-23",
+      "title": "Priceline Pharmacy (Wesfarmers Health): unauthorised access to Pulse Rewards loyalty member details",
+      "organisation": "Priceline Pharmacy (Wesfarmers Health)",
+      "date_disclosed": "2026-12-23",
+      "status": "confirmed",
+      "type": "data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "email addresses",
+        "mailing addresses",
+        "mobile numbers",
+        "dates of birth",
+        "gender",
+        "member numbers",
+        "voucher information"
+      ],
+      "scale": "Small number of Pulse Rewards members (exact figure not disclosed)",
+      "sources": [
+        {
+          "name": "Priceline Pharmacy (Wesfarmers Health): Cyber Security Incident notice (23 Dec 2026)",
+          "url": "https://www.priceline.com.au/newsroom/cyber-security-incident",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "OzBreach: Priceline Pharmacy cyber incident (23 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/priceline-pulse-rewards-december-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Wesfarmers Health disclosed on 23 December 2026 that unauthorised access occurred to the Priceline Pharmacy Pulse Rewards loyalty program on 17 December 2026, potentially exposing names, email and mailing addresses, mobile numbers, dates of birth, gender, member numbers and voucher details of a small number of members. The company stated that no personal health information, passwords or credit card details were compromised, affected members have been notified, and the incident is contained.",
+      "severity": null,
+      "legacy_key": [
+        "priceline",
+        "pulse rewards",
+        "wesfarmers health"
       ],
       "tag": "CWR"
     },
