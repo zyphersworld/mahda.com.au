@@ -1,9 +1,52 @@
 {
-  "generated": "2026-12-26T06:17:57Z",
+  "generated": "2026-12-26T20:10:15Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "hellofresh-australia-2026-12-26",
+      "title": "HelloFresh Australia: confirmed customer data breach using AI tools",
+      "organisation": "HelloFresh Australia",
+      "date_disclosed": "2026-12-26",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "postal and billing addresses",
+        "email addresses",
+        "phone numbers",
+        "order information"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Gold Coast Magazine: HelloFresh Joins Growing List of Brands Hit by Hackers (26 Dec 2026)",
+          "url": "https://gcmag.com.au/hellofresh-joins-growing-list-of-brands-hit-by-hackers/",
+          "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker RSS",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "HelloFresh emailed Australian customers on 26 December 2026 (following a 24 December HelloFresh Group disclosure) confirming that on 21 December 2026 it discovered unauthorised actors had used AI tools to access customer information, which may include names, postal and billing addresses, email addresses, phone numbers and order details. HelloFresh stated that full payment details and passwords were not exposed, there is no indication customer accounts were accessed, and it has secured the affected systems while investigating with cyber security experts.",
+      "severity": null,
+      "legacy_key": [
+        "hellofresh",
+        "hellofresh australia"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "electrolux-australia-2026-12-25",
       "title": "Electrolux Australia: suspected payment-card skimming code on five Australian online stores",
@@ -890,6 +933,35 @@
       "tag": "CWR"
     },
     {
+      "id": "boldens-basketball-club-2026-12-22",
+      "title": "Boldens Basketball Club (Pakenham): third-party VentraIP web host cyber incident",
+      "organisation": "Boldens Basketball Club",
+      "date_disclosed": "2026-12-22",
+      "status": "confirmed",
+      "type": "third-party cyber incident",
+      "sector": "Sport & community",
+      "states": [
+        "VIC"
+      ],
+      "national": false,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Boldens Basketball Club in Pakenham, Victoria, notified members on 22 December 2026 that a cyber incident at its web host VentraIP may have exposed names, addresses, email addresses and phone numbers, though it has not confirmed that any data was accessed. The club stated that payment card details are not stored on its website and that it is seeking clarification from VentraIP.",
+      "severity": null,
+      "legacy_key": [
+        "boldens basketball club",
+        "boldens"
+      ],
+      "tag": "CWR"
+    },
+    {
       "id": "gu-health-nib-group-2026-12-22",
       "title": "GU Health (nib Group): third-party legacy support ticketing system breach (<50 policyholders)",
       "organisation": "GU Health (nib Group)",
@@ -919,6 +991,38 @@
       "legacy_key": [
         "gu health",
         "nib"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "high-street-underwriting-agency-2026-12-22",
+      "title": "High Street Underwriting Agency: confirmed investigation into possible cyber incident",
+      "organisation": "High Street Underwriting Agency",
+      "date_disclosed": "2026-12-22",
+      "status": "confirmed",
+      "type": "cyber incident",
+      "sector": "Finance & insurance",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "insuranceNEWS.com.au: Urgent probe into possible agency hack (22 Dec 2026)",
+          "url": "https://www.insurancenews.com.au/local/urgent-probe-into-possible-agency-hack",
+          "type": "media"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Australian underwriting agency High Street Underwriting Agency confirmed on 22 December 2026 that it is urgently investigating a possible cyber security incident that may involve unauthorised access to some customer data, though data access has not been confirmed. The agency engaged independent cyber security and forensic specialists, reported the incident to the OAIC and ACSC, and said its systems and broker services are operating normally.",
+      "severity": null,
+      "legacy_key": [
+        "high street underwriting agency",
+        "hsua"
       ],
       "tag": "CWR"
     },
@@ -1236,22 +1340,23 @@
     },
     {
       "id": "sw-accountants-and-advisors-sw-au-com-2026-12-22",
-      "title": "SW Accountants & Advisors (sw-au.com) listed by 2027 Dataleaks (claimed)",
+      "title": "SW Accountants & Advisors: confirmed unauthorised access to staff account involving TFNs",
       "organisation": "SW Accountants & Advisors (sw-au.com)",
       "date_disclosed": "2026-12-22",
-      "status": "claimed",
-      "type": "ransomware / data theft & extortion (claimed)",
+      "status": "confirmed",
+      "type": "unauthorised access",
       "sector": "Professional services",
       "states": [],
       "national": true,
       "data_exposed": [
+        "tax file numbers",
         "claimed: tax returns and personal identity and income information",
-        "claimed: client rosters and tax file numbers",
+        "claimed: client rosters",
         "claimed: employee listings and payroll records",
         "claimed: bank-account registers",
         "claimed: document and presentation passwords"
       ],
-      "scale": null,
+      "scale": "claimed: 9,441 files (number of individuals not disclosed)",
       "sources": [
         {
           "name": "ransomware.live: sw-au.com (2027 Dataleaks)",
@@ -1262,9 +1367,24 @@
           "name": "Breach Detector: sw-au.com unverified ransomware claim (22 Dec 2026)",
           "url": "https://breachdetector.com.au/incident/sw-au-com-ransomware-claim-2027-dataleaks-2026-12-22",
           "type": "tracker"
+        },
+        {
+          "name": "SW Accountants & Advisors: SW responds to cyber incident (23 Dec 2026, updated 24 Dec 2026)",
+          "url": "https://www.sw-au.com/insights/firm-news-insights/sw-responds-to-cyber-incident/",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker RSS",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
         }
       ],
-      "summary": "Extortion group 2027 Dataleaks listed sw-au.com, the domain of Australian accounting and advisory firm SW Accountants & Advisors, on its leak site on 22 December 2026 (AEDT). The group claims to hold 9,441 files containing client tax returns, tax file numbers, bank registers, employee listings and passwords; the claim has not been confirmed by SW Accountants & Advisors.",
+      "summary": "SW Accountants & Advisors confirmed on 23 December 2026 (updated 24 December 2026) that unauthorised access occurred to a single staff account, with its initial investigation identifying that some tax file numbers (TFNs) were involved. The firm said it contained the incident, secured the account, engaged external cyber security specialists, notified the ATO, OAIC and ACSC, and experienced no service disruption; earlier on 22 December 2026, extortion group 2027 Dataleaks had listed sw-au.com on its leak site claiming 9,441 files, which SW has not confirmed.",
       "severity": null,
       "legacy_key": [
         "sw accountants",
@@ -1337,11 +1457,11 @@
     },
     {
       "id": "university-of-queensland-uq-edu-au-2026-12-22",
-      "title": "University of Queensland (uq.edu.au) listed by 2027 Dataleaks (claimed)",
+      "title": "University of Queensland: confirmed social engineering breach extracting 14,861 records",
       "organisation": "University of Queensland (uq.edu.au)",
       "date_disclosed": "2026-12-22",
-      "status": "claimed",
-      "type": "ransomware / data theft & extortion (claimed)",
+      "status": "confirmed",
+      "type": "unauthorised access / social engineering",
       "sector": "Education",
       "states": [
         "QLD"
@@ -1353,7 +1473,7 @@
         "claimed: staff and student injury reports",
         "claimed: grant and budget records"
       ],
-      "scale": null,
+      "scale": "14,861 records (number of people not disclosed)",
       "sources": [
         {
           "name": "ransomware.live: uq.edu.au (2027 Dataleaks)",
@@ -1364,9 +1484,24 @@
           "name": "Breach Detector: uq.edu.au unverified ransomware claim (22 Dec 2026)",
           "url": "https://breachdetector.com.au/incident/uq-edu-au-ransomware-claim-2027-dataleaks-2026-12-22",
           "type": "tracker"
+        },
+        {
+          "name": "University of Queensland: Cyber security incident response (updated 24 Dec 2026)",
+          "url": "https://about.uq.edu.au/safety-and-security/incident-response",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker RSS",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
         }
       ],
-      "summary": "Extortion group 2027 Dataleaks listed uq.edu.au, the domain of the University of Queensland, on its leak site on 22 December 2026 (AEDT). The group claims to hold 14,861 files including student details, dates of birth, payroll transactions, employment plans and injury reports; the claim has not been confirmed by the University of Queensland.",
+      "summary": "The University of Queensland confirmed (updated 24 December 2026) that attackers impersonated UQ IT staff during a Microsoft Teams call, gained unauthorised access to a single staff account, and extracted 14,861 records. UQ secured the account, reported no evidence that other accounts or systems were affected, and engaged external experts to analyse the extracted records (expected into the New Year); extortion group 2027 Dataleaks had listed uq.edu.au on 22 December 2026 with unverified claims about the contents.",
       "severity": null,
       "legacy_key": [
         "university of queensland",
@@ -1960,6 +2095,33 @@
       "severity": null,
       "legacy_key": [
         "nimble"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "shieldcover-2026-12-18",
+      "title": "ShieldCover: confirmed unauthorised activity on quoting platform",
+      "organisation": "ShieldCover",
+      "date_disclosed": "2026-12-18",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Finance & insurance",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "insuranceNEWS.com.au: ShieldCover tackles 'unauthorised activity' on quoting portal (18 Dec 2026)",
+          "url": "https://www.insurancenews.com.au/local/shield-cover-tackles-unauthorised-activity-on-quoting-portal",
+          "type": "media"
+        }
+      ],
+      "summary": "Australian underwriting agency ShieldCover notified business partners in December 2026 that it detected unauthorised activity on its quoting platform, took the platform offline and engaged digital security experts to investigate, contain and remediate the incident. ShieldCover stated it had not identified any evidence that customer information was accessed while investigations continue.",
+      "severity": null,
+      "legacy_key": [
+        "shieldcover",
+        "shield cover"
       ],
       "tag": "CWR"
     },
