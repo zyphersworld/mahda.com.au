@@ -1,9 +1,386 @@
 {
-  "generated": "2026-12-24T06:11:55Z",
+  "generated": "2026-12-26T20:10:15Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "hellofresh-australia-2026-12-26",
+      "title": "HelloFresh Australia: confirmed customer data breach using AI tools",
+      "organisation": "HelloFresh Australia",
+      "date_disclosed": "2026-12-26",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "postal and billing addresses",
+        "email addresses",
+        "phone numbers",
+        "order information"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Gold Coast Magazine: HelloFresh Joins Growing List of Brands Hit by Hackers (26 Dec 2026)",
+          "url": "https://gcmag.com.au/hellofresh-joins-growing-list-of-brands-hit-by-hackers/",
+          "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker RSS",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "HelloFresh emailed Australian customers on 26 December 2026 (following a 24 December HelloFresh Group disclosure) confirming that on 21 December 2026 it discovered unauthorised actors had used AI tools to access customer information, which may include names, postal and billing addresses, email addresses, phone numbers and order details. HelloFresh stated that full payment details and passwords were not exposed, there is no indication customer accounts were accessed, and it has secured the affected systems while investigating with cyber security experts.",
+      "severity": null,
+      "legacy_key": [
+        "hellofresh",
+        "hellofresh australia"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "electrolux-australia-2026-12-25",
+      "title": "Electrolux Australia: suspected payment-card skimming code on five Australian online stores",
+      "organisation": "Electrolux Australia",
+      "date_disclosed": "2026-12-25",
+      "status": "confirmed",
+      "type": "payment card skimming",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "OzBreach: Electrolux Australia reported cyber incident (25 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/electrolux-card-skimming-december-2026",
+          "type": "tracker"
+        },
+        {
+          "name": "OzBreach Special Report: Hidden code linked to suspected card skimming on five Electrolux online shops (25 Dec 2026)",
+          "url": "https://ozbreach.com/reports/electrolux-card-skimmer",
+          "type": "tracker"
+        },
+        {
+          "name": "Report URI: HybridWS WebSocket Loader threat intel",
+          "url": "https://report-uri.com/threat-intel/hybridws-websocket-loader",
+          "type": "tracker"
+        },
+        {
+          "name": "ABC News: Electrolux customers exposed in latest credit card skimming attack (25 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-25/card-skimming-attack-confirmed-on-electrolux-australia-websites/107537006",
+          "type": "media"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "On 25 December 2026, OzBreach and the ABC reported hidden JavaScript linked to a suspected payment-card skimming campaign (clarityws[.]org, originally detected by Report URI founder Scott Helme) on five Australian parts and accessories online stores operated by Electrolux Group (Electrolux, Westinghouse, AEG, BeefEater and Unilux), with archived pages showing the script present since early September 2026. Electrolux Group confirmed on 25 December 2026 that it is investigating a potential breach across those five online portals and has disabled access to their payment gateways as a precaution; it has not yet confirmed whether any customer or payment details were exfiltrated.",
+      "severity": null,
+      "legacy_key": [
+        "electrolux",
+        "westinghouse",
+        "beefeater",
+        "unilux"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "mantina-quarries-mantina-concrete-2026-12-25",
+      "title": "Mantina Quarries and Mantina Concrete: unverified INC Ransom ransomware claim",
+      "organisation": "Mantina Quarries and Mantina Concrete (Mantina Earthmovers & Constructions Pty Ltd)",
+      "date_disclosed": "2026-12-25",
+      "status": "claimed",
+      "type": "ransomware",
+      "sector": "Manufacturing",
+      "states": [
+        "SA"
+      ],
+      "national": false,
+      "data_exposed": [
+        "claimed: confidential documents",
+        "claimed: client data",
+        "claimed: NDAs",
+        "claimed: financial data",
+        "claimed: operations data",
+        "claimed: corporate data",
+        "claimed: business agreements",
+        "claimed: development data"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: Mantina Quarries and Mantina Concrete (INC Ransom)",
+          "url": "https://www.ransomware.live/id/TWFudGluYSBRdWFycmllcyBhbmQgTWFudGluYSBDb25jcmV0ZUBpbmNyYW5zb20=",
+          "type": "tracker"
+        }
+      ],
+      "summary": "The INC Ransom group listed South Australian quarry and concrete supplier Mantina Quarries and Mantina Concrete (Mantina Earthmovers & Constructions Pty Ltd, SA) on its leak site on 25 December 2026, claiming to have exfiltrated confidential documents, client data, NDAs, financial, operations, corporate and development data, and business agreements. The claim has not been independently verified or confirmed by the company.",
+      "severity": null,
+      "legacy_key": [
+        "mantina",
+        "mantina quarries",
+        "mantina concrete",
+        "mantina earthmovers"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "officeworks-fujifilm-2026-12-25",
+      "title": "Officeworks: photo printing customer contact details potentially accessed in Fujifilm third-party breach",
+      "organisation": "Officeworks",
+      "date_disclosed": "2026-12-25",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "email addresses",
+        "phone numbers"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Officeworks: FUJIFILM Reimagine IT Security Incident (PDF)",
+          "url": "https://www.officeworks.com.au/resources/pdfs/media-centre/2026/media_release_fujifilm.pdf",
+          "type": "company"
+        },
+        {
+          "name": "OzBreach: Officeworks / Fujifilm photo printing (25 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/officeworks-fujifilm-photo-printing-december-2026",
+          "type": "tracker"
+        },
+        {
+          "name": "SBS News: Officeworks, Big W and Harvey Norman photo services down as Fujifilm investigates (11 Dec 2026)",
+          "url": "https://www.sbs.com.au/news/article/fujifilm-officeworks-big-w-harvey-norman-photo-services-outage/w9dk2u8kg",
+          "type": "media"
+        }
+      ],
+      "summary": "Officeworks published a statement ('FUJIFILM Reimagine IT Security Incident') confirming that its photo printing provider Fujifilm notified it of unauthorised third-party access to Fujifilm's systems, and that some Officeworks photo printing customers' email addresses and phone numbers may have been accessed. Officeworks stated that no credit card or other payment details were affected and that it is working with Fujifilm to determine the full extent of the incident (separate from its earlier December Moorup and Bazaarvoice third-party incidents).",
+      "severity": null,
+      "legacy_key": [
+        "officeworks",
+        "fujifilm"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "adapt-landscaping-2026-12-24",
+      "title": "Adapt Landscaping: business email compromise targeting clients with fraudulent bank details",
+      "organisation": "Adapt Landscaping",
+      "date_disclosed": "2026-12-24",
+      "status": "media",
+      "type": "business email compromise",
+      "sector": "Construction",
+      "states": [
+        "ACT"
+      ],
+      "national": false,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "The New Daily / AAP: 'At risk': Aussie travellers warned amid cyberattack threats (24 Dec 2026)",
+          "url": "https://www.thenewdaily.com.au/news/2026/12/24/smartraveller-cyber-threat-warning",
+          "type": "media"
+        },
+        {
+          "name": "Canberra CityNews / AAP: Small firms fear hacks as government shuts services (24 Dec 2026)",
+          "url": "https://citynews.com.au/2026/small-firms-fear-hacks-as-government-shuts-services/",
+          "type": "media"
+        },
+        {
+          "name": "OzBreach: Adapt Landscaping email compromise (24 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/adapt-landscaping-email-compromise-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "AAP reported on 24 December 2026 that an unauthorised party gained access to the email account of Canberra business Adapt Landscaping earlier in 2026 and sent clients fraudulent instructions to update banking details, resulting in one client transferring a substantial sum. The business engaged Canberra cyber security firm CyberNova to trace the attacker; no official public notice detailing whether personal information was taken has been published.",
+      "severity": null,
+      "legacy_key": [
+        "adapt landscaping"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "canberra-health-services-everlight-radiology-2026-12-24",
+      "title": "Canberra Health Services: patient medical imaging data accessed in Everlight Radiology breach",
+      "organisation": "Canberra Health Services",
+      "date_disclosed": "2026-12-24",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Healthcare",
+      "states": [
+        "ACT"
+      ],
+      "national": false,
+      "data_exposed": [
+        "personal information",
+        "clinical information",
+        "medical imaging patient records"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Canberra Health Services: Everlight Radiology Cyber Security Incident (24 Dec 2026)",
+          "url": "https://www.canberrahealthservices.act.gov.au/about-us/media-centre/news/news-items/2026/december/everlight-radiology-cyber-security-incident",
+          "type": "government"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Canberra Health Services disclosed on 24 December 2026 that unauthorised access to a single staff account at external medical imaging provider Everlight Radiology on 7 December 2026 exposed personal and clinical information of medical imaging patients at Canberra Hospital and North Canberra Hospital from 2019 to 2025. Canberra Health Services is reviewing the affected records with Everlight and Digital Canberra and will contact impacted patients directly; patient numbers have not been stated.",
+      "severity": null,
+      "legacy_key": [
+        "canberra health services",
+        "everlight radiology"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "entertainment-rewards-2026-12-24",
+      "title": "Entertainment Rewards: unauthorised system activity exposing member details",
+      "organisation": "Entertainment Rewards",
+      "date_disclosed": "2026-12-24",
+      "status": "confirmed",
+      "type": "data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "email addresses",
+        "phone numbers",
+        "postal addresses",
+        "dates of birth (where provided)",
+        "membership numbers, types and dates",
+        "order and redemption history"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Entertainment Rewards: Cyber Incident Notice (24 Dec 2026)",
+          "url": "https://www.entertainment.com.au/cyber-incident",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "OzBreach: Entertainment Rewards cyber incident (24 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/entertainment-rewards-cyber-incident-december-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Membership program Entertainment Rewards disclosed on 24 December 2026 that unauthorised activity in its systems caused a recent platform outage and impacted member records containing names, email addresses, phone numbers, postal addresses, dates of birth (where provided), membership details, and order and redemption history. The company said there is no evidence payment card details or account passwords were affected, has restored its app and website, is notifying affected members and relevant agencies, and has not disclosed the number of members impacted.",
+      "severity": null,
+      "legacy_key": [
+        "entertainment rewards",
+        "entertainment book"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "ipc-health-2026-12-24",
+      "title": "IPC Health: unauthorised access and download of internal files containing personal information",
+      "organisation": "IPC Health",
+      "date_disclosed": "2026-12-24",
+      "status": "confirmed",
+      "type": "data breach",
+      "sector": "Healthcare",
+      "states": [
+        "VIC"
+      ],
+      "national": false,
+      "data_exposed": [
+        "personal information (types not yet detailed)"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IPC Health: Cyber incident statement (24 Dec 2026)",
+          "url": "https://www.ipchealth.com.au/",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "OzBreach: IPC Health cyber incident (24 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/ipc-health-december-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Melbourne community health provider IPC Health disclosed on 24 December 2026 that unauthorised access to its internal information occurred on 10 December 2026 and some files containing personal information were downloaded. IPC Health stated that its electronic records and client information systems were not compromised, clinical services were not disrupted, and an investigation with cyber security specialists and authorities is under way to determine who was affected.",
+      "severity": null,
+      "legacy_key": [
+        "ipc health"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "papinelle-2026-12-24",
+      "title": "Papinelle: Australian online store customer records potentially copied via Triple Whale breach",
+      "organisation": "Papinelle",
+      "date_disclosed": "2026-12-24",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "email addresses",
+        "postal addresses",
+        "phone numbers",
+        "customer segmentation",
+        "total spend"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Papinelle: Triple Whale Data Incident statement (24 Dec 2026)",
+          "url": "https://www.papinelle.com/pages/faq",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "OzBreach: Papinelle Triple Whale incident (24 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/papinelle-triple-whale-december-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Australian sleepwear retailer Papinelle disclosed on 24 December 2026 that an unauthorised party exploited a vulnerability at its former US analytics provider Triple Whale on or about 30 October 2026 and may have copied customer records from its Australian online store, potentially including names, email and postal addresses, phone numbers, customer segments and total spend. Papinelle said its US and New Zealand stores were unaffected, Triple Whale found no evidence passwords, bank details or payment cards were involved, and Papinelle has terminated its agreement with Triple Whale.",
+      "severity": null,
+      "legacy_key": [
+        "papinelle",
+        "triple whale"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "praemium-powerwrap-2026-12-24",
       "title": "Praemium (Powerwrap): unauthorised access to secondary AWS client data environment",
@@ -38,6 +415,66 @@
       "legacy_key": [
         "praemium",
         "powerwrap"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "supre-2026-12-24",
+      "title": "Supré: six-week online checkout payment-card skimming attack via SkyGlue",
+      "organisation": "Supré",
+      "date_disclosed": "2026-12-24",
+      "status": "confirmed",
+      "type": "payment card skimming",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "payment card numbers",
+        "card expiry dates",
+        "card security codes (CVV)",
+        "names",
+        "email addresses",
+        "phone numbers",
+        "postal addresses"
+      ],
+      "scale": "Up to 32,462 customers potentially impacted",
+      "sources": [
+        {
+          "name": "ABC News: Supré customers' card details stolen by hackers in six-week mass skimming attack (24 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-24/supre-card-details-skimming-attack/107535746",
+          "type": "media"
+        },
+        {
+          "name": "Sansec: QuickFetch supply chain attacks (23 Dec 2026)",
+          "url": "https://sansec.io/research/quickfetch-supply-chain-attacks",
+          "type": "tracker"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        },
+        {
+          "name": "7NEWS: More than 30,000 Supré customers caught up in card-skimming cyberattack (24 Dec 2026)",
+          "url": "https://7news.com.au/news/cyber-attack/more-than-30000-supr-customers-caught-up-in-card-skimming-cyberattack-c-23339727",
+          "type": "media"
+        },
+        {
+          "name": "The Sydney Morning Herald: Customer card details exposed in cyberattack on popular fashion label (25 Dec 2026)",
+          "url": "https://www.smh.com.au/business/companies/customer-card-details-exposed-in-cyberattack-on-popular-fashion-label-20261225-p61ory.html",
+          "type": "media"
+        }
+      ],
+      "summary": "Australian fashion retailer Supré (part of Cotton On Group) confirmed on 24 December 2026 that a payment-card skimming attack attributed to the QuickFetch group ran on its online store (supre.com.au) from 10 November to 24 December 2026 via a compromised third-party analytics tool (SkyGlue). Independent researchers (Sansec, Scott Helme and Dvuln) found the fake checkout overlay captured card numbers, expiry dates, CVVs, names, emails, phone numbers and postal addresses; Supré stated that 32,462 customers were potentially impacted, all were contacted directly on 24 December 2026, the site has been verified as operating securely, and both the OAIC and ACSC have been notified.",
+      "severity": null,
+      "legacy_key": [
+        "supre",
+        "supré"
       ],
       "tag": "CWR"
     },
@@ -78,6 +515,75 @@
       "severity": null,
       "legacy_key": [
         "melbourne dental clinic"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "merit-software-2026-12-23",
+      "title": "Merit Software (Merit Technology): unverified Rhysida ransomware claim (165 GB)",
+      "organisation": "Merit Software (Merit Technology)",
+      "date_disclosed": "2026-12-23",
+      "status": "claimed",
+      "type": "ransomware",
+      "sector": "Technology",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "claimed: client databases (BMS border management and Proclaim local council systems)",
+        "claimed: passport records and photographs",
+        "claimed: local council ratepayer, property and service request records (NSW and VIC councils)",
+        "claimed: Exchange mailboxes and corporate emails",
+        "claimed: helpdesk tickets"
+      ],
+      "scale": "claimed: 165 GB (21 files, 10 databases and Exchange mailbox)",
+      "sources": [
+        {
+          "name": "ransomware.live: Merit Software (Rhysida)",
+          "url": "https://www.ransomware.live/id/TWVyaXQgU29mdHdhcmVAcmh5c2lkYQ",
+          "type": "tracker"
+        }
+      ],
+      "summary": "The Rhysida ransomware group listed Australian software vendor Merit Software (Merit Technology) on its leak site on 23 December 2026, claiming to have exfiltrated 165 GB (21 files) in November 2026 from vendor-hosted client databases and Exchange mailboxes for its BMS border management and Proclaim local council systems (naming councils in NSW and VIC). The claim has not been independently verified or confirmed by the company.",
+      "severity": null,
+      "legacy_key": [
+        "merit software",
+        "merit technology"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "nous-group-2026-12-23",
+      "title": "Nous Group: unauthorised access to IT environment involving supplier Dicker Data",
+      "organisation": "Nous Group",
+      "date_disclosed": "2026-12-23",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Professional services",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Nous Group: Operational update — cyber security (23 Dec 2026)",
+          "url": "https://nousgroup.com/news-media/operational-update-cyber-security",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "OzBreach: Nous Group cyber incident via Dicker Data (23 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/nous-group-dicker-data-december-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Management consultancy Nous Group disclosed on 23 December 2026 that unauthorised access occurred to its IT environment involving third-party technology supply-chain provider Dicker Data. Nous Group stated the incident is contained and it is contacting affected staff, clients (including Queensland Health) and suppliers directly, without yet disclosing what specific data was involved.",
+      "severity": null,
+      "legacy_key": [
+        "nous group"
       ],
       "tag": "CWR"
     },
@@ -131,6 +637,53 @@
       "legacy_key": [
         "petbarn",
         "greencross"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "priceline-pharmacy-2026-12-23",
+      "title": "Priceline Pharmacy (Wesfarmers Health): unauthorised access to Pulse Rewards loyalty member details",
+      "organisation": "Priceline Pharmacy (Wesfarmers Health)",
+      "date_disclosed": "2026-12-23",
+      "status": "confirmed",
+      "type": "data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "email addresses",
+        "mailing addresses",
+        "mobile numbers",
+        "dates of birth",
+        "gender",
+        "member numbers",
+        "voucher information"
+      ],
+      "scale": "Small number of Pulse Rewards members (exact figure not disclosed)",
+      "sources": [
+        {
+          "name": "Priceline Pharmacy (Wesfarmers Health): Cyber Security Incident notice (23 Dec 2026)",
+          "url": "https://www.priceline.com.au/newsroom/cyber-security-incident",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "OzBreach: Priceline Pharmacy cyber incident (23 Dec 2026)",
+          "url": "https://ozbreach.com/incidents/priceline-pulse-rewards-december-2026",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Wesfarmers Health disclosed on 23 December 2026 that unauthorised access occurred to the Priceline Pharmacy Pulse Rewards loyalty program on 17 December 2026, potentially exposing names, email and mailing addresses, mobile numbers, dates of birth, gender, member numbers and voucher details of a small number of members. The company stated that no personal health information, passwords or credit card details were compromised, affected members have been notified, and the incident is contained.",
+      "severity": null,
+      "legacy_key": [
+        "priceline",
+        "pulse rewards",
+        "wesfarmers health"
       ],
       "tag": "CWR"
     },
@@ -380,6 +933,35 @@
       "tag": "CWR"
     },
     {
+      "id": "boldens-basketball-club-2026-12-22",
+      "title": "Boldens Basketball Club (Pakenham): third-party VentraIP web host cyber incident",
+      "organisation": "Boldens Basketball Club",
+      "date_disclosed": "2026-12-22",
+      "status": "confirmed",
+      "type": "third-party cyber incident",
+      "sector": "Sport & community",
+      "states": [
+        "VIC"
+      ],
+      "national": false,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Boldens Basketball Club in Pakenham, Victoria, notified members on 22 December 2026 that a cyber incident at its web host VentraIP may have exposed names, addresses, email addresses and phone numbers, though it has not confirmed that any data was accessed. The club stated that payment card details are not stored on its website and that it is seeking clarification from VentraIP.",
+      "severity": null,
+      "legacy_key": [
+        "boldens basketball club",
+        "boldens"
+      ],
+      "tag": "CWR"
+    },
+    {
       "id": "gu-health-nib-group-2026-12-22",
       "title": "GU Health (nib Group): third-party legacy support ticketing system breach (<50 policyholders)",
       "organisation": "GU Health (nib Group)",
@@ -409,6 +991,38 @@
       "legacy_key": [
         "gu health",
         "nib"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "high-street-underwriting-agency-2026-12-22",
+      "title": "High Street Underwriting Agency: confirmed investigation into possible cyber incident",
+      "organisation": "High Street Underwriting Agency",
+      "date_disclosed": "2026-12-22",
+      "status": "confirmed",
+      "type": "cyber incident",
+      "sector": "Finance & insurance",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "insuranceNEWS.com.au: Urgent probe into possible agency hack (22 Dec 2026)",
+          "url": "https://www.insurancenews.com.au/local/urgent-probe-into-possible-agency-hack",
+          "type": "media"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Australian underwriting agency High Street Underwriting Agency confirmed on 22 December 2026 that it is urgently investigating a possible cyber security incident that may involve unauthorised access to some customer data, though data access has not been confirmed. The agency engaged independent cyber security and forensic specialists, reported the incident to the OAIC and ACSC, and said its systems and broker services are operating normally.",
+      "severity": null,
+      "legacy_key": [
+        "high street underwriting agency",
+        "hsua"
       ],
       "tag": "CWR"
     },
@@ -507,13 +1121,19 @@
       "states": [],
       "national": true,
       "data_exposed": [
-        "claimed: participant identities and contact details",
-        "claimed: disability, homelessness, refugee and ex-offender flags",
-        "claimed: health, wellbeing and counselling referral records",
+        "names",
+        "email addresses",
+        "phone numbers",
+        "dates of birth",
+        "Centrelink Customer Reference Numbers (CRNs)",
+        "Centrelink payment/allowance information",
+        "disability status/type",
+        "medical and health information",
+        "claimed: homelessness, refugee and ex-offender flags",
         "claimed: criminal-history and employment records",
         "claimed: payroll information and bank details"
       ],
-      "scale": null,
+      "scale": "25,000 clients",
       "sources": [
         {
           "name": "ransomware.live: matchworks.com.au (2027 Dataleaks)",
@@ -539,9 +1159,14 @@
           "name": "The Guardian: Cyber breach of Australian employment services provider includes jobseekers' medical data (24 Dec 2026)",
           "url": "https://www.theguardian.com/technology/2026/dec/24/cyber-breach-matchworks-job-services-provider-medical-data-hacked",
           "type": "media"
+        },
+        {
+          "name": "ABC News: Employment services provider MatchWorks targeted in cyber attack (24 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-24/matchworks-data-cyber-attack-centrelink-medical-information/107535870",
+          "type": "media"
         }
       ],
-      "summary": "Australian employment-services provider MatchWorks published an official notice on 23 December 2026 confirming it was the target of a data breach in which attackers accessed a number of its files. MatchWorks said it has stopped the access, secured its systems, is reviewing the files to determine what personal information was involved, and will contact affected people directly. Extortion group 2027 Dataleaks had listed matchworks.com.au on its leak site on 22 December 2026 claiming to hold a 7,085-file archive; MatchWorks has not yet confirmed the attacker's specific data-type claims.",
+      "summary": "Australian employment-services provider MatchWorks published an official notice on 23 December 2026 confirming it was the target of a data breach in which attackers accessed a number of its files, following a 22 December 2026 leak-site listing by extortion group 2027 Dataleaks claiming a 7,085-file archive. On 24 December 2026, MatchWorks confirmed to ABC News that it had notified 25,000 affected clients; client notices and MatchWorks statements confirm accessed data varied by individual and included names, contact details, dates of birth, Centrelink Customer Reference Numbers (CRNs) and payment/allowance types, disability status/type, and medical/health information, while MatchWorks has not confirmed all of the attacker's additional claims.",
       "severity": null,
       "legacy_key": [
         "matchworks",
@@ -715,22 +1340,23 @@
     },
     {
       "id": "sw-accountants-and-advisors-sw-au-com-2026-12-22",
-      "title": "SW Accountants & Advisors (sw-au.com) listed by 2027 Dataleaks (claimed)",
+      "title": "SW Accountants & Advisors: confirmed unauthorised access to staff account involving TFNs",
       "organisation": "SW Accountants & Advisors (sw-au.com)",
       "date_disclosed": "2026-12-22",
-      "status": "claimed",
-      "type": "ransomware / data theft & extortion (claimed)",
+      "status": "confirmed",
+      "type": "unauthorised access",
       "sector": "Professional services",
       "states": [],
       "national": true,
       "data_exposed": [
+        "tax file numbers",
         "claimed: tax returns and personal identity and income information",
-        "claimed: client rosters and tax file numbers",
+        "claimed: client rosters",
         "claimed: employee listings and payroll records",
         "claimed: bank-account registers",
         "claimed: document and presentation passwords"
       ],
-      "scale": null,
+      "scale": "claimed: 9,441 files (number of individuals not disclosed)",
       "sources": [
         {
           "name": "ransomware.live: sw-au.com (2027 Dataleaks)",
@@ -741,9 +1367,24 @@
           "name": "Breach Detector: sw-au.com unverified ransomware claim (22 Dec 2026)",
           "url": "https://breachdetector.com.au/incident/sw-au-com-ransomware-claim-2027-dataleaks-2026-12-22",
           "type": "tracker"
+        },
+        {
+          "name": "SW Accountants & Advisors: SW responds to cyber incident (23 Dec 2026, updated 24 Dec 2026)",
+          "url": "https://www.sw-au.com/insights/firm-news-insights/sw-responds-to-cyber-incident/",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker RSS",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
         }
       ],
-      "summary": "Extortion group 2027 Dataleaks listed sw-au.com, the domain of Australian accounting and advisory firm SW Accountants & Advisors, on its leak site on 22 December 2026 (AEDT). The group claims to hold 9,441 files containing client tax returns, tax file numbers, bank registers, employee listings and passwords; the claim has not been confirmed by SW Accountants & Advisors.",
+      "summary": "SW Accountants & Advisors confirmed on 23 December 2026 (updated 24 December 2026) that unauthorised access occurred to a single staff account, with its initial investigation identifying that some tax file numbers (TFNs) were involved. The firm said it contained the incident, secured the account, engaged external cyber security specialists, notified the ATO, OAIC and ACSC, and experienced no service disruption; earlier on 22 December 2026, extortion group 2027 Dataleaks had listed sw-au.com on its leak site claiming 9,441 files, which SW has not confirmed.",
       "severity": null,
       "legacy_key": [
         "sw accountants",
@@ -816,11 +1457,11 @@
     },
     {
       "id": "university-of-queensland-uq-edu-au-2026-12-22",
-      "title": "University of Queensland (uq.edu.au) listed by 2027 Dataleaks (claimed)",
+      "title": "University of Queensland: confirmed social engineering breach extracting 14,861 records",
       "organisation": "University of Queensland (uq.edu.au)",
       "date_disclosed": "2026-12-22",
-      "status": "claimed",
-      "type": "ransomware / data theft & extortion (claimed)",
+      "status": "confirmed",
+      "type": "unauthorised access / social engineering",
       "sector": "Education",
       "states": [
         "QLD"
@@ -832,7 +1473,7 @@
         "claimed: staff and student injury reports",
         "claimed: grant and budget records"
       ],
-      "scale": null,
+      "scale": "14,861 records (number of people not disclosed)",
       "sources": [
         {
           "name": "ransomware.live: uq.edu.au (2027 Dataleaks)",
@@ -843,9 +1484,24 @@
           "name": "Breach Detector: uq.edu.au unverified ransomware claim (22 Dec 2026)",
           "url": "https://breachdetector.com.au/incident/uq-edu-au-ransomware-claim-2027-dataleaks-2026-12-22",
           "type": "tracker"
+        },
+        {
+          "name": "University of Queensland: Cyber security incident response (updated 24 Dec 2026)",
+          "url": "https://about.uq.edu.au/safety-and-security/incident-response",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker RSS",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
         }
       ],
-      "summary": "Extortion group 2027 Dataleaks listed uq.edu.au, the domain of the University of Queensland, on its leak site on 22 December 2026 (AEDT). The group claims to hold 14,861 files including student details, dates of birth, payroll transactions, employment plans and injury reports; the claim has not been confirmed by the University of Queensland.",
+      "summary": "The University of Queensland confirmed (updated 24 December 2026) that attackers impersonated UQ IT staff during a Microsoft Teams call, gained unauthorised access to a single staff account, and extracted 14,861 records. UQ secured the account, reported no evidence that other accounts or systems were affected, and engaged external experts to analyse the extracted records (expected into the New Year); extortion group 2027 Dataleaks had listed uq.edu.au on 22 December 2026 with unverified claims about the contents.",
       "severity": null,
       "legacy_key": [
         "university of queensland",
@@ -1443,6 +2099,33 @@
       "tag": "CWR"
     },
     {
+      "id": "shieldcover-2026-12-18",
+      "title": "ShieldCover: confirmed unauthorised activity on quoting platform",
+      "organisation": "ShieldCover",
+      "date_disclosed": "2026-12-18",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Finance & insurance",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "insuranceNEWS.com.au: ShieldCover tackles 'unauthorised activity' on quoting portal (18 Dec 2026)",
+          "url": "https://www.insurancenews.com.au/local/shield-cover-tackles-unauthorised-activity-on-quoting-portal",
+          "type": "media"
+        }
+      ],
+      "summary": "Australian underwriting agency ShieldCover notified business partners in December 2026 that it detected unauthorised activity on its quoting platform, took the platform offline and engaged digital security experts to investigate, contain and remediate the incident. ShieldCover stated it had not identified any evidence that customer information was accessed while investigations continue.",
+      "severity": null,
+      "legacy_key": [
+        "shieldcover",
+        "shield cover"
+      ],
+      "tag": "CWR"
+    },
+    {
       "id": "sunshine-coast-council-2026-12-18",
       "title": "Sunshine Coast Council: IT helpdesk voice phishing leads to access to 3,000 files",
       "organisation": "Sunshine Coast Council",
@@ -1614,7 +2297,10 @@
       "sector": "Media & communications",
       "states": [],
       "national": true,
-      "data_exposed": [],
+      "data_exposed": [
+        "usernames (small portion)",
+        "email addresses (small portion)"
+      ],
       "scale": null,
       "sources": [
         {
@@ -1626,9 +2312,14 @@
           "name": "Mumbrella: Isentia shuts down platform after cyber breach (17 Dec 2026)",
           "url": "https://mumbrella.com.au/isentia-shuts-down-platform-after-cyber-breach-948719",
           "type": "media"
+        },
+        {
+          "name": "Mumbrella: Isentia back online a week after cyber attack (24 Dec 2026)",
+          "url": "https://mumbrella.com.au/isentia-back-online-a-week-after-cyber-attack-949096",
+          "type": "media"
         }
       ],
-      "summary": "Media intelligence provider Isentia notified clients and took its MediaPortal platform offline on 17 December 2026 following a cyber security incident affecting its Australia and New Zealand operations. Parent company Pulsar Group plc confirmed via a 21 December RNS announcement that the incident had been contained with no further unauthorised access detected and restoration expected within 36 hours.",
+      "summary": "Media intelligence provider Isentia notified clients and took its MediaPortal platform offline on 17 December 2026 following a cyber security incident affecting its Australia and New Zealand operations. Parent company Pulsar Group plc confirmed via a 21 December RNS announcement that the incident had been contained, and Isentia restored MediaPortal late on Wednesday 23 December 2026 (six days after taking it offline), advising clients it is working on the basis that a small portion of platform usernames and email addresses may have been accessed, with no evidence that individual customer monitoring keywords or requirements were accessed.",
       "severity": "medium",
       "legacy_key": [
         "isentia",
@@ -3065,9 +3756,14 @@
           "name": "ABC News: Almost 200 victims details leaked in Queensland justice department hack (18 Dec 2026)",
           "url": "https://www.abc.net.au/news/2026-12-18/hundreds-of-beenleigh-court-details-leaked-in-hack/107516980",
           "type": "media"
+        },
+        {
+          "name": "Queensland Courts: Service interruption notice (QJuror offline)",
+          "url": "https://www.courts.qld.gov.au/services-and-online-actions/service-interruption",
+          "type": "government"
         }
       ],
-      "summary": "Queensland's Attorney-General confirmed on 18 December 2026 that initial reviews found more than 11,600 files were accessed in the 9 December phishing attack, in which callers impersonated IT staff on Microsoft Teams. The exposed files include confidential information of 199 victims of crime involved in criminal proceedings at Beenleigh Magistrates Court. Authorities are contacting affected individuals.",
+      "summary": "Queensland's Attorney-General confirmed on 18 December 2026 that initial reviews found more than 11,600 files were accessed in the 9 December phishing attack, in which callers impersonated IT staff on Microsoft Teams. The exposed files include confidential information of 199 victims of crime involved in criminal proceedings at Beenleigh Magistrates Court, and authorities are contacting affected individuals. On 23 December 2026, Queensland Courts also published a service interruption notice stating it had taken its QJuror portal offline in an abundance of caution to strengthen security protections while the department investigates the cyber security event (noting a separate QCase technical outage is unrelated).",
       "severity": "high",
       "legacy_key": [
         "department of justice",
@@ -3494,7 +4190,7 @@
     },
     {
       "id": "everlight-radiology-2026-12-07",
-      "title": "Everlight Radiology: confirmed system breach affecting Queensland Health patients",
+      "title": "Everlight Radiology: confirmed system breach affecting Queensland Health and Canberra Health Services patients",
       "organisation": "Everlight Radiology",
       "date_disclosed": "2026-12-07",
       "status": "confirmed",
@@ -3506,9 +4202,10 @@
         "names",
         "addresses",
         "dates of birth",
-        "Medicare details"
+        "Medicare details",
+        "clinical information"
       ],
-      "scale": "15 Queensland Health patients confirmed so far (attacker claimed 4,812 identifiers)",
+      "scale": "15 Queensland Health patients confirmed so far; Canberra Health Services patient count not stated (attacker claimed 4,812 identifiers)",
       "sources": [
         {
           "name": "IronSights Australian Data Breach Tracker (RSS)",
@@ -3529,9 +4226,14 @@
           "name": "Brisbane Times: Tens of thousands of staff, a dozen patients caught in new data leaks (23 Dec 2026)",
           "url": "https://www.brisbanetimes.com.au/national/queensland/tens-of-thousands-of-staff-a-dozen-patients-caught-in-new-data-leaks-20261223-p61okm.html",
           "type": "media"
+        },
+        {
+          "name": "Canberra Health Services: Everlight Radiology Cyber Security Incident (24 Dec 2026)",
+          "url": "https://www.canberrahealthservices.act.gov.au/about-us/media-centre/news/news-items/2026/december/everlight-radiology-cyber-security-incident",
+          "type": "government"
         }
       ],
-      "summary": "Teleradiology provider Everlight Radiology was listed by 2027 Dataleaks in early December 2026 (claiming 4,812 identifiers). On 23 December 2026, the Queensland Government confirmed that Everlight Radiology notified Sunshine Coast and Gold Coast Hospital and Health Services that its system was breached, exposing names, addresses, dates of birth and Medicare details of 15 patients so far while investigations continue.",
+      "summary": "Teleradiology provider Everlight Radiology was listed by 2027 Dataleaks in early December 2026 (claiming 4,812 identifiers). On 23 December 2026, the Queensland Government confirmed that Everlight Radiology notified Sunshine Coast and Gold Coast Hospital and Health Services that its system was breached, exposing names, addresses, dates of birth and Medicare details of 15 patients so far. On 24 December 2026, Canberra Health Services also disclosed that unauthorised access to a single Everlight staff account on 7 December 2026 exposed personal and clinical information of Canberra Hospital and North Canberra Hospital medical imaging patients from 2019 to 2025.",
       "severity": null,
       "legacy_key": [],
       "tag": "CWR"
@@ -4164,9 +4866,12 @@
       "states": [],
       "national": true,
       "data_exposed": [
-        "limited employee data",
-        "resident data",
-        "visitor data"
+        "names",
+        "contact details",
+        "resident home and room numbers",
+        "resident weight and height records",
+        "employment details (former staff)",
+        "resident, staff, contractor and visitor incident, complaint and investigation records (including health, care, injury, treatment and workers compensation details)"
       ],
       "scale": null,
       "sources": [
@@ -4174,9 +4879,14 @@
           "name": "Cyber Daily",
           "url": "https://www.cyberdaily.au/security/14553-exclusive-estia-health-regis-healthcare-investigating-data-breaches-as-cyber-extortionist-lists-8-aussie-healthcare-providers",
           "type": "media"
+        },
+        {
+          "name": "Regis Healthcare: Update on cyber security incident affecting Regis Healthcare (23 Dec 2026)",
+          "url": "https://www.regis.com.au/newsroom-update-on-cyber-security-incident-affecting-regis-healthcare/",
+          "type": "company"
         }
       ],
-      "summary": "The aged care provider told the ASX that limited employee, resident and visitor data was accessed. It reported no impact on clinical records, ID documents or bank details. An extortion group claims to have published some data.",
+      "summary": "The aged care provider confirmed on 23 December 2026 that an unauthorised third party downloaded some of its information, that its review is complete, and that it has begun notifying affected residents, former employees, agency staff, contractors, volunteers and visitors. Exposed records include names, contact details, resident home/room numbers and weight/height records, former employee details, and incident, complaint or investigation records (including health, care, injury, treatment and workers compensation details); Regis stated there was no impact on core clinical systems, identity documents, TFNs or bank/financial details, obtained a NSW Supreme Court injunction to restrict access, publication and distribution of the stolen data, and notified the ACSC, National Office of Cyber Security, Victoria Police and OAIC.",
       "severity": "high",
       "legacy_key": [
         "regis"
@@ -6875,6 +7585,41 @@
           "tag": "CWR"
         },
         {
+          "id": "bydee-yotpo-2026-12-17",
+          "title": "Bydee: customer contact details accessed in Yotpo third-party breach",
+          "organisation": "Bydee",
+          "date_disclosed": "2026-12-17",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Nine.com.au: Cyber crisis live updates — Bydee customer email (17 Dec 2026)",
+              "url": "https://www.nine.com.au/australia-news/live-updates-woolworths-cyber-attacks-cyber-crisis-continues-at-woolworths-20261217-p61n4v.html?post=p5bmdz",
+              "type": "media"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Australian swimwear brand Bydee emailed customers on 17 December 2026 confirming that their names, phone numbers and email addresses were accessed in the third-party breach at e-commerce reviews provider Yotpo, as reported by Nine.",
+          "severity": null,
+          "legacy_key": [
+            "bydee"
+          ],
+          "tag": "CWR"
+        },
+        {
           "id": "endota-spa-yotpo-2026-12-17",
           "title": "endota spa: customer and order details downloaded in Yotpo third-party breach",
           "organisation": "endota spa",
@@ -6913,6 +7658,78 @@
           "legacy_key": [
             "endota",
             "endota spa"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "loop-australia-yotpo-2026-12-17",
+          "title": "Loop Australia: customer order and contact details potentially affected in Yotpo third-party breach",
+          "organisation": "Loop Australia",
+          "date_disclosed": "2026-12-17",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Loop Australia: Yotpo Security Incident Notice (17 Dec 2026)",
+              "url": "https://au.loopearplugs.com/pages/yotpo-incidents-notice",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Earplug retailer Loop published a notice on its Australian website on 17 December 2026 confirming unauthorised access at its product reviews provider Yotpo, advising customers who ordered since 2022 (including from its Australian store) to assume names, email addresses and order details may be involved. Loop said it disconnected Yotpo on 11 December and notified data protection authorities.",
+          "severity": null,
+          "legacy_key": [
+            "loop australia",
+            "loop earplugs"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "meshki-yotpo-2026-12-17",
+          "title": "Meshki: customer contact and order details accessed in Yotpo third-party breach",
+          "organisation": "Meshki",
+          "date_disclosed": "2026-12-17",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Nine.com.au: Cyber crisis live updates — Meshki customer email (17 Dec 2026)",
+              "url": "https://www.nine.com.au/australia-news/live-updates-woolworths-cyber-attacks-cyber-crisis-continues-at-woolworths-20261217-p61n4v.html?post=p5bmdz",
+              "type": "media"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Australian fashion brand Meshki emailed customers on 17 December 2026 confirming that their names, email addresses, phone numbers and order details were accessed in the third-party breach at reviews provider Yotpo, while stating that payment details, passwords and Meshki's own systems were not affected.",
+          "severity": null,
+          "legacy_key": [
+            "meshki"
           ],
           "tag": "CWR"
         },
