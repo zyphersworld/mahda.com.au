@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-25T20:13:21Z",
+  "generated": "2026-12-26T06:17:57Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
@@ -2135,7 +2135,10 @@
       "sector": "Media & communications",
       "states": [],
       "national": true,
-      "data_exposed": [],
+      "data_exposed": [
+        "usernames (small portion)",
+        "email addresses (small portion)"
+      ],
       "scale": null,
       "sources": [
         {
@@ -2147,9 +2150,14 @@
           "name": "Mumbrella: Isentia shuts down platform after cyber breach (17 Dec 2026)",
           "url": "https://mumbrella.com.au/isentia-shuts-down-platform-after-cyber-breach-948719",
           "type": "media"
+        },
+        {
+          "name": "Mumbrella: Isentia back online a week after cyber attack (24 Dec 2026)",
+          "url": "https://mumbrella.com.au/isentia-back-online-a-week-after-cyber-attack-949096",
+          "type": "media"
         }
       ],
-      "summary": "Media intelligence provider Isentia notified clients and took its MediaPortal platform offline on 17 December 2026 following a cyber security incident affecting its Australia and New Zealand operations. Parent company Pulsar Group plc confirmed via a 21 December RNS announcement that the incident had been contained with no further unauthorised access detected and restoration expected within 36 hours.",
+      "summary": "Media intelligence provider Isentia notified clients and took its MediaPortal platform offline on 17 December 2026 following a cyber security incident affecting its Australia and New Zealand operations. Parent company Pulsar Group plc confirmed via a 21 December RNS announcement that the incident had been contained, and Isentia restored MediaPortal late on Wednesday 23 December 2026 (six days after taking it offline), advising clients it is working on the basis that a small portion of platform usernames and email addresses may have been accessed, with no evidence that individual customer monitoring keywords or requirements were accessed.",
       "severity": "medium",
       "legacy_key": [
         "isentia",
@@ -3586,9 +3594,14 @@
           "name": "ABC News: Almost 200 victims details leaked in Queensland justice department hack (18 Dec 2026)",
           "url": "https://www.abc.net.au/news/2026-12-18/hundreds-of-beenleigh-court-details-leaked-in-hack/107516980",
           "type": "media"
+        },
+        {
+          "name": "Queensland Courts: Service interruption notice (QJuror offline)",
+          "url": "https://www.courts.qld.gov.au/services-and-online-actions/service-interruption",
+          "type": "government"
         }
       ],
-      "summary": "Queensland's Attorney-General confirmed on 18 December 2026 that initial reviews found more than 11,600 files were accessed in the 9 December phishing attack, in which callers impersonated IT staff on Microsoft Teams. The exposed files include confidential information of 199 victims of crime involved in criminal proceedings at Beenleigh Magistrates Court. Authorities are contacting affected individuals.",
+      "summary": "Queensland's Attorney-General confirmed on 18 December 2026 that initial reviews found more than 11,600 files were accessed in the 9 December phishing attack, in which callers impersonated IT staff on Microsoft Teams. The exposed files include confidential information of 199 victims of crime involved in criminal proceedings at Beenleigh Magistrates Court, and authorities are contacting affected individuals. On 23 December 2026, Queensland Courts also published a service interruption notice stating it had taken its QJuror portal offline in an abundance of caution to strengthen security protections while the department investigates the cyber security event (noting a separate QCase technical outage is unrelated).",
       "severity": "high",
       "legacy_key": [
         "department of justice",
@@ -4691,9 +4704,12 @@
       "states": [],
       "national": true,
       "data_exposed": [
-        "limited employee data",
-        "resident data",
-        "visitor data"
+        "names",
+        "contact details",
+        "resident home and room numbers",
+        "resident weight and height records",
+        "employment details (former staff)",
+        "resident, staff, contractor and visitor incident, complaint and investigation records (including health, care, injury, treatment and workers compensation details)"
       ],
       "scale": null,
       "sources": [
@@ -4701,9 +4717,14 @@
           "name": "Cyber Daily",
           "url": "https://www.cyberdaily.au/security/14553-exclusive-estia-health-regis-healthcare-investigating-data-breaches-as-cyber-extortionist-lists-8-aussie-healthcare-providers",
           "type": "media"
+        },
+        {
+          "name": "Regis Healthcare: Update on cyber security incident affecting Regis Healthcare (23 Dec 2026)",
+          "url": "https://www.regis.com.au/newsroom-update-on-cyber-security-incident-affecting-regis-healthcare/",
+          "type": "company"
         }
       ],
-      "summary": "The aged care provider told the ASX that limited employee, resident and visitor data was accessed. It reported no impact on clinical records, ID documents or bank details. An extortion group claims to have published some data.",
+      "summary": "The aged care provider confirmed on 23 December 2026 that an unauthorised third party downloaded some of its information, that its review is complete, and that it has begun notifying affected residents, former employees, agency staff, contractors, volunteers and visitors. Exposed records include names, contact details, resident home/room numbers and weight/height records, former employee details, and incident, complaint or investigation records (including health, care, injury, treatment and workers compensation details); Regis stated there was no impact on core clinical systems, identity documents, TFNs or bank/financial details, obtained a NSW Supreme Court injunction to restrict access, publication and distribution of the stolen data, and notified the ACSC, National Office of Cyber Security, Victoria Police and OAIC.",
       "severity": "high",
       "legacy_key": [
         "regis"
