@@ -1,9 +1,41 @@
 {
-  "generated": "2026-12-26T20:10:15Z",
+  "generated": "2026-12-27T06:12:15Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "blue-stone-medical-2026-12-26",
+      "title": "Blue Stone Medical & Professional: unverified The Gentlemen ransomware claim",
+      "organisation": "Blue Stone Medical & Professional (Blue Stone Medical Pty Ltd)",
+      "date_disclosed": "2026-12-26",
+      "status": "claimed",
+      "type": "ransomware",
+      "sector": "Education",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "data_exposed": [
+        "claimed: 100 GB / 85,629 files of sensitive data"
+      ],
+      "scale": "claimed: 100 GB, 85,629 files",
+      "sources": [
+        {
+          "name": "ransomware.live: Blue Stone (The Gentlemen)",
+          "url": "https://ransomware.live/id/Qmx1ZSBTdG9uZUB0aGVnZW50bGVtZW4",
+          "type": "tracker"
+        }
+      ],
+      "summary": "The Gentlemen ransomware group listed Queensland registered training organisation Blue Stone Medical & Professional (bluestonemedical.com.au), which delivers health certificates across Queensland including Beenleigh, Rockhampton, Cairns and Gladstone, on its leak site; ransomware.live first tracked the claim on 26 December 2026 (UTC). The group claims 100 GB and 85,629 sensitive files. The claim has not been independently verified or confirmed by the organisation.",
+      "severity": null,
+      "legacy_key": [
+        "blue stone",
+        "bluestone medical",
+        "blue stone medical"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "hellofresh-australia-2026-12-26",
       "title": "HelloFresh Australia: confirmed customer data breach using AI tools",
@@ -6303,6 +6335,87 @@
       "note": "Australian retailers whose customers were affected by the breach at Yotpo, a third-party reviews and loyalty platform. Listed separately from the main incident list.",
       "incidents": [
         {
+          "id": "beginning-boutique-yotpo-2026-12-27",
+          "title": "Beginning Boutique: customer details downloaded in Yotpo third-party breach",
+          "organisation": "Beginning Boutique",
+          "date_disclosed": "2026-12-27",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers (some customers)",
+            "order numbers, products ordered and order dates"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Beginning Boutique: Data security update",
+              "url": "https://www.beginningboutique.com.au/pages/data-security-update",
+              "type": "company"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Beginning Boutique told customers that Yotpo, its former third-party provider, notified it on 13 December 2026 that an unauthorised third party accessed Yotpo's internal systems and downloaded customer names, email addresses, some phone numbers and order details. Payment and banking details, passwords, ID details, dates of birth and postal addresses were not involved; it has ended its relationship with Yotpo and notified the ACSC and OAIC.",
+          "severity": null,
+          "legacy_key": [
+            "beginning boutique"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "city-chic-yotpo-2026-12-22",
+          "title": "City Chic: historical customer information involved in Yotpo third-party breach",
+          "organisation": "City Chic",
+          "date_disclosed": "2026-12-22",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "past order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "City Chic: Privacy policy – Yotpo incident customer FAQ (updated 22 Dec 2026)",
+              "url": "https://www.citychic.com.au/privacy-policy#yotpo-incident",
+              "type": "company"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "City Chic said some historical customer information was involved in unauthorised access at Yotpo, its former product reviews provider; names, email addresses and past order details may be affected, but not card details or passwords, and its own systems showed no sign of involvement.",
+          "severity": null,
+          "legacy_key": [
+            "city chic"
+          ],
+          "tag": "CWR"
+        },
+        {
           "id": "ecosa-yotpo-2026-12-22",
           "title": "Ecosa: customer details accessed in Yotpo third-party breach",
           "organisation": "Ecosa",
@@ -6448,6 +6561,46 @@
           "legacy_key": [
             "alexandra",
             "alexandra australia"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "farmers-pick-yotpo-2026-12-21",
+          "title": "Farmers Pick: customer contact details downloaded in Yotpo third-party breach",
+          "organisation": "Farmers Pick",
+          "date_disclosed": "2026-12-21",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Farmers Pick Help Centre: Customer data held by third-party (Yotpo)",
+              "url": "https://support.farmerspick.com.au/hc/en-us/articles/18847955131023-Customer-data-held-by-third-party-Yotpo",
+              "type": "company"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Farmers Pick said Yotpo, its former referral program provider, had a data breach on 10 December 2026 in which an unauthorised third party downloaded some customers' names, email addresses and phone numbers. Delivery addresses, order history and payment details were not involved, and Farmers Pick's own systems were not hacked.",
+          "severity": null,
+          "legacy_key": [
+            "farmers pick"
           ],
           "tag": "CWR"
         },
@@ -7123,6 +7276,43 @@
           "tag": "CWR"
         },
         {
+          "id": "eckersleys-art-and-craft-yotpo-2026-12-18",
+          "title": "Eckersley's Art & Craft: customers alerted to Yotpo third-party breach",
+          "organisation": "Eckersley's Art & Craft",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "The Guardian: Coles urges Christmas grocery shopping by Monday as stretched supply lines and Woolworths cyber-attacks bite (18 Dec 2026)",
+              "url": "https://www.theguardian.com/business/2026/dec/18/coles-urges-christmas-grocery-shopping-by-monday-stretched-supply-lines-woolworths-cyber-attacks",
+              "type": "media"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Craft retailer Eckersley's Art & Craft alerted customers to its links to the Yotpo breach, The Guardian reported on 18 December 2026. The report did not say which details or how many customers were involved.",
+          "severity": null,
+          "legacy_key": [
+            "eckersley's",
+            "eckersleys"
+          ],
+          "tag": "CWR"
+        },
+        {
           "id": "elk-the-label-yotpo-2026-12-18",
           "title": "ELK The Label: customer data exposed in Yotpo third-party breach",
           "organisation": "ELK The Label",
@@ -7320,6 +7510,42 @@
           "tag": "CWR"
         },
         {
+          "id": "mizuno-australia-yotpo-2026-12-18",
+          "title": "Mizuno Australia: customers alerted to Yotpo third-party breach",
+          "organisation": "Mizuno Australia",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "The Guardian: Coles urges Christmas grocery shopping by Monday as stretched supply lines and Woolworths cyber-attacks bite (18 Dec 2026)",
+              "url": "https://www.theguardian.com/business/2026/dec/18/coles-urges-christmas-grocery-shopping-by-monday-stretched-supply-lines-woolworths-cyber-attacks",
+              "type": "media"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Sportswear brand Mizuno told customers their personal information may have been leaked in the Yotpo breach, The Guardian reported on 18 December 2026. The report did not say which details or how many customers were involved.",
+          "severity": null,
+          "legacy_key": [
+            "mizuno"
+          ],
+          "tag": "CWR"
+        },
+        {
           "id": "mocka-yotpo-2026-12-18",
           "title": "Mocka: customer details exposed in Yotpo third-party breach",
           "organisation": "Mocka",
@@ -7342,6 +7568,43 @@
           "severity": null,
           "legacy_key": [
             "mocka"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "nudie-jeans-australia-yotpo-2026-12-18",
+          "title": "Nudie Jeans Australia: customers alerted to Yotpo third-party breach",
+          "organisation": "Nudie Jeans Australia",
+          "date_disclosed": "2026-12-18",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [],
+          "scale": null,
+          "sources": [
+            {
+              "name": "The Guardian: Coles urges Christmas grocery shopping by Monday as stretched supply lines and Woolworths cyber-attacks bite (18 Dec 2026)",
+              "url": "https://www.theguardian.com/business/2026/dec/18/coles-urges-christmas-grocery-shopping-by-monday-stretched-supply-lines-woolworths-cyber-attacks",
+              "type": "media"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Denim brand Nudie Jeans told customers their personal information may have been leaked in the Yotpo breach, The Guardian reported on 18 December 2026. The report did not say which details or how many customers were involved.",
+          "severity": null,
+          "legacy_key": [
+            "nudie jeans",
+            "nudie"
           ],
           "tag": "CWR"
         },
@@ -8200,16 +8463,28 @@
           "sector": "Retail & consumer",
           "states": [],
           "national": true,
-          "data_exposed": [],
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "postal addresses",
+            "country",
+            "some order details"
+          ],
           "scale": null,
           "sources": [
             {
               "name": "IronSights Australian Data Breach Tracker (RSS)",
               "url": "https://ironsights.com.au/australian-data-breach-tracker",
               "type": "rss"
+            },
+            {
+              "name": "Billabong Help Centre: Yotpo Data Security Incident (covers Volcom Australian online store)",
+              "url": "https://billabong.gorgias.help/en-US/yotpo-data-security-incident-9574227",
+              "type": "company"
             }
           ],
-          "summary": "Volcom notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Yotpo says the incident is contained; numbers affected have not been disclosed.",
+          "summary": "Volcom notified customers that their details may have been exposed in a data breach at Yotpo, a third-party reviews and loyalty platform used by Australian online retailers. Billabong's help-centre notice says data downloaded from Yotpo included some information about customers of the Volcom Australian online store, which may include names, emails, phone numbers, postal addresses and some order details, but not card details or passwords.",
           "severity": null,
           "legacy_key": [
             "volcom"
@@ -8265,6 +8540,53 @@
           "severity": null,
           "legacy_key": [
             "antler australia"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "billabong-yotpo-2026-12-15",
+          "title": "Billabong (also Quiksilver, Roxy and Surf Dive 'n Ski): customer data downloaded in Yotpo third-party breach",
+          "organisation": "Billabong (also Quiksilver, Roxy and Surf Dive 'n Ski)",
+          "date_disclosed": "2026-12-15",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "postal addresses",
+            "country",
+            "some order details"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "Billabong Help Centre: Yotpo Data Security Incident",
+              "url": "https://billabong.gorgias.help/en-US/yotpo-data-security-incident-9574227",
+              "type": "company"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Billabong said Yotpo, its loyalty and customer engagement provider, told it on 10 December 2026 that an unauthorised third party accessed Yotpo's systems and downloaded data, including some information about customers of its Billabong, Quiksilver, Roxy, Surf Dive 'n Ski and Volcom Australian online stores. Names, emails, phone numbers, postal addresses and some order details may be involved, but not card details or passwords. Volcom is listed as its own entry.",
+          "severity": null,
+          "legacy_key": [
+            "billabong",
+            "quiksilver",
+            "roxy",
+            "surf dive 'n ski",
+            "surf dive n ski"
           ],
           "tag": "CWR"
         },
