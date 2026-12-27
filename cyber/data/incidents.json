@@ -1,9 +1,84 @@
 {
-  "generated": "2026-12-27T06:12:15Z",
+  "generated": "2026-12-27T20:10:41Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "connectwise-australia-portal-2026-12-27",
+      "title": "ConnectWise: suspicious activity on Australian database servers, Australian Portal taken offline",
+      "organisation": "ConnectWise (ConnectWise Portal for Australia)",
+      "date_disclosed": "2026-12-27",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Technology",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "encrypted API keys for partner PSA Classic integrations (database backup)"
+      ],
+      "scale": "A limited number of ConnectWise platform partners in Australia (as stated by ConnectWise)",
+      "sources": [
+        {
+          "name": "ConnectWise Trust Center: Security Update: ConnectWise Portal for Australia Restored",
+          "url": "https://www.connectwise.com/company/trust/advisories",
+          "type": "company"
+        }
+      ],
+      "summary": "ConnectWise took its Portal for Australia offline on 26 December 2026 (23:10 UTC) after detecting suspicious activity on Australian database servers supporting ConnectWise Command. On 27 December it said the activity was contained and the portal restored; a database backup holding encrypted API keys used by a limited number of Australian partners' PSA integrations saw suspicious activity, those keys were reset as a precaution, and it found no evidence of downstream impact. Products outside Australia were not affected.",
+      "severity": null,
+      "legacy_key": [
+        "connectwise",
+        "connectwise australia",
+        "connectwise portal"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "blackboard-learn-uq-2026-12-26",
+      "title": "Blackboard: unauthorised access forces global LMS shutdown, Learn.UQ offline",
+      "organisation": "Blackboard (Learn.UQ at The University of Queensland)",
+      "date_disclosed": "2026-12-26",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Education",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Blackboard status: Blackboard LMS Service Interruption - Global",
+          "url": "https://status.blackboard.com/incidents/c35ypdd8l8zq",
+          "type": "company"
+        },
+        {
+          "name": "University of Queensland IT service updates: Learn.UQ and Essentials Blackboard are unavailable",
+          "url": "https://my.uq.edu.au/information-and-services/information-technology/it-service-updates/1000",
+          "type": "company"
+        },
+        {
+          "name": "UQ Status: Blackboard Learn",
+          "url": "https://status.its.uq.edu.au/affected/blackboard-learn/",
+          "type": "company"
+        },
+        {
+          "name": "Hacked.com: Blackboard confirms unauthorized access and outlines plans to restore service (27 Dec 2026)",
+          "url": "https://hacked.com/news/blackboard-lms-global-outage-security-incident/",
+          "type": "media"
+        }
+      ],
+      "summary": "Learning platform vendor Blackboard took its LMS offline worldwide from 26 December 2026 and on 27 December (US time) confirmed unauthorised access, saying an isolated subset of LMS customers was directly affected and it would contact them if their information was involved. The University of Queensland said Learn.UQ and Essentials have been unavailable since 7:37 pm AEST on 26 December as the vendor took the platform offline as a precaution; UQ has not said whether its data was affected.",
+      "severity": null,
+      "legacy_key": [
+        "blackboard",
+        "learn.uq",
+        "blackboard lms"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "blue-stone-medical-2026-12-26",
       "title": "Blue Stone Medical & Professional: unverified The Gentlemen ransomware claim",
@@ -5975,6 +6050,39 @@
       "severity": "medium",
       "legacy_key": [
         "poole group"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "australian-psychological-society-2026-10-15",
+      "title": "Australian Psychological Society: confirmed cyber incident, Qilin ransomware claim",
+      "organisation": "Australian Psychological Society (APS)",
+      "date_disclosed": "2026-10-15",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Professional services",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "APS: Australian Psychological Society investigating cyber incident (15 Oct 2026)",
+          "url": "https://psychology.org.au/insights/australian-psychological-society-investigating-cyb",
+          "type": "company"
+        },
+        {
+          "name": "ransomware.live: The Australian Psychological Society (Qilin)",
+          "url": "https://www.ransomware.live/id/VGhlIEF1c3RyYWxpYW4gUHN5Y2hvbG9naWNhbCBTb2NpZXR5QHFpbGlu",
+          "type": "tracker"
+        }
+      ],
+      "summary": "On 15 October 2026 the APS said it was investigating unauthorised access to part of its system, had suspended member logins to its website and engaged external cyber and forensic specialists; it said it does not store member payment details or client information. The Qilin ransomware group listed the APS on its leak site, first tracked by ransomware.live on 27 December 2026 (UTC), without stating what data it holds; the claim is unverified.",
+      "severity": null,
+      "legacy_key": [
+        "australian psychological society",
+        "aps",
+        "psychology.org.au"
       ],
       "tag": "CWR"
     },
