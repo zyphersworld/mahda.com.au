@@ -21,8 +21,16 @@ cyber.gov.au's security service blocks automated readers on purpose (GitHub's ru
 
 ### Setting up the alert emails (Mahda)
 
-1. Cloudflare dashboard → mahda.com.au → Email → Email Routing → Settings → add the subdomain `alerts.mahda.com.au`. This adds mail records for that subdomain only; mahda.com.au's own Google Workspace mail is untouched.
-2. Email Routing → Routing rules → create `acsc@alerts.mahda.com.au` → action "Send to a Worker" → `cyber-fast`.
-3. Optional, to see the confirmation email: add your own address as a verified destination, then Workers → cyber-fast → Settings → Variables and Secrets → add a secret `FORWARD_TO` with that address. The Worker forwards accepted ACSC mail there.
-4. Subscribe `acsc@alerts.mahda.com.au` to the ACSC alert service on cyber.gov.au and confirm it from the forwarded email.
-5. If the ACSC's mail turns out to be signed by a mailing provider rather than cyber.gov.au, add that provider's domain to `MAIL_DOMAINS` in `wrangler.jsonc`. The sender check on `FROM_DOMAINS` still applies.
+Use a domain on your Cloudflare account that receives **no** email today. Don't use mahda.com.au: Email Routing would need to take over its mail records, and your Google Workspace mail lives there. (Cloudflare only lets a subdomain such as alerts.mahda.com.au use Email Routing after the main domain has it turned on.)
+
+1. Cloudflare dashboard → Compute → Email Service → Email Routing → **Destination addresses**: add your own email address and click the link Cloudflare sends you.
+2. Same page → **Onboard Domain** → pick the mail-free domain. Cloudflare adds its mail records to that domain only.
+3. On that domain → **Routing rules** → create the address `acsc@<that domain>` → action **Send to a Worker** → `cyber-fast`.
+4. Workers & Pages → cyber-fast → Settings → Variables and Secrets → add a **secret** named `FORWARD_TO` with your address from step 1. Mail from cyber.gov.au is then also forwarded to you privately, including the confirmation email.
+5. Subscribe `acsc@<that domain>` to the ACSC alert service on cyber.gov.au, and confirm it from the forwarded email.
+
+What happens to each message:
+- Mail not sent from cyber.gov.au, or that fails cyber.gov.au's own sender checks (DMARC), is refused, so look-alike mail never reaches you.
+- Genuine mail from cyber.gov.au is forwarded to you (if `FORWARD_TO` is set).
+- It's published on Cyber Watch only if it is also DKIM-signed by cyber.gov.au, and only as its title, date and a link to the alert on cyber.gov.au. Confirmation and account emails are never published.
+- Each message's sending and signing domains are written to the Worker's logs (Workers & Pages → cyber-fast → Logs), so if the ACSC signs with a mailing provider's domain, add that domain to `MAIL_DOMAINS` in `wrangler.jsonc`.

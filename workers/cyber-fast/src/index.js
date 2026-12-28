@@ -113,7 +113,7 @@ export function mailToItem(raw, domain, now = Date.now()) {
   const body = raw.replace(/=\r?\n/g, '').replace(/=3D/gi, '=');
   const links = [...body.matchAll(/https:\/\/(?:www\.)?cyber\.gov\.au\/[^\s"'<>)\]]+/g)].map(m => m[0].replace(/[.,;]+$/, ''));
   const url = links.find(u => /\/(about-us\/view-all-content\/alerts-and-advisories|alerts|advisories|news)\//.test(u) && !/unsubscribe|manage|preferences|confirm|verify/i.test(u));
-  if (!subject || !url) return null;
+  if (!subject || !url || /confirm|verif|subscri|welcome|password|account|preferences/i.test(subject)) return null;
   return { t: subject.replace(/^\s*(\[[^\]]*\]\s*)+/, ''), d: '', url, pub: 'ASD ACSC (alert email)', src: 'ACSC alert emails', official: true, kind: 'official', date: new Date(date).toISOString(), cat0: 'advisory', mailDomain: domain };
 }
 
@@ -122,12 +122,21 @@ export default {
 
   // Email Routing sends ACSC alert mail here (see README for the address).
   async email(message, env) {
-    const domain = signedBy(message.headers.get('authentication-results'), MAIL_DOMAINS(env));
+    const auth = message.headers.get('authentication-results') || '';
+    const domain = signedBy(auth, MAIL_DOMAINS(env));
     const from = String(message.headers.get('from') || '').toLowerCase().match(/@([a-z0-9.-]+)/);
-    const fromOk = from && String(env.FROM_DOMAINS || 'cyber.gov.au').split(',').map(x => x.trim().toLowerCase()).some(d => from[1] === d || from[1].endsWith('.' + d));
-    if (!domain || !fromOk) { message.setReject('Not accepted'); return; }
-    // the owner's own copy, if a verified address is set as the FORWARD_TO secret
-    if (env.FORWARD_TO) { try { await message.forward(env.FORWARD_TO); } catch {} }
+    const fromOk = !!from && String(env.FROM_DOMAINS || 'cyber.gov.au').split(',').map(x => x.trim().toLowerCase()).some(d => from[1] === d || from[1].endsWith('.' + d));
+    const signers = [...auth.toLowerCase().matchAll(/dkim=(\w+)[^;]*header\.d=([a-z0-9.-]+)/g)].map(m => `${m[2]} (${m[1]})`).join(', ') || 'none';
+    // Private record in the Worker's logs (Cloudflare dashboard), never on the page:
+    // which domain sent and signed each message, so a mailing provider can be added if needed.
+    console.log(JSON.stringify({ mail: true, fromDomain: from ? from[1] : '', signers, dmarc: /\bdmarc=pass\b/i.test(auth), accepted: !!(domain && fromOk) }));
+    // DMARC pass means the From address really is cyber.gov.au's, whoever sent it for them.
+    const dmarcOk = /\bdmarc=pass\b/i.test(auth);
+    if (!fromOk || !(dmarcOk || domain)) { message.setReject('Not accepted'); return; }
+    // The owner's private copy of anything from the ACSC, including the subscription
+    // confirmation, if a verified address is set as the FORWARD_TO secret.
+    if (env.FORWARD_TO) { try { await message.forward(env.FORWARD_TO); } catch (e) { console.log(JSON.stringify({ mail: true, forwardError: String(e && e.message || e).slice(0, 120) })); } }
+    if (!domain) return; // not signed by an allowed domain: forwarded privately, never published
     const raw = await new Response(message.raw).text();
     const item = mailToItem(raw.slice(0, 300000), domain);
     if (item) await stub(env).addMail(item);
