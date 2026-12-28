@@ -1,27 +1,27 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=a074456';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=b81497f';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=a074456';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=b81497f';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
-  blankDocument, useTemplate, addLayer, addAssetLayer, assetBase, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
+  blankDocument, useTemplate, addLayer, addAssetLayer, assetBase, setPlace, cleanPlace, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=a074456';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=a074456';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=a074456';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=a074456';
-import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=a074456';
-import { FONTS } from './lib/fonts.js?v=a074456';
-import { keepFitted } from './fit.js?v=a074456';
-import { playableCues, fitScaled, watchScenes } from './live.js?v=a074456';
-import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=a074456';
-import { loadModules } from './modules.js?v=a074456';
-import { contrast, onColour, mix } from './lib/color.js?v=a074456';
-import { initLayout } from './layout.js?v=a074456';
-import * as ui from './controls.js?v=a074456';
+} from './model.js?v=b81497f';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=b81497f';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=b81497f';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, applyPlace, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=b81497f';
+import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=b81497f';
+import { FONTS } from './lib/fonts.js?v=b81497f';
+import { keepFitted } from './fit.js?v=b81497f';
+import { playableCues, fitScaled, watchScenes } from './live.js?v=b81497f';
+import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=b81497f';
+import { loadModules } from './modules.js?v=b81497f';
+import { contrast, onColour, mix } from './lib/color.js?v=b81497f';
+import { initLayout } from './layout.js?v=b81497f';
+import * as ui from './controls.js?v=b81497f';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -255,6 +255,9 @@ function renderChrome() {
   renderLook();
   renderLookThemes();
   requestAnimationFrame(placeStatus);
+  // Again once the drawers have finished sliding, so the message stays centred on the stage.
+  clearTimeout(state.statusPlaceTimer);
+  state.statusPlaceTimer = setTimeout(placeStatus, 360);
   if (state.mode === 'director' && !state.preview) renderDirector();
   renderHistory();
 }
@@ -467,6 +470,12 @@ function showBar(el, path) {
   const bar = $('#context-bar');
   $('#cb-label').textContent = labelFor(path);
   $('#wp-label').textContent = labelFor(path);
+  // The same trail as an object's: the scene, then these words; the scene goes back to it.
+  const sc = sceneOf(el);
+  $('#wp-scene').textContent = sceneLabel(state.doc, sc);
+  $('#wp-scene').title = `Edit the ${sceneLabel(state.doc, sc)} scene instead`;
+  $('#wp-scene').setAttribute('aria-label', $('#wp-scene').title);
+  $('#wp-here').textContent = labelFor(path);
   bar.hidden = false;
   $('#word-panel').hidden = false;
   renderTabs();
@@ -657,18 +666,20 @@ function refreshSelection() {
 }
 function renderDirector() {
   // Picking something (a layer, a scene, an empty part of the page) shows it under Edit.
-  const selKey = `${state.selected.scene}|${state.selected.layer || ''}`;
+  const selKey = `${state.selected.scene}|${state.selected.layer || ''}|${state.selected.part || ''}`;
   if (selKey !== state.selKey) { state.selKey = selKey; state.rightTab = 'edit'; }
   renderTabs();
   renderSceneList();
   for (const el of $$('#site .layer')) el.classList.toggle('selected', el.dataset.layer === state.selected.layer);
   drawHandles();
   const layer = selectedLayer();
-  $('#inspector').hidden = !layer;
-  $('#scene-tools').hidden = Boolean(layer);
-  renderInspector();
+  const part = !layer && state.selected.part ? partEl() : null;
+  if (state.selected.part && !part) state.selected.part = null;
+  $('#inspector').hidden = !layer && !part;
+  $('#scene-tools').hidden = Boolean(layer || part);
+  if (part) renderPartPanel(part); else renderInspector();
   // The scene's style panel and the library only change with their scene, tab or the page itself.
-  if (!layer && state.sceneToolsKey !== `${state.selected.scene}|${state.sceneTool}|${state.renderRev}`) renderSceneTools();
+  if (!layer && !part && state.sceneToolsKey !== `${state.selected.scene}|${state.sceneTool}|${state.renderRev}`) renderSceneTools();
   if (state.leftTab === 'add' && state.addKey !== `${state.selected.scene}|${state.tool}|${state.renderRev}`) renderAddPanel();
   renderTimeline();
 }
@@ -836,7 +847,7 @@ function renderSceneList() {
       item.append(b);
       parts.append(item);
     }
-    if (!parts.children.length) parts.append(groupLabel(hidden ? 'Hidden on the page' : 'Nothing here yet: add pieces from the toolbox'));
+    if (!parts.children.length) parts.append(groupLabel(hidden ? 'Hidden on the page' : 'Nothing here yet: add things from the Add tab'));
     li.append(parts);
     list.append(li);
   }
@@ -1892,9 +1903,37 @@ function layerFit(layer, edit) {
 // ---------- handles on the selected layer: resize, turn, slant ----------
 const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w', 'rot', 'skx', 'sky', 'tilt'];
 const HANDLE_TITLES = { rot: 'Drag to turn (Shift snaps to 15°)', skx: 'Drag sideways to slant', sky: 'Drag up or down to slant', tilt: 'Drag to turn it in 3D (Shift snaps to 15°)' };
+// The page's own words take three handles: a width at each side and a turn above. A drag on the
+// words themselves moves them.
+const PART_HANDLES = ['nw', 'ne', 'se', 'sw', 'w', 'e', 'rot'];
+const PART_TITLES = { w: 'Drag to change how wide the words run', e: 'Drag to change how wide the words run', rot: 'Drag to turn (Shift snaps to 15°; it settles straight near 0°)' };
+for (const k of ['nw', 'ne', 'se', 'sw']) PART_TITLES[k] = 'Drag to make the words bigger or smaller';
+function partEl(sceneId = state.selected.scene, name = state.selected.part) {
+  if (!name) return null;
+  const sc = $(`#site [data-scene="${CSS.escape(sceneId)}"]`);
+  return sc ? [...sc.querySelectorAll('[data-motion-id]')].find((e) => e.dataset.motionId === name && !e.closest('.layer')) || null : null;
+}
+function partPlace(sceneId, name) { return scene(state.doc, sceneId).parts?.[name]?.place || null; }
 function drawHandles() {
   for (const h of $$('#site .handle')) h.remove();
-  if (state.mode !== 'director' || !state.selected.layer) return;
+  for (const el of $$('#site [data-part-selected]')) delete el.dataset.partSelected;
+  if (state.mode !== 'director') return;
+  if (state.selected.part && !editing) {
+    const el = partEl();
+    if (!el) return;
+    el.dataset.partSelected = '';
+    for (const name of PART_HANDLES) {
+      const h = document.createElement('span');
+      h.className = 'handle';
+      h.dataset.handle = name;
+      h.setAttribute('aria-hidden', 'true');
+      h.contentEditable = 'false';
+      h.title = PART_TITLES[name];
+      el.append(h);
+    }
+    return;
+  }
+  if (!state.selected.layer) return;
   const el = $(`#site .layer[data-layer="${CSS.escape(state.selected.layer)}"]`);
   if (!el || el.classList.contains('auto')) return;
   for (const name of HANDLES) {
@@ -1905,6 +1944,162 @@ function drawHandles() {
     h.title = HANDLE_TITLES[name] || 'Drag to resize';
     el.append(h);
   }
+}
+
+// The Edit panel for some of the page's own words, picked but not being typed in.
+function renderPartPanel(el) {
+  const root = $('#inspector');
+  const sceneId = state.selected.scene, name = state.selected.part, path = el.dataset.edit;
+  const place = partPlace(sceneId, name);
+  const crumbs = document.createElement('nav');
+  crumbs.className = 'crumbs';
+  crumbs.setAttribute('aria-label', 'Editing');
+  const up = document.createElement('button');
+  up.type = 'button';
+  up.className = 'crumb';
+  up.textContent = sceneLabel(state.doc, sceneId);
+  up.title = `Edit the ${sceneLabel(state.doc, sceneId)} scene instead`;
+  up.setAttribute('aria-label', up.title);
+  up.addEventListener('click', () => { state.selected = { scene: sceneId, layer: null }; refreshSelection(); });
+  const here = box('crumb-here', labelFor(path));
+  here.setAttribute('aria-current', 'true');
+  crumbs.append(up, box('crumb-sep', '\u203A'), here);
+  const wrap = document.createElement('div');
+  wrap.className = 'part-panel';
+  const kick = document.createElement('p'); kick.className = 'ls-kicker'; kick.textContent = 'Words';
+  const h = document.createElement('h3'); h.className = 'wp-label'; h.textContent = labelFor(path);
+  const edit = document.createElement('button');
+  edit.type = 'button'; edit.className = 'primary'; edit.id = 'part-edit'; edit.textContent = 'Edit the words';
+  edit.addEventListener('click', () => { const t = partEl(sceneId, name); if (t) beginEdit(t); });
+  const pos = document.createElement('div');
+  pos.className = 'wp-group';
+  const pt = document.createElement('p'); pt.className = 'wp-title'; pt.textContent = 'Place';
+  const now = document.createElement('p'); now.className = 'hint';
+  now.textContent = place ? 'Moved by hand. Its space on the page stays where it was.' : 'In its own place on the page. Drag the words to move them. The corners make them bigger or smaller, the sides change how wide they run, and the round handle turns them.';
+  const num = (label, value, unit, onSet, attrs) => {
+    const l = document.createElement('label'); l.className = 'field';
+    const s = document.createElement('span'); s.textContent = label;
+    const i = document.createElement('input'); i.type = 'number'; i.value = value; i.dataset.unit = unit;
+    for (const [k, v] of Object.entries(attrs)) i.setAttribute(k, v);
+    i.addEventListener('change', () => onSet(i.value === '' ? null : Number(i.value)));
+    l.append(s, i); return l;
+  };
+  const setP = (change, msg) => {
+    const next = { ...(place || {}), ...change };
+    for (const k of Object.keys(change)) if (change[k] == null) delete next[k];
+    try { cleanPlace(next); } catch (err) { return say(err.message, 'warn'); }
+    commit((d) => setPlace(d, sceneId, name, next), msg);
+  };
+  const turn = num('Turn (°)', place?.rot ? Math.round(place.rot / 10) : 0, 'deg', (v) => setP({ rot: v == null ? null : Math.round(v * 10) }, `${labelFor(path)} turned`), { min: '-180', max: '180', step: '1' });
+  const width = num('Width (% of page)', place?.w ? Math.round(place.w / 100) : '', 'pct', (v) => setP({ w: v == null ? null : Math.round(v * 100) }, `${labelFor(path)} width changed`), { min: '8', max: '100', step: '1', placeholder: 'Its own' });
+  const reset = document.createElement('button');
+  reset.type = 'button'; reset.className = 'quiet'; reset.id = 'part-reset'; reset.textContent = 'Reset position';
+  reset.disabled = !place;
+  reset.addEventListener('click', () => commit((d) => setPlace(d, sceneId, name, null), `${labelFor(path)} back in its own place`));
+  const phone = document.createElement('p'); phone.className = 'hint small';
+  phone.textContent = 'On phones, words always go back to their own place, so a small screen never breaks. Press Phone at the top to see it.';
+  pos.append(pt, now, turn, width, reset, phone);
+  wrap.append(kick, h, edit, pos);
+  root.replaceChildren(crumbs, wrap);
+}
+function selectPart(el) {
+  const sceneId = sceneOf(el);
+  state.selected = { scene: sceneId, layer: null, part: el.dataset.motionId };
+  refreshSelection();
+}
+// Moving the words: their space on the page stays put; only the words move (CSS translate).
+function startPartDrag(e, el) {
+  const sceneId = state.selected.scene, name = state.selected.part;
+  const sc = el.closest('[data-scene]');
+  const w = sc.getBoundingClientRect().width;
+  const p0 = { ...(partPlace(sceneId, name) || {}) };
+  const x0 = e.clientX, y0 = e.clientY;
+  let p = p0, moved = false;
+  e.preventDefault();
+  gesture(e, el, {
+    move: (ev) => {
+      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      moved = true;
+      p = { ...p0, dx: Math.round((p0.dx || 0) + (dx / w) * 10000), dy: Math.round((p0.dy || 0) + (dy / w) * 10000) };
+      try { p = cleanPlace(p) || {}; } catch { return; }
+      applyPlace(el, p);
+    },
+    // The click that follows a drag (or a cancelled one) mustn't start typing.
+    keep: () => {
+      state.partMoved = moved;
+      if (!moved) return;
+      commit((d) => setPlace(d, sceneId, name, p), `${labelFor(el.dataset.edit)} moved. Reset position puts it back.`, { pageAsIs: true });
+    },
+    undo: () => { state.partMoved = true; applyPlace(el, cleanPlace(p0)); say('Move cancelled'); },
+  });
+}
+function startPartHandle(e, handle) {
+  const el = handle.closest('[data-motion-id]');
+  const sceneId = state.selected.scene, name = state.selected.part;
+  e.preventDefault();
+  e.stopPropagation();
+  const kind = handle.dataset.handle;
+  const sc = el.closest('[data-scene]');
+  const W = sc.getBoundingClientRect().width;
+  const p0 = { ...(partPlace(sceneId, name) || {}) };
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const x0 = e.clientX, y0 = e.clientY;
+  // The words' own width before any change, in screen pixels.
+  const scale = W / (sc.offsetWidth || W);
+  const w0 = el.offsetWidth * scale;
+  const rad = ((p0.rot || 0) / 10) * Math.PI / 180;
+  let p = p0;
+  // Corners change the text size, as a fitted title's do: in proportion to the distance from the
+  // words' middle. The size is the words' own text style, kept with their other styles.
+  if (['nw', 'ne', 'se', 'sw'].includes(kind)) {
+    const st0 = scene(state.doc, sceneId).textStyles?.[name] || null;
+    const px0 = parseFloat(getComputedStyle(el).fontSize) || 16;
+    const d0 = Math.max(12, Math.hypot(x0 - cx, y0 - cy));
+    let size = Math.round(px0);
+    gesture(e, handle, {
+      move: (ev) => {
+        size = Math.max(10, Math.min(160, Math.round(px0 * Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0)));
+        el.style.fontSize = `${size}px`;
+      },
+      keep: () => {
+        if (size === Math.round(px0)) { applyTypography(el, st0); return; }
+        commit((d) => {
+          const sc = scene(d, sceneId);
+          sc.textStyles = { ...(sc.textStyles || {}), [name]: { ...(sc.textStyles?.[name] || {}), size } };
+        }, `${labelFor(el.dataset.edit)}: ${size} px`);
+      },
+      undo: () => { el.style.removeProperty('font-size'); applyTypography(el, st0); say('Change cancelled'); },
+    });
+    return;
+  }
+  gesture(e, handle, {
+    move: (ev) => {
+      if (kind === 'rot') {
+        let a = (p0.rot || 0) / 10 + (Math.atan2(ev.clientY - cy, ev.clientX - cx) - Math.atan2(y0 - cy, x0 - cx)) * 180 / Math.PI;
+        if (ev.shiftKey) a = Math.round(a / 15) * 15;
+        a = ((a + 540) % 360) - 180;
+        // Near straight, it settles straight, so words are easy to put level again.
+        if (Math.abs(a) < 3) a = 0;
+        p = { ...p0, rot: Math.round(a * 10) };
+      } else {
+        // Along the words' own line, so a turned heading widens the way it points.
+        const along = (ev.clientX - x0) * Math.cos(rad) + (ev.clientY - y0) * Math.sin(rad);
+        const grow = kind === 'e' ? along : -along;
+        p = { ...p0, w: Math.max(800, Math.min(10000, Math.round(((w0 + grow * 2) / W) * 10000))) };
+      }
+      try { applyPlace(el, cleanPlace(p)); } catch { /* out of range: keep the last good one */ }
+    },
+    keep: () => commit((d) => setPlace(d, sceneId, name, p), kind === 'rot' ? `Turned to ${Math.round((p.rot || 0) / 10)}°` : 'Width changed', { pageAsIs: true }),
+    undo: () => { applyPlace(el, cleanPlace(p0)); say('Change cancelled'); },
+  });
+}
+function nudgePart(el, dx, dy) {
+  const sceneId = state.selected.scene, name = state.selected.part;
+  const p0 = partPlace(sceneId, name) || {};
+  commit((d) => setPlace(d, sceneId, name, { ...p0, dx: (p0.dx || 0) + dx, dy: (p0.dy || 0) + dy }));
+  partEl(sceneId, name)?.focus();
 }
 
 function startHandle(e, handle) {
@@ -2843,7 +3038,14 @@ async function start() {
   let opened = false;
   try {
     const saved = await idbGet('current');
-    if (saved) { await openBytes(saved, 'your last session'); opened = Boolean(state.doc); }
+    // A browser copy from another version of the studio is kept aside, never opened half-way
+    // or written over, and the studio starts afresh.
+    let other = null;
+    if (saved) { try { await decodeSing(saved); } catch (e) { if (e?.code === 'OTHER_VERSION') other = e; } }
+    if (other) {
+      await idbPut(`kept-${Date.now()}`, saved);
+      state.keptNote = `${other.message.replace('This file was', 'Your last session was')} It's kept aside in this browser.`;
+    } else if (saved) { await openBytes(saved, 'your last session'); opened = Boolean(state.doc); }
   } catch { /* no saved copy */ }
   // A new studio opens on a blank page. ?start=example (or <html data-start="example">)
   // opens the demo business site instead, as the browser checks and showcase do.
@@ -2852,11 +3054,11 @@ async function start() {
     state.doc = blankDocument();
     state.fileName = 'my-site.sing';
     render();
-    say('A blank page. Choose a template, or build it yourself from the left.');
+    say(state.keptNote || 'A blank page. Choose a template, or build it yourself from the left.', state.keptNote ? 'warn' : 'info');
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=a074456');
+    const res = await fetch('./demo/business.json?v=b81497f');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -2941,11 +3143,20 @@ function wire() {
   site.addEventListener('click', (e) => {
     if (state.preview) { previewLink(e); return; }
     const t = e.target.closest('[data-edit]');
+    if (e.target.closest('.handle')) return;
+    // In Director a click picks the words (handles, and their settings on the right); a second
+    // click, a double click, Enter or "Edit the words" types in them. Simple mode types at once.
+    if (t && !t.classList.contains('editing') && state.mode === 'director' && t.dataset.motionId && !t.closest('.layer') && t.dataset.editType !== 'image') {
+      e.preventDefault();
+      if (state.selected.part === t.dataset.motionId && !state.partMoved) beginEdit(t); else selectPart(t);
+      state.partMoved = false;
+      return;
+    }
     if (t && !t.classList.contains('editing')) { e.preventDefault(); beginEdit(t); return; }
     if (!t && e.target.closest('a')) e.preventDefault();
     // A click on the page itself, away from words and layers, selects its scene and lets go of
     // the selected layer.
-    if (!t && !e.target.closest('.layer, .handle, a, button, input, select, textarea') && state.mode === 'director' && state.selected.layer) {
+    if (!t && !e.target.closest('.layer, .handle, a, button, input, select, textarea') && state.mode === 'director' && (state.selected.layer || state.selected.part)) {
       state.selected = { scene: sceneOf(e.target), layer: null };
       refreshSelection();
     }
@@ -2957,6 +3168,11 @@ function wire() {
       if (e.key === 'Escape') { e.preventDefault(); endEdit(false); }
       else if (e.key === 'Enter' && (fieldRule(editing.path)?.type !== 'rich' || !e.shiftKey)) { e.preventDefault(); endEdit(true); }
       return;
+    }
+    if (state.mode === 'director' && t.matches?.('[data-edit]') && state.selected.part && t.dataset.motionId === state.selected.part) {
+      const step = e.shiftKey ? 100 : 20;
+      const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      if (moves[e.key]) { e.preventDefault(); nudgePart(t, ...moves[e.key]); return; }
     }
     if (t.matches?.('[data-edit]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); beginEdit(t); return; }
     if (state.mode === 'director' && t.classList?.contains('layer') && !t.classList.contains('auto')) {
@@ -2985,6 +3201,13 @@ function wire() {
       layer = id ? $(`#site .layer[data-layer="${CSS.escape(id)}"]`) : null;
       handle = null;
       if (layer && kind) { drawHandles(); handle = $(`.handle[data-handle="${CSS.escape(kind)}"]`, layer); }
+    }
+    if (handle && state.mode === 'director' && handle.closest('[data-part-selected]')) { startPartHandle(e, handle); return; }
+    const words = e.target.closest('[data-part-selected]');
+    if (words && !editing && state.mode === 'director' && !handle) {
+      // A drag moves the picked words; a click without a move goes on to the click handler.
+      startPartDrag(e, words);
+      return;
     }
     if (handle && state.mode === 'director') { startHandle(e, handle); return; }
     if (state.mode === 'director' && layer && !layer.classList.contains('auto')) startDrag(e, layer);
@@ -3042,6 +3265,7 @@ function wire() {
     }
   }
   $('#theme-browse').addEventListener('toggle', renderLookThemes);
+  $('#wp-scene').addEventListener('click', () => { endEdit(true); state.rightTab = 'edit'; refreshSelection(); $('#scene-tools h3')?.focus?.(); });
   for (const b of $$('[data-device-btn]')) b.addEventListener('click', () => { state.device = b.dataset.deviceBtn; renderChrome(); layout.refit(true); });
   $('#status').addEventListener('click', () => { clearTimeout(sayTimer); $('#status').classList.add('gone'); });
   $('#undo').addEventListener('click', undo);

@@ -5,18 +5,18 @@
 // Everything is built with DOM calls and textContent, never innerHTML, so text a client types
 // (or text inside an opened .sing file) can't become markup.
 
-import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=a074456';
-import { FONTS } from './lib/fonts.js?v=a074456';
-import { fontStack } from './fonts.js?v=a074456';
-import { countdownText, clockText } from './clock.js?v=a074456';
+import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=b81497f';
+import { FONTS } from './lib/fonts.js?v=b81497f';
+import { fontStack } from './fonts.js?v=b81497f';
+import { countdownText, clockText } from './clock.js?v=b81497f';
 export { countdownText, clockText };
 
 // The config being drawn, so a text style can name a font carried in the file.
 let drawing = null;
-import { onColour, contrast, mix } from './lib/color.js?v=a074456';
-import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=a074456';
-import { faceTransform, LOOK } from './library/check.js?v=a074456';
-import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank, sceneKeepsLayout, sceneButton } from './scenes.js?v=a074456';
+import { onColour, contrast, mix } from './lib/color.js?v=b81497f';
+import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=b81497f';
+import { faceTransform, LOOK } from './library/check.js?v=b81497f';
+import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank, sceneKeepsLayout, sceneButton } from './scenes.js?v=b81497f';
 
 // A text style becomes CSS custom properties plus one data attribute per setting, so a style
 // only changes what it sets (site.css reads them). CSSOM only: no style attributes or markup.
@@ -58,6 +58,15 @@ export function textureOf(id) {
   // The sides are one colour (they're drawn as shadows): the side's first #rrggbb, or the face's.
   const hex = (v) => { const m = typeof v === 'string' && v.match(/#([0-9a-f]{6})(?:[0-9a-f]{2})?(?![0-9a-f])/i); return m ? `#${m[1]}` : null; };
   return { ...tx, side: hex(tx.side) || hex(tx.face) || null };
+}
+export function applyPlace(el, p) {
+  for (const k of ['--pdx', '--pdy', '--pw', '--prot']) el.style.removeProperty(k);
+  if (!p) { delete el.dataset.place; delete el.dataset.placeW; return; }
+  el.dataset.place = '';
+  el.style.setProperty('--pdx', String(p.dx || 0));
+  el.style.setProperty('--pdy', String(p.dy || 0));
+  el.style.setProperty('--prot', String(p.rot || 0));
+  if (p.w) { el.style.setProperty('--pw', String(p.w)); el.dataset.placeW = ''; } else delete el.dataset.placeW;
 }
 export function applyText3d(el, t) {
   if (!el) return;
@@ -187,7 +196,8 @@ export function renderSite(root, doc, { assetUrl, level }) {
     backdrop,
     h('div', { class: 'hero-copy' },
       h('p', { class: 'eyebrow', ...ed('hero.eyebrow'), text: hero.eyebrow || '' }),
-      h('h1', { ...ed('hero.heading'), text: hero.heading || c.name || '' }),
+      // A long headline (over 40 letters) is marked, so a look can set it smaller.
+      h('h1', { ...ed('hero.heading'), 'data-long': (hero.heading || c.name || '').length > 40 ? '' : null, text: hero.heading || c.name || '' }),
       h('p', { class: 'lede', ...ed('tagline'), text: c.tagline || '' }),
       // The header already has the site's button; a page with a menu or price list leads to that here.
       h('p', { class: 'hero-actions' }, c.look?.layout?.services === 'menu' && drawnScenes(doc).includes('services')
@@ -297,6 +307,12 @@ export function renderSite(root, doc, { assetUrl, level }) {
     for (const [target, style] of Object.entries(doc.creative.scenes[sceneId].textStyles || {})) {
       const el = [...sceneEl.querySelectorAll('[data-motion-id]')].find((e) => e.dataset.motionId === target);
       if (el && !el.closest('.layer')) applyTypography(el, style);
+    }
+    // The scene's own words, placed by hand: a move and a turn that don't push their neighbours
+    // about (CSS translate and rotate, which add to any motion's transform), and a width.
+    for (const [target, part] of Object.entries(doc.creative.scenes[sceneId].parts || {})) {
+      const el = [...sceneBox.querySelectorAll('[data-motion-id]')].find((e) => e.dataset.motionId === target);
+      if (el && !el.closest('.layer')) applyPlace(el, part.place);
     }
     // 3D text on the scene's own words.
     for (const [target, t3] of Object.entries(doc.creative.scenes[sceneId].text3d || {})) {
