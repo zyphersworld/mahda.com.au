@@ -1,0 +1,42 @@
+{
+  "about": "The studio's template menu, in this order. An entry with only an id is one of the studio's own templates (library/templates.js). An entry with a file is a finished .sing in this folder; it needs id, name and group, and can have tags, a short description and a preview picture (.webp, .png or .jpg in this folder).",
+  "version": 1,
+  "templates": [
+    {
+      "id": "little-oven"
+    },
+    {
+      "id": "true-joint"
+    },
+    {
+      "id": "tin-comet"
+    },
+    {
+      "id": "clay-loop"
+    },
+    {
+      "id": "seed-circle"
+    },
+    {
+      "id": "bay-wire"
+    },
+    {
+      "id": "paper-axis"
+    },
+    {
+      "id": "ink-fair"
+    },
+    {
+      "id": "slip-ware"
+    },
+    {
+      "id": "reef-log"
+    },
+    {
+      "id": "still-bay"
+    },
+    {
+      "id": "night-relay"
+    }
+  ]
+}

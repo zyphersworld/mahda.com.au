@@ -21,6 +21,8 @@
 //
 // Runs in browsers and in Node 22+. Pure data: no payload can run code.
 
+import { HISTORY_MIME, HISTORY_NAME, canPack, packHistory, unpackHistory, withNote, withoutNote } from './history.js?v=2f1862f';
+
 export const MAGIC = 'SING';
 export const VER = 0x0100; // u16: low byte major 0, high byte minor 1
 export const HDR_SIZE = 64;
@@ -35,10 +37,36 @@ export const MANIFEST_NAME = 'sing-w.json';
 export const NODE = { SITE: 1, PAGE: 2, SECTION: 3, BLOCK: 4, ASSET: 5, DOCUMENT: 6 };
 export const EDGE = { CONTAINS: 1, USES: 2, LINKS: 3, FOLLOWS: 4 };
 
-// Real file types a site file may hold. SVG is left out on purpose: it can carry scripts.
-export const ALLOWED_MIME = ['application/json', 'image/png', 'image/jpeg', 'image/webp', 'image/avif', 'font/woff2'];
+// The kinds of file a site file names and checks: the folder each lives in, its size limit, and
+// whether the studio shows it yet or only carries it, unchanged, for a later studio or the site.
+// Ranked by what a cafe, a tradie, a band or a community group is most likely to need. SVG, HTML,
+// scripts and archives are left out on purpose: they can carry code or hide other files.
+// A payload of any other well-formed type that a newer studio wrote is carried unopened (see
+// decodeSing's `carried`), so an older studio never loses it when it saves again.
+const MB = 1024 * 1024;
+export const KINDS = Object.freeze({
+  'image/jpeg': { folder: 'images', maxBytes: 5 * MB, shows: true, label: 'Photo (JPEG)' },
+  'image/png': { folder: 'images', maxBytes: 5 * MB, shows: true, label: 'Picture (PNG)' },
+  'image/webp': { folder: 'images', maxBytes: 5 * MB, shows: true, label: 'Photo (WebP)' },
+  'font/woff2': { folder: 'fonts', maxBytes: 2 * MB, shows: true, label: 'Font (WOFF2)' },
+  'image/avif': { folder: 'images', maxBytes: 5 * MB, shows: false, label: 'Photo (AVIF)' },
+  'application/pdf': { folder: 'files', maxBytes: 10 * MB, shows: false, label: 'PDF, such as a menu or price list' },
+  'audio/mpeg': { folder: 'media', maxBytes: 10 * MB, shows: false, label: 'Sound (MP3)' },
+  'audio/mp4': { folder: 'media', maxBytes: 10 * MB, shows: false, label: 'Sound (M4A)' },
+  'audio/ogg': { folder: 'media', maxBytes: 10 * MB, shows: false, label: 'Sound (Ogg)' },
+  'video/mp4': { folder: 'media', maxBytes: 15 * MB, shows: false, label: 'Short video (MP4), with captions' },
+  'video/webm': { folder: 'media', maxBytes: 15 * MB, shows: false, label: 'Short video (WebM), with captions' },
+  'text/vtt': { folder: 'media', maxBytes: 256 * 1024, shows: false, label: 'Captions (WebVTT)' },
+  'model/gltf-binary': { folder: 'models', maxBytes: 10 * MB, shows: false, label: '3D model (GLB)' },
+});
+export const ALLOWED_MIME = ['application/json', ...Object.keys(KINDS)];
+// A type a newer studio may add: plain type/subtype, nothing that can run as code.
+const CARRIABLE = (m) => typeof m === 'string' && /^(image|audio|video|font|model|text|application)\/[a-z0-9][a-z0-9.+-]{0,79}$/.test(m)
+  && !/svg|html|javascript|ecmascript|xml|zip|x-msdownload|octet-stream|wasm/.test(m);
 
 export const LIMITS = {
+  // A whole site file stays small enough to open over a phone's hotspot. Bigger video belongs on a
+  // video host, linked with the owner's consent, not inside the file.
   fileBytes: 64 * 1024 * 1024,
   payloadBytes: 16 * 1024 * 1024,
   documentBytes: 2 * 1024 * 1024,
@@ -128,7 +156,8 @@ export function siteGraph(doc) {
  * Encode a site document, its assets and earlier versions as a FORMAT-v0 .sing file.
  * @param {object} doc  studio-lab/document envelope { format: 'sww-site', version, config, creative?, assets: [{path, mime, bytes, sha256}] }
  *                      Asset bytes are stored once as SING payloads, so any base64 copy is left out of the stored JSON.
- * @param {object} opts { assets: Map<sha256, Uint8Array>, history?: [{doc, savedAt, label}], savedAt?, label? }
+ * Older versions are packed into one payload (history.js) when that makes the file smaller.
+ * @param {object} opts { assets: Map<sha256, Uint8Array>, history?: [{doc, savedAt, label}], savedAt?, label?, packHistory? }
  */
 export async function encodeSing(doc, opts = {}) {
   checkDocumentShape(doc);
@@ -157,12 +186,38 @@ export async function encodeSing(doc, opts = {}) {
     if (!bytes) throw new SingError('MISSING_ASSET', `No bytes for ${a.path}`);
     await add(bytes, a.mime, a.path, digest);
   }
-  const generations = [];
-  for (let i = 0; i < gens.length; i++) {
-    const json = te.encode(JSON.stringify(storedForm(gens[i].doc)));
+  // Parts a newer studio wrote, kept exactly as they came.
+  for (const c of opts.carried || []) {
+    if (!CARRIABLE(c?.mime) || !(c.bytes instanceof Uint8Array)) throw new SingError('BAD_MIME', 'A carried part has no type or bytes');
+    if (byDigest.has(c.sha256)) continue;
+    const hex = toHex(await sha256(c.bytes));
+    if (hex !== c.sha256) throw new SingError('DIGEST_MISMATCH', `${c.name || 'A carried part'} doesn't match its digest`);
+    if (c.bytes.length > LIMITS.payloadBytes) throw new SingError('TOO_BIG', `${c.name || 'A carried part'} is bigger than a site file allows`);
+    payloads.push({ bytes: c.bytes, mime: c.mime, name: String(c.name || 'carried').slice(0, 200), sha256: hex });
+    byDigest.set(hex, payloads.length);
+  }
+  const versions = gens.map((g) => {
+    const text = JSON.stringify(storedForm(g.doc));
+    const json = te.encode(text);
     if (json.length > LIMITS.documentBytes) throw new SingError('TOO_BIG', 'Site document is too big');
-    const payIdx = await add(json, 'application/json', 'site.json');
-    generations.push({ gen: i + 1, payIdx, savedAt: Math.max(0, Math.floor(gens[i].savedAt)), label: String(gens[i].label || '').slice(0, 80) });
+    return { text, json, savedAt: Math.max(0, Math.floor(g.savedAt)), label: String(g.label || '').slice(0, 80) };
+  });
+  const older = versions.slice(0, -1);
+  // The newest version always stays whole. The older ones are packed together, unless storing them
+  // whole would be smaller (each whole one also costs a PAYTOC row and about 150 bytes of manifest).
+  const packed = older.length && opts.packHistory !== false ? await packHistory(older) : null;
+  const newest = versions.at(-1);
+  const wholeCost = [...new Set(older.map((v) => v.text))].reduce((n, t) => n + (t === newest.text ? 0 : te.encode(t).length + PAY_SIZE + 150), 0);
+  const usePacked = packed && packed.length <= LIMITS.payloadBytes && packed.length + PAY_SIZE + 150 < wholeCost;
+  const generations = [];
+  for (const v of usePacked ? [newest] : versions) {
+    const payIdx = await add(v.json, 'application/json', 'site.json');
+    generations.push({ gen: generations.length + 1, payIdx, savedAt: v.savedAt, label: v.label });
+  }
+  if (usePacked) {
+    payloads.push({ bytes: packed, mime: HISTORY_MIME, name: HISTORY_NAME, sha256: toHex(await sha256(packed)) });
+    // `own` is the real label. An older studio only knows `label`, and shows the note beside it.
+    Object.assign(generations[0], { own: newest.label, label: withNote(newest.label, older.length) });
   }
 
   const manifest = {
@@ -289,12 +344,13 @@ export async function decodeSing(input, limits = LIMITS) {
   if (!Array.isArray(manifest.payloads) || manifest.payloads.length !== h.payN) throw new SingError('DAMAGED', 'The table of contents doesn’t match the file');
   const pays = toc.map((t, i) => {
     const e = manifest.payloads[i] || {};
-    if (!ALLOWED_MIME.includes(e.mime)) throw new SingError('BAD_MIME', 'The file holds a kind of file a site may not use');
+    const carried = i > 0 && !ALLOWED_MIME.includes(e.mime) && CARRIABLE(e.mime);
+    if (!ALLOWED_MIME.includes(e.mime) && !carried) throw new SingError('BAD_MIME', 'The file holds a kind of file a site may not use');
     if (i > 0 && !isDigest(e.sha256)) throw new SingError('DAMAGED', 'A payload has no digest');
     if (t.mimeClass !== (e.mime === 'application/json' ? MIME_CLASS.TXT : MIME_CLASS.BIN)) throw new SingError('DAMAGED', 'A payload is labelled as two different kinds');
     const name = typeof e.name === 'string' ? e.name.slice(0, 200) : '';
     if (i > 0 && t.nameHash !== fnv1a32(basename(name))) throw new SingError('DAMAGED', 'A payload’s name doesn’t match the directory');
-    return { ...t, name, mime: e.mime, sha256: e.sha256, verified: i === 0 };
+    return { ...t, name, mime: e.mime, sha256: e.sha256, verified: i === 0, carried };
   });
   const payload = async (idx) => {
     if (!Number.isInteger(idx) || idx < 2 || idx > pays.length) throw new SingError('BAD_INDEX', 'A reference points to a missing payload');
@@ -309,12 +365,28 @@ export async function decodeSing(input, limits = LIMITS) {
 
   const gens = Array.isArray(manifest.generations) ? manifest.generations : [];
   if (!gens.length || gens.length > limits.generations) throw new SingError('BAD_HISTORY', 'The file has no saved version');
-  const generations = gens.map((g, i) => {
+  const whole = gens.map((g, i) => {
     if (g?.gen !== i + 1 || !Number.isInteger(g.payIdx) || g.payIdx < 2 || g.payIdx > pays.length || pays[g.payIdx - 1].mime !== 'application/json') {
       throw new SingError('BAD_HISTORY', 'A saved version points to the wrong place');
     }
-    return { gen: g.gen, payIdx: g.payIdx, savedAt: Number(g.savedAt) || 0, label: typeof g.label === 'string' ? g.label.slice(0, 80) : '' };
+    return { gen: g.gen, payIdx: g.payIdx, savedAt: Number(g.savedAt) || 0, label: typeof g.label === 'string' ? g.label.slice(0, 80) : '', own: g.own };
   });
+
+  // Packed older versions come first. A browser that can't unpack them carries them unopened, as an
+  // older studio does, so the site still opens and the versions stay in the file.
+  const generations = [];
+  const opened = new Set();
+  if (canPack()) for (let i = 1; i < pays.length; i++) {
+    if (pays[i].mime !== HISTORY_MIME) continue;
+    const { bytes: data } = await payload(i + 1);
+    let versions;
+    try { versions = await unpackHistory(data); } catch (e) { throw new SingError('BAD_HISTORY', `The saved versions in this file are damaged (${e.message})`); }
+    for (const v of versions) generations.push({ gen: generations.length + 1, payIdx: i + 1, savedAt: v.savedAt, label: v.label, text: v.text });
+    opened.add(i);
+  }
+  for (const { own, label, ...g } of whole) {
+    generations.push({ ...g, gen: generations.length + 1, label: opened.size ? withoutNote(typeof own === 'string' ? own.slice(0, 80) : label) : label });
+  }
 
   const nodes = [];
   for (let i = 0; i < h.nodeN; i++) {
@@ -332,8 +404,13 @@ export async function decodeSing(input, limits = LIMITS) {
   const loadGeneration = async (gen) => {
     const g = generations[gen - 1];
     if (!g) throw new SingError('BAD_HISTORY', 'No such saved version');
-    const p = await payload(g.payIdx);
     let doc;
+    if (g.text) {
+      try { doc = JSON.parse(await g.text()); } catch (e) { throw new SingError('BAD_HISTORY', `A saved version is damaged (${e.message})`); }
+      checkDocumentShape(doc);
+      return doc;
+    }
+    const p = await payload(g.payIdx);
     try { doc = JSON.parse(td.decode(p.bytes)); } catch { throw new SingError('BAD_DOCUMENT', 'The site document is not valid JSON'); }
     checkDocumentShape(doc);
     return doc;
@@ -354,7 +431,11 @@ export async function decodeSing(input, limits = LIMITS) {
     if (got.mime !== a.mime || got.bytes.length !== a.bytes) throw new SingError('BAD_MIME', `${a.path} is stored as a different file`);
     assets.set(a.sha256, got);
   }
-  return { doc, assets, generations, loadGeneration, loadAsset, graph: { nodes, edges }, readOnly: false };
+  // Payloads of a type this studio doesn't know (a newer studio's), checked against their digests
+  // and handed back so a save keeps them.
+  const carried = [];
+  for (let i = 1; i < pays.length; i++) if (pays[i].carried && !opened.has(i)) { const p = await payload(i + 1); carried.push({ name: p.name, mime: p.mime, sha256: p.sha256, bytes: p.bytes }); }
+  return { doc, assets, carried, generations, loadGeneration, loadAsset, graph: { nodes, edges }, readOnly: false };
 }
 
 // Container-level checks only. The full schema (fields, types, migration) belongs to
@@ -368,9 +449,12 @@ export function checkDocumentShape(doc) {
   if (!Array.isArray(doc.assets)) throw new SingError('BAD_DOCUMENT', 'The document has no asset list');
   for (const a of doc.assets) {
     if (!a || !isDigest(a.sha256)) throw new SingError('BAD_DOCUMENT', 'An asset has no valid digest');
-    if (typeof a.path !== 'string' || !/^\/images\/[a-z0-9_.-]+$/i.test(a.path) || a.path.includes('..')) throw new SingError('BAD_DOCUMENT', 'An asset has an unsafe path');
-    if (!Number.isInteger(a.bytes) || a.bytes < 1 || a.bytes > LIMITS.payloadBytes) throw new SingError('BAD_DOCUMENT', 'An asset has a bad size');
-    if (!ALLOWED_MIME.includes(a.mime) || a.mime === 'application/json') throw new SingError('BAD_MIME', 'An asset is a kind of file a site file may not hold');
+    if (typeof a.path !== 'string' || !/^\/(images|fonts|files|media|models)\/[a-z0-9_.-]+$/i.test(a.path) || a.path.includes('..')) throw new SingError('BAD_DOCUMENT', 'An asset has an unsafe path');
+    const kind = KINDS[a.mime];
+    if (!kind) throw new SingError('BAD_MIME', 'An asset is a kind of file a site file may not hold');
+    // Each kind lives in its own folder: a font under /fonts/, a photo under /images/, and so on.
+    if (!a.path.startsWith(`/${kind.folder}/`)) throw new SingError('BAD_DOCUMENT', 'An asset is in the wrong folder for its kind');
+    if (!Number.isInteger(a.bytes) || a.bytes < 1 || a.bytes > kind.maxBytes) throw new SingError('BAD_DOCUMENT', `An asset is bigger than a ${kind.label.toLowerCase()} may be`);
   }
 }
 
@@ -390,8 +474,8 @@ export function withBase64(doc, assets) {
 
 // Describe new photo bytes as a document asset ({path, mime, bytes, sha256}).
 export async function describeAsset(bytes, mime, path) {
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(mime)) throw new SingError('BAD_MIME', `${path} must be a PNG, JPEG or WebP photo`);
-  if (bytes.length > 5 * 1024 * 1024) throw new SingError('TOO_BIG', 'Photos can be up to 5 MB');
+  if (!['image/png', 'image/jpeg', 'image/webp', 'font/woff2'].includes(mime)) throw new SingError('BAD_MIME', `${path} must be a PNG, JPEG or WebP photo, or a WOFF2 font`);
+  if (bytes.length > 5 * 1024 * 1024) throw new SingError('TOO_BIG', 'Photos and fonts can be up to 5 MB');
   return { path, mime, bytes: bytes.length, sha256: toHex(await sha256(bytes)) };
 }
 

@@ -4,7 +4,7 @@
 // checked by checkStudioDoc. The four built-in scenes always exist in the document; "removing"
 // one hides it and clears what was added to it, so it can come back.
 
-import { SECTIONS } from './model.js?v=9546a95';
+import { SECTIONS } from './model.js?v=2f1862f';
 
 export const SCENE_ID = /^[a-z][a-z0-9_-]{0,63}$/;
 export const GROUP_ID = /^g-[a-z0-9]{1,24}$/;
@@ -23,6 +23,8 @@ export function isBuiltIn(id) { return SECTIONS.includes(id); }
 export function sceneLabel(doc, id) { return meta(doc, id).name || BUILT_IN_NAMES[id] || id; }
 export function sceneHidden(doc, id) { return Boolean(meta(doc, id).hidden); }
 export function sceneRemoved(doc, id) { return Boolean(meta(doc, id).removed); }
+// On a phone, a scene's layers stack under it, unless it keeps its arrangement (a picture scene).
+export function sceneKeepsLayout(doc, id) { return meta(doc, id).phone === 'keep'; }
 
 // Every scene the drawer lists, in page order: the hero first, then the saved order, then any
 // scene the order doesn't mention yet. Removed built-in scenes are left out.
@@ -139,6 +141,11 @@ const name40 = (v) => typeof v === 'string' && v.trim().length > 0 && v.length <
 // fills it. The built-in sections start removed, and Bring back draws one with empty fields.
 export function isBlank(doc) { return doc?.studio?.blank === true; }
 
+// A built-in section can end with one of the site's buttons: call (the phone number), directions
+// (the map link) or cta (the main button). Studio-only, like the scene's name.
+export const SCENE_BUTTONS = ['call', 'directions', 'cta'];
+export function sceneButton(doc, id) { const b = doc?.studio?.scenes?.[id]?.button; return SCENE_BUTTONS.includes(b) ? b : null; }
+
 export function checkStudioDoc(st) {
   if (st === undefined) return;
   if (!st || typeof st !== 'object' || Array.isArray(st)) fail('studio settings must be an object');
@@ -146,11 +153,13 @@ export function checkStudioDoc(st) {
   if (st.blank !== undefined && st.blank !== true) fail('blank must be true or left out');
   for (const [id, m] of Object.entries(st.scenes || {})) {
     if (!SCENE_ID.test(id)) fail(`scene id "${id}"`);
-    for (const k of Object.keys(m || {})) if (!['name', 'hidden', 'removed', 'kind'].includes(k)) fail(`unknown scene setting "${k}"`);
+    for (const k of Object.keys(m || {})) if (!['name', 'hidden', 'removed', 'kind', 'phone', 'button'].includes(k)) fail(`unknown scene setting "${k}"`);
+    if (m.phone !== undefined && m.phone !== 'keep') fail('a scene\'s phone setting must be keep or left out');
     if (m.name !== undefined && !name40(m.name)) fail('a scene name must be 1 to 40 characters');
     for (const k of ['hidden', 'removed']) if (m[k] !== undefined && m[k] !== true) fail(`scene ${k} must be true or left out`);
     if (m.removed && !isBuiltIn(id)) fail('only a built-in scene can be marked removed');
     if (m.kind !== undefined && m.kind !== 'canvas') fail('scene kind must be canvas');
+    if (m.button !== undefined && !(SCENE_BUTTONS.includes(m.button) && ['about', 'services'].includes(id))) fail('a scene button is call, directions or cta, on About or Services');
   }
   for (const [gid, g] of Object.entries(st.groups || {})) {
     if (!GROUP_ID.test(gid)) fail(`group id "${gid}"`);

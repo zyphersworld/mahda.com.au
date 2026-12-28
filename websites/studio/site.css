@@ -55,6 +55,16 @@
 .card.featured { border: 2px solid var(--brand); }
 .price { font-weight: 700; color: var(--brand); }
 .contact-list { list-style: none; padding: 0; font-size: 1.1em; }
+/* Directions and a call button, and the opening hours, as the template sites have them. */
+.site .hero-actions, .site .contact-actions { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.site[data-look-hero="top"] .hero-actions, .site[data-look-hero="centred"] .hero-actions { justify-content: center; }
+.site .button.ghost { background: var(--paper); color: var(--brand) !important; box-shadow: inset 0 0 0 2px currentColor; }
+.site .hero .button.ghost { background: #fff; color: #111 !important; box-shadow: none; }
+/* On a dark scene a brand-coloured button can match the background, so it takes the accent. */
+.site .scene[data-bg-dark] .contact-actions .button:not(.ghost) { background: var(--accent); color: #111 !important; }
+.site .hours { border-collapse: collapse; margin: 1em 0; min-width: min(100%, 22em); font-variant-numeric: tabular-nums; }
+.site .hours th, .site .hours td { text-align: start; padding: .45em 1.5em .45em 0; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); font-weight: 400; }
+.site .hours th { font-weight: 600; }
 .site-footer { padding: 26px 5%; font-size: .9em; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
 
 /* Hero and its backdrop stack */
@@ -387,6 +397,12 @@
 .site[data-look-hero="stacked"] .hero { align-items: start; }
 .site[data-look-hero="stacked"] .hero-copy { padding-top: 8cqi; display: grid; gap: .2em; }
 .site[data-look-hero="stacked"] .hero .eyebrow { order: -1; border-bottom: 2px solid var(--accent); justify-self: start; padding-bottom: .3em; }
+/* Words at the top, centred, leaving the lower half of the hero for a picture or a rising object. */
+.site[data-look-hero="top"] .hero { align-items: start; justify-items: center; text-align: center; min-height: 66cqi; }
+.site[data-look-hero="top"] .hero-copy { margin-inline: auto; padding-top: 5cqi; max-width: none; }
+/* Words at the top stay in front of a picture rising behind them. */
+.site[data-look-hero="top"] .hero .hero-copy { z-index: 4; }
+.site[data-look-hero="top"] .hero .lede { margin-inline: auto; }
 .site[data-look-hero="full-bleed"] .hero { min-height: 72cqi; align-items: center; }
 .site[data-look-hero="full-bleed"] .hero-copy { max-width: 1100px; padding-inline: 7%; }
 .site[data-look-hero="full-bleed"] .hero .letterbox { display: none; }
@@ -397,7 +413,7 @@
 
 /* Sections under the hero */
 .site[data-look-section="single"] .scene:not(.hero) .wrap { max-width: 760px; }
-.site[data-look-section="two-column"] .scene:not(.hero) .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: 6%; align-items: start; }
+.site[data-look-section="two-column"] .scene:not(.hero) .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 6%; align-items: start; max-width: 1120px; }
 .site[data-look-section="two-column"] .scene:not(.hero) .wrap > * { grid-column: 2; }
 .site[data-look-section="two-column"] .scene:not(.hero) .wrap > h2 { grid-column: 1; grid-row: 1 / span 6; }
 .site[data-look-section="two-column"] .cards { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
@@ -466,3 +482,115 @@
 .scene[data-fill] > .wrap { position: relative; z-index: 1; }
 /* In the hero, a living fill sits over the photo, the Presence shader and the paint, under the letterbox. */
 .hero .backdrop > .fill-host { z-index: 1; }
+
+/* A photo placed as a layer is the picture itself, edge to edge in its box: none of the dark
+   card the asset library gives other pieces. A caption, if it has one, sits under it. */
+.site .layer .asset-media:has(> img.asset-local-image) { padding: 0; border: 0; border-radius: 0; background: none; width: 100%; height: 100%; display: flex; flex-direction: column; }
+.site .layer .asset-media:has(> img.asset-local-image) > img { flex: 1 1 auto; min-height: 0; }
+.site .layer .asset-media .asset-caption { padding: .5em 0 0; }
+
+/* How much the hero photo is darkened behind its words. "none" shows it as it is, and the
+   words take the theme's text colour, as on a bright sky. */
+.hero[data-shade="light"] .photo { filter: brightness(.82); }
+.hero[data-shade="none"] .photo { filter: none; }
+.hero[data-shade="none"] { color: var(--ink); }
+.hero[data-shade="none"] h1, .hero[data-shade="none"] .eyebrow { color: var(--ink); }
+.hero[data-shade="none"] .lede { color: color-mix(in srgb, var(--ink) 88%, transparent); }
+
+/* An empty email line is only there to fill in. */
+.site.previewing .contact-list li.empty { display: none; }
+/* Preview shows the site as visitors get it, so the studio's own photo button goes. */
+.site.previewing .photo-slot { display: none; }
+
+/* A scene in a colour of the design's own (scene.background.colour). */
+.site .scene[data-bg="colour"] { background: var(--scene-colour); }
+
+/* A scene that keeps its arrangement on a phone (scene setting phone: keep): its layers stay where
+   they were placed, scaled with the page, like a picture, instead of stacking under it. */
+@container page (max-width: 640px) {
+  .scene[data-phone="keep"] .layers { position: absolute; inset: 0; display: block; padding: 0; }
+  .scene[data-phone="keep"] .layer { position: absolute; width: var(--w); height: var(--h); min-height: 0; }
+  .scene.canvas[data-phone="keep"] { min-height: 64cqi; padding-block: 0; }
+  /* A picture scene is zoomed in on its middle too, so its main picture stays a good size. */
+  .scene.canvas[data-phone="keep"] { overflow: hidden; }
+  .scene.canvas[data-phone="keep"] .layers { inset: 0 -20%; }
+  /* The hero keeps its pictures as a band under its words. The band is the laptop's arrangement
+     zoomed in on its middle, as a cover photo would be, so the main picture is phone-sized. */
+  .hero[data-phone="keep"] { min-height: 0; overflow: hidden; }
+  .hero[data-phone="keep"] .layers { position: relative; inset: auto; justify-self: stretch; width: 170%; margin-inline: -35%; height: 150cqi; margin-top: -78cqi; }
+}
+
+/* Stacked layers on a phone: a photo that bleeds on the laptop bleeds here too, titles that fill
+   their box stay large, and the header's button stays on one line. */
+@container page (max-width: 640px) {
+  .scene:not([data-phone="keep"]) .layer[data-bleed] { margin-inline: calc(-5% / .9); }
+  .scene.canvas:not([data-phone="keep"]) .layers > .layer[data-bleed]:first-child { margin-top: -24px; }
+  .scene:not([data-phone="keep"]) .layer .fit:not([data-tx-size]) { font-size: clamp(2rem, 9.5cqi, 3rem) !important; line-height: 1.05; }
+  .scene:not([data-phone="keep"]) .layer .fit[data-tx-size] { font-size: min(var(--tx-size), 12cqi) !important; }
+  .site-header .button { white-space: nowrap; }
+}
+
+/* A section's own button, the footer's photo credit, and the hero's two buttons side by side on a
+   phone when they fit. */
+.site .section-actions { margin-top: 1.2em; }
+.site .site-footer .credit { margin: .3em 0 0; opacity: .85; font-size: .92em; }
+@container page (max-width: 640px) {
+  .site .hero-actions { gap: 8px; }
+  .site .hero-actions .button.big { padding: 12px 16px; font-size: .95em; }
+}
+
+/* Words beside a picture: the words keep to the left half, and the picture (a layer on the right)
+   never runs under them. On a phone the picture stacks below, as layers do. */
+.site[data-look-hero="beside"] .hero { min-height: 52cqi; align-items: center; }
+.site[data-look-hero="beside"] .hero-copy { box-sizing: border-box; width: 58%; max-width: none; padding: 5cqi 0 5cqi 5%; z-index: 4; }
+.site[data-look-hero="beside"] .hero-actions { max-width: 44cqi; }
+.site[data-look-hero="beside"] .hero h1 { font-size: min(var(--t-h1-size, 4rem), 6cqi); }
+.site[data-look-hero="beside"] .hero .lede { max-width: 36ch; text-wrap: balance; }
+.site[data-look-hero="beside"] .hero:not(:has(.layer)) .hero-copy { width: 100%; }
+.site[data-look-hero="beside"] .hero .letterbox { display: none; }
+
+/* A menu or price list: the name and its price on one line, joined by dots, two lists wide. */
+.site[data-look-services="menu"] .wrap { padding-inline: min(5%, 68px); }
+.site[data-look-services="menu"] .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 7%; }
+.site[data-look-services="menu"] .card { display: grid; grid-template-columns: minmax(0, auto) minmax(1.5em, 1fr) auto; align-items: baseline; column-gap: .5em; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 16px 0 14px; }
+.site[data-look-services="menu"] .card::before { content: ""; grid-area: 1 / 2; border-bottom: 2px dotted color-mix(in srgb, currentColor 45%, transparent); }
+.site[data-look-services="menu"] .card h3 { grid-area: 1 / 1; margin: 0; }
+.site[data-look-services="menu"] .card .price { grid-area: 1 / 3; margin: 0; font-family: var(--font-head, inherit); font-size: var(--t-h3-size, 1.17em); color: inherit; }
+.site[data-look-services="menu"] .card p:not(.price) { grid-area: 2 / 1 / auto / span 3; margin: .1em 0 0; color: color-mix(in srgb, currentColor 86%, transparent); }
+
+/* In two columns, the first paragraph starts level with the second column. */
+.site[data-look-section="magazine"] #about .wrap > h2 + p { margin-top: 0; }
+
+/* Long names and long words wrap instead of pushing the page sideways. */
+.site h1, .site h2, .site h3, .site .lede, .site .intro { overflow-wrap: break-word; }
+.site-header .brand { min-width: 0; }
+.site-header .brand span:last-child { overflow-wrap: anywhere; line-height: 1.2; }
+.site .button { max-width: 100%; box-sizing: border-box; }
+/* A title's words may grow past its box (a reader's own letter spacing), never be cut off by it. */
+.site .layer-title { overflow: visible; }
+/* A title layer holding a paragraph is set as one. */
+.site .layer[data-long] { align-items: flex-start; }
+.site .layer[data-long] .fit { line-height: 1.5; letter-spacing: normal; text-wrap: pretty; }
+.site .layer[data-long] .fit[data-tx-size] { font-size: clamp(15px, 1.6cqi, var(--tx-size)); }
+.site-header .button { flex: 0 1 auto; }
+.site-header nav a { white-space: nowrap; }
+.site .contact-list, .site .hours { overflow-wrap: anywhere; }
+.site .hero-copy { min-width: 0; box-sizing: border-box; }
+@container page (max-width: 640px) {
+  .site[data-look-hero="beside"] .hero { min-height: 0; }
+  .site[data-look-hero="beside"] .hero-copy { width: 100%; padding: 9cqi 5% 5cqi; }
+  .site[data-look-hero="beside"] .hero-actions { max-width: none; }
+  /* Beside a picture, the headline shrinks with the phone, so a line that fits at 390 px still fits at 320. */
+  .site[data-look-hero="beside"] .hero h1 { font-size: min(var(--t-h1-size, 2.4rem), 11.6cqi); }
+  /* Buttons are a comfortable size to tap, and a long label wraps centred. */
+  .site .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; text-align: center; line-height: 1.3; }
+  /* A picture that runs off the hero's edge on the laptop runs off its bottom here. */
+  .site .hero .layers:has(> .layer[data-bleed]:last-child) { padding-bottom: 0; }
+  .site .hero .layer[data-bleed]:last-child, .site .hero .layer[data-bleed]:last-child img { display: block; }
+  .scene:not([data-phone="keep"]) .layer-title { min-height: 0; }
+  .site .scene:not([data-phone="keep"]) .layer[data-long] .fit[data-tx-size] { font-size: min(var(--tx-size), 1.15em) !important; line-height: 1.5; }
+  .site-header { gap: 12px; }
+  .site-header .mark { flex: none; }
+  /* A little air between a stacked picture's block of colour and the words under it. */
+  .scene.canvas:not([data-phone="keep"]) .layers > .layer[data-bleed]:first-child { margin-bottom: 14px; }
+}

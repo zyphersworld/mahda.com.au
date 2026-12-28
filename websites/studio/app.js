@@ -1,25 +1,27 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=9546a95';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=2f1862f';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=9546a95';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=2f1862f';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   blankDocument, useTemplate, addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=9546a95';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=9546a95';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=9546a95';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=9546a95';
-import { loadFonts, fontsIn } from './fonts.js?v=9546a95';
-import { FONTS } from './lib/fonts.js?v=9546a95';
-import { keepFitted } from './fit.js?v=9546a95';
-import { loadModules } from './modules.js?v=9546a95';
-import { contrast, onColour, mix } from './lib/color.js?v=9546a95';
-import { initLayout } from './layout.js?v=9546a95';
-import * as ui from './controls.js?v=9546a95';
+} from './model.js?v=2f1862f';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=2f1862f';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=2f1862f';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=2f1862f';
+import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=2f1862f';
+import { FONTS } from './lib/fonts.js?v=2f1862f';
+import { keepFitted } from './fit.js?v=2f1862f';
+import { playableCues, fitScaled, watchScenes } from './live.js?v=2f1862f';
+import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=2f1862f';
+import { loadModules } from './modules.js?v=2f1862f';
+import { contrast, onColour, mix } from './lib/color.js?v=2f1862f';
+import { initLayout } from './layout.js?v=2f1862f';
+import * as ui from './controls.js?v=2f1862f';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -29,6 +31,7 @@ const state = {
   assets: new Map(),     // sha256 -> Uint8Array
   urls: new Map(),       // sha256 -> blob: URL
   history: [],           // earlier saved versions: [{doc, savedAt, label}]
+  carried: [],           // parts of the file a newer studio wrote, kept unopened for the next save
   undo: [], redo: [],
   mode: 'simple',
   device: 'desktop',
@@ -42,6 +45,8 @@ const state = {
   preview: null,         // while previewing: where to put things back afterwards
 };
 let mods;
+// The template menu, read from templates/index.json once the studio starts.
+let templateList = [...TEMPLATES];
 let layout; // the stage, drawers and timeline sizes (layout.js)
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => state.forceReduced || media.matches;
@@ -109,20 +114,6 @@ function teardown() {
   state.fills = new Map();
 }
 
-// Cues the runtime can play here: one per target, and only where that target is on the page
-// with words in it. An empty optional field (no eyebrow, say) must not stop the whole scene.
-function playableCues(scope, cues) {
-  const seen = new Set();
-  return cues.filter((c) => {
-    if (seen.has(c.target)) return false;
-    const els = $$('[data-motion-id]', scope).filter((e) => e.dataset.motionId === c.target);
-    if (els.length !== 1) return false;
-    if (!els[0].hasAttribute('data-motion-object') && !els[0].textContent.trim()) return false;
-    seen.add(c.target);
-    return true;
-  });
-}
-
 // Motion only runs on plain text, so editable fields stop being tab stops while their scene
 // plays, and become tab stops again when it finishes.
 function setTabStops(scope, on) {
@@ -149,6 +140,7 @@ function render() {
   }
   setTabStops(root, true);
   loadFonts(fontsIn(state.doc));
+  loadFileFonts(state.doc.config, (path) => { const a = state.doc.assets.find((x) => x.path === path); return a ? state.assets.get(a.sha256) : null; });
   mountLibraryPieces(root);
   // A title with its own size keeps it; otherwise it grows to fill its box.
   for (const el of $$('.layer .fit', root)) if (!el.hasAttribute('data-tx-size')) keepFitted(el, { max: 160 });
@@ -206,27 +198,11 @@ function render() {
   };
   state.playSceneNow = playScene;
   if (!reduced()) {
-    // Each scene plays when a quarter of it is in view, and again every time it comes back after
-    // going right out of view, scrolling up or down, in Simple and Director mode alike. The
-    // window is the root, so this works when the preview scrolls inside its frame (best fit),
-    // when the stage scrolls, and when the whole studio scrolls (phone).
-    const out = new Set();
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        const id = e.target.dataset.scene;
-        if (!e.isIntersecting) { out.add(id); e.target.dataset.away = String(Number(e.target.dataset.away || 0) + 1); }
-        // In Director the page redraws on every edit, so a scene only replays when it comes back
-        // into view, not each time something on it changes.
-        else if (e.intersectionRatio >= 0.25 && (out.has(id) || (!e.target.dataset.plays && (state.mode === 'simple' || state.preview)))) {
-          out.delete(id);
-          // Counted here, so a check can see the scene was asked to play each time it came back.
-          e.target.dataset.plays = String(Number(e.target.dataset.plays || 0) + 1);
-          playScene(id);
-        }
-      }
-    }, { threshold: [0, 0.25] });
-    for (const el of $$('[data-scene]', root)) io.observe(el);
-    state.live.push({ destroy: () => io.disconnect() });
+    // Each scene plays as it comes into view, and again whenever it comes back, scrolling up or
+    // down. In Director the page redraws on every edit, so a scene only replays when it comes back
+    // into view, not each time something on it changes.
+    const stop = watchScenes(root, playScene, () => state.mode === 'simple' || !!state.preview);
+    state.live.push({ destroy: stop });
   }
 
   const tick = setInterval(() => {
@@ -361,6 +337,7 @@ function renderLookDesign() {
     pairRow('Button words on the brand', onBrand, t.brand, 4.5),
     pairRow('Accent words on the hero', t.accent || t.brand, heroBase(t.brand), 4.5));
   host.append(pairs);
+  host.append(typeAndPhoto());
 
   const part = (key, title) => {
     const d = document.createElement('details');
@@ -588,7 +565,7 @@ function place(bar, el) {
   bar.dataset.covers = String(cover([clampX(best[0]), clampY(best[1])]) > 0);
 }
 function labelFor(path) {
-  const names = { name: 'Business name', tagline: 'Tagline', cta: 'Button', 'hero.heading': 'Main heading', 'hero.eyebrow': 'Small heading', servicesIntro: 'Services intro', contactIntro: 'Contact intro', 'about.heading': 'About heading', 'contact.email': 'Email', 'contact.phone': 'Phone', 'location.town': 'Town' };
+  const names = { name: 'Business name', tagline: 'Tagline', cta: 'Button', 'hero.heading': 'Main heading', 'hero.eyebrow': 'Small heading', servicesIntro: 'Services intro', contactIntro: 'Contact intro', servicesHeading: 'Services heading', contactHeading: 'Contact heading', 'about.heading': 'About heading', 'contact.email': 'Email', 'contact.phone': 'Phone', 'location.town': 'Town' };
   if (names[path]) return names[path];
   const m = /^services\.(\d+)\.(\w+)$/.exec(path);
   if (m) return `Service ${Number(m[1]) + 1}: ${m[2]}`;
@@ -1691,7 +1668,7 @@ function layerTextStyle(layer, edit) {
     edit((l) => { if (next) l.typography = next; else delete l.typography; }, 'Text style changed');
   };
   const box = ui.section('Text style',
-    ui.choose({ label: 'Font', options: [['', 'Theme font'], ...TEXT_FONTS.map((k) => [k, fontLabel(k)])], value: t.font, onChange: (v) => set({ font: v || undefined }) }),
+    ui.choose({ label: 'Font', options: [['', 'Theme font'], ...TEXT_FONTS.map((k) => [k, fontLabel(k)]), ...fileFonts(state.doc.config).map((f) => [f.id, `${f.name} (in this file)`])], value: t.font, onChange: (v) => set({ font: v || undefined }) }),
     ui.slider({ label: 'Size', value: t.size ?? null, min: 10, max: 160, step: 1, unit: 'px', empty: 'fit', hint: 'Leave it on fit and the words grow to fill their box', onReset: () => set({ size: undefined }), onCommit: (v) => set({ size: Math.round(v) }) }),
     ui.toggles({ label: 'Style', items: [
       { label: 'B', title: 'Bold', on: (t.weight || 0) >= 700, style: 'font-weight:800', onChange: (on) => set({ weight: on ? 700 : undefined }) },
@@ -1799,36 +1776,6 @@ function layerFit(layer, edit) {
 }
 
 // Fill and stretch scale the content from its fitted size to the box; measured flat, then turned back.
-function fitScaled(root) {
-  for (const el of $$('.layer[data-fit="cover"], .layer[data-fit="stretch"]', root)) {
-    const target = $('.glyph, .shape-stage', el);
-    if (!target) continue;
-    target.classList.add('fit-scaled');
-    target.style.setProperty('--fx', '1'); target.style.setProperty('--fy', '1');
-    const keep = el.style.transform;
-    el.style.transform = 'none';
-    let cw, ch;
-    if (target.classList.contains('glyph')) {
-      const r = document.createRange();
-      r.selectNodeContents(target);
-      const b = r.getBoundingClientRect(), t = target.getBoundingClientRect();
-      const k = target.offsetWidth ? t.width / target.offsetWidth : 1;
-      cw = b.width / (k || 1); ch = b.height / (k || 1);
-    } else {
-      // A shape is drawn about twice its --s, which is 48% of the box's shorter side.
-      cw = ch = Math.min(target.clientWidth, target.clientHeight) * 0.96;
-    }
-    el.style.transform = keep;
-    const bw = el.clientWidth, bh = el.clientHeight;
-    if (!cw || !ch || !bw || !bh) continue;
-    const sx = bw / cw, sy = bh / ch;
-    const fx = el.dataset.fit === 'stretch' ? sx : Math.max(sx, sy) / Math.min(sx, sy);
-    const fy = el.dataset.fit === 'stretch' ? sy : fx;
-    target.style.setProperty('--fx', String(+fx.toFixed(3)));
-    target.style.setProperty('--fy', String(+fy.toFixed(3)));
-  }
-}
-
 // ---------- handles on the selected layer: resize, turn, slant ----------
 const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w', 'rot', 'skx', 'sky', 'tilt'];
 const HANDLE_TITLES = { rot: 'Drag to turn (Shift snaps to 15°)', skx: 'Drag sideways to slant', sky: 'Drag up or down to slant', tilt: 'Drag to turn it in 3D (Shift snaps to 15°)' };
@@ -1979,6 +1926,42 @@ function tile(label, note, onClick, attrs = {}) {
   for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v);
   b.addEventListener('click', onClick);
   return b;
+}
+
+// ---------- fonts in the file, and the main photo ----------
+// The theme's heading and body fonts, from the studio's own or ones carried in the file, a way to
+// add a WOFF2 font to the file, and how much the hero photo is darkened behind its words.
+function typeAndPhoto() {
+  const c = state.doc.config, t = c.theme || {};
+  const options = [...TEXT_FONTS.map((k) => [k, fontLabel(k)]), ...fileFonts(c).map((f) => [f.id, `${f.name} (in this file)`])];
+  const setTheme = (k, v, msg) => commit((d) => { d.config.theme = { ...(d.config.theme || {}), [k]: v }; }, msg);
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.textContent = 'Add a font file';
+  add.title = 'A WOFF2 font you have the licence for. It travels inside the .sing file.';
+  add.addEventListener('click', () => $('#font-input').click());
+  return ui.section('Fonts and main photo',
+    ui.choose({ label: 'Headings', options, value: t.headingFont || t.font || 'sans', onChange: (v) => setTheme('headingFont', v, `Headings: ${options.find((o) => o[0] === v)?.[1] || v}`) }),
+    ui.choose({ label: 'Body', options, value: t.font || 'sans', onChange: (v) => setTheme('font', v, `Body text: ${options.find((o) => o[0] === v)?.[1] || v}`) }),
+    add,
+    ui.choose({ label: 'Main photo', options: [['dark', 'Darkened, white words'], ['light', 'Lightly darkened'], ['none', 'As it is, theme-coloured words']], value: c.hero?.shade || 'dark',
+      onChange: (v) => commit((d) => { d.config.hero = { ...(d.config.hero || {}), shade: v }; }, v === 'none' ? 'Main photo shown as it is; check the words read clearly on it' : 'Main photo darkened behind the words') }));
+}
+async function addFontFile(file) {
+  if (!file) return;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (sniffMime(bytes) !== 'font/woff2') return say('That file is not a WOFF2 font', 'warn');
+  const stem = file.name.replace(/\.[^.]*$/, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'font';
+  const name = file.name.replace(/\.[^.]*$/, '').replace(/[-_]+/g, ' ').trim().slice(0, 60) || 'Font';
+  let meta;
+  try { meta = await describeAsset(bytes, 'font/woff2', `/fonts/${stem}.woff2`); } catch (e) { return say(e.message, 'warn'); }
+  state.assets.set(meta.sha256, bytes);
+  const id = `file-${stem}`;
+  commit((d) => {
+    d.assets = [...d.assets.filter((a) => a.path !== meta.path), meta];
+    d.config.fonts = [...(d.config.fonts || []).filter((f) => f.id !== id), { id, name, file: meta.path, fallback: 'display' }];
+    d.config.theme = { ...(d.config.theme || {}), headingFont: id };
+  }, `${name} added to the file and used for headings. Check its licence lets you use it on a website.`);
 }
 
 // A picture placed as a layer needs a description first, so it never lands without one.
@@ -2432,7 +2415,7 @@ function renderHistory() {
     b.textContent = `Version ${i + 1} · ${fmt.format(new Date(g.savedAt))}${g.label ? ` · ${g.label}` : ''}`;
     b.addEventListener('click', () => {
       const old = structuredClone(g.doc);
-      commit((d) => { d.config = old.config; d.creative = old.creative; d.assets = old.assets; }, `Back to version ${i + 1}. Your newer work is still in the file and in Undo.`);
+      commit((d) => { d.config = old.config; d.creative = old.creative; d.assets = old.assets; if (old.studio) d.studio = old.studio; else delete d.studio; }, `Back to version ${i + 1}. Your newer work is still in the file and in Undo.`);
     });
     li.append(b);
     ol.append(li);
@@ -2457,14 +2440,14 @@ let saveTimer = 0;
 function autosave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    try { await idbPut('current', await encodeSing(state.doc, { assets: state.assets, history: state.history, label: 'Autosave' })); } catch (e) { say(`Couldn't keep a copy in this browser: ${e?.message || 'storage is off'}. Save the .sing file to keep your work.`, 'warn'); }
+    try { await idbPut('current', await encodeSing(state.doc, { assets: state.assets, history: state.history, carried: state.carried, label: 'Autosave' })); } catch (e) { say(`Couldn't keep a copy in this browser: ${e?.message || 'storage is off'}. Save the .sing file to keep your work.`, 'warn'); }
   }, 600);
 }
 
 async function saveFile() {
   try {
     const now = Date.now();
-    const bytes = await encodeSing(state.doc, { assets: state.assets, history: state.history, savedAt: now, label: 'Saved' });
+    const bytes = await encodeSing(state.doc, { assets: state.assets, history: state.history, carried: state.carried, savedAt: now, label: 'Saved' });
     state.history.push({ doc: structuredClone(state.doc), savedAt: now, label: 'Saved' });
     try { await idbPut('current', bytes); } catch { /* the download below still has everything */ }
     const a = document.createElement('a');
@@ -2504,11 +2487,13 @@ async function openBytes(bytes, name) {
     state.assets = assets;
     state.doc = out.doc;
     state.history = history;
+    state.carried = out.carried || [];
     state.undo = []; state.redo = [];
     if (name) state.fileName = name.endsWith('.sing') ? name : `${name}.sing`;
     render();
     const leftOut = dropped ? ` ${dropped} older version${dropped === 1 ? " didn't" : "s didn't"} pass the checks and ${dropped === 1 ? 'was' : 'were'} left out.` : '';
-    say(`Opened ${name || 'your site'}${out.readOnly ? ' (read-only: made by a newer studio)' : ''}. ${history.length} saved version${history.length === 1 ? '' : 's'} inside.${leftOut}`, dropped ? 'warn' : 'ok');
+    const kept = state.carried.length ? ` ${state.carried.length} part${state.carried.length === 1 ? '' : 's'} from a newer studio ${state.carried.length === 1 ? 'is' : 'are'} kept as ${state.carried.length === 1 ? 'it is' : 'they are'}.` : '';
+    say(`Opened ${name || 'your site'}${out.readOnly ? ' (read-only: made by a newer studio)' : ''}. ${history.length} saved version${history.length === 1 ? '' : 's'} inside.${leftOut}${kept}`, dropped ? 'warn' : 'ok');
   } catch (e) {
     say(`Couldn't open that file: ${e.message}`, 'warn');
   }
@@ -2542,6 +2527,7 @@ function showBlankStart() {
 let templatesReturn = null;
 let templatesGroup = '';
 function templateCard(t) {
+  if (!t.doc) return fileTemplateCard(t);
   const th = t.doc.config.theme || {};
   const b = document.createElement('button');
   b.type = 'button';
@@ -2576,8 +2562,28 @@ function templateCard(t) {
   b.addEventListener('click', () => chooseTemplate(t));
   return b;
 }
+// A finished design kept as a .sing file: its picture if the list gives one, and its name.
+function fileTemplateCard(t) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tpl-card';
+  b.dataset.template = t.id;
+  const prev = document.createElement('span');
+  prev.className = 'tpl-preview tpl-file';
+  prev.setAttribute('aria-hidden', 'true');
+  if (t.preview) { const img = document.createElement('img'); img.src = t.preview; img.alt = ''; img.loading = 'lazy'; prev.append(img); }
+  const name = document.createElement('span');
+  name.className = 'tpl-name';
+  name.textContent = t.name;
+  const meta = document.createElement('span');
+  meta.className = 'tpl-meta';
+  meta.textContent = t.description || [t.group, ...(t.tags || [])].join(' · ');
+  b.append(prev, name, meta);
+  b.addEventListener('click', () => chooseTemplate(t));
+  return b;
+}
 function renderTemplates() {
-  const groups = [...new Set(TEMPLATES.map((t) => t.group))];
+  const groups = [...new Set(templateList.map((t) => t.group))];
   const bar = $('#templates-groups');
   bar.replaceChildren();
   for (const [g, label] of [['', 'All'], ...groups.map((x) => [x, x])]) {
@@ -2606,25 +2612,58 @@ function renderTemplates() {
   blank.append(bp, bn, bm);
   blank.addEventListener('click', () => chooseTemplate(null));
   grid.append(blank);
-  for (const t of TEMPLATES) if (!templatesGroup || t.group === templatesGroup) grid.append(templateCard(t));
+  for (const t of templateList) if (!templatesGroup || t.group === templatesGroup) grid.append(templateCard(t));
 }
 function openTemplates(from) {
   const dlg = $('#templates');
   templatesReturn = from || document.activeElement;
-  loadFonts(new Set(TEMPLATES.flatMap((t) => [t.doc.config.theme?.font, t.doc.config.theme?.headingFont]).filter(Boolean)));
+  loadFonts(new Set(templateList.flatMap((t) => [t.doc?.config.theme?.font, t.doc?.config.theme?.headingFont]).filter(Boolean)));
   renderTemplates();
   if (!dlg.open) dlg.showModal();
   dlg.querySelector('.tpl-card')?.focus();
 }
-function chooseTemplate(t) {
+// Business details that Start again can keep: who the business is and how to reach it.
+const BUSINESS_DETAILS = ['name', 'abn', 'contact', 'location', 'hours', 'social', 'links', 'siteUrl', 'tier', 'provider', 'privacyUpdated', 'headerPhone', 'schemaType', 'forms', 'analytics'];
+// Set while the Start again dialog's choice is being carried out.
+let startingAgain = null;
+
+// Replaces the page with a template (or a blank page). The page that was there is kept as a saved
+// version first when it has anything on it, and Undo brings it back in one step. From Start again,
+// the business details can be kept, and photos already added stay in the file to use again.
+async function chooseTemplate(t) {
   endEdit(true);
   const dlg = $('#templates');
   if (dlg.open) dlg.close();
+  const how = startingAgain || {};
+  startingAgain = null;
+  let next = t?.doc || null;
+  if (t?.file) {
+    try {
+      say(`Opening the ${t.name} template…`);
+      const out = await decodeSing(await fetchTemplateFile(t));
+      const bytes = new Map([...out.assets].map(([k, v]) => [k, v.bytes]));
+      await checkDocument(out.doc, bytes);
+      for (const [k, v] of bytes) state.assets.set(k, v);
+      next = out.doc;
+    } catch (e) { return say(`Couldn't open the ${t.name} template: ${e.message}`, 'warn'); }
+  }
+  if (!pageIsEmpty(state.doc)) {
+    state.history.push({ doc: structuredClone(state.doc), savedAt: Date.now(), label: 'Before starting again' });
+    renderHistory();
+  }
+  const keep = how.keepDetails ? Object.fromEntries(BUSINESS_DETAILS.filter((k) => state.doc.config?.[k] !== undefined).map((k) => [k, structuredClone(state.doc.config[k])])) : null;
+  const photos = (state.doc.assets || []).filter((a) => /^image\//.test(a.mime));
+  const apply = (d) => {
+    useTemplate(d, { doc: next || blankDocument() });
+    if (keep) Object.assign(d.config, keep);
+    if (how.fromStartAgain) for (const a of photos) if (!d.assets.some((x) => x.sha256 === a.sha256 || x.path === a.path)) d.assets.push(structuredClone(a));
+  };
+  const kept = keep ? ' Your business details are kept.' : '';
   if (!t) {
-    commit((d) => useTemplate(d, { doc: blankDocument() }), 'A blank page. Undo brings back what was here.');
+    commit(apply, `A blank page.${kept} Undo brings back what was here.`);
     state.blankStarted = false;
   } else {
-    commit((d) => useTemplate(d, t), `Template: ${t.name}. Click any words to make them yours. Undo brings back what was here.`);
+    commit(apply, `Template: ${t.name}. Click any words to make them yours.${kept} Undo brings back what was here.`);
   }
   state.selected = { scene: 'hero', layer: null };
   state.fileName = t ? `${t.id}.sing` : 'my-site.sing';
@@ -2632,9 +2671,36 @@ function chooseTemplate(t) {
   $('#stage').scrollTo?.({ top: 0 });
 }
 
+// Start again: a short confirm that says what goes and what stays, then a blank page or the
+// template menu. The page is kept as a saved version and in Undo either way.
+function openStartAgain(from) {
+  endEdit(true);
+  const dlg = $('#start-again-dialog');
+  const c = state.doc.config || {};
+  const details = [c.name, c.contact?.phone, c.contact?.email, c.location?.town].filter(Boolean);
+  $('#keep-details-row').hidden = !details.length;
+  $('#keep-details').checked = true;
+  $('#keep-details-what').textContent = details.length ? ` (${details.join(', ')})` : '';
+  dlg.returnTo = from || document.activeElement;
+  dlg.returnValue = '';
+  dlg.showModal();
+  $('#start-template').focus();
+}
+function startAgainChosen() {
+  const dlg = $('#start-again-dialog');
+  const choice = dlg.returnValue;
+  const keepDetails = !$('#keep-details-row').hidden && $('#keep-details').checked;
+  if (choice === 'blank') { startingAgain = { fromStartAgain: true, keepDetails }; chooseTemplate(null); return; }
+  if (choice === 'template') { startingAgain = { fromStartAgain: true, keepDetails }; openTemplates(dlg.returnTo); return; }
+  dlg.returnTo?.focus?.();
+}
+
 // ---------- start ----------
 async function start() {
   mods = await loadModules();
+  const list = await loadTemplateList();
+  templateList = list.templates;
+  for (const n of list.notes) console.warn('Studio templates:', n);
   // A bad item in a shared library file is left out; say which, for whoever is editing it.
   for (const w of LIBRARY_WARNINGS) console.warn('Studio library:', w);
   layout = initLayout({ getDevice: () => state.device });
@@ -2654,7 +2720,7 @@ async function start() {
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=9546a95');
+    const res = await fetch('./demo/business.json?v=2f1862f');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -2777,7 +2843,7 @@ function wire() {
     $('[data-mode-btn="director"]').focus();
     say('Director mode: add words, shapes, pictures and fills from the left and right drawers');
   });
-  $('#templates').addEventListener('close', () => { templatesReturn?.focus?.(); templatesReturn = null; });
+  $('#templates').addEventListener('close', () => { setTimeout(() => { startingAgain = null; }, 0); templatesReturn?.focus?.(); templatesReturn = null; });
   // Buttons in the bar keep the cursor in the words (some browsers would end the edit).
   $('#context-bar').addEventListener('pointerdown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
   fillFontSelect($('#cb-font'), 'Theme font');
@@ -2798,6 +2864,7 @@ function wire() {
   });
   if (!mods.library.splits.includes('graphemes')) $('#cb-split option[value="graphemes"]').remove();
   $('#asset-photo-input').addEventListener('change', async (e) => { await addPictureLayer(e.target.files[0]); e.target.value = ''; });
+  $('#font-input').addEventListener('change', async (e) => { await addFontFile(e.target.files[0]); e.target.value = ''; });
   $('#stage').addEventListener('scroll', () => { if (editing) place($('#context-bar'), editing.el); }, { passive: true });
 
   $('#presence').addEventListener('input', (e) => commit((d) => { d.creative.presence = Number(e.target.value); }, `Flair: ${PRESENCE[Number(e.target.value)].name}`));
@@ -2805,6 +2872,8 @@ function wire() {
   for (const b of $$('[data-device-btn]')) b.addEventListener('click', () => { state.device = b.dataset.deviceBtn; renderChrome(); layout.refit(true); });
   $('#status').addEventListener('click', () => { clearTimeout(sayTimer); $('#status').classList.add('gone'); });
   $('#undo').addEventListener('click', undo);
+  $('#start-again').addEventListener('click', (e) => openStartAgain(e.currentTarget));
+  $('#start-again-dialog').addEventListener('close', startAgainChosen);
   $('#redo').addEventListener('click', redo);
   $('#save').addEventListener('click', saveFile);
   $('#open').addEventListener('click', () => $('#file-input').click());

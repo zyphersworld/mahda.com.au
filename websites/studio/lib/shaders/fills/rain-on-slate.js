@@ -1,4 +1,4 @@
-import { fragmentSource } from '../glsl.js?v=9546a95';
+import { fragmentSource } from '../glsl.js?v=2f1862f';
 
 const fragment = fragmentSource(`
 float dropRing(vec2 gv, vec2 id, float t){

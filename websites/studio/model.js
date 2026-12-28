@@ -1,11 +1,11 @@
-import { validPaint } from './backdrops.js?v=9546a95';
+import { validPaint } from './backdrops.js?v=2f1862f';
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Flair dial (called Presence in the saved file). No DOM here, so Node tests can run it.
 
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=9546a95';
-import { checkLook } from './library/check.js?v=9546a95';
-import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=9546a95';
-import { FONTS } from './lib/fonts.js?v=9546a95';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=2f1862f';
+import { checkLook } from './library/check.js?v=2f1862f';
+import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=2f1862f';
+import { FONTS } from './lib/fonts.js?v=2f1862f';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
@@ -78,11 +78,13 @@ const FIELDS = [
   [/^about\.heading$/, 'text', 120],
   [/^about\.body\.(\d{1,2})$/, 'rich', 1200],
   [/^servicesIntro$/, 'text', 300],
+  [/^(services|contact)Heading$/, 'text', 60],
   [/^services\.(\d{1,2})\.(title|price)$/, 'text', 80],
   [/^services\.(\d{1,2})\.body$/, 'rich', 600],
   [/^contactIntro$/, 'text', 300],
   [/^contact\.(email|phone)$/, 'text', 120],
   [/^location\.town$/, 'text', 60],
+  [/^hero\.credit$/, 'text', 120],
 ];
 
 export function fieldRule(path) {
@@ -509,9 +511,10 @@ export function removeLayer(doc, sceneId, id) {
 }
 
 // A scene's background: one of the studio's presets, made from the theme's colours.
-//   scene.background = { preset }
+//   scene.background = { preset }, or { colour: '#rrggbb' } for a colour of the design's own
 export function checkBackground(b) {
   if (plain(b) && validPaint(b)) return;
+  if (plain(b) && Object.keys(b).length === 1 && /^#[0-9a-f]{6}$/i.test(b.colour || '')) return;
   if (!plain(b) || Object.keys(b).some((k) => k !== 'preset') || !Object.hasOwn(BACKGROUNDS, b.preset)) throw new Error('A scene background must be one of the studio\'s');
 }
 

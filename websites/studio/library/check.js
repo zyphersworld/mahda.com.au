@@ -87,8 +87,9 @@ export function grouped(items) {
 
 // ---------- themes: colours, fonts and the look (layout, type, shape) ----------
 export const LOOK = Object.freeze({
-  hero: ['left', 'centred', 'split', 'stacked', 'full-bleed', 'poster'],
+  hero: ['left', 'centred', 'split', 'stacked', 'full-bleed', 'poster', 'top', 'beside'],
   section: ['single', 'two-column', 'cards', 'alternating', 'magazine'],
+  services: ['cards', 'menu'],
   footer: ['simple', 'columns', 'centred', 'band'],
   spacing: ['tight', 'normal', 'airy'],
   button: ['pill', 'solid', 'outline', 'block', 'underline'],
@@ -117,7 +118,7 @@ export function checkLook(look, where = 'look') {
   if (look.theme !== undefined && !(typeof look.theme === 'string' && ID.test(look.theme))) fail(where, 'theme must be a theme id');
   if (look.layout !== undefined) {
     if (!look.layout || typeof look.layout !== 'object') fail(where, 'layout must be an object');
-    for (const [k, v] of Object.entries(look.layout)) if (!['hero', 'section', 'footer'].includes(k) || !LOOK[k].includes(v)) fail(where, `layout ${k} "${v}" isn't one the studio draws`);
+    for (const [k, v] of Object.entries(look.layout)) if (!['hero', 'section', 'services', 'footer'].includes(k) || !LOOK[k].includes(v)) fail(where, `layout ${k} "${v}" isn't one the studio draws`);
   }
   if (look.type !== undefined) {
     if (!look.type || typeof look.type !== 'object') fail(where, 'type must be an object');

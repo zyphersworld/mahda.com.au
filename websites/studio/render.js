@@ -5,12 +5,18 @@
 // Everything is built with DOM calls and textContent, never innerHTML, so text a client types
 // (or text inside an opened .sing file) can't become markup.
 
-import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=9546a95';
-import { FONTS } from './lib/fonts.js?v=9546a95';
-import { onColour, contrast, mix } from './lib/color.js?v=9546a95';
-import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=9546a95';
-import { faceTransform, LOOK } from './library/check.js?v=9546a95';
-import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank } from './scenes.js?v=9546a95';
+import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=2f1862f';
+import { FONTS } from './lib/fonts.js?v=2f1862f';
+import { fontStack } from './fonts.js?v=2f1862f';
+import { countdownText, clockText } from './clock.js?v=2f1862f';
+export { countdownText, clockText };
+
+// The config being drawn, so a text style can name a font carried in the file.
+let drawing = null;
+import { onColour, contrast, mix } from './lib/color.js?v=2f1862f';
+import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=2f1862f';
+import { faceTransform, LOOK } from './library/check.js?v=2f1862f';
+import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank, sceneKeepsLayout, sceneButton } from './scenes.js?v=2f1862f';
 
 // A text style becomes CSS custom properties plus one data attribute per setting, so a style
 // only changes what it sets (site.css reads them). CSSOM only: no style attributes or markup.
@@ -20,7 +26,7 @@ export function applyTypography(el, t) {
   for (const [k, prop] of Object.entries(TX)) { el.style.removeProperty(prop); el.removeAttribute(`data-tx-${k}`); }
   if (!t) return;
   const set = (k, v) => { el.style.setProperty(TX[k], v); el.setAttribute(`data-tx-${k}`, ''); };
-  if (t.font && FONTS[t.font]) set('font', FONTS[t.font].stack);
+  if (t.font && (FONTS[t.font] || /^file-/.test(t.font))) set('font', fontStack(t.font, drawing));
   if (Number.isInteger(t.size)) set('size', `${t.size}px`);
   if (t.align) set('align', t.align);
   if (Number.isInteger(t.weight)) set('weight', String(t.weight));
@@ -111,6 +117,25 @@ function h(tag, attrs = {}, ...kids) {
 // An editable field: its template path, and a motion ID when it can carry a cue.
 const ed = (path, type = 'text') => ({ 'data-edit': path, 'data-edit-type': type, 'data-motion-id': motionId(path) });
 
+// The menu: About, the services heading and Contact, each only when its section is on the page.
+// With the services cards removed, the services heading points at the first scene added in their
+// place (a design that shows its range as its own scenes).
+export function navLinks(doc) {
+  const c = doc.config, shown = drawnScenes(doc);
+  const services = shown.includes('services') ? 'services' : shown.find((id) => !isBuiltIn(id));
+  return [['About', 'about'], [c.servicesHeading || 'Services', services], [c.contactHeading || 'Contact', 'contact']]
+    .filter(([, id]) => id && shown.includes(id)).map(([l, id]) => [l, `#${id}`]);
+}
+
+const DAY_NAMES = { Mo: 'Monday', Tu: 'Tuesday', We: 'Wednesday', Th: 'Thursday', Fr: 'Friday', Sa: 'Saturday', Su: 'Sunday' };
+const dayRange = (days) => (days.length === 1 ? DAY_NAMES[days[0]] : `${DAY_NAMES[days[0]]} to ${DAY_NAMES[days[days.length - 1]]}`);
+function time12(t) {
+  const [hr, m] = String(t || '').split(':').map(Number);
+  if (!Number.isFinite(hr)) return '';
+  const h12 = hr % 12 || 12, suffix = hr >= 12 ? 'pm' : 'am';
+  return m ? `${h12}:${String(m).padStart(2, '0')}${suffix}` : `${h12}${suffix}`;
+}
+
 export function renderSite(root, doc, { assetUrl, level }) {
   const c = doc.config;
   const t = c.theme || {};
@@ -130,18 +155,23 @@ export function renderSite(root, doc, { assetUrl, level }) {
     root.style.setProperty('--hero-base', mix(t.brand, pct, '#0b0d10'));
   } catch { /* theme still being typed */ }
   // The theme's fonts, as the built site would use them.
-  root.style.setProperty('--font-body', (FONTS[t.font] || FONTS.sans).stack);
-  root.style.setProperty('--font-head', (FONTS[t.headingFont || t.font] || FONTS.sans).stack);
+  drawing = c;
+  root.style.setProperty('--font-body', fontStack(t.font, c));
+  root.style.setProperty('--font-head', fontStack(t.headingFont || t.font, c));
   applyLook(root, c.look);
 
   const blank = isBlank(doc);
   root.classList.toggle('blank', blank);
-  const initials = String(c.name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const initials = String(c.name || '?').split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w) && !/^(and|the|of)$/i.test(w)).map((w) => [...w][0]).join('').slice(0, 2).toUpperCase() || '?';
   if (!blank) root.append(h('header', { class: 'site-header' },
     h('a', { class: 'brand', href: '#hero' }, h('span', { class: 'mark', 'aria-hidden': 'true', text: initials }), h('span', { ...ed('name'), text: c.name || '' })),
-    h('nav', { 'aria-label': 'Main' }, h('ul', {}, ...[['About', '#about'], ['Services', '#services'], ['Contact', '#contact']].map(([l, href]) => h('li', {}, h('a', { href, text: l }))))),
+    h('nav', { 'aria-label': 'Main' }, h('ul', {}, ...navLinks(doc).map(([l, href]) => h('li', {}, h('a', { href, text: l }))))),
     h('a', { class: 'button', href: '#contact', ...ed('cta'), text: c.cta || 'Get in touch' }),
   ));
+
+  // A map link, checked here once: the hero and the contact section both offer directions.
+  const loc = c.location || {};
+  const maps = /^https:\/\/[^\s"'<>]+$/.test(loc.mapsUrl || '') ? loc.mapsUrl : null;
 
   // Hero: a backdrop (photo, shader canvas or plain colour), then the words, then layers.
   const hero = c.hero || {};
@@ -153,13 +183,17 @@ export function renderSite(root, doc, { assetUrl, level }) {
   // A blank page's first scene is a canvas: its backdrop and layers, no words of its own.
   const heroEl = blank
     ? h('section', { class: 'scene hero canvas', id: 'hero', 'data-scene': 'hero', 'aria-label': sceneLabel(doc, 'hero') }, backdrop, h('div', { class: 'layers' }))
-    : h('section', { class: 'scene hero', id: 'hero', 'data-scene': 'hero', 'aria-label': 'Introduction' },
+    : h('section', { class: 'scene hero', id: 'hero', 'data-scene': 'hero', 'aria-label': 'Introduction', 'data-shade': hero.shade || 'dark' },
     backdrop,
     h('div', { class: 'hero-copy' },
       h('p', { class: 'eyebrow', ...ed('hero.eyebrow'), text: hero.eyebrow || '' }),
       h('h1', { ...ed('hero.heading'), text: hero.heading || c.name || '' }),
       h('p', { class: 'lede', ...ed('tagline'), text: c.tagline || '' }),
-      h('p', {}, h('a', { class: 'button big', href: '#contact', ...ed('cta'), text: c.cta || 'Get in touch' }))),
+      // The header already has the site's button; a page with a menu or price list leads to that here.
+      h('p', { class: 'hero-actions' }, c.look?.layout?.services === 'menu' && drawnScenes(doc).includes('services')
+        ? h('a', { class: 'button big', href: '#services', text: `See the ${(c.servicesHeading || 'price list').toLowerCase()}` })
+        : h('a', { class: 'button big', href: '#contact', ...ed('cta'), text: c.cta || 'Get in touch' }),
+        maps ? h('a', { class: 'button big ghost', href: maps, rel: 'noopener', text: 'Get directions' }) : null)),
     h('button', { type: 'button', class: 'photo-slot', 'data-edit': 'hero.image', 'data-edit-type': 'image' },
       photo ? 'Change main photo' : 'Add main photo'),
     h('div', { class: 'layers' }));
@@ -174,7 +208,7 @@ export function renderSite(root, doc, { assetUrl, level }) {
 
   sections.services = (h('section', { class: 'scene alt', id: 'services', 'data-scene': 'services' },
     h('div', { class: 'wrap' },
-      h('h2', { text: 'Services' }),
+      h('h2', { ...ed('servicesHeading'), text: c.servicesHeading || 'Services' }),
       h('p', { class: 'intro', ...ed('servicesIntro'), text: c.servicesIntro || '' }),
       h('div', { class: 'cards' }, ...(c.services || []).map((s, i) => h('article', { class: `card${s.featured ? ' featured' : ''}` },
         h('h3', { ...ed(`services.${i}.title`), text: s.title || '' }),
@@ -183,15 +217,39 @@ export function renderSite(root, doc, { assetUrl, level }) {
     h('div', { class: 'layers' })));
 
   const ct = c.contact || {};
+  const address = [loc.street, loc.town, [loc.state, loc.postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const tel = ct.phone ? `tel:${String(ct.phone).replace(/[^\d+]/g, '')}` : null;
+  const hours = (Array.isArray(c.hours) ? c.hours : []).filter((x) => Array.isArray(x?.days) && x.days.length && x.days.every((d) => Object.hasOwn(DAY_NAMES, d)));
   sections.contact = (h('section', { class: 'scene', id: 'contact', 'data-scene': 'contact' },
     h('div', { class: 'wrap' },
-      h('h2', { text: 'Contact' }),
+      h('h2', { ...ed('contactHeading'), text: c.contactHeading || 'Contact' }),
       h('p', { class: 'intro', ...ed('contactIntro'), text: c.contactIntro || '' }),
+      // The opening hours table, as the template sites show it (edited in the file for now).
+      hours.length ? h('table', { class: 'hours' },
+        h('caption', { class: 'vh', text: 'Opening hours' }),
+        h('tbody', {}, ...hours.map((x, i) => h('tr', {},
+          h('th', { scope: 'row', text: dayRange(x.days) }),
+          h('td', { text: x.closed ? 'Closed' : `${time12(x.opens)} to ${time12(x.closes)}` }))))) : null,
       h('ul', { class: 'contact-list' },
-        h('li', {}, 'Email: ', h('span', { ...ed('contact.email'), text: ct.email || '' })),
-        ct.phone ? h('li', {}, 'Phone: ', h('span', { ...ed('contact.phone'), text: ct.phone })) : null,
-        h('li', {}, 'Town: ', h('span', { ...ed('location.town'), text: c.location?.town || '' })))),
+        // With no email, the line is only there to fill in: visitors (and Preview) don't see it.
+        h('li', { class: ct.email ? null : 'empty' }, 'Email: ', ct.email ? h('a', { href: `mailto:${ct.email}`, ...ed('contact.email'), text: ct.email }) : h('span', { ...ed('contact.email'), text: '' })),
+        ct.phone ? h('li', {}, 'Phone: ', h('a', { href: tel, ...ed('contact.phone'), text: ct.phone })) : null,
+        // A full address when there is one; otherwise the town, which can be typed in place.
+        loc.street ? h('li', {}, 'Address: ', h('span', { text: address })) : h('li', {}, 'Town: ', h('span', { ...ed('location.town'), text: loc.town || '' }))),
+      // A phone number and a map link become buttons, the way most visitors on a phone use them.
+      tel || maps ? h('p', { class: 'contact-actions' },
+        tel ? h('a', { class: 'button', href: tel, text: `Call ${ct.phone}` }) : null,
+        maps ? h('a', { class: 'button ghost', href: maps, rel: 'noopener', text: 'Get directions' }) : null) : null),
     h('div', { class: 'layers' })));
+
+  // A section that ends with one of the site's buttons (set in the scenes drawer).
+  for (const id of ['about', 'services']) {
+    const want = sceneButton(doc, id), wrap = sections[id]?.querySelector('.wrap');
+    const btn = want === 'call' && tel ? h('a', { class: 'button', href: tel, text: `Call ${ct.phone}` })
+      : want === 'directions' && maps ? h('a', { class: 'button', href: maps, rel: 'noopener', text: 'Get directions' })
+        : want === 'cta' ? h('a', { class: 'button', href: '#contact', text: c.cta || 'Get in touch' }) : null;
+    if (btn && wrap) wrap.append(h('p', { class: 'section-actions' }, btn));
+  }
 
   // Scenes added in the studio are free canvases: a backdrop and layers. Hidden and removed
   // scenes aren't drawn; the rest follow the scenes drawer's order.
@@ -199,7 +257,7 @@ export function renderSite(root, doc, { assetUrl, level }) {
     if (!sections[id] && !isBuiltIn(id)) sections[id] = h('section', { class: 'scene canvas', id, 'data-scene': id, 'aria-label': sceneLabel(doc, id) }, h('div', { class: 'layers' }));
     if (sections[id]) root.append(sections[id]);
   }
-  if (!blank) root.append(h('footer', { class: 'site-footer' }, h('p', { text: `${c.name || ''}${c.abn ? ` · ABN ${c.abn}` : ''}` }), h('a', { class: 'to-top', href: '#hero', text: 'Back to top' })));
+  if (!blank) root.append(h('footer', { class: 'site-footer' }, h('p', { text: `${c.name || ''}${c.abn ? ` · ABN ${c.abn}` : ''}` }), hero.credit ? h('p', { class: 'credit', ...ed('hero.credit'), text: hero.credit }) : null, h('a', { class: 'to-top', href: '#hero', text: 'Back to top' })));
 
   for (const sceneId of Object.keys(doc.creative?.scenes || {})) {
     const host = root.querySelector(`[data-scene="${CSS.escape(sceneId)}"] .layers`);
@@ -207,9 +265,17 @@ export function renderSite(root, doc, { assetUrl, level }) {
     // The scene's background preset (not the hero, which has its photo or backdrop).
     const bg = doc.creative.scenes[sceneId].background?.preset;
     const sceneBox = host.closest('[data-scene]');
+    if (sceneKeepsLayout(doc, sceneId)) sceneBox.dataset.phone = 'keep';
     if (bg && sceneId !== 'hero' && Object.hasOwn(BACKGROUNDS, bg)) {
       sceneBox.dataset.bg = bg;
       if (BACKGROUNDS[bg].dark) sceneBox.dataset.bgDark = '';
+    }
+    // Or a colour of the design's own; the words go light on a dark one.
+    const ownColour = doc.creative.scenes[sceneId].background?.colour;
+    if (!bg && sceneId !== 'hero' && /^#[0-9a-f]{6}$/i.test(ownColour || '')) {
+      sceneBox.dataset.bg = 'colour';
+      sceneBox.style.setProperty('--scene-colour', ownColour);
+      if (contrast(ownColour, '#ffffff') > contrast(ownColour, '#111111')) sceneBox.dataset.bgDark = '';
     }
     // A living fill behind the whole scene: a canvas the studio mounts after drawing.
     const fill = doc.creative.scenes[sceneId].fill;
@@ -251,6 +317,9 @@ export function renderLayer(layer, sceneId) {
     const g = layer.base || { x: 0, y: 0, w: 3000, h: 3000 };
     for (const k of ['x', 'y', 'w', 'h']) el.style.setProperty(`--${k}`, `${g[k] / 100}%`);
     el.style.setProperty('--z', String(g.z ?? 1));
+    // A photo that runs the scene's full height against its left or right edge bleeds off the
+    // page's edge on a phone too, where the layers stack.
+    if (c.assetId === 'media-image' && g.y <= 0 && g.h >= 10000 && (g.x <= 0 || g.x + g.w >= 10000)) el.dataset.bleed = '';
     applyTransform(el, layer.transform, layer.tilt);
     if (canFit(layer)) el.dataset.fit = layer.fit || 'contain';
     if (layer.typography) applyTypography(el, layer.typography);
@@ -275,7 +344,10 @@ export function renderLayer(layer, sceneId) {
     for (const line of lines) body.append(h('span', { text: line, 'data-countdown': kind === 'launch' ? c.to || '' : null }));
     panel.append(body);
     el.append(panel);
-  } else if (kind === 'title') el.append(h('p', { class: 'fit', ...mid, text: c.text || '' }));
+  } else if (kind === 'title') {
+    if ((c.text || '').length > 80) el.dataset.long = '';
+    el.append(h('p', { class: 'fit', ...mid, text: c.text || '' }));
+  }
   else if (kind === 'lowerThird') el.append(h('div', { class: 'lt-bar' }, h('p', { class: 'lt-name', ...mid, text: c.title || '' }), h('span', { text: c.subtitle || '' })));
   else if (kind === 'ticker') {
     // The moving copy is decorative; the full text is there once for screen readers.
@@ -327,21 +399,6 @@ const BROADCAST = {
   launch: c => [c.title, countdownText(c.to)],
   lineup: c => ['On air', 'Now · ' + (c.now || ''), 'Next · ' + (c.next || ''), 'Later · ' + (c.later || '')],
 };
-
-export function countdownText(to, now = Date.now()) {
-  const t = Date.parse(to || '');
-  if (!Number.isFinite(t)) return 'Set a date';
-  let s = Math.max(0, Math.floor((t - now) / 1000));
-  const d = Math.floor(s / 86400); s -= d * 86400;
-  const hr = Math.floor(s / 3600); s -= hr * 3600;
-  const m = Math.floor(s / 60); s -= m * 60;
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d}d ${pad(hr)}:${pad(m)}:${pad(s)}`;
-}
-
-export function clockText(now = new Date()) {
-  return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
 
 // ---------- 3D shapes from CSS faces ----------
 // Each face is a box sized in units of --s (set in site.css from the layer's size), placed with
@@ -427,7 +484,7 @@ export function buildShape(name) {
 // ---------- the look: a theme's layout, type and shape (config.look, studio-only) ----------
 // Each choice becomes a data attribute and each number a custom property, so site.css only
 // changes what a look sets. The look is checked before it gets here (model.js checkLook).
-const LOOK_ATTRS = ['hero', 'section', 'footer', 'spacing', 'button', 'picture', 'shadow'];
+const LOOK_ATTRS = ['hero', 'section', 'services', 'footer', 'spacing', 'button', 'picture', 'shadow'];
 const TYPE_PROPS = ['size', 'weight', 'tracking', 'leading', 'case'];
 const CASES = { none: 'none', upper: 'uppercase', title: 'capitalize' };
 // Sizes are given at desktop width; on narrower pages they shrink, but never below 62%.
@@ -438,7 +495,7 @@ export function applyLook(root, look) {
   for (const p of ['--look-radius', '--look-border']) root.style.removeProperty(p);
   if (!look || typeof look !== 'object') return;
   const set = (a, v) => { if (v && (LOOK[a] || []).includes(v)) root.setAttribute(`data-look-${a}`, v); };
-  for (const a of ['hero', 'section', 'footer']) set(a, look.layout?.[a]);
+  for (const a of ['hero', 'section', 'services', 'footer']) set(a, look.layout?.[a]);
   for (const a of ['spacing', 'button', 'picture']) set(a, look[a]);
   set('shadow', look.shape?.shadow);
   if (Number.isFinite(look.shape?.radius)) root.style.setProperty('--look-radius', `${look.shape.radius}px`);

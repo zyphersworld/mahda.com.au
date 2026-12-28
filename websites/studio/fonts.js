@@ -1,7 +1,7 @@
 // Loads the sites' own fonts (public/fonts, self-hosted, SIL Open Font Licence) when a page or
 // a text style uses one. Nothing comes from another server, so font-src 'self' still holds.
 // A demo copy that keeps the fonts elsewhere can say so with <html data-font-base="...">.
-import { FONTS } from './lib/fonts.js?v=9546a95';
+import { FONTS } from './lib/fonts.js?v=2f1862f';
 
 const started = new Set();
 
@@ -34,4 +34,36 @@ export function fontsIn(doc) {
     for (const l of s.layers || []) if (l.typography?.font) out.add(l.typography.font);
   }
   return out;
+}
+
+// Fonts carried inside the file itself: config.fonts lists them, their WOFF2 bytes sit in the
+// file's asset store. Each is loaded from its bytes (no address, nothing fetched) under a family
+// name of its own, so it can't clash with a font on the computer.
+const GENERIC = { sans: FONTS.sans.stack, serif: FONTS.serif.stack, display: FONTS.sans.stack, mono: 'ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace' };
+export const fileFamily = (f) => `SWS file ${f.id}`;
+// A carried font is one file with one weight. Saying it covers every weight stops the browser
+// faking a bold or black heading by thickening the letters, which smudges a display face.
+export const FILE_WEIGHTS = '1 1000';
+export function fileFonts(config) { return Array.isArray(config?.fonts) ? config.fonts.filter((f) => f && typeof f.id === 'string') : []; }
+// The CSS font stack for a theme or text-style token: a built-in font, or one in the file.
+export function fontStack(token, config, fallback = FONTS.sans.stack) {
+  if (FONTS[token]) return FONTS[token].stack;
+  const own = fileFonts(config).find((f) => f.id === token);
+  return own ? `"${fileFamily(own)}", ${GENERIC[own.fallback] || GENERIC.sans}` : fallback;
+}
+const fileFaces = new Map();
+export function loadFileFonts(config, bytesFor) {
+  if (typeof FontFace !== 'function' || !document.fonts) return;
+  for (const f of fileFonts(config)) {
+    const bytes = bytesFor(f.file);
+    if (!bytes) continue;
+    const key = `${f.id}:${bytes.length}:${bytes[bytes.length - 1]}`;
+    if (fileFaces.get(f.id) === key) continue;
+    fileFaces.set(f.id, key);
+    try {
+      const face = new FontFace(fileFamily(f), new Uint8Array(bytes).buffer, { weight: FILE_WEIGHTS, display: 'swap' });
+      document.fonts.add(face);
+      face.load().catch(() => fileFaces.delete(f.id));
+    } catch { fileFaces.delete(f.id); }
+  }
 }

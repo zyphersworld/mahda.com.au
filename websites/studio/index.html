@@ -9,17 +9,17 @@
   <meta property="og:description" content="Edit your own website by touching it. One dial from plain to broadcast. Your whole site in one file you keep.">
   <meta property="og:url" content="https://mahda.com.au/websites/studio/">
   <link rel="canonical" href="https://mahda.com.au/websites/studio/">
-  <link rel="stylesheet" href="studio.css?v=9546a95">
-  <link rel="stylesheet" href="site.css?v=9546a95">
+  <link rel="stylesheet" href="studio.css?v=2f1862f">
+  <link rel="stylesheet" href="site.css?v=2f1862f">
   <!-- Scoped to .asset-* (studio-lab/assets). -->
-  <link rel="stylesheet" href="lib/assets/assets.css?v=9546a95">
+  <link rel="stylesheet" href="lib/assets/assets.css?v=2f1862f">
   <!-- Material surface styles from studio-lab/shaders (scoped to .material-surface). Motion's
        two word rules are copied into site.css, as its README asks: motion.css itself is the
        motion lab's page stylesheet and restyles .stage, .track, buttons and headings. -->
-  <link rel="stylesheet" href="lib/shaders/material.css?v=9546a95">
+  <link rel="stylesheet" href="lib/shaders/material.css?v=2f1862f">
   <!-- The studio's own look (gunmetal, brass, phosphor). Drop this line for the plain look. -->
-  <link rel="stylesheet" href="look.css?v=9546a95">
-  <script type="module" src="app.js?v=9546a95"></script>
+  <link rel="stylesheet" href="look.css?v=2f1862f">
+  <script type="module" src="app.js?v=2f1862f"></script>
 </head>
 <body data-mode="simple">
   <a class="skip" href="#page-start">Skip to your page</a>
@@ -58,12 +58,13 @@
       <output id="zoom-level" for="zoom" aria-live="off">100%</output>
     </label>
 
-    <!-- Undo, redo, open and save stay together on one line. -->
+    <!-- Undo, redo, start again, open and save stay together on one line. -->
     <div class="group edit-file" role="group" aria-label="Edit history and file">
       <button type="button" id="undo" title="Undo (Ctrl+Z)">Undo</button>
       <button type="button" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
-      <button type="button" id="open">Open .sing</button>
-      <button type="button" id="save" class="primary" title="Save (Ctrl+S)">Save .sing</button>
+      <button type="button" id="start-again" aria-haspopup="dialog" title="Clear the page and start again, blank or from a template">Start again</button>
+      <button type="button" id="open" title="Open a .sing file">Open<span class="ext"> .sing</span></button>
+      <button type="button" id="save" class="primary" title="Save as a .sing file (Ctrl+S)">Save<span class="ext"> .sing</span></button>
     </div>
     <input id="file-input" type="file" accept=".sing" hidden>
     <input id="photo-input" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
@@ -162,6 +163,15 @@
     <ol id="tl-tracks" class="tracks"></ol>
   </section>
 
+  <dialog id="start-again-dialog" class="dialog" aria-labelledby="start-again-title" aria-describedby="start-again-what">
+    <form method="dialog">
+      <h2 id="start-again-title">Start again?</h2>
+      <p id="start-again-what">This clears the page: its words, scenes, layers, motion and look. It's kept as a saved version first, and Undo brings it back in one step.</p>
+      <label class="check" id="keep-details-row"><input type="checkbox" id="keep-details" checked> <span>Keep my business details<span id="keep-details-what"></span></span></label>
+      <p class="hint">Photos you've added stay in the file to use again.</p>
+      <div class="row"><button value="cancel">Cancel</button><button value="blank" id="start-blank">Blank page</button><button value="template" id="start-template" class="primary">From a template</button></div>
+    </form>
+  </dialog>
   <dialog id="templates" class="dialog wide" aria-labelledby="templates-title">
     <form method="dialog">
       <h2 id="templates-title">Start from a template</h2>
@@ -180,6 +190,7 @@
     </form>
   </dialog>
   <input id="asset-photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <input id="font-input" type="file" accept=".woff2,font/woff2" hidden>
 
   <div id="context-bar" class="context-bar" role="toolbar" aria-label="Editing" hidden>
     <span id="cb-label" class="cb-label"></span>
