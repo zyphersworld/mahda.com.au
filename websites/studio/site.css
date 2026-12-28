@@ -597,3 +597,22 @@
 
 /* On the narrowest phones a long button label wraps, so it never pushes over a long business name. */
 @container page (max-width: 360px) { .site .site-header .button { white-space: normal; } }
+
+/* A long headline centred over a picture: smaller, so it stays above the picture. */
+.site[data-look-hero="top"] .hero h1[data-long] { font-size: min(calc(var(--t-h1-size, 4rem) * .5), 6cqi); line-height: 1.12; text-wrap: balance; }
+/* Opening times stay on one line in a narrow column. */
+.site .hours td { white-space: nowrap; }
+/* On a tablet, a headline over a picture needs a taller section, so the buttons stay clear of the picture. */
+@container page (min-width: 641px) and (max-width: 1100px) { .site[data-look-hero="top"] .hero { min-height: 84cqi; } }
+
+/* The page's own words, placed by hand in the studio (render.js applyPlace). Their space in the
+   page stays where it was, so nothing else moves; on a phone they go back to their own place. */
+[data-place] { translate: calc(var(--pdx, 0) * 1cqi / 100) calc(var(--pdy, 0) * 1cqi / 100); rotate: calc(var(--prot, 0) * 0.1deg); }
+[data-place-w] { max-width: calc(var(--pw) * 1cqi / 100); }
+@container page (max-width: 640px) {
+  [data-place] { translate: none; rotate: none; }
+  [data-place-w] { max-width: none; }
+}
+
+/* Studio only: picked words show a frame and their handles. */
+[data-part-selected] { position: relative; outline: 2px solid #ffd35a; outline-offset: 4px; cursor: move; touch-action: none; }

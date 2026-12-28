@@ -643,3 +643,20 @@ body[data-mode="director"] .panel-tabs.director-only { display: grid; }
 .add-panel .browse-find { grid-column: 1; grid-row: 1; min-width: 0; width: 100%; }
 .add-panel .browse-sort { grid-column: 2; grid-row: 1; }
 .add-panel .browse-group { grid-column: 1 / -1; grid-row: 2; }
+
+/* ---------- the top bar on a phone: two rows, not five ---------- */
+.bar-tools { display: contents; }
+@media (max-width: 600px) {
+  .bar { flex-wrap: wrap; row-gap: 6px; column-gap: 6px; max-width: 100vw; min-width: 0; box-sizing: border-box; padding-left: 8px; padding-right: 8px; }
+  .bar .logo { margin-right: 0; }
+  .bar .edit-file button { font-size: 13px; }
+  .bar .logo .logo-long { display: none; }
+  .bar .edit-file { order: 2; margin-left: auto; }
+  .bar .edit-file button { padding-left: 8px; padding-right: 8px; }
+  .bar-tools { display: flex; position: relative; order: 3; flex: 1 0 100%; min-width: 0; max-width: 100%; align-items: center; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 2px; }
+  .bar-tools::-webkit-scrollbar { display: none; }
+  .bar-tools > * { flex: none; }
+}
+/* The bar at the words fits on one line. */
+.context-bar { flex-wrap: nowrap; max-width: calc(100vw - 16px); }
+.context-bar .cb-label { white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }

@@ -21,7 +21,7 @@
 //
 // Runs in browsers and in Node 22+. Pure data: no payload can run code.
 
-import { HISTORY_MIME, HISTORY_NAME, canPack, packHistory, unpackHistory, withNote, withoutNote } from './history.js?v=a074456';
+import { HISTORY_MIME, HISTORY_NAME, canPack, packHistory, unpackHistory, withNote, withoutNote } from './history.js?v=b81497f';
 
 export const MAGIC = 'SING';
 export const VER = 0x0100; // u16: low byte major 0, high byte minor 1
@@ -31,7 +31,11 @@ export const EDGE_SIZE = 16;
 export const PAY_SIZE = 32;
 export const CODEC_STORE = 0;
 export const MIME_CLASS = { TXT: 1, BIN: 9 };
-export const PROFILE = 'SING-W/1';
+// The studio's file version. SING-W/2 (28 Dec 2026) adds the page's own words placed by hand
+// (scene.parts). A file of any other version is refused with a plain message and never opened
+// half-way, so it can't be saved over by mistake. See studio-lab/sing/FORMAT-NOTES.md.
+export const PROFILE = 'SING-W/2';
+const PROFILE_N = 2;
 export const MANIFEST_NAME = 'sing-w.json';
 
 export const NODE = { SITE: 1, PAGE: 2, SECTION: 3, BLOCK: 4, ASSET: 5, DOCUMENT: 6 };
@@ -298,7 +302,7 @@ function u64(dv, at) {
  * Read a .sing site file. Checks every offset and size against the file before reading,
  * verifies each payload's SHA-256 from the manifest, and refuses what it doesn't understand.
  */
-export async function decodeSing(input, limits = LIMITS) {
+export async function decodeSing(input, limits = LIMITS, { profiles = [PROFILE] } = {}) {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   if (bytes.length > limits.fileBytes) throw new SingError('TOO_BIG', 'This file is bigger than a site file can be');
   if (bytes.length < HDR_SIZE || bytes[0] !== 0x53 || bytes[1] !== 0x49 || bytes[2] !== 0x4e || bytes[3] !== 0x47) throw new SingError('NOT_SING', "This isn't a .sing file");
@@ -340,7 +344,15 @@ export async function decodeSing(input, limits = LIMITS) {
   if (m0.crc !== 0 && crc32c(mBytes) !== m0.crc) throw new SingError('DAMAGED', 'The file’s table of contents is damaged');
   let manifest;
   try { manifest = JSON.parse(td.decode(mBytes)); } catch { throw new SingError('DAMAGED', 'The file’s table of contents is damaged'); }
-  if (manifest?.profile !== PROFILE) throw new SingError('NOT_SITE', 'This .sing file is not a Greene Sites file');
+  if (!profiles.includes(manifest?.profile)) {
+    const n = /^SING-W\/(\d{1,4})$/.exec(String(manifest?.profile || ''))?.[1];
+    if (n) {
+      throw new SingError('OTHER_VERSION', Number(n) > PROFILE_N
+        ? `This file was saved by a newer studio (version ${n}), so this one can't open it. Nothing was changed. Open it in the newer studio.`
+        : `This file was saved by an older studio (version ${n}), which this one no longer reads. Nothing was changed.`);
+    }
+    throw new SingError('NOT_SITE', 'This .sing file is not a Greene Sites file');
+  }
   if (!Array.isArray(manifest.payloads) || manifest.payloads.length !== h.payN) throw new SingError('DAMAGED', 'The table of contents doesn’t match the file');
   const pays = toc.map((t, i) => {
     const e = manifest.payloads[i] || {};

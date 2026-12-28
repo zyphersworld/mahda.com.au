@@ -1,6 +1,6 @@
 // Shared WebGL fill runtime. No DOM, window or GPU access at module load.
-import { cleanValues, defaultsOf, fallbackFromFill, hexToRgb, selectOptions } from './format.js?v=a074456';
-import { VERTEX } from './glsl.js?v=a074456';
+import { cleanValues, defaultsOf, fallbackFromFill, hexToRgb, selectOptions } from './format.js?v=b81497f';
+import { VERTEX } from './glsl.js?v=b81497f';
 
 function bufferSize(cssWidth, cssHeight, devicePixelRatio = 1) {
   const w = Math.max(1, Math.min(100000, Number.isFinite(cssWidth) ? cssWidth : 1));

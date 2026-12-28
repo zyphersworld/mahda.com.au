@@ -10,23 +10,25 @@
   <meta property="og:url" content="https://mahda.com.au/websites/studio/">
   <link rel="canonical" href="https://mahda.com.au/websites/studio/">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="studio.css?v=a074456">
-  <link rel="stylesheet" href="site.css?v=a074456">
+  <link rel="stylesheet" href="studio.css?v=b81497f">
+  <link rel="stylesheet" href="site.css?v=b81497f">
   <!-- Scoped to .asset-* (studio-lab/assets). -->
-  <link rel="stylesheet" href="lib/assets/assets.css?v=a074456">
+  <link rel="stylesheet" href="lib/assets/assets.css?v=b81497f">
   <!-- Material surface styles from studio-lab/shaders (scoped to .material-surface). Motion's
        two word rules are copied into site.css, as its README asks: motion.css itself is the
        motion lab's page stylesheet and restyles .stage, .track, buttons and headings. -->
-  <link rel="stylesheet" href="lib/shaders/material.css?v=a074456">
+  <link rel="stylesheet" href="lib/shaders/material.css?v=b81497f">
   <!-- The studio's own look (gunmetal, brass, phosphor). Drop this line for the plain look. -->
-  <link rel="stylesheet" href="look.css?v=a074456">
-  <script type="module" src="app.js?v=a074456"></script>
+  <link rel="stylesheet" href="look.css?v=b81497f">
+  <script type="module" src="app.js?v=b81497f"></script>
 </head>
 <body data-mode="simple">
   <a class="skip" href="#page-start">Skip to your page</a>
   <header class="bar" aria-label="Studio controls">
     <p class="logo"><span class="tally" aria-hidden="true"></span><span class="logo-long">Greene Sites </span><b>Studio</b></p>
 
+    <!-- On a phone these tools share one row that scrolls sideways, under Undo, Redo and Save. -->
+    <div class="bar-tools">
     <div class="group" role="group" aria-label="Mode">
       <button type="button" data-mode-btn="simple" aria-pressed="true">Simple</button>
       <button type="button" data-mode-btn="director" aria-pressed="false">Director</button>
@@ -58,6 +60,7 @@
       </select>
       <output id="zoom-level" for="zoom" aria-live="off">100%</output>
     </label>
+    </div>
 
     <!-- Undo, redo, start again, open and save stay together on one line. -->
     <div class="group edit-file" role="group" aria-label="Edit history and file">
@@ -119,6 +122,7 @@
         <button type="button" role="tab" id="tab-site" data-right-tab="site" aria-controls="right-site">Site</button>
       </div>
       <section id="word-panel" class="word-panel" aria-labelledby="wp-label" hidden>
+        <nav class="crumbs" aria-label="Editing"><button type="button" id="wp-scene" class="crumb"></button><span class="crumb-sep" aria-hidden="true">&#8250;</span><span id="wp-here" class="crumb-here" aria-current="true"></span></nav>
         <p class="ls-kicker">Words</p>
         <h3 id="wp-label" class="wp-label"></h3>
         <div class="wp-group">

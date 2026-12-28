@@ -49,6 +49,19 @@
       "description": "A café with a warm copper look, a menu with a price under each coffee, and opening hours.",
       "file": "cog-and-kettle.sing",
       "preview": "cog-and-kettle.webp"
+    },
+    {
+      "id": "pickled-gurnard",
+      "name": "The Pickled Gurnard",
+      "group": "Food and retail",
+      "tags": [
+        "restaurant",
+        "seafood",
+        "groups"
+      ],
+      "description": "A seafood restaurant with a big red fish, a priced menu and a long table for groups.",
+      "file": "pickled-gurnard.sing",
+      "preview": "pickled-gurnard.webp"
     }
   ]
 }

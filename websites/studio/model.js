@@ -1,11 +1,11 @@
-import { validPaint } from './backdrops.js?v=a074456';
+import { validPaint } from './backdrops.js?v=b81497f';
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Flair dial (called Presence in the saved file). No DOM here, so Node tests can run it.
 
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=a074456';
-import { checkLook } from './library/check.js?v=a074456';
-import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=a074456';
-import { FONTS } from './lib/fonts.js?v=a074456';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b81497f';
+import { checkLook } from './library/check.js?v=b81497f';
+import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=b81497f';
+import { FONTS } from './lib/fonts.js?v=b81497f';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
@@ -543,9 +543,60 @@ export function checkSceneFill(f) {
   if (f.opacity !== undefined && !(typeof f.opacity === 'number' && f.opacity >= 0.1 && f.opacity <= 1)) bad('opacity must be 0.1 to 1');
 }
 
+// ---------- the page's own words, placed by hand ----------
+// scene.parts[motionName] holds what the studio keeps for one of the page's own words (its motion
+// name is its permanent id). For now that is place: { dx, dy, w?, rot? }. dx and dy are signed
+// basis points of the scene's width (both, so a move keeps its shape at any width); w is the
+// widest the words may run, in basis points of the scene's width; rot is tenths of a degree.
+// Nothing set means the words sit where the page puts them. Phones (640 px or narrower) always
+// put them back, so a desktop arrangement never breaks a small screen.
+const PLACE_KEYS = ['dx', 'dy', 'w', 'rot'];
+export function cleanPlace(p) {
+  if (p == null) return null;
+  if (!plain(p)) throw new Error('A place must be a plain record');
+  for (const k of Object.keys(p)) if (!PLACE_KEYS.includes(k)) throw new Error(`A place has an unknown setting: ${k}`);
+  const int = (v, lo, hi, what) => {
+    if (v === undefined) return undefined;
+    if (!Number.isInteger(v) || v < lo || v > hi) throw new Error(`${what} must be a whole number from ${lo} to ${hi}`);
+    return v;
+  };
+  const out = {};
+  const dx = int(p.dx, -10000, 10000, 'Moved across'), dy = int(p.dy, -20000, 20000, 'Moved down');
+  const w = int(p.w, 800, 10000, 'Width'), rot = int(p.rot, -1800, 1800, 'Turn');
+  if (dx) out.dx = dx;
+  if (dy) out.dy = dy;
+  if (w !== undefined) out.w = w;
+  if (rot) out.rot = rot;
+  return Object.keys(out).length ? out : null;
+}
+export function checkParts(map) {
+  if (!plain(map)) throw new Error('A scene\'s parts must be a plain record');
+  const keys = Object.keys(map);
+  if (keys.length > 100) throw new Error('Too many parts in one scene');
+  for (const k of keys) {
+    if (!TARGET.test(k)) throw new Error('A part names an unknown field');
+    const part = map[k];
+    if (!plain(part)) throw new Error('A part must be a plain record');
+    for (const f of Object.keys(part)) if (f !== 'place') throw new Error(`A part has an unknown setting: ${f}`);
+    cleanPlace(part.place);
+  }
+}
+// Set (or clear, with null) where one of the page's own words sits.
+export function setPlace(doc, sceneId, name, place) {
+  if (!TARGET.test(name)) throw new Error('Those words have no name to keep a place under');
+  const s = scene(doc, sceneId);
+  const clean = cleanPlace(place);
+  const parts = { ...(s.parts || {}) };
+  const part = { ...(parts[name] || {}) };
+  if (clean) part.place = clean; else delete part.place;
+  if (Object.keys(part).length) parts[name] = part; else delete parts[name];
+  if (Object.keys(parts).length) s.parts = parts; else delete s.parts;
+  return clean;
+}
+
 export function splitStudioOnly(doc) {
   const copy = structuredClone(doc);
-  const contents = [], backgrounds = [], tilts = [], fits = [], text3d = [], text3dMaps = [], looks = [], flags = [], fills = [];
+  const contents = [], backgrounds = [], tilts = [], fits = [], text3d = [], text3dMaps = [], looks = [], flags = [], fills = [], parts = [];
   if (copy.config && copy.config.look !== undefined) { looks.push(copy.config.look); delete copy.config.look; }
   const studio = copy.studio;
   delete copy.studio;
@@ -553,6 +604,7 @@ export function splitStudioOnly(doc) {
     if (s.background !== undefined) { backgrounds.push(s.background); delete s.background; }
     if (s.text3d !== undefined) { text3dMaps.push(s.text3d); delete s.text3d; }
     if (s.fill !== undefined) { fills.push(s.fill); delete s.fill; }
+    if (s.parts !== undefined) { parts.push(s.parts); delete s.parts; }
     for (const l of s.layers || []) {
       if (l.content && !SHARED_KINDS.has(l.content.kind)) { contents.push(l.content); delete l.content; }
       if (l.tilt !== undefined) { tilts.push(l.tilt); delete l.tilt; }
@@ -561,9 +613,10 @@ export function splitStudioOnly(doc) {
       if (l.hidden !== undefined || l.group !== undefined) { flags.push({ hidden: l.hidden, group: l.group }); delete l.hidden; delete l.group; }
     }
   }
-  return { doc: copy, contents, backgrounds, tilts, fits, text3d, text3dMaps, looks, studio, flags, fills };
+  return { doc: copy, contents, backgrounds, tilts, fits, text3d, text3dMaps, looks, studio, flags, fills, parts };
 }
-export function checkStudioOnly({ contents, backgrounds, tilts = [], fits = [], text3d = [], text3dMaps = [], looks = [], studio, flags = [], fills = [] }) {
+export function checkStudioOnly({ contents, backgrounds, tilts = [], fits = [], text3d = [], text3dMaps = [], looks = [], studio, flags = [], fills = [], parts = [] }) {
+  for (const p of parts) checkParts(p);
   for (const f of fills) checkSceneFill(f);
   checkStudioDoc(studio);
   for (const f of flags) checkLayerFlags(f);
