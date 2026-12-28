@@ -10,17 +10,17 @@
   <meta property="og:url" content="https://mahda.com.au/websites/studio/">
   <link rel="canonical" href="https://mahda.com.au/websites/studio/">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="studio.css?v=b84640f">
-  <link rel="stylesheet" href="site.css?v=b84640f">
+  <link rel="stylesheet" href="studio.css?v=a074456">
+  <link rel="stylesheet" href="site.css?v=a074456">
   <!-- Scoped to .asset-* (studio-lab/assets). -->
-  <link rel="stylesheet" href="lib/assets/assets.css?v=b84640f">
+  <link rel="stylesheet" href="lib/assets/assets.css?v=a074456">
   <!-- Material surface styles from studio-lab/shaders (scoped to .material-surface). Motion's
        two word rules are copied into site.css, as its README asks: motion.css itself is the
        motion lab's page stylesheet and restyles .stage, .track, buttons and headings. -->
-  <link rel="stylesheet" href="lib/shaders/material.css?v=b84640f">
+  <link rel="stylesheet" href="lib/shaders/material.css?v=a074456">
   <!-- The studio's own look (gunmetal, brass, phosphor). Drop this line for the plain look. -->
-  <link rel="stylesheet" href="look.css?v=b84640f">
-  <script type="module" src="app.js?v=b84640f"></script>
+  <link rel="stylesheet" href="look.css?v=a074456">
+  <script type="module" src="app.js?v=a074456"></script>
 </head>
 <body data-mode="simple">
   <a class="skip" href="#page-start">Skip to your page</a>
@@ -79,9 +79,15 @@
   <div class="workspace">
     <aside class="panel left" id="drawer-left" aria-label="Scenes and layers">
       <button type="button" class="drawer-close" aria-controls="drawer-left" aria-label="Close the scenes drawer" title="Close the scenes drawer"><span aria-hidden="true">&times;</span></button>
-      <h2>Scenes</h2>
-      <ul id="scene-list" class="scenes"></ul>
-      <section id="scene-tools" class="scene-tools" aria-label="Scene style"></section>
+      <div class="panel-tabs" role="tablist" aria-label="Scenes drawer">
+        <button type="button" role="tab" id="tab-scenes" data-left-tab="scenes" aria-controls="left-scenes">Scenes</button>
+        <button type="button" role="tab" id="tab-add" data-left-tab="add" aria-controls="add-panel">Add</button>
+      </div>
+      <div id="left-scenes" class="tab-view" role="tabpanel" aria-labelledby="tab-scenes">
+        <h2 class="vh">Scenes</h2>
+        <ul id="scene-list" class="scenes"></ul>
+      </div>
+      <section id="add-panel" class="tab-view add-panel" role="tabpanel" aria-labelledby="tab-add" hidden></section>
     </aside>
     <div class="split split-left">
       <button type="button" class="fold" data-fold="left" aria-controls="drawer-left" data-hide="Hide the scenes drawer" data-show="Show the scenes drawer"><span aria-hidden="true"></span></button>
@@ -108,7 +114,39 @@
       <div class="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="drawer-right" aria-label="Details drawer width" data-resize="right"></div>
     </div>
     <aside class="panel right" id="drawer-right" aria-label="Details">
-      <section id="inspector" class="director-only" aria-live="polite"></section>
+      <div class="panel-tabs director-only" role="tablist" aria-label="Details drawer">
+        <button type="button" role="tab" id="tab-edit" data-right-tab="edit" aria-controls="right-edit">Edit</button>
+        <button type="button" role="tab" id="tab-site" data-right-tab="site" aria-controls="right-site">Site</button>
+      </div>
+      <section id="word-panel" class="word-panel" aria-labelledby="wp-label" hidden>
+        <p class="ls-kicker">Words</p>
+        <h3 id="wp-label" class="wp-label"></h3>
+        <div class="wp-group">
+          <p class="wp-title">Animation</p>
+          <label class="field"><span>Plays</span><select id="cb-animate"><option value="">No animation</option></select></label>
+          <label class="field"><span>Moves</span>
+            <select id="cb-split">
+              <option value="none">Whole</option>
+              <option value="words">By word</option>
+              <option value="graphemes">By letter</option>
+            </select>
+          </label>
+        </div>
+        <div id="wp-style" class="wp-group" role="group" aria-labelledby="wp-style-h">
+          <p class="wp-title" id="wp-style-h">Text style</p>
+          <label class="field"><span>Font</span><select id="cb-font"></select></label>
+          <label class="field"><span>Size (px)</span><input id="cb-size" type="number" min="10" max="160" step="1" placeholder="Design's size"></label>
+          <label class="field"><span>3D text</span><select id="cb-3d"></select></label>
+          <button type="button" id="cb-clear" class="quiet">Clear style</button>
+        </div>
+        <p id="cb-style-off" class="hint" hidden>These words keep the theme's style.</p>
+        <p class="hint small">Enter saves · Esc cancels</p>
+      </section>
+      <div id="right-edit" class="tab-view director-only" role="tabpanel" aria-labelledby="tab-edit">
+        <section id="inspector" aria-live="polite"></section>
+        <section id="scene-tools" class="scene-tools" aria-label="Scene style"></section>
+      </div>
+      <div id="right-site" class="tab-view" role="tabpanel" aria-labelledby="tab-site">
 
       <section class="more-tools" aria-labelledby="more-tools-h">
         <h2 id="more-tools-h">More tools</h2>
@@ -127,6 +165,10 @@
           <label>Accent <input type="color" id="look-accent"></label>
         </div>
         <p id="contrast" class="meter"></p>
+        <details id="theme-browse" class="theme-browse">
+          <summary>See every theme</summary>
+          <div id="look-themes"></div>
+        </details>
         <div id="look-design" class="look-design"></div>
       </section>
 
@@ -149,6 +191,7 @@
       </section>
 
       <p id="using" class="hint small"></p>
+      </div>
     </aside>
   </div>
 
@@ -193,36 +236,22 @@
   <input id="asset-photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
   <input id="font-input" type="file" accept=".woff2,font/woff2" hidden>
 
+  <!-- While words are edited, a small bar at the words keeps the quick styles; the rest of their
+       settings are in the right-hand drawer, so the bar never covers a panel. -->
   <div id="context-bar" class="context-bar" role="toolbar" aria-label="Editing" hidden>
     <span id="cb-label" class="cb-label"></span>
-    <label><span class="vh">Animate this</span>
-      <select id="cb-animate"><option value="">No animation</option></select>
-    </label>
-    <label><span class="vh">Animate it whole, word by word or letter by letter</span>
-      <select id="cb-split">
-        <option value="none">Whole</option>
-        <option value="words">By word</option>
-        <option value="graphemes">By letter</option>
-      </select>
-    </label>
-    <div id="cb-style" class="cb-style" role="group" aria-label="Text style">
-      <label><span class="vh">Font</span><select id="cb-font"></select></label>
-      <label class="cb-size"><span class="vh">Size in pixels (blank keeps the design's size)</span><input id="cb-size" type="number" min="10" max="160" step="1" placeholder="Size"></label>
+    <div id="cb-style" class="cb-style" role="group" aria-label="Quick style">
+      <button type="button" id="cb-bold" aria-pressed="false" aria-label="Bold" title="Bold">B</button>
+      <button type="button" id="cb-italic" aria-pressed="false" aria-label="Italic" title="Italic">I</button>
+      <button type="button" id="cb-underline" aria-pressed="false" aria-label="Underline" title="Underline">U</button>
       <span class="seg" role="group" aria-label="Alignment">
-        <button type="button" data-align="start" aria-pressed="false">Left</button>
-        <button type="button" data-align="center" aria-pressed="false">Centre</button>
-        <button type="button" data-align="end" aria-pressed="false">Right</button>
-        <button type="button" data-align="justify" aria-pressed="false">Justify</button>
+        <button type="button" data-align="start" aria-pressed="false" aria-label="Left" title="Left">&#8676;</button>
+        <button type="button" data-align="center" aria-pressed="false" aria-label="Centre" title="Centre">&#8596;</button>
+        <button type="button" data-align="end" aria-pressed="false" aria-label="Right" title="Right">&#8677;</button>
+        <button type="button" data-align="justify" aria-pressed="false" aria-label="Justify" title="Justify">&#9776;</button>
       </span>
-      <button type="button" id="cb-bold" aria-pressed="false">Bold</button>
-      <button type="button" id="cb-italic" aria-pressed="false">Italic</button>
-      <button type="button" id="cb-underline" aria-pressed="false">Underline</button>
-      <label><span class="vh">3D text</span><select id="cb-3d"></select></label>
-      <button type="button" id="cb-clear">Clear style</button>
     </div>
-    <span id="cb-style-off" class="cb-hint" hidden>This one keeps the theme's style</span>
     <button type="button" id="cb-done">Done</button>
-    <span class="cb-hint">Enter saves · Esc cancels</span>
   </div>
 
 

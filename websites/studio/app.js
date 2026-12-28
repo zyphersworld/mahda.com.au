@@ -1,27 +1,27 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=b84640f';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=a074456';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=b84640f';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=a074456';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
-  blankDocument, useTemplate, addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
+  blankDocument, useTemplate, addLayer, addAssetLayer, assetBase, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=b84640f';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=b84640f';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=b84640f';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=b84640f';
-import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=b84640f';
-import { FONTS } from './lib/fonts.js?v=b84640f';
-import { keepFitted } from './fit.js?v=b84640f';
-import { playableCues, fitScaled, watchScenes } from './live.js?v=b84640f';
-import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=b84640f';
-import { loadModules } from './modules.js?v=b84640f';
-import { contrast, onColour, mix } from './lib/color.js?v=b84640f';
-import { initLayout } from './layout.js?v=b84640f';
-import * as ui from './controls.js?v=b84640f';
+} from './model.js?v=a074456';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=a074456';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=a074456';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=a074456';
+import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=a074456';
+import { FONTS } from './lib/fonts.js?v=a074456';
+import { keepFitted } from './fit.js?v=a074456';
+import { playableCues, fitScaled, watchScenes } from './live.js?v=a074456';
+import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=a074456';
+import { loadModules } from './modules.js?v=a074456';
+import { contrast, onColour, mix } from './lib/color.js?v=a074456';
+import { initLayout } from './layout.js?v=a074456';
+import * as ui from './controls.js?v=a074456';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -40,8 +40,8 @@ const state = {
   live: [],              // running timelines and materials, torn down on each render
   motionErr: new Map(),  // scene id -> why its motion last refused to play
   fileName: 'my-site.sing',
-  rightView: 'library',  // the right drawer: 'props' for the selected object, or 'library'
-  propsFor: null,
+  leftTab: 'scenes',     // the left drawer: 'scenes' (what's on the page) or 'add' (the library)
+  rightTab: 'edit',      // the right drawer: 'edit' (what's selected) or 'site' (the whole site)
   preview: null,         // while previewing: where to put things back afterwards
 };
 let mods;
@@ -60,8 +60,18 @@ const level = () => state.doc.creative?.presence ?? 0;
 // Messages show for a few seconds (longer for a problem) and then fade, so they never sit over
 // the page; a click dismisses one sooner.
 let sayTimer = 0;
+// Messages sit over the bottom of the stage, so they never cover the drawers or the timeline.
+function placeStatus() {
+  const el = $('#status');
+  const st = $('#stage')?.getBoundingClientRect();
+  if (!el || !st || st.width < 200 || st.height < 120) return;
+  el.style.setProperty('--status-x', `${Math.round(st.left + st.width / 2)}px`);
+  el.style.setProperty('--status-bottom', `${Math.round(Math.max(14, innerHeight - Math.min(innerHeight, st.bottom) + 12))}px`);
+  el.style.setProperty('--status-w', `${Math.round(st.width - 24)}px`);
+}
 function say(msg, tone = 'info') {
   const el = $('#status');
+  placeStatus();
   el.textContent = msg;
   el.dataset.tone = tone;
   el.classList.remove('gone');
@@ -241,7 +251,10 @@ function renderChrome() {
   $('#motion-off').hidden = !media.matches;
   $('#using').textContent = `Motion: ${mods.using.motion} · Shaders: ${mods.using.shaders} · Checks: ${mods.using.document}`;
 
+  renderTabs();
   renderLook();
+  renderLookThemes();
+  requestAnimationFrame(placeStatus);
   if (state.mode === 'director' && !state.preview) renderDirector();
   renderHistory();
 }
@@ -453,7 +466,10 @@ function sceneOf(el) { return el.closest('[data-scene]')?.dataset.scene || 'hero
 function showBar(el, path) {
   const bar = $('#context-bar');
   $('#cb-label').textContent = labelFor(path);
+  $('#wp-label').textContent = labelFor(path);
   bar.hidden = false;
+  $('#word-panel').hidden = false;
+  renderTabs();
   bar.dataset.path = path;
   bar.dataset.scene = sceneOf(el);
   syncStyleControls();
@@ -508,6 +524,7 @@ function syncStyleControls() {
   const on = Boolean(editing?.target);
   const st = editing?.style || {};
   $('#cb-style').hidden = !on;
+  $('#wp-style').hidden = !on;
   $('#cb-style-off').hidden = on;
   if (!on) return;
   $('#cb-font').value = st.font || '';
@@ -550,25 +567,31 @@ function styleField(change) {
   place($('#context-bar'), editing.el);
 }
 
-function hideBar() { $('#context-bar').hidden = true; }
+function hideBar() {
+  $('#context-bar').hidden = true;
+  $('#word-panel').hidden = true;
+  renderTabs();
+}
 // The bar never sits on the words it edits: above them, else below, else beside them, else
 // wherever it covers the least of them, inside the window.
 function place(bar, el) {
   const r = el.getBoundingClientRect();
   const bw = bar.offsetWidth || 320, bh = bar.offsetHeight || 120;
-  const W = innerWidth, H = innerHeight, gap = 8;
-  const clampX = (x) => Math.max(gap, Math.min(W - bw - gap, x));
-  const clampY = (y) => Math.max(gap, Math.min(H - bh - gap, y));
+  // Inside the stage, so the bar never covers the drawers, the top bar or the timeline.
+  const st = $('#stage').getBoundingClientRect();
+  const L = Math.max(0, st.left), T = Math.max(0, st.top), W = Math.min(innerWidth, st.right), H = Math.min(innerHeight, st.bottom), gap = 8;
+  const clampX = (x) => Math.max(L + gap, Math.min(W - bw - gap, x));
+  const clampY = (y) => Math.max(T + gap, Math.min(H - bh - gap, y));
   const spots = [
     [clampX(r.left), r.top - bh - gap],
     [clampX(r.left), r.bottom + gap],
     [r.right + gap, clampY(r.top)],
     [r.left - bw - gap, clampY(r.top)],
-    [clampX(r.left), gap],
+    [clampX(r.left), T + gap],
     [clampX(r.left), H - bh - gap],
   ];
   const cover = ([x, y]) => Math.max(0, Math.min(x + bw, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + bh, r.bottom) - Math.max(y, r.top));
-  const fits = ([x, y]) => x >= gap - 0.5 && y >= gap - 0.5 && x + bw <= W - gap + 0.5 && y + bh <= H - gap + 0.5;
+  const fits = ([x, y]) => x >= L + gap - 0.5 && y >= T + gap - 0.5 && x + bw <= W - gap + 0.5 && y + bh <= H - gap + 0.5;
   const ok = spots.filter(fits);
   const best = ok.find((s) => cover(s) === 0) || [...(ok.length ? ok : spots)].sort((a, b) => cover(a) - cover(b))[0];
   bar.style.left = `${Math.round(clampX(best[0]))}px`;
@@ -633,13 +656,42 @@ function refreshSelection() {
   if (state.mode === 'director' && !state.preview) renderDirector();
 }
 function renderDirector() {
+  // Picking something (a layer, a scene, an empty part of the page) shows it under Edit.
+  const selKey = `${state.selected.scene}|${state.selected.layer || ''}`;
+  if (selKey !== state.selKey) { state.selKey = selKey; state.rightTab = 'edit'; }
+  renderTabs();
   renderSceneList();
   for (const el of $$('#site .layer')) el.classList.toggle('selected', el.dataset.layer === state.selected.layer);
   drawHandles();
+  const layer = selectedLayer();
+  $('#inspector').hidden = !layer;
+  $('#scene-tools').hidden = Boolean(layer);
   renderInspector();
-  // The scene's style panel only changes with its scene, its tab or the page itself.
-  if (state.sceneToolsKey !== `${state.selected.scene}|${state.sceneTool}|${state.renderRev}`) renderSceneTools();
+  // The scene's style panel and the library only change with their scene, tab or the page itself.
+  if (!layer && state.sceneToolsKey !== `${state.selected.scene}|${state.sceneTool}|${state.renderRev}`) renderSceneTools();
+  if (state.leftTab === 'add' && state.addKey !== `${state.selected.scene}|${state.tool}|${state.renderRev}`) renderAddPanel();
   renderTimeline();
+}
+// The two drawers' tabs: Scenes or Add on the left, Edit or Site on the right.
+function renderTabs() {
+  const director = state.mode === 'director' && !state.preview;
+  for (const b of $$('[data-left-tab]')) { const on = b.dataset.leftTab === state.leftTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
+  for (const b of $$('[data-right-tab]')) { const on = b.dataset.rightTab === state.rightTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
+  $('#left-scenes').hidden = state.leftTab !== 'scenes';
+  $('#add-panel').hidden = state.leftTab !== 'add';
+  // Simple mode has no tabs: the right drawer is the site's settings. While words are edited,
+  // their settings take the drawer, under Edit.
+  const words = Boolean(editing);
+  if (words) for (const b of $$('[data-right-tab]')) b.setAttribute('aria-selected', String(b.dataset.rightTab === 'edit'));
+  $('#right-edit').hidden = words || !director || state.rightTab !== 'edit';
+  $('#right-site').hidden = words || (director && state.rightTab !== 'site');
+}
+function showTab(side, tab) {
+  state[side === 'left' ? 'leftTab' : 'rightTab'] = tab;
+  if (side === 'left' && tab === 'add') state.addKey = null;
+  if (side === 'right' && tab === 'edit') state.sceneToolsKey = null;
+  renderTabs();
+  refreshSelection();
 }
 
 // ---------- the scenes drawer: each scene opens to show its pieces ----------
@@ -979,6 +1031,7 @@ function field(label, value, onChange, attrs = {}) {
 // thing to the scene (or, for a selected symbol or shape, swaps it). Below the palette sit the
 // selected layer's own settings.
 const TOOLS = [
+  ['text', 'T', 'Text', 'Titles and words'],
   ['pieces', '\u25C7', 'Pieces', 'Cards, quotes, links and pictures'],
   ['shapes', '\u2B22', '3D', '3D objects and shapes'],
   ['symbols', '\u2605', 'Symbols', 'Symbols and icons'],
@@ -987,16 +1040,16 @@ const TOOLS = [
   ['themes', '\u25D0', 'Themes', 'Colour themes'],
   ['motion', '\u279A', 'Motion', 'Motion sequences'],
 ];
-// Objects go into a scene (right-hand toolbox); fills, themes and motion style the scene itself,
-// so they sit with the scenes on the left.
-const OBJECT_TOOLS = TOOLS.slice(0, 4);
-const SCENE_TOOLS = TOOLS.slice(4);
-function toolRail(tools = OBJECT_TOOLS, key = 'tool', rerender = renderInspector, where = '#inspector', label = 'Tools') {
+// Objects are added from the Add tab on the left. Fills and motion style one scene, so they are
+// in that scene's Edit panel on the right; themes change the whole site, so they are under Site.
+const OBJECT_TOOLS = TOOLS.filter(([id]) => ['text', 'pieces', 'shapes', 'symbols', 'broadcast'].includes(id));
+const SCENE_TOOLS = TOOLS.filter(([id]) => ['backgrounds', 'motion'].includes(id));
+function toolRail(tools = OBJECT_TOOLS, key = 'tool', rerender = renderAddPanel, where = '#add-panel', label = 'Things to add') {
   if (!tools.some(([id]) => id === state[key])) state[key] = tools[0][0];
   const rail = document.createElement('div');
   rail.className = 'toolrail';
   rail.setAttribute('role', 'toolbar');
-  rail.setAttribute('aria-orientation', key === 'tool' ? 'vertical' : 'horizontal');
+  rail.setAttribute('aria-orientation', 'horizontal');
   rail.setAttribute('aria-label', label);
   for (const [id, glyph, short, long] of tools) {
     const b = document.createElement('button');
@@ -1016,7 +1069,7 @@ function toolRail(tools = OBJECT_TOOLS, key = 'tool', rerender = renderInspector
     t.setAttribute('aria-hidden', 'true');
     t.textContent = short;
     b.append(g, t);
-    b.addEventListener('click', () => { state[key] = id; if (key === 'tool') state.rightView = 'library'; rerender(); $(`${where} [data-tool="${id}"]`)?.focus(); });
+    b.addEventListener('click', () => { state[key] = id; rerender(); $(`${where} [data-tool="${id}"]`)?.focus(); });
     rail.append(b);
   }
   // Up and down move between tools, as in a paint program's tool column.
@@ -1068,11 +1121,37 @@ function themeVars(el, t = state.doc.config.theme || {}) {
   return el;
 }
 
+// A new object goes where it covers the least of what is already in the scene (its words and
+// its layers), as near its usual place as that allows, so it never lands on top of other words.
+function clearSpot(sceneId, base) {
+  const sc = $(`#site [data-scene="${CSS.escape(sceneId)}"]`);
+  const r = sc?.getBoundingClientRect();
+  if (!r || r.width < 10 || r.height < 10) return null;
+  const toBp = (b) => ({ x: ((b.left - r.left) / r.width) * 10000, y: ((b.top - r.top) / r.height) * 10000, w: (b.width / r.width) * 10000, h: (b.height / r.height) * 10000 });
+  const busy = [...sc.querySelectorAll('[data-edit], .layer, .btn, a.button')]
+    .map((el) => el.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2).map(toBp)
+    .map((b) => ({ x: b.x - 150, y: b.y - 150, w: b.w + 300, h: b.h + 300 })); // a little room around each
+  const w = Math.min(base.w, 10000), h = Math.min(base.h, 10000);
+  const over = (x, y) => busy.reduce((sum, b) => sum + Math.max(0, Math.min(x + w, b.x + b.w) - Math.max(x, b.x)) * Math.max(0, Math.min(y + h, b.y + b.h) - Math.max(y, b.y)), 0);
+  let best = null;
+  for (let y = 300; y <= 10000 - h - 800; y += 250) {
+    for (let x = 200; x <= 10000 - w - 200; x += 250) {
+      const cost = over(x, y);
+      const far = Math.hypot(x - base.x, y - base.y);
+      if (!best || cost < best.cost - 1 || (Math.abs(cost - best.cost) <= 1 && far < best.far)) best = { x, y, cost, far };
+    }
+  }
+  return best ? { x: Math.round(best.x), y: Math.round(best.y) } : null;
+}
+function placeClear(layer, spot) { if (spot) layer.base = { ...layer.base, ...spot }; }
+
 function addLayerNow(sceneId, kind, extra, label, cue) {
   let made;
+  const spot = LAYER_KINDS[kind] ? clearSpot(sceneId, LAYER_KINDS[kind].base) : null;
   try {
     commit((d) => {
       made = addLayer(d, sceneId, kind, extra);
+      placeClear(made, spot);
       if (cue) scene(d, sceneId).cues.push({ target: `layer-${made.id}`, startMs: 400, durationMs: 800, easing: 'cinematic', ...cue });
     }, `${label} added. Drag it on the page to place it.`, { then: () => { state.selected.layer = made.id; } });
   } catch (e) { return say(e.message, 'warn'); }
@@ -1103,10 +1182,10 @@ function browse(out, tool, entries, cls = '') {
     o.selected = st.group === v;
     pick.append(o);
   }
-  // Fills, themes and motion live in the scene's style panel; the rest in the toolbox.
+  // Fills and motion live in the scene's Edit panel, themes under Site, the rest under Add.
   const inScene = SCENE_TOOLS.some(([id]) => id === tool);
-  const redraw = inScene ? renderSceneTools : renderInspector;
-  const where = inScene ? '#scene-tools' : '#inspector';
+  const redraw = inScene ? renderSceneTools : tool === 'themes' ? renderLookThemes : renderAddPanel;
+  const where = inScene ? '#scene-tools' : tool === 'themes' ? '#look-themes' : '#add-panel';
   pick.addEventListener('change', () => { st.group = pick.value; redraw(); $(`${where} .browse-group`)?.focus(); });
   const sort = document.createElement('div');
   sort.className = 'browse-sort';
@@ -1314,7 +1393,15 @@ function toolPalette(sceneId, tool = state.tool) {
   out.setAttribute('role', 'region');
   out.setAttribute('aria-label', TOOLS.find(([id]) => id === tool)[3]);
 
-  if (tool === 'pieces') {
+  if (tool === 'text') {
+    // Words to add: a title that fits its box, and the word pieces from the library.
+    const words = [{ group: 'Titles', name: LAYER_KINDS.title.label, find: 'title heading fitted', el: tvSwatch(sceneId, 'title', LAYER_KINDS.title) }];
+    for (const a of (mods.assets?.list('web') || []).filter((x) => x.portable && ['web-quote', 'web-callout'].includes(x.id))) {
+      words.push({ group: 'Words', name: a.label, find: (a.tags || []).join(' '), el: swatch(a.label, box('sw-glyph', a.id === 'web-quote' ? '\u275D' : '\u2759'), () => addPiece(sceneId, a)) });
+    }
+    browse(out, 'text', words);
+    out.append(hintText('To change the page\'s own words, click them on the page.'));
+  } else if (tool === 'pieces') {
     if (!mods.assets) { out.append(hintText('The library pieces aren\'t available here.')); return out; }
     const entries = [];
     for (const [cat, title] of [['web', 'Building blocks'], ['media', 'Your media']]) {
@@ -1383,11 +1470,9 @@ function toolPalette(sceneId, tool = state.tool) {
     }
     browse(out, 'symbols', entries, 'icons');
   } else if (tool === 'broadcast') {
-    const entries = Object.entries(LAYER_KINDS).filter(([, def]) => !def.group).map(([kind, def]) => {
-      const prev = themeVars(box(`sw-tv sw-tv-${kind}`));
-      prev.append(box('sw-tv-a', { title: 'Aa', lowerThird: 'NAME', ticker: 'NEWS \u00B7 NEWS', bug: 'LIVE', countdown: '3d 04:12', scoreboard: '2 \u2013 1', breaking: 'BREAKING', clock: '9:41', social: '@you' }[kind] || def.label));
-      return { group: 'Single graphics', name: def.label, find: kind, el: swatch(def.label, prev, () => addLayerNow(sceneId, kind, {}, def.label, kind === 'ticker' ? null : { preset: kind === 'lowerThird' || kind === 'breaking' ? 'reveal' : 'lift' })) };
-    });
+    // The fitted title is under Text, with the other words.
+    const entries = Object.entries(LAYER_KINDS).filter(([kind, def]) => !def.group && kind !== 'title')
+      .map(([kind, def]) => ({ group: 'Single graphics', name: def.label, find: kind, el: tvSwatch(sceneId, kind, def) }));
     // Ready-made broadcast packages: several graphics laid out together, added as one group.
     for (const item of mods.assets?.list('tv') || []) {
       entries.push({ group: item.group, name: item.name, find: (item.tags || []).join(' '), cls: 'comps', el: swatch(item.name, miniLayout(item.layers), () => addComposition(sceneId, 'tv', item)) });
@@ -1421,25 +1506,32 @@ function toolPalette(sceneId, tool = state.tool) {
       const on = ['brand', 'text', 'background', 'accent'].every((k) => (t[k] || '').toLowerCase() === th[k]);
       return swatch(th.label, prev, () => commit((d) => applyTheme(d, th), `Theme: ${th.label}. Every theme passes the readability checks.`), { 'aria-pressed': String(on) });
     }), 'themes'));
-    out.append(hintText('Fine-tune each colour under Look below. Every theme here is easy to read.'));
+    out.append(hintText('Fine-tune each colour above. Every theme here is easy to read.'));
   } else if (tool === 'motion') {
     const all = [
       ...Object.entries(mods.library.sequences).map(([id, label]) => [id, label, 'motion']),
       ...Object.entries(STUDIO_SEQUENCES).map(([id, label]) => [id, label, 'studio']),
     ];
     out.append(paletteSection('Motion sequences', all.map(([id, label, from]) => swatch(label, box('sw-motion', '\u279A'), () => applySequence(sceneId, id, label, from)))));
-    out.append(hintText('A sequence sets the motion for this scene\'s words and its first 3D object. Press Play scene to watch it. A selected object\'s own animation is in its settings on the right.'));
+    out.append(hintText('A sequence sets the motion for this scene\'s words and its first 3D object. Press Play scene to watch it. A selected object\'s own animation is in its own settings.'));
   }
   return out;
 }
 
+function tvSwatch(sceneId, kind, def) {
+  const prev = themeVars(box(`sw-tv sw-tv-${kind}`));
+  prev.append(box('sw-tv-a', { title: 'Aa', lowerThird: 'NAME', ticker: 'NEWS \u00B7 NEWS', bug: 'LIVE', countdown: '3d 04:12', scoreboard: '2 \u2013 1', breaking: 'BREAKING', clock: '9:41', social: '@you' }[kind] || def.label));
+  return swatch(def.label, prev, () => addLayerNow(sceneId, kind, {}, def.label, kind === 'ticker' ? null : { preset: kind === 'lowerThird' || kind === 'breaking' ? 'reveal' : 'lift' }));
+}
 function hintText(text) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = text; return p; }
 
 function addPiece(sceneId, a) {
   if (a.id === 'media-image') { state.pendingPicture = sceneId; $('#asset-photo-input').click(); return; }
   let made;
+  const spot = clearSpot(sceneId, assetBase(a.id));
   commit((d) => {
     made = addAssetLayer(d, sceneId, a.id);
+    placeClear(made, spot);
     if (a.id.startsWith('object-')) scene(d, sceneId).cues.push({ target: `layer-${made.id}`, preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift', startMs: 300, durationMs: 900, easing: 'cinematic' });
   }, `${a.label} added. Click it to change its words or move it.`, { then: () => { state.selected.layer = made.id; } });
 }
@@ -1460,50 +1552,51 @@ function applySequence(sceneId, name, label, from) {
 
 function renderInspector() {
   const root = $('#inspector');
-  const scrollTop = root.closest('.panel')?.scrollTop || 0;
-  root.replaceChildren();
-  const sceneId = state.selected.scene;
   const layer = selectedLayer();
-  if (!OBJECT_TOOLS.some(([id]) => id === state.tool)) state.tool = OBJECT_TOOLS[0][0];
-  const layout = document.createElement('div');
-  layout.className = 'tool-layout';
+  if (!layer) { root.replaceChildren(); return; }
+  const panel = root.closest('.panel');
+  const scrollTop = panel?.scrollTop || 0;
+  const sceneId = state.selected.scene;
+  // Where this object is, with its scene one click away.
+  const crumbs = document.createElement('nav');
+  crumbs.className = 'crumbs';
+  crumbs.setAttribute('aria-label', 'Editing');
+  const up = document.createElement('button');
+  up.type = 'button';
+  up.className = 'crumb';
+  up.textContent = sceneLabel(state.doc, sceneId);
+  up.title = `Edit the ${sceneLabel(state.doc, sceneId)} scene instead`;
+  up.setAttribute('aria-label', up.title);
+  up.addEventListener('click', () => { state.selected = { scene: sceneId, layer: null }; refreshSelection(); $('#scene-tools h3')?.focus?.(); });
+  const here = document.createElement('span');
+  here.className = 'crumb-here';
+  here.textContent = layerLabel(layer);
+  here.setAttribute('aria-current', 'true');
+  crumbs.append(up, box('crumb-sep', '\u203A'), here);
   const body = document.createElement('div');
-  body.className = 'tool-body';
+  body.className = 'props-body';
+  body.append(layerSettings(sceneId, layer));
+  root.replaceChildren(crumbs, body);
+  if (panel) panel.scrollTop = scrollTop;
+}
+
+// The library of things to add, in the Add tab on the left.
+function renderAddPanel() {
+  const root = $('#add-panel');
+  if (!root || root.hidden) return;
+  if (!OBJECT_TOOLS.some(([id]) => id === state.tool)) state.tool = OBJECT_TOOLS[0][0];
+  const sceneId = state.selected.scene;
   const h = document.createElement('h3');
   h.textContent = `Add to ${sceneLabel(state.doc, sceneId)}`;
-  // A selected object gets a Properties panel of its own, in place of the tools: choosing a
-  // new object opens it, a tool in the rail goes back to the library, and the Properties tab at
-  // the top of the rail comes back to it. The page stays in view beside it.
-  if (layer && layer.id !== state.propsFor) { state.rightView = 'props'; state.propsFor = layer.id; }
-  if (!layer) state.propsFor = null;
-  const showProps = Boolean(layer) && state.rightView === 'props';
-  if (showProps) {
-    body.append(layerSettings(sceneId, layer));
-    body.classList.add('props-body');
-  } else body.append(h, toolPalette(sceneId));
-  const rail = toolRail();
-  if (layer) {
-    const pb = document.createElement('button');
-    pb.type = 'button';
-    pb.className = 'tool tool-props';
-    pb.dataset.tool = 'props';
-    pb.setAttribute('aria-pressed', String(showProps));
-    pb.setAttribute('aria-label', `Properties of ${layerLabel(layer)}`);
-    pb.title = `Properties of ${layerLabel(layer)}`;
-    pb.tabIndex = showProps ? 0 : -1;
-    const g = document.createElement('span'); g.className = 'tool-glyph'; g.setAttribute('aria-hidden', 'true'); g.textContent = '⚙';
-    const t = document.createElement('span'); t.className = 'tool-name'; t.setAttribute('aria-hidden', 'true'); t.textContent = 'Edit';
-    pb.append(g, t);
-    pb.addEventListener('click', () => { state.rightView = 'props'; renderInspector(); $('#inspector [data-tool="props"]')?.focus(); });
-    const sep = document.createElement('span');
-    sep.className = 'toolrail-sep';
-    sep.setAttribute('aria-hidden', 'true');
-    rail.prepend(pb, sep);
-    if (showProps) for (const b of $$('.tool:not(.tool-props)', rail)) { b.setAttribute('aria-pressed', 'false'); b.tabIndex = -1; }
-  }
-  layout.append(rail, body);
-  root.append(layout);
-  if (root.closest('.panel')) root.closest('.panel').scrollTop = scrollTop;
+  root.replaceChildren(toolRail(), h, toolPalette(sceneId));
+  state.addKey = `${sceneId}|${state.tool}|${state.renderRev}`;
+}
+
+// Every colour theme as a swatch, under Look; drawn only while it is open.
+function renderLookThemes() {
+  const host = $('#look-themes');
+  if (!host || !$('#theme-browse')?.open) return;
+  host.replaceChildren(toolPalette(state.selected.scene, 'themes'));
 }
 
 // The scene's own style, under the scenes: fills, themes and motion sequences.
@@ -1514,6 +1607,8 @@ function renderSceneTools() {
   host.replaceChildren();
   const h = document.createElement('h3');
   h.textContent = `Style ${sceneLabel(state.doc, sceneId)}`;
+  h.tabIndex = -1;
+  if (!SCENE_TOOLS.some(([id]) => id === state.sceneTool)) state.sceneTool = SCENE_TOOLS[0][0];
   host.append(h, toolRail(SCENE_TOOLS, 'sceneTool', renderSceneTools, '#scene-tools', 'Scene style tools'), toolPalette(sceneId, state.sceneTool));
   state.sceneToolsKey = `${sceneId}|${state.sceneTool}|${state.renderRev}`;
 }
@@ -2743,7 +2838,8 @@ async function start() {
   for (const n of list.notes) console.warn('Studio templates:', n);
   // A bad item in a shared library file is left out; say which, for whoever is editing it.
   for (const w of LIBRARY_WARNINGS) console.warn('Studio library:', w);
-  layout = initLayout({ getDevice: () => state.device });
+  layout = initLayout({ getDevice: () => state.device, onChange: () => requestAnimationFrame(placeStatus) });
+  addEventListener('resize', () => requestAnimationFrame(placeStatus), { passive: true });
   let opened = false;
   try {
     const saved = await idbGet('current');
@@ -2760,7 +2856,7 @@ async function start() {
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=b84640f');
+    const res = await fetch('./demo/business.json?v=a074456');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -2869,7 +2965,14 @@ function wire() {
       if (moves[e.key]) { e.preventDefault(); nudge(t, ...moves[e.key]); }
     }
   });
-  site.addEventListener('focusout', (e) => { if (editing && e.target === editing.el && !$('#context-bar').contains(e.relatedTarget)) endEdit(true); });
+  const keepsEdit = (t) => t && (t === editing?.el || $('#context-bar').contains(t) || $('#word-panel').contains(t));
+  site.addEventListener('focusout', (e) => { if (editing && e.target === editing.el && !keepsEdit(e.relatedTarget)) endEdit(true); });
+  $('#word-panel').addEventListener('focusout', (e) => { if (editing && !keepsEdit(e.relatedTarget)) endEdit(true); });
+  $('#word-panel').addEventListener('keydown', (e) => {
+    if (!editing) return;
+    if (e.key === 'Escape') { e.preventDefault(); const el = editing.el; endEdit(false); el.focus?.(); }
+    else if (e.key === 'Enter' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); endEdit(true); }
+  });
   site.addEventListener('pointerdown', (e) => {
     if (state.preview) return;
     let handle = e.target.closest('.handle');
@@ -2924,6 +3027,21 @@ function wire() {
 
   $('#presence').addEventListener('input', (e) => commit((d) => { d.creative.presence = Number(e.target.value); }, `Flair: ${PRESENCE[Number(e.target.value)].name}`));
   for (const b of $$('[data-mode-btn]')) b.addEventListener('click', () => { endEdit(true); state.mode = b.dataset.modeBtn; render(); });
+  // Drawer tabs: a click picks one; the arrow keys move between them, as tabs do.
+  for (const side of ['left', 'right']) {
+    const tabs = $$(`[data-${side}-tab]`);
+    for (const b of tabs) {
+      b.addEventListener('click', () => showTab(side, b.dataset[`${side}Tab`]));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        const next = tabs[(tabs.indexOf(b) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        showTab(side, next.dataset[`${side}Tab`]);
+        next.focus();
+      });
+    }
+  }
+  $('#theme-browse').addEventListener('toggle', renderLookThemes);
   for (const b of $$('[data-device-btn]')) b.addEventListener('click', () => { state.device = b.dataset.deviceBtn; renderChrome(); layout.refit(true); });
   $('#status').addEventListener('click', () => { clearTimeout(sayTimer); $('#status').classList.add('gone'); });
   $('#undo').addEventListener('click', undo);
@@ -2940,7 +3058,7 @@ function wire() {
   $('#replay').addEventListener('click', replayAll);
   $('#preview').addEventListener('click', enterPreview);
   $('#preview-exit').addEventListener('click', exitPreview);
-  $('#open-director').addEventListener('click', () => { endEdit(true); state.mode = 'director'; render(); $('[data-mode-btn="director"]').focus(); say('Director mode: pick a scene on the left to see its library, backdrops and motion sequences'); });
+  $('#open-director').addEventListener('click', () => { endEdit(true); state.mode = 'director'; render(); $('[data-mode-btn="director"]').focus(); say('Director mode: Add on the left has the library; pick anything on the page to edit it on the right'); });
   $('#export').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(state.doc.config, null, 2)], { type: 'application/json' }));

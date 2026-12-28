@@ -1,11 +1,11 @@
 // Shader Material Lab: inert data + one bounded, decorative WebGL surface.
 // No client shader source, network requests, markup interpolation, or eval.
-import { listCatalog, getFill } from './catalog.js?v=b84640f';
-import { mountFill } from './engine.js?v=b84640f';
-import { cleanValues } from './format.js?v=b84640f';
+import { listCatalog, getFill } from './catalog.js?v=a074456';
+import { mountFill } from './engine.js?v=a074456';
+import { cleanValues } from './format.js?v=a074456';
 
-export { listFills, getFill, FILLS } from './catalog.js?v=b84640f';
-export { cleanValues, checkFill, checkParams } from './format.js?v=b84640f';
+export { listFills, getFill, FILLS } from './catalog.js?v=a074456';
+export { cleanValues, checkFill, checkParams } from './format.js?v=a074456';
 
 export const PRESETS = Object.freeze({
   studio: { label: 'Studio paper', index: 0 },
