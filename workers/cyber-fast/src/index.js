@@ -1,7 +1,6 @@
 // cyber-fast: keeps Australian Cyber Watch's newest reports current without
-// waiting on GitHub Actions. Every minute a cron run asks the quickest source
-// (a Google News search for the last hour) plus one other source in turn, so
-// each source is asked every few minutes and no run uses much CPU. Items are
+// waiting on GitHub Actions. Every minute a cron run asks the few fast sources
+// that answer Cloudflare (ransomware.live, The Guardian Australia, ABC News). Items are
 // tagged the same way as build-feed.mjs and kept for 3 days in a Durable Object.
 // The page merges them with the GitHub-built feed, which stays the full copy.
 //
@@ -18,15 +17,12 @@ const UA = 'Mozilla/5.0 (compatible; AustralianCyberWatch/1.0; +https://mahda.co
 const KEEP_MS = 3 * 864e5, MAX_ITEMS = 300;
 const DEFAULT_ORIGINS = 'https://mahda.com.au,https://www.mahda.com.au';
 
-const EVERY = { name: 'Fast: news in the last hour', url: gnews('("cyber attack" OR "data breach" OR ransomware OR hacked OR hackers OR "cyber incident" OR "cyber security incident" OR "unauthorised access" OR scam) Australia when:1h') };
-const ROTA = [
-  { name: 'Fast: news in the last day', url: gnews('("cyber attack" OR "data breach" OR ransomware OR hacked OR hackers OR "cyber incident" OR "cyber security incident" OR "unauthorised access") Australia when:1d') },
-  { name: 'Fast: ASX cyber disclosures', url: gnews('("cyber security incident" OR "cyber incident" OR "unauthorised access") (ASX OR shareholders OR "trading halt") when:1d'), need: 'cyber' },
+// Only sources that answer Cloudflare. Google News (503/429) and cyber.gov.au
+// (timeout) refuse it, so they stay with the GitHub-built feed and aren't asked here.
+const SOURCES = [
   { name: 'Fast: ransomware.live (Australian victims)', json: 'ransomware', url: 'https://api.ransomware.live/v2/countryvictims/AU', kind: 'claim' },
-  { name: 'Fast: ASD ACSC alerts', url: 'https://www.cyber.gov.au/rss/alerts', kind: 'official', cat: 'advisory' },
   { name: 'Fast: The Guardian Australia', url: 'https://www.theguardian.com/australia-news/rss', need: 'cyber' },
   { name: 'Fast: ABC News just in', url: 'https://www.abc.net.au/news/feed/51120/rss.xml', need: 'cyber' },
-  { name: 'Fast: scams and phishing', url: gnews('(scam OR phishing OR "fake text" OR smishing) Australia warning when:1d') },
 ];
 const orgsOf = makeOrgMatcher(services);
 
@@ -48,8 +44,8 @@ export class Feed extends DurableObject {
     await this.ctx.storage.put('state', st);
   }
   async step(st) {
-    const pickd = [EVERY, ROTA[st.turn % ROTA.length]];
-    st.turn = (st.turn + 1) % (ROTA.length * 1000);
+    const pickd = SOURCES;
+    st.sources = Object.fromEntries(Object.entries(st.sources || {}).filter(([k]) => SOURCES.some(x => x.name === k)));
     const now = Date.now();
     const seen = new Set(st.items.map(x => x.url));
     const keyOf = x => x.t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 90);
