@@ -1,27 +1,27 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=2f1862f';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=8cb61ef';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=2f1862f';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=8cb61ef';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   blankDocument, useTemplate, addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=2f1862f';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=2f1862f';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=2f1862f';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=2f1862f';
-import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=2f1862f';
-import { FONTS } from './lib/fonts.js?v=2f1862f';
-import { keepFitted } from './fit.js?v=2f1862f';
-import { playableCues, fitScaled, watchScenes } from './live.js?v=2f1862f';
-import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=2f1862f';
-import { loadModules } from './modules.js?v=2f1862f';
-import { contrast, onColour, mix } from './lib/color.js?v=2f1862f';
-import { initLayout } from './layout.js?v=2f1862f';
-import * as ui from './controls.js?v=2f1862f';
+} from './model.js?v=8cb61ef';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=8cb61ef';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=8cb61ef';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=8cb61ef';
+import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=8cb61ef';
+import { FONTS } from './lib/fonts.js?v=8cb61ef';
+import { keepFitted } from './fit.js?v=8cb61ef';
+import { playableCues, fitScaled, watchScenes } from './live.js?v=8cb61ef';
+import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=8cb61ef';
+import { loadModules } from './modules.js?v=8cb61ef';
+import { contrast, onColour, mix } from './lib/color.js?v=8cb61ef';
+import { initLayout } from './layout.js?v=8cb61ef';
+import * as ui from './controls.js?v=8cb61ef';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1813,7 +1813,6 @@ function startHandle(e, handle) {
   const deg = (a) => (a * 180) / Math.PI;
   // A pointer move, turned into the layer's own unrotated directions.
   const local = (dx, dy) => [dx * Math.cos(rad) + dy * Math.sin(rad), -dx * Math.sin(rad) + dy * Math.cos(rad)];
-  handle.setPointerCapture(e.pointerId);
   let g = g0, t = t0;
   const move = (ev) => {
     const dx = ev.clientX - x0, dy = ev.clientY - y0;
@@ -1843,27 +1842,23 @@ function startHandle(e, handle) {
       if (kind.includes('s')) n.h = g0.h + by;
       if (kind.includes('n')) { n.y = g0.y + by; n.h = g0.h - by; }
       g = clampBase(n);
-      for (const k of ['x', 'y', 'w', 'h']) el.style.setProperty(`--${k}`, `${g[k] / 100}%`);
+      setBox(el, g);
     }
     applyTransform(el, t, tl);
   };
-  const up = () => {
-    handle.removeEventListener('pointermove', move);
-    handle.removeEventListener('pointerup', up);
-    handle.removeEventListener('pointercancel', up);
+  gesture(e, handle, {
+    move,
     // One undo step for the whole gesture.
-    commit((d) => {
+    keep: () => commit((d) => {
       const l = scene(d, sceneId).layers.find((x) => x.id === layer.id);
       l.base = g;
       const next = clampTransform(t);
       if (next) l.transform = next; else delete l.transform;
       const tilt = clampTilt(tl);
       if (tilt) l.tilt = tilt; else delete l.tilt;
-    }, kind === 'tilt' ? `Turned in 3D: ${tl.x || 0}° back, ${tl.y || 0}° sideways` : kind === 'rot' ? `Turned to ${t.rotation || 0}°` : kind.startsWith('sk') ? 'Layer slanted' : 'Layer resized');
-  };
-  handle.addEventListener('pointermove', move);
-  handle.addEventListener('pointerup', up);
-  handle.addEventListener('pointercancel', up);
+    }, kind === 'tilt' ? `Turned in 3D: ${tl.x || 0}° back, ${tl.y || 0}° sideways` : kind === 'rot' ? `Turned to ${t.rotation || 0}°` : kind.startsWith('sk') ? 'Layer slanted' : 'Layer resized'),
+    undo: () => { setBox(el, g0); applyTransform(el, t0, tl0); say('Change cancelled'); },
+  });
 }
 
 // ---------- the libraries: pieces, backdrops, motion ----------
@@ -2368,6 +2363,32 @@ function layerFromEl(el) {
   const sceneId = el.dataset.sceneOf;
   return { sceneId, layer: (scene(state.doc, sceneId).layers || []).find((l) => l.id === el.dataset.layer) };
 }
+// One pointer gesture on the stage: a move, resize, turn or slant. It ends exactly once. Letting go
+// keeps the change as one undo step; Esc, a cancelled pointer (a touch turned into a scroll, say) or
+// the window losing focus puts everything back as it was and keeps nothing.
+function gesture(e, el, { move, keep, undo }) {
+  const id = e.pointerId;
+  const stop = new AbortController();
+  const on = { signal: stop.signal };
+  let done = false;
+  const end = (kept) => {
+    if (done) return;
+    done = true;
+    stop.abort();
+    try { if (el.hasPointerCapture?.(id)) el.releasePointerCapture(id); } catch { /* already released */ }
+    if (kept) keep(); else undo();
+  };
+  try { el.setPointerCapture(id); } catch { /* the pointer is already gone */ }
+  el.addEventListener('pointermove', (ev) => { if (ev.pointerId === id) move(ev); }, on);
+  el.addEventListener('pointerup', (ev) => { if (ev.pointerId === id) end(true); }, on);
+  el.addEventListener('pointercancel', (ev) => { if (ev.pointerId === id) end(false); }, on);
+  el.addEventListener('lostpointercapture', (ev) => { if (ev.pointerId === id) end(false); }, on);
+  window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); end(false); } }, { ...on, capture: true });
+  window.addEventListener('blur', () => end(false), on);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) end(false); }, on);
+}
+function setBox(el, g) { for (const k of ['x', 'y', 'w', 'h']) el.style.setProperty(`--${k}`, `${g[k] / 100}%`); }
+
 function startDrag(e, el) {
   const { sceneId, layer } = layerFromEl(el);
   if (!layer) return;
@@ -2376,21 +2397,20 @@ function startDrag(e, el) {
   const box = el.parentElement.getBoundingClientRect();
   const g0 = { ...layer.base };
   const x0 = e.clientX, y0 = e.clientY;
-  el.setPointerCapture(e.pointerId);
   let g = g0;
-  const move = (ev) => {
-    g = clampBase({ ...g0, x: g0.x + ((ev.clientX - x0) / box.width) * 10000, y: g0.y + ((ev.clientY - y0) / box.height) * 10000 });
-    el.style.setProperty('--x', `${g.x / 100}%`);
-    el.style.setProperty('--y', `${g.y / 100}%`);
-  };
-  const up = () => {
-    el.removeEventListener('pointermove', move);
-    el.removeEventListener('pointerup', up);
-    commit((d) => { scene(d, sceneId).layers.find((l) => l.id === layer.id).base = g; });
-    renderChrome();
-  };
-  el.addEventListener('pointermove', move);
-  el.addEventListener('pointerup', up);
+  gesture(e, el, {
+    move: (ev) => {
+      g = clampBase({ ...g0, x: g0.x + ((ev.clientX - x0) / box.width) * 10000, y: g0.y + ((ev.clientY - y0) / box.height) * 10000 });
+      el.style.setProperty('--x', `${g.x / 100}%`);
+      el.style.setProperty('--y', `${g.y / 100}%`);
+    },
+    // A click with no move only selects; a real move is one undo step (and commit redraws).
+    keep: () => {
+      if (g.x === g0.x && g.y === g0.y) return renderChrome();
+      commit((d) => { scene(d, sceneId).layers.find((l) => l.id === layer.id).base = g; });
+    },
+    undo: () => { setBox(el, g0); renderChrome(); say('Move cancelled'); },
+  });
 }
 function nudge(el, dx, dy) {
   const { sceneId, layer } = layerFromEl(el);
@@ -2720,7 +2740,7 @@ async function start() {
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=2f1862f');
+    const res = await fetch('./demo/business.json?v=8cb61ef');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }

@@ -37,6 +37,18 @@
     },
     {
       "id": "night-relay"
+    },
+    {
+      "id": "cog-and-kettle",
+      "name": "Cog & Kettle",
+      "group": "Food and retail",
+      "tags": [
+        "cafe",
+        "coffee"
+      ],
+      "description": "A café with a warm copper look, a menu with a price under each coffee, and opening hours.",
+      "file": "cog-and-kettle.sing",
+      "preview": "cog-and-kettle.webp"
     }
   ]
 }

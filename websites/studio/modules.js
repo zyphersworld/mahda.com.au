@@ -1,8 +1,8 @@
 // Uses Saoirse's modules (studio-lab/motion, /shaders, /document, /assets) when they are in the
 // repo, and the small stand-ins in ./standins/ until then. See studio-lab/CONTRACT.md.
-import * as motionStandIn from './standins/motion.js?v=2f1862f';
-import * as shaderStandIn from './standins/shader.js?v=2f1862f';
-import { TEXTURES } from './textures.js?v=2f1862f';
+import * as motionStandIn from './standins/motion.js?v=8cb61ef';
+import * as shaderStandIn from './standins/shader.js?v=8cb61ef';
+import { TEXTURES } from './textures.js?v=8cb61ef';
 
 async function tryImport(path) {
   try { return await import(path); } catch { return null; }
@@ -10,11 +10,11 @@ async function tryImport(path) {
 
 export async function loadModules() {
   const [motion, shaders, document, catalog, assetRender] = await Promise.all([
-    tryImport('./lib/motion/director.js?v=2f1862f'),
-    tryImport('./lib/shaders/material.js?v=2f1862f'),
-    tryImport('./lib/document/document.js?v=2f1862f'),
-    tryImport('./lib/assets/catalog.js?v=2f1862f'),
-    tryImport('./lib/assets/render.js?v=2f1862f'),
+    tryImport('./lib/motion/director.js?v=8cb61ef'),
+    tryImport('./lib/shaders/material.js?v=8cb61ef'),
+    tryImport('./lib/document/document.js?v=8cb61ef'),
+    tryImport('./lib/assets/catalog.js?v=8cb61ef'),
+    tryImport('./lib/assets/render.js?v=8cb61ef'),
   ]);
   const m = motion?.createDirector ? motion : motionStandIn;
   return {

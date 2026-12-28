@@ -8,7 +8,7 @@
 //
 // A file template is fetched only when chosen, from this folder alone, and opened with the same
 // checks as any .sing a person opens (size limits, no SVG, HTML or scripts, the document checks).
-import { TEMPLATES } from './library.js?v=2f1862f';
+import { TEMPLATES } from './library.js?v=8cb61ef';
 
 const ID = /^[a-z0-9][a-z0-9-]{0,47}$/;
 const FILE = /^[a-z0-9][a-z0-9-]{0,63}\.sing$/;
@@ -47,7 +47,7 @@ export function readTemplateList(list, builtIn = TEMPLATES, base = new URL('./te
 // The list from the studio's own folder; the built-in templates alone if it can't be read.
 export async function loadTemplateList() {
   try {
-    const res = await fetch(new URL('./templates/index.json?v=2f1862f', import.meta.url));
+    const res = await fetch(new URL('./templates/index.json?v=8cb61ef', import.meta.url));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return readTemplateList(await res.json());
   } catch (e) {

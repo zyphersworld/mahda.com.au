@@ -3,13 +3,13 @@
 // Data only: names and allowlisted values. Nothing here is fetched, and no client text becomes
 // CSS or markup.
 
-import { FONTS } from './lib/fonts.js?v=2f1862f';
-import { THEMES as THEME_LIST } from './library/themes.js?v=2f1862f';
-import { TEMPLATES as TEMPLATE_LIST } from './library/templates.js?v=2f1862f';
-import * as paletteModule from './library/palettes.js?v=2f1862f';
-import { SYMBOLS } from './library/symbols.js?v=2f1862f';
-import { SHAPES3D } from './library/shapes3d.js?v=2f1862f';
-import { goodItems, grouped, checkTheme, checkTemplate, checkPalette, checkSymbol, checkShape } from './library/check.js?v=2f1862f';
+import { FONTS } from './lib/fonts.js?v=8cb61ef';
+import { THEMES as THEME_LIST } from './library/themes.js?v=8cb61ef';
+import { TEMPLATES as TEMPLATE_LIST } from './library/templates.js?v=8cb61ef';
+import * as paletteModule from './library/palettes.js?v=8cb61ef';
+import { SYMBOLS } from './library/symbols.js?v=8cb61ef';
+import { SHAPES3D } from './library/shapes3d.js?v=8cb61ef';
+import { goodItems, grouped, checkTheme, checkTemplate, checkPalette, checkSymbol, checkShape } from './library/check.js?v=8cb61ef';
 
 // Problems found in the shared library files (./library/*.js). Bad items are left out, never drawn.
 export const LIBRARY_WARNINGS = [];
