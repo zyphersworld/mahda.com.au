@@ -5,7 +5,7 @@
    (Australia > state > council) decide how much is shown. */
 (() => {
   'use strict';
-  const POLL_MS = 60 * 1000, LIVE = 'https://raw.githubusercontent.com/zyphersworld/mahda.com.au/cyber-live/feed.json', DAY = 864e5, VB = [0, 0, 760, 700];
+  const POLL_MS = 60 * 1000, LIVE = 'https://raw.githubusercontent.com/zyphersworld/mahda.com.au/cyber-live/feed.json', FAST = 'https://cyber-fast.mahda.workers.dev/feed', DAY = 864e5, VB = [0, 0, 760, 700];
   const STATES = {
     NSW: { n: 'New South Wales', police: 'https://www.police.nsw.gov.au/', privacy: ['Information and Privacy Commission NSW', 'https://www.ipc.nsw.gov.au/data-breach-support'] },
     VIC: { n: 'Victoria', police: 'https://www.police.vic.gov.au/', privacy: ['Office of the Victorian Information Commissioner', 'https://ovic.vic.gov.au/'] },
@@ -59,25 +59,33 @@
   const townsOf = (st, lga) => local(st, lga).towns;
 
   /* ---------- data ---------- */
-  // Newest of the live branch copy (rebuilt about every 2 minutes) and the site copy.
+  // Newest of the live branch copy (rebuilt about every 2 minutes) and the site copy,
+  // plus the cyber-fast Worker's last few hours of reports (refreshed every minute).
   async function getFeed() {
     const opts = { cache: 'no-store' };
-    const [a, b] = await Promise.allSettled([
+    const [a, b, c] = await Promise.allSettled([
       fetch(LIVE + '?t=' + Date.now(), opts).then(r => r.ok ? r.json() : Promise.reject(r.status)),
-      fetch('data/feed.json?t=' + Date.now(), opts).then(r => r.ok ? r.json() : Promise.reject(r.status))]);
+      fetch('data/feed.json?t=' + Date.now(), opts).then(r => r.ok ? r.json() : Promise.reject(r.status)),
+      fetch(FAST, { cache: 'default' }).then(r => r.ok ? r.json() : Promise.reject(r.status))]);
     const ok = [a, b].filter(x => x.status === 'fulfilled' && x.value && x.value.items).map(x => x.value);
-    if (!ok.length) throw new Error('feed unavailable');
+    const fast = c.status === 'fulfilled' && c.value && Array.isArray(c.value.items) ? c.value : null;
+    if (!ok.length && !fast) throw new Error('feed unavailable');
     ok.sort((x, y) => Date.parse(y.updated || 0) - Date.parse(x.updated || 0));
-    const top = ok[0];
-    top._via = top === (a.value || null) ? 'live' : 'site';
-    // add anything only the other copy has (e.g. a newly added source), newest first
-    if (ok[1]) {
-      const seen = new Set(top.items.map(x => x.url));
-      const extra = ok[1].items.filter(x => x && x.url && !seen.has(x.url));
+    const top = ok[0] || { updated: fast.updated, sources: [], items: [] };
+    top._via = ok[0] && top === (a.value || null) ? 'live' : 'site';
+    const tkey = x => String(x.t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 90);
+    // add anything only another copy has (e.g. a newly added source, or the fast Worker's newest), newest first
+    for (const other of [ok[1], fast]) {
+      if (!other) continue;
+      const seen = new Set(top.items.map(x => x.url)), titles = new Set(top.items.map(tkey));
+      const extra = other.items.filter(x => x && x.url && /^https:\/\//.test(x.url) && x.t && !seen.has(x.url) && !titles.has(tkey(x)));
       if (extra.length) top.items = top.items.concat(extra).sort((x, y) => (y.ts || 0) - (x.ts || 0));
       const names = new Set((top.sources || []).map(x => x.name));
-      top.sources = (top.sources || []).concat((ok[1].sources || []).filter(x => !names.has(x.name)));
+      top.sources = (top.sources || []).concat((other.sources || []).filter(x => x && !names.has(x.name)));
     }
+    top._fast = fast ? fast.updated : null;
+    if (fast && Date.parse(fast.updated || 0) > Date.parse(top.updated || 0)) top.updated = fast.updated;
+    top._stamp = `${top.updated}|${top._fast}|${top.items.length}`;
     return top;
   }
   const getJSON = async p => { const r = await fetch(p + (p.includes('feed') ? '?t=' + Date.now() : ''), { cache: 'no-store' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
@@ -91,7 +99,7 @@
         drawMap(); setupPanZoom(); readHash(); setDepth(view.depth, true); setTab(view.tab, true); render(); zoomTo(true);
       } else {
         const f = await getFeed();
-        if (f.updated !== FEED.updated) { FEED = f; render(); }
+        if (f._stamp !== FEED._stamp) { FEED = f; render(); }
       }
     } catch (e) { $('#updated').textContent = 'could not load data'; console.error(e); }
   }
@@ -755,6 +763,8 @@
     };
     const conf = items.filter(incIsConfirmed), claimed = items.filter(i => i.status === 'claimed'), other = items.filter(i => !incIsConfirmed(i) && i.status !== 'claimed');
     let html = window.cwHarm ? '<p class="small muted harm-key"><b>Risk to people</b> rates what was taken from customers and staff, not what it cost the business. High: ID, bank, card or health details, or passwords, that can be used for fraud. Medium: names and contact details that make scam messages convincing. Low: business records only, or services down with no data taken.</p>' : '';
+    const latest = (FEED.items || []).filter(x => ['news', 'official'].includes(kindOf(x)) && within(x, 2) && (x.cats || []).some(c => c === 'breach' || c === 'ransomware' || c === 'attack') && (!view.state || inState(x, view.state))).slice(0, D >= 2 ? 12 : 6);
+    if (latest.length) html += `<div class="inc-latest" style="grid-column:1/-1"><h3>Newest reports · automatic</h3><p class="small muted">Headlines from the last 48 hours, found automatically and updated every few minutes. Some may be about incidents not yet on the checked list below. Each headline is the publisher's claim.</p><ul class="claims">${latest.map(x => `<li><a href="${esc(safe(x.url))}" target="_blank" rel="noopener nofollow">${esc(x.t)}</a> <span class="muted small">· ${esc(x.pub)} · ${esc(ago(x.ts))}</span></li>`).join('')}</ul></div>`;
     html += conf.map(card).join('') || '<p class="empty">No confirmed incidents for this area.</p>';
     if (claimed.length) html += `<div class="inc-sec"><h3>Claimed incidents · unverified</h3><p class="small muted">These are allegations, usually from a ransomware or extortion group's leak site, that the organisation has not confirmed. They are listed for awareness and should not be read as confirmed breaches.</p></div>` + claimed.map(card).join('');
     if (other.length) html += `<div class="inc-sec"><h3>Other reported incidents · not yet confirmed</h3><p class="small muted">Reported by media or other sources but not yet confirmed by the organisation or a regulator.</p></div>` + other.map(card).join('');
@@ -1011,7 +1021,7 @@
     const ok = (FEED.sources || []).filter(s => s.ok).length, iok = INTEL ? INTEL.sources.filter(s => s.ok).length : 0;
     $('#pipeline').innerHTML = [
       ['reports built', FEED.updated ? new Date(FEED.updated).toISOString().replace('.000', '') : '—'],
-      ['reports schedule', 'GitHub Actions loop, about every 2 min; site copy every 15 min'], ['served from', FEED._via === 'live' ? 'cyber-live branch' : 'site copy (data/feed.json)'],
+      ['reports schedule', 'Cloudflare Worker every minute for the newest reports; GitHub Actions loop about every 2 min; site copy every 15 min'], ['served from', (FEED._via === 'live' ? 'cyber-live branch' : 'site copy (data/feed.json)') + (FEED._fast ? ' + fast Worker' : '')],
       ['intel built', INTEL && INTEL.updated ? new Date(INTEL.updated).toISOString().replace('.000', '') : '—'], ['intel schedule', 'every 30 min'],
       ['client poll', '60 s while visible'], ['sources ok', `${ok}/${(FEED.sources || []).length} reports · ${iok}/${INTEL ? INTEL.sources.length : 0} intel`], ['items held', `${(FEED.items || []).length} (30-day window)`],
       ['data', '<a href="data/feed.json" target="_blank">feed.json</a> · <a href="data/intel.json" target="_blank">intel.json</a> · <a href="data/services.json" target="_blank">services.json</a>'],
