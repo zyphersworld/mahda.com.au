@@ -9,8 +9,10 @@ const PAGE_W = { desktop: 1280, phone: 375 };
 const VIEW_H = { desktop: 800, phone: 812 };
 const LIMITS = { left: [160, 420], right: [240, 520], timeline: [96, 640] };
 // The timeline starts at about a fifth of the window's height, so a laptop screen keeps most of
-// its room for the page.
-const DEFAULTS = { left: 240, right: 320, timeline: Math.round(Math.max(110, Math.min(220, (globalThis.innerHeight || 900) * 0.2))), leftOpen: true, rightOpen: true, timelineOpen: true, zoom: 'fit', v: 2 };
+// its room for the page. On a short window (800 px or less, such as a 1366x768 laptop) it starts
+// folded to its thin bar, and opens with one click; the person's own choice is kept after that.
+const SHORT = (globalThis.innerHeight || 900) <= 800;
+const DEFAULTS = { left: 240, right: 320, timeline: Math.round(Math.max(110, Math.min(220, (globalThis.innerHeight || 900) * 0.2))), leftOpen: true, rightOpen: true, timelineOpen: !SHORT, zoom: 'fit', v: 3 };
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, Math.round(v)));
@@ -19,7 +21,11 @@ function load() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { /* start fresh */ }
   // Before best fit existed every studio saved Fit width as its zoom; start those on best fit once.
-  if (saved.v !== 2) { delete saved.zoom; saved.v = 2; }
+  if (!saved.v || saved.v < 2) delete saved.zoom;
+  // Before version 3 the timeline was saved open whether or not anyone chose it; a short window
+  // starts it folded once.
+  if (!saved.v || saved.v < 3) delete saved.timelineOpen;
+  saved.v = 3;
   return { ...DEFAULTS, ...saved };
 }
 

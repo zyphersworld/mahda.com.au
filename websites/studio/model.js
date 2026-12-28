@@ -1,11 +1,11 @@
-import { validPaint } from './backdrops.js?v=b84640f';
+import { validPaint } from './backdrops.js?v=a074456';
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Flair dial (called Presence in the saved file). No DOM here, so Node tests can run it.
 
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b84640f';
-import { checkLook } from './library/check.js?v=b84640f';
-import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=b84640f';
-import { FONTS } from './lib/fonts.js?v=b84640f';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=a074456';
+import { checkLook } from './library/check.js?v=a074456';
+import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=a074456';
+import { FONTS } from './lib/fonts.js?v=a074456';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
@@ -183,7 +183,8 @@ export function addLayer(doc, sceneId, kind, extra = {}) {
     onair: { status: 'LIVE', place: 'Location' },
     launch: { title: 'Starts in', to: '' },
     lineup: { now: 'Programme', next: 'Next show', later: 'Later show' },
-    title: { text: c.hero?.heading || c.name || 'Your title' },
+    // Its own placeholder words, not a copy of the page's heading, so it never reads as a doubled heading.
+    title: { text: 'Your title here' },
     lowerThird: { title: c.name || 'Your name', subtitle: [c.location?.town, c.location?.state].filter(Boolean).join(', ') || 'Your line' },
     ticker: { text: (c.services || []).map((x) => [x.title, x.price].filter(Boolean).join(' ')).join('   ·   ') || 'News goes here' },
     bug: { text: 'Open today' },

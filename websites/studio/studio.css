@@ -386,7 +386,7 @@ body:not([data-mode="director"]) .scene-tools { display: none; }
 /* Round 6: browsing a library (search, group, A to Z) and composition previews. */
 .browse { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 2px 0 8px; position: sticky; top: 0; z-index: 2; background: var(--ui-panel); padding: 4px 0 6px; }
 .browse-find { grid-column: 1 / -1; min-height: 32px; border-radius: 8px; border: 1px solid var(--ui-line); background: #0b0e12; color: var(--ui-text, #e8edf2); padding: 0 10px; font: inherit; }
-.browse-group { min-height: 30px; border-radius: 8px; border: 1px solid var(--ui-line); background: #0b0e12; color: var(--ui-text, #e8edf2); font: inherit; font-size: 12px; min-width: 0; }
+.browse-group { min-height: 30px; text-overflow: ellipsis; border-radius: 8px; border: 1px solid var(--ui-line); background: #0b0e12; color: var(--ui-text, #e8edf2); font: inherit; font-size: 12px; min-width: 0; }
 .browse-sort { display: inline-flex; border: 1px solid var(--ui-line); border-radius: 8px; overflow: hidden; }
 .browse-sort button { border: 0; border-radius: 0; background: transparent; color: var(--ui-dim); padding: 0 9px; min-height: 30px; font-size: 12px; }
 .browse-sort button[aria-pressed="true"] { background: #222a34; color: var(--ui-text, #e8edf2); font-weight: 600; }
@@ -596,3 +596,50 @@ body[data-preview="on"] .page { transform: none; }
 @media (min-width: 901px) and (max-height: 760px) {
   .timeline { max-height: 42vh; }
 }
+
+/* ---------- drawer tabs: Scenes | Add on the left, Edit | Site on the right ---------- */
+.tab-view[hidden], #inspector[hidden], #scene-tools[hidden], #add-panel[hidden] { display: none !important; }
+.panel-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; margin: 0 0 10px; position: sticky; top: 0; z-index: 2;
+  background: var(--ui-well, #0a0c0f); border: 1px solid var(--ui-line); border-radius: 9px; }
+.panel-tabs.director-only { display: none; }
+body[data-mode="director"] .panel-tabs.director-only { display: grid; }
+.panel-tabs [role="tab"] { font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .02em; min-height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--ui-dim); cursor: pointer; }
+.panel-tabs [role="tab"]:hover { color: var(--ui-text); background: #1d232b; }
+.panel-tabs [role="tab"][aria-selected="true"] { color: #111; background: var(--ui-go); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.panel.right > .panel-tabs { margin-top: 2px; }
+/* The library: the tools in one row across the top, their swatches below. */
+.add-panel .toolrail { position: static; grid-auto-flow: column; grid-auto-columns: 1fr; margin-bottom: 8px; }
+.add-panel .tool { min-height: 44px; padding: 3px 0; }
+.add-panel > h3 { margin: 2px 0 8px; font-size: 13px; }
+.add-panel .swatches-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+/* Right-hand Edit: the scene's style sits at the top when no object is picked. */
+#right-edit .scene-tools { border-top: 0; margin-top: 0; padding-top: 0; }
+.crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0 0 8px; font-size: 12px; color: var(--ui-dim); }
+.crumb { font: inherit; color: var(--ui-brass-hi, var(--ui-go)); background: none; border: 0; padding: 4px 2px; min-height: 28px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.crumb:hover { color: var(--ui-text); }
+.crumb-here { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ui-text); }
+.theme-browse summary { cursor: pointer; color: var(--ui-dim); padding: 6px 0; font-size: 13px; }
+.theme-browse summary:hover { color: var(--ui-go); }
+.theme-browse .swatches-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+/* In the narrower Add tab the group picker gets the room and the order buttons stay small. */
+.add-panel .browse-sort button { padding: 0 7px; }
+
+/* ---------- the words being edited: a small bar at the words, the rest in the right drawer ---------- */
+.context-bar { padding: 4px 4px 4px 10px; gap: 4px; max-width: min(420px, calc(100vw - 16px)); }
+.context-bar .cb-style button, .context-bar .seg button { min-width: 32px; padding: 0 8px; }
+.word-panel[hidden], #wp-style[hidden] { display: none !important; }
+.word-panel { display: grid; gap: 10px; }
+.word-panel .wp-label { margin: 0; font-size: 15px; }
+.word-panel .ls-kicker { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ui-dim); }
+.wp-group { display: grid; gap: 6px; border-top: 1px solid var(--ui-line); padding-top: 8px; }
+.wp-title { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ui-dim); font-weight: 600; }
+.word-panel .field { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 8px; }
+.word-panel .field select, .word-panel .field input { min-height: 32px; min-width: 0; }
+.word-panel #cb-clear { justify-self: start; }
+
+/* Messages sit over the bottom of the stage (app.js sets where), clear of the drawers and the timeline. */
+.status { left: var(--status-x, 50%); bottom: var(--status-bottom, 14px); max-width: min(720px, 92vw, var(--status-w, 92vw)); }
+/* In the Add tab: search and the order buttons share the first row, and the group picker gets a row of its own, so its words aren't cut off. */
+.add-panel .browse-find { grid-column: 1; grid-row: 1; min-width: 0; width: 100%; }
+.add-panel .browse-sort { grid-column: 2; grid-row: 1; }
+.add-panel .browse-group { grid-column: 1 / -1; grid-row: 2; }

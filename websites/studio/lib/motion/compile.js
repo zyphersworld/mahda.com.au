@@ -2,7 +2,7 @@
  * Compile a TEXT_ANIMATIONS / SCENE_MOTION item into WAAPI-ready timing.
  * Pure: no DOM. Params stay data; this only reads them.
  */
-import { EASINGS } from './easings.js?v=b84640f';
+import { EASINGS } from './easings.js?v=a074456';
 
 const own = (obj, key) => Object.hasOwn(obj, key);
 
