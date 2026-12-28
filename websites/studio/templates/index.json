@@ -62,6 +62,32 @@
       "description": "A seafood restaurant with a big red fish, a priced menu and a long table for groups.",
       "file": "pickled-gurnard.sing",
       "preview": "pickled-gurnard.webp"
+    },
+    {
+      "id": "quoll-electrical",
+      "name": "Quoll Electrical",
+      "group": "Local services",
+      "tags": [
+        "tradie",
+        "electrician",
+        "solar"
+      ],
+      "description": "A trades page with a yellow lead beside the headline, what to do when a switch trips, and one number to ring.",
+      "file": "quoll-electrical.sing",
+      "preview": "quoll-electrical.webp"
+    },
+    {
+      "id": "low-tide-ramblers",
+      "name": "The Low Tide Ramblers",
+      "group": "Creative",
+      "tags": [
+        "band",
+        "music",
+        "gigs"
+      ],
+      "description": "A band page like a gig poster: a microphone in pink light, the summer’s dates and prices, and the new record.",
+      "file": "low-tide-ramblers.sing",
+      "preview": "low-tide-ramblers.webp"
     }
   ]
 }

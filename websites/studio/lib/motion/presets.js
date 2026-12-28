@@ -39,7 +39,7 @@ export const PRESET_LABELS=Object.freeze({
  zoom:'Zoom in',focus:'Lens focus','flip-x':'3D flip X','flip-y':'3D flip Y',orbit:'3D orbit',tilt:'3D tilt',roll:'3D roll',
  dolly:'3D camera dolly',bounce:'Bounce',elastic:'Elastic settle',swing:'Swing',pulse:'Pulse',shake:'Shake',turntable:'3D turntable',spotlight:'Spotlight',rise:'Rise into place',
 });
-export { EASINGS } from './easings.js?v=b81497f';
+export { EASINGS } from './easings.js?v=8b8c34d';
 // Scene recipes are prebuilt, finite cue sequences; editor supplies explicit trusted target IDs.
 const recipes={
  editorial:[['eyebrow','fade',0,550,'none',0,'gentle'],['headline','lift',140,850,'words',70,'cinematic'],['copy','fade',770,500,'none',0,'gentle']],
@@ -55,8 +55,8 @@ export function sequenceCues(name,targets) {
  return recipes[name].filter(([slot])=>Object.hasOwn(targets,slot)&&targets[slot]!=null).map(([slot,preset,startMs,durationMs,split,staggerMs,easing])=>({target:targets[slot],preset,startMs,durationMs,split,staggerMs,easing}));
 }
 
-export { TEXT_ANIMATIONS } from './text-animations.js?v=b81497f';
-export { SCENE_MOTION } from './scene-motion.js?v=b81497f';
-export { compileMotion, cleanMotionValues, findMotion } from './compile.js?v=b81497f';
-export { createMotionPlayer } from './player.js?v=b81497f';
-export { checkMotionItem, checkMotionLibrary } from './schema.js?v=b81497f';
+export { TEXT_ANIMATIONS } from './text-animations.js?v=8b8c34d';
+export { SCENE_MOTION } from './scene-motion.js?v=8b8c34d';
+export { compileMotion, cleanMotionValues, findMotion } from './compile.js?v=8b8c34d';
+export { createMotionPlayer } from './player.js?v=8b8c34d';
+export { checkMotionItem, checkMotionLibrary } from './schema.js?v=8b8c34d';
