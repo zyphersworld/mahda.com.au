@@ -1,0 +1,13 @@
+// Fast news relay for Australian Cyber Watch (mahda.com.au/cyber/). Free plan:
+// one cron trigger (every minute) and a Durable Object with SQLite storage.
+{
+  "name": "cyber-fast",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "ALLOWED_ORIGINS": "https://mahda.com.au,https://www.mahda.com.au" },
+  "durable_objects": { "bindings": [{ "name": "FEED", "class_name": "Feed" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Feed"] }],
+  "triggers": { "crons": ["* * * * *"] }
+}
