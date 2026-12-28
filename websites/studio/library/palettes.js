@@ -1,6 +1,6 @@
 // Original colour studies. Accent doubles as link ink. For text on a swatch
 // (especially highlight), use readableOn rather than assuming a light ground.
-import { parseHex, contrast } from '../lib/color.js?v=9546a95';
+import { parseHex, contrast } from '../lib/color.js?v=2f1862f';
 export { contrast };
 
 export function readableOn(bg) {

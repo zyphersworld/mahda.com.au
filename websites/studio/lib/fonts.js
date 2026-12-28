@@ -2,6 +2,18 @@
 // Licence, see public/fonts/LICENCE.md), so the CSP can stay font-src 'self'.
 const SYSTEM_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
+// A font the client brings, carried in their studio file and copied to public/fonts/ beside the
+// built-in ones: config.fonts [{ id: 'file-…', name, file: '/fonts/<name>.woff2', fallback }].
+const GENERIC = { sans: SYSTEM_SANS, display: SYSTEM_SANS, serif: 'Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif', mono: 'ui-monospace, Menlo, Consolas, monospace' };
+export const FILE_FONT_ID = /^file-[a-z0-9-]{1,40}$/;
+export const FILE_FONT_PATH = /^\/fonts\/[a-z0-9][a-z0-9_.-]{0,80}\.woff2$/i;
+// The font a theme token names: a built-in one, or one of the client's own.
+export function fontFor(token, config) {
+  const own = (config?.fonts || []).find((f) => f && f.id === token);
+  if (own) return { family: `Client ${own.id}`, file: own.file.replace(/^\/fonts\//, ''), weight: '100 900', stack: `"Client ${own.id}", ${GENERIC[own.fallback] || SYSTEM_SANS}` };
+  return FONTS[token] || FONTS.sans;
+}
+
 export const FONTS = {
   sans: { stack: SYSTEM_SANS },
   serif: { stack: 'Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif' },

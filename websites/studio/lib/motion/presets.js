@@ -29,15 +29,17 @@ const raw={
   pulse:[key(0,'scale(1)'),key(.5,'scale(1.12)'),key(1,'scale(1)')],
   shake:[key(0,'translateX(0)'),key(.2,'translateX(-.20em)'),key(.4,'translateX(.20em)'),key(.6,'translateX(-.12em)'),key(.8,'translateX(.08em)'),key(1,'translateX(0)')],
   turntable:[key(0,p3(0,0,0,0,-360),0),key(.25,p3(0,0,0,0,-270),.7),key(.5,p3(0,0,0,0,-180)),key(.75,p3(0,0,0,0,-90)),key(1,identity)],
+  // Rises from below its own box into place, like a sun coming up; added 28 Dec 2026.
+  rise:[key(0,'translateY(60%) scale(.96)',0),key(.7,'translateY(-2%) scale(1.01)'),key(1,'translateY(0) scale(1)')],
   spotlight:[{offset:0,opacity:.22,clipPath:'circle(4% at 50% 50%)'},{offset:.7,opacity:1,clipPath:'circle(80% at 50% 50%)'},{offset:1,opacity:1,clipPath:'circle(100% at 50% 50%)'}],
 };
 export const PRESETS=Object.freeze(Object.fromEntries(Object.entries(raw).map(([id,frames])=>[id,Object.freeze(frames.map(Object.freeze))])));
 export const PRESET_LABELS=Object.freeze({
  lift:'Lift',reveal:'Reveal',settle:'Settle',fade:'Fade in','slide-left':'Slide from left','slide-right':'Slide from right',drop:'Drop in',
  zoom:'Zoom in',focus:'Lens focus','flip-x':'3D flip X','flip-y':'3D flip Y',orbit:'3D orbit',tilt:'3D tilt',roll:'3D roll',
- dolly:'3D camera dolly',bounce:'Bounce',elastic:'Elastic settle',swing:'Swing',pulse:'Pulse',shake:'Shake',turntable:'3D turntable',spotlight:'Spotlight',
+ dolly:'3D camera dolly',bounce:'Bounce',elastic:'Elastic settle',swing:'Swing',pulse:'Pulse',shake:'Shake',turntable:'3D turntable',spotlight:'Spotlight',rise:'Rise into place',
 });
-export { EASINGS } from './easings.js?v=9546a95';
+export { EASINGS } from './easings.js?v=2f1862f';
 // Scene recipes are prebuilt, finite cue sequences; editor supplies explicit trusted target IDs.
 const recipes={
  editorial:[['eyebrow','fade',0,550,'none',0,'gentle'],['headline','lift',140,850,'words',70,'cinematic'],['copy','fade',770,500,'none',0,'gentle']],
@@ -53,8 +55,8 @@ export function sequenceCues(name,targets) {
  return recipes[name].filter(([slot])=>Object.hasOwn(targets,slot)&&targets[slot]!=null).map(([slot,preset,startMs,durationMs,split,staggerMs,easing])=>({target:targets[slot],preset,startMs,durationMs,split,staggerMs,easing}));
 }
 
-export { TEXT_ANIMATIONS } from './text-animations.js?v=9546a95';
-export { SCENE_MOTION } from './scene-motion.js?v=9546a95';
-export { compileMotion, cleanMotionValues, findMotion } from './compile.js?v=9546a95';
-export { createMotionPlayer } from './player.js?v=9546a95';
-export { checkMotionItem, checkMotionLibrary } from './schema.js?v=9546a95';
+export { TEXT_ANIMATIONS } from './text-animations.js?v=2f1862f';
+export { SCENE_MOTION } from './scene-motion.js?v=2f1862f';
+export { compileMotion, cleanMotionValues, findMotion } from './compile.js?v=2f1862f';
+export { createMotionPlayer } from './player.js?v=2f1862f';
+export { checkMotionItem, checkMotionLibrary } from './schema.js?v=2f1862f';

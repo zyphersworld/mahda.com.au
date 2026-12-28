@@ -2,7 +2,7 @@
  * Greene Sites motion laboratory. Data-only cues, no imported CSS/JS.
  * The renderer owns its DOM; the director controls these reversible effects.
  */
-import {PRESETS,EASINGS,PRESET_LABELS,SEQUENCE_LABELS,sequenceCues,TEXT_ANIMATIONS,SCENE_MOTION} from './presets.js?v=9546a95';
+import {PRESETS,EASINGS,PRESET_LABELS,SEQUENCE_LABELS,sequenceCues,TEXT_ANIMATIONS,SCENE_MOTION} from './presets.js?v=2f1862f';
 export {PRESETS,EASINGS,PRESET_LABELS,SEQUENCE_LABELS,sequenceCues,TEXT_ANIMATIONS,SCENE_MOTION};
 export const TEXT_PRESETS_PLAYABLE = true;
 const own = (obj, key) => Object.hasOwn(obj, key);

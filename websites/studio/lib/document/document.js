@@ -5,7 +5,7 @@ export const VERSION = 1;
 export const EXTENSION = '.json'; // Lab payload only. Client project files use Claude's SING container.
 const MiB = 1024 * 1024;
 export const LIMITS = Object.freeze({ fileBytes: 24 * MiB, assetBytes: 5 * MiB, totalAssetBytes: 16 * MiB, assets: 64, items: 500, textLength: 32000, configBytes: MiB });
-const TYPES = Object.freeze({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' });
+const TYPES = Object.freeze({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' });
 const own = (o, k) => Object.hasOwn(o, k);
 const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x) && (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null);
 const fail = (path, reason) => { throw new Error(path + ': ' + reason); };
@@ -18,11 +18,12 @@ const CONFIG = {
   schemaType: str, siteUrl: 'https', name: str, tagline: str, description: str, cta: str,
   headerPhone: bool, abn: str,
   location: { street: str, town: str, state: str, postcode: str, mapsUrl: 'https' },
-  contact: { email: str, phone: str }, contactIntro: str, replyTime: str,
+  contact: { email: str, phone: str }, contactIntro: str, contactHeading: str, replyTime: str,
   social: links, links,
   theme: { brand: 'colour', text: 'colour', background: 'colour', accent: 'colour', font: str, headingFont: str, header: str },
-  hero: { image: 'picture', eyebrow: str, heading: str, credit: str },
-  about: { heading: str, body: [str] }, servicesIntro: str,
+  // shade: how much the hero photo is darkened behind the words (default 'dark', as before).
+  hero: { image: 'picture', eyebrow: str, heading: str, credit: str, shade: ['dark', 'light', 'none', 'enum'] },
+  about: { heading: str, body: [str] }, servicesIntro: str, servicesHeading: str,
   services: [{ title: str, body: str, price: str, featured: bool }],
   events: [{ date: str, title: str, venue: str, note: str, url: 'https' }],
   gallery: [{ src: 'picture', alt: str, caption: str, width: number, height: number }],
@@ -34,6 +35,8 @@ const CONFIG = {
   analytics: { cloudflareToken: str },
   provider: { name: str, url: 'https' }, privacyUpdated: str,
   favicon: 'picture', ogImage: 'picture',
+  // Fonts carried in the file itself (WOFF2, SIL OFL or similar), for a theme to name by id.
+  fonts: [{ id: 'fontid', name: str, file: 'fontfile', fallback: ['sans', 'serif', 'display', 'mono', 'enum'], licence: str }],
 };
 const safePath = p => typeof p === 'string' && /^\/(?:[a-z0-9_-]+\/)*[a-z0-9_-][a-z0-9_.-]*\.[a-z0-9]+$/i.test(p) && !p.includes('..') && !p.includes('//');
 function validHttps(s) {
@@ -72,6 +75,8 @@ function check(value, rule, path) {
   if (value !== '' && rule === 'https' && !validHttps(value)) fail(path, 'use an HTTPS address without credentials');
   if (value !== '' && rule === 'picture' && !validHttps(value) && !safePath(value)) fail(path, 'use a safe site-relative picture path or HTTPS address');
   if (value !== '' && rule === 'colour' && !/^#[0-9a-f]{6}$/i.test(value)) fail(path, 'expected six-digit hex colour');
+  if (rule === 'fontfile' && !(safePath(value) && /^\/fonts\/[^/]+\.woff2$/i.test(value))) fail(path, 'use a bundled /fonts/<name>.woff2 path');
+  if (rule === 'fontid' && !/^file-[a-z0-9-]{1,40}$/.test(value)) fail(path, 'expected a font id like file-headline');
   return value;
 }
 const byteLength = text => new TextEncoder().encode(text).byteLength;
@@ -97,7 +102,7 @@ function checkMotion(value) {
     checkEnvelope(c, ['target', 'preset', 'startMs', 'durationMs', 'staggerMs', 'split', 'easing'], p);
     if (typeof c.target !== 'string' || !/^[a-z][a-z0-9_-]{0,63}$/.test(c.target) || seen.has(c.target)) fail(p + '.target', 'expected unique trusted target ID, not selector');
     seen.add(c.target);
-    const out = { target: c.target, preset: check(c.preset, ['lift','reveal','settle','fade','slide-left','slide-right','drop','zoom','focus','flip-x','flip-y','orbit','tilt','roll','dolly','bounce','elastic','swing','pulse','shake','turntable','spotlight','enum'], p + '.preset'),
+    const out = { target: c.target, preset: check(c.preset, ['lift','reveal','settle','fade','slide-left','slide-right','drop','zoom','focus','flip-x','flip-y','orbit','tilt','roll','dolly','bounce','elastic','swing','pulse','shake','turntable','spotlight','rise','enum'], p + '.preset'),
       startMs: rangedInteger(c.startMs, 0, 10000, p + '.startMs'),
       durationMs: rangedInteger(c.durationMs, 100, 3000, p + '.durationMs') };
     if (own(c, 'split')) out.split = check(c.split, ['none','words','graphemes','enum'], p + '.split');
@@ -185,7 +190,7 @@ function checkTransform(value, path) {
 function checkTypography(value, path) {
   checkEnvelope(value, ['font','size','align','weight','italic','underline'], path);
   const out = {};
-  if (own(value,'font')) out.font = check(value.font,['sans','serif','archivo','instrument','grotesk','dm','nunito','manrope','inter','enum'],path+'.font');
+  if (own(value,'font')) out.font = /^file-[a-z0-9-]{1,40}$/.test(value.font) ? value.font : check(value.font,['sans','serif','archivo','instrument','grotesk','dm','nunito','manrope','inter','enum'],path+'.font');
   if (own(value,'size')) out.size = rangedInteger(value.size,10,160,path+'.size');
   if (own(value,'align')) out.align = check(value.align,['start','center','end','justify','enum'],path+'.align');
   if (own(value,'weight')) out.weight = check(value.weight,[400,500,600,700,800,'enum'],path+'.weight');
@@ -262,8 +267,10 @@ function checkCreative(value) {
   return out;
 }
 function assetType(path, mime) {
-  if (!safePath(path) || !/^\/images\//.test(path)) fail('asset.path', 'only safe /images/ raster picture paths allowed');
-  const ext = path.split('.').at(-1).toLowerCase();
+  const ext = String(path).split('.').at(-1).toLowerCase();
+  // Pictures live under /images/, fonts (WOFF2 only) under /fonts/.
+  const folder = ext === 'woff2' ? /^\/fonts\// : /^\/images\//;
+  if (!safePath(path) || !folder.test(path)) fail('asset.path', 'only safe /images/ picture or /fonts/ WOFF2 paths allowed');
   if (!own(TYPES, ext) || TYPES[ext] !== mime) fail('asset.mime', 'extension and approved MIME type must match');
 }
 function matches(bytes, offset, expected) { return expected.every((v, i) => bytes[offset + i] === v); }
@@ -271,6 +278,11 @@ function verifySignature(bytes, mime) {
   const chars = s => [...s].map(c => c.charCodeAt(0));
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let width = 0, height = 0;
+  // A WOFF2 font: its signature and declared length. The browser's font sanitiser checks the rest.
+  if (mime === 'font/woff2') {
+    if (!(bytes.length >= 48 && matches(bytes, 0, chars('wOF2')) && view.getUint32(8) === bytes.length)) fail('asset', 'bytes are not a WOFF2 font');
+    return;
+  }
   // Header/dimension gate. A trusted raster decoder is still required when rendering.
   if (mime === 'image/png' && bytes.length >= 33 && matches(bytes, 0, [137, 80, 78, 71, 13, 10, 26, 10]) && view.getUint32(8) === 13 && matches(bytes, 12, chars('IHDR'))) {
     width = view.getUint32(16); height = view.getUint32(20);

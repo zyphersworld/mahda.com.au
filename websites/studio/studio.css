@@ -99,6 +99,9 @@ body[data-left="closed"] [data-fold="left"] span::before, body[data-right="open"
 .zoom select { border-radius: 8px 0 0 8px; }
 #zoom-level { color: var(--ui-dim); font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
 .edit-file { flex-wrap: nowrap; }
+/* With Start again beside Undo and Redo, the file buttons drop ".sing" on a laptop-width screen so
+   the top bar stays one row (their titles still say it). */
+@media (max-width: 1440px) { .edit-file .ext { display: none; } }
 .panel { background: var(--ui-panel); overflow: auto; padding: 12px 14px; min-height: 0; }
 .panel.left { border-right: 1px solid var(--ui-line); overflow: hidden; padding: 0; }
 body[data-mode="director"] .panel.left { padding: 12px 14px; overflow: auto; }
