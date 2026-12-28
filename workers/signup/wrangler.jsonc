@@ -1,0 +1,23 @@
+// Sign-up handler for the "Start your site" form on greenesites.com/start/.
+// Deployed by .github/workflows/deploy-signup.yml when this folder changes on main.
+// Secrets are set once on the Worker's Settings page in Cloudflare and survive later deploys:
+//   TURNSTILE_SECRET  the secret key of the "Greene Sites sign-up" Turnstile widget
+//   NOTIFY_TO         the verified Email Routing destination that gets each sign-up
+// Until both are set, every sign-up is refused with the error page and nothing is sent.
+{
+  "name": "website-signups",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  // No destination_address here, so no personal address is in this public repo. On the free plan
+  // Email Routing only sends to verified destination addresses anyway.
+  "send_email": [{ "name": "SIGNUP_EMAIL", "allowed_sender_addresses": ["signups@greenesites.com"] }],
+  "vars": {
+    "ALLOWED_ORIGIN": "https://greenesites.com",
+    "RETURN_BASE": "https://greenesites.com/start/",
+    "TURNSTILE_HOSTNAME": "greenesites.com",
+    "NOTIFY_FROM": "signups@greenesites.com"
+  }
+}
