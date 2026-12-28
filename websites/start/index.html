@@ -85,11 +85,11 @@ footer a:hover{color:#fff}
  <p class="lede">It takes about ten minutes. Nothing is charged and no domain is registered until you've seen your preview and agreed the price.</p>
  <div class="notice" role="note"><p><strong>Sign-ups open soon.</strong> You can look through the form, but it doesn't send yet.</p></div>
 
- <!-- To switch this form on (Mahda's step, after deploying signup/ from warrnambool-sites):
-      1. set action to the Worker's address ending in /api/signup,
+ <!-- To switch this form on (after workers/signup is deployed and its two secrets are set):
+      1. set action to https://website-signups.mahda.workers.dev/api/signup,
       2. remove "disabled" from the fieldset and the button, and the notice above,
       3. add the Turnstile widget before the send button:
-         <div class="cf-turnstile" data-sitekey="YOUR SITE KEY" data-size="flexible"></div>
+         <div class="cf-turnstile" data-sitekey="0x4AAAAAAHE58nBGdI9abwXs" data-size="flexible"></div>
          <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script> -->
  <form method="post" action="#" accept-charset="utf-8" aria-describedby="form-off">
  <fieldset disabled>
