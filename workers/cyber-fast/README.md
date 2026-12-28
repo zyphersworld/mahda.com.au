@@ -2,7 +2,7 @@
 
 Keeps the newest reports on [Australian Cyber Watch](https://mahda.com.au/cyber/) current without waiting on GitHub Actions.
 
-- A cron run every minute asks ransomware.live (Australian victims), The Guardian Australia and ABC News just in. Google News and cyber.gov.au refuse Cloudflare's servers, so they're left to the GitHub-built feed.
+- A cron run every minute asks The Guardian Australia, ABC News just in and CISA's advisories; ransomware.live (Australian victims) every 15 minutes, because its API rate-limits once a minute. Google News and cyber.gov.au refuse Cloudflare's servers, so they're left to the GitHub-built feed.
 - Items are parsed and tagged by `cyber/scripts/feed-core.mjs`, the same code `build-feed.mjs` uses, and kept for 3 days in a Durable Object (SQLite, free plan).
 - `GET /feed` returns `{ updated, sources, items }` to mahda.com.au only, cached 20 seconds. `GET /status` shows each source's health.
 - The page merges these items with the GitHub-built feed, which stays the full 30-day copy and the fallback if this Worker is down.
@@ -24,10 +24,10 @@ cyber.gov.au's security service blocks automated readers on purpose (GitHub's ru
 Use a domain on your Cloudflare account that receives **no** email today. Don't use mahda.com.au: Email Routing would need to take over its mail records, and your Google Workspace mail lives there. (Cloudflare only lets a subdomain such as alerts.mahda.com.au use Email Routing after the main domain has it turned on.)
 
 1. Cloudflare dashboard → Compute → Email Service → Email Routing → **Destination addresses**: add your own email address and click the link Cloudflare sends you.
-2. Same page → **Onboard Domain** → pick the mail-free domain. Cloudflare adds its mail records to that domain only.
-3. On that domain → **Routing rules** → create the address `acsc@<that domain>` → action **Send to a Worker** → `cyber-fast`.
+2. Same page → **Onboard Domain** → pick greenesites.com. Cloudflare adds its mail records to that domain only.
+3. On that domain → **Routing rules** → create the address `acsc@greenesites.com` → action **Send to a Worker** → `cyber-fast`.
 4. Workers & Pages → cyber-fast → Settings → Variables and Secrets → add a **secret** named `FORWARD_TO` with your address from step 1. Mail from cyber.gov.au is then also forwarded to you privately, including the confirmation email.
-5. Subscribe `acsc@<that domain>` to the ACSC alert service on cyber.gov.au, and confirm it from the forwarded email.
+5. Subscribe `acsc@greenesites.com` to the ACSC alert service on cyber.gov.au, and confirm it from the forwarded email.
 
 What happens to each message:
 - Mail not sent from cyber.gov.au, or that fails cyber.gov.au's own sender checks (DMARC), is refused, so look-alike mail never reaches you.

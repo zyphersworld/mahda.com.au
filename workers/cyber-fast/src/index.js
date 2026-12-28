@@ -21,7 +21,7 @@ const DEFAULT_ORIGINS = 'https://mahda.com.au,https://www.mahda.com.au';
 // Only sources that answer Cloudflare. Google News (503/429) and cyber.gov.au
 // (timeout) refuse it, so they stay with the GitHub-built feed and aren't asked here.
 const SOURCES = [
-  { name: 'Fast: ransomware.live (Australian victims)', json: 'ransomware', url: 'https://api.ransomware.live/v2/countryvictims/AU', kind: 'claim' },
+  { name: 'Fast: ransomware.live (Australian victims)', json: 'ransomware', url: 'https://api.ransomware.live/v2/countryvictims/AU', kind: 'claim', every: 15 }, // its API rate-limits (429) at once a minute
   { name: 'Fast: The Guardian Australia', url: 'https://www.theguardian.com/australia-news/rss', need: 'cyber' },
   { name: 'Fast: ABC News just in', url: 'https://www.abc.net.au/news/feed/51120/rss.xml', need: 'cyber' },
   // Joint advisories that ASD's ACSC co-writes are also published by CISA (US, public domain).
@@ -49,7 +49,8 @@ export class Feed extends DurableObject {
     await this.ctx.storage.put('state', st);
   }
   async step(st) {
-    const pickd = SOURCES;
+    const last = name => ((st.sources || {})[name] || {}).at || 0;
+    const pickd = SOURCES.filter(x => !x.every || Date.now() - last(x.name) >= x.every * 60000 - 5000);
     st.sources = Object.fromEntries(Object.entries(st.sources || {}).filter(([k]) => SOURCES.some(x => x.name === k)));
     const now = Date.now();
     const seen = new Set(st.items.map(x => x.url));
