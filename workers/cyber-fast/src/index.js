@@ -39,8 +39,15 @@ async function pull(src) {
 }
 
 export class Feed extends DurableObject {
+  // Refreshes at most once every 50 seconds, whether the cron or a page visit asks.
   async refresh() {
     const st = (await this.ctx.storage.get('state')) || { turn: 0, items: [], sources: {} };
+    if (st.updated && Date.now() - Date.parse(st.updated) < 50000) return;
+    try { await this.step(st); st.error = null; } catch (e) { st.error = String(e && e.message || e).slice(0, 160); }
+    st.updated = new Date().toISOString();
+    await this.ctx.storage.put('state', st);
+  }
+  async step(st) {
     const pickd = [EVERY, ROTA[st.turn % ROTA.length]];
     st.turn = (st.turn + 1) % (ROTA.length * 1000);
     const now = Date.now();
@@ -63,12 +70,10 @@ export class Feed extends DurableObject {
       }
     }
     st.items = st.items.filter(x => now - x.ts < KEEP_MS).sort((a, b) => b.ts - a.ts).slice(0, MAX_ITEMS);
-    st.updated = new Date(now).toISOString();
-    await this.ctx.storage.put('state', st);
   }
   async read() {
     const st = (await this.ctx.storage.get('state')) || { items: [], sources: {} };
-    return { updated: st.updated || null, sources: Object.values(st.sources || {}), items: st.items || [] };
+    return { updated: st.updated || null, error: st.error || null, sources: Object.values(st.sources || {}), items: st.items || [] };
   }
 }
 
@@ -89,7 +94,9 @@ export default {
     let res = await cache.match(key);
     if (!res) {
       const data = await stub(env).read();
-      const body = url.pathname === '/status' ? { updated: data.updated, items: data.items.length, sources: data.sources } : data;
+      // a backup for the cron: a visit to a copy older than 2 minutes starts a refresh
+      if (!data.updated || Date.now() - Date.parse(data.updated) > 120000) ctx.waitUntil(stub(env).refresh());
+      const body = url.pathname === '/status' ? { updated: data.updated, error: data.error, items: data.items.length, sources: data.sources } : data;
       res = new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=20' } });
       ctx.waitUntil(cache.put(key, res.clone()));
     }
