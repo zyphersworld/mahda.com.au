@@ -1,11 +1,11 @@
-import { validPaint } from './backdrops.js?v=7d65876';
+import { validPaint } from './backdrops.js?v=b84640f';
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Flair dial (called Presence in the saved file). No DOM here, so Node tests can run it.
 
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=7d65876';
-import { checkLook } from './library/check.js?v=7d65876';
-import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=7d65876';
-import { FONTS } from './lib/fonts.js?v=7d65876';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=b84640f';
+import { checkLook } from './library/check.js?v=b84640f';
+import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=b84640f';
+import { FONTS } from './lib/fonts.js?v=b84640f';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
