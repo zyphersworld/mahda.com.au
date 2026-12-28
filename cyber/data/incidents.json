@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27T20:10:41Z",
+  "generated": "2026-12-28T06:07:51Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
@@ -31,6 +31,38 @@
         "connectwise",
         "connectwise australia",
         "connectwise portal"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "synnex-australia-2026-12-27",
+      "title": "Synnex Australia: partner login used to access customers' Microsoft 365 tenancies (Huntress)",
+      "organisation": "Synnex Australia",
+      "date_disclosed": "2026-12-27",
+      "status": "media",
+      "type": "unauthorised access",
+      "sector": "Technology",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": "Azure tokens obtained in at least 426 Microsoft 365 tenants protected by Huntress (as stated by Huntress)",
+      "sources": [
+        {
+          "name": "Huntress Support: 2026 - December - Synnex Vulnerability",
+          "url": "https://support.huntress.io/hc/en-us/articles/59012511408787-2026-December-Synnex-Vulnerability",
+          "type": "company"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        }
+      ],
+      "summary": "Security firm Huntress said on 27 December 2026 that it believes IT distributor Synnex Australia is actively compromised: a Synnex technician login was used through delegated partner access (GDAP) to obtain Azure tokens in at least 426 Microsoft 365 tenants it protects, and it blocked the access where it could. Synnex Australia has not confirmed the incident and no data theft has been established.",
+      "severity": null,
+      "legacy_key": [
+        "synnex",
+        "synnex australia"
       ],
       "tag": "CWR"
     },
