@@ -7,7 +7,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
-  "vars": { "ALLOWED_ORIGINS": "https://mahda.com.au,https://www.mahda.com.au", "MAIL_DOMAINS": "cyber.gov.au", "FROM_DOMAINS": "cyber.gov.au" },
+  "vars": { "ALLOWED_ORIGINS": "https://mahda.com.au,https://www.mahda.com.au", "MAIL_DOMAINS": "cyber.gov.au,contact.asd.gov.au", "FROM_DOMAINS": "cyber.gov.au,contact.asd.gov.au" },
   "durable_objects": { "bindings": [{ "name": "FEED", "class_name": "Feed" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Feed"] }],
   "triggers": { "crons": ["* * * * *"] }

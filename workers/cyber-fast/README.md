@@ -15,7 +15,7 @@ Deployed by `.github/workflows/deploy-cyber-fast.yml` when this folder changes o
 
 cyber.gov.au's security service blocks automated readers on purpose (GitHub's runners, Cloudflare and cloud browsers all get "Your request has been blocked"), and Google News refuses Cloudflare. Cyber Watch doesn't try to get around that. It uses routes the publishers offer instead:
 
-- **ACSC alert emails.** The ACSC's free alert service sends each alert and advisory by email. The Worker's `email` handler accepts only mail that is DKIM-signed by a domain in `MAIL_DOMAINS` and sent from a domain in `FROM_DOMAINS` (both `cyber.gov.au` by default), turns the subject and its cyber.gov.au link into an official item, and refuses everything else.
+- **ACSC alert emails.** The ACSC's free alert service sends each alert and advisory by email. The Worker's `email` handler accepts only mail that is DKIM-signed by a domain in `MAIL_DOMAINS` and sent from a domain in `FROM_DOMAINS` (`cyber.gov.au` and `contact.asd.gov.au`, the ASD mailer the ACSC's alerts come from, checked on 28 Dec 2026: "ACSC Alerts" from alerts.acsc@contact.asd.gov.au, DKIM-signed by contact.asd.gov.au, DMARC pass). It turns the subject and its cyber.gov.au link into an official item (or the ACSC's alerts list, when the email only has tracking links), and quietly drops everything else. It never bounces mail, because bounces back to the ACSC's mailer could end the subscription.
 - **CISA joint advisories.** Advisories that ASD's ACSC co-writes are also published by CISA (public domain). Both this Worker and `build-feed.mjs` read CISA's advisory feed and keep only items that mention ASD, the ACSC or Australia.
 - **Google News** still comes through the GitHub-built feed, about every 2 minutes.
 

@@ -92,7 +92,8 @@ const stub = env => env.FEED.get(env.FEED.idFromName('main'));
 
 // ---------- ACSC alert emails ----------
 // Only mail that Cloudflare's own checks show was signed (DKIM) by an allowed
-// domain is used, because anyone can write to an address. Everything else is refused.
+// domain is used, because anyone can write to an address. Everything else is dropped
+// quietly: never bounced, because a bounce to the ACSC's mailer could end the subscription.
 const MAIL_DOMAINS = env => String(env.MAIL_DOMAINS || 'cyber.gov.au').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 export function signedBy(authResults, domains) {
   const a = String(authResults || '').toLowerCase();
@@ -107,14 +108,17 @@ function decodeWords(s) {
     } catch { return txt; }
   });
 }
+const ACSC_LIST = 'https://www.cyber.gov.au/about-us/view-all-content/alerts-and-advisories';
 export function mailToItem(raw, domain, now = Date.now()) {
   const head = raw.split(/\r?\n\r?\n/)[0].replace(/\r?\n[ \t]+/g, ' ');
   const subject = decodeWords((head.match(/^subject:\s*(.*)$/im) || [])[1] || '').trim().slice(0, 200);
   const date = Date.parse((head.match(/^date:\s*(.*)$/im) || [])[1] || '') || now;
   const body = raw.replace(/=\r?\n/g, '').replace(/=3D/gi, '=');
   const links = [...body.matchAll(/https:\/\/(?:www\.)?cyber\.gov\.au\/[^\s"'<>)\]]+/g)].map(m => m[0].replace(/[.,;]+$/, ''));
-  const url = links.find(u => /\/(about-us\/view-all-content\/alerts-and-advisories|alerts|advisories|news)\//.test(u) && !/unsubscribe|manage|preferences|confirm|verify/i.test(u));
-  if (!subject || !url || /confirm|verif|subscri|welcome|password|account|preferences/i.test(subject)) return null;
+  // The ACSC's mailer may wrap links in click-tracking redirects; then the item links to
+  // the ACSC's own alerts list instead, never to a tracking link.
+  const url = links.find(u => /\/(about-us\/view-all-content\/alerts-and-advisories|alerts|advisories|news)\//.test(u) && !/unsubscribe|manage|preferences|confirm|verify/i.test(u)) || ACSC_LIST;
+  if (!subject || /confirm|verif|subscri|welcome|password|account|preferences/i.test(subject)) return null;
   return { t: subject.replace(/^\s*(\[[^\]]*\]\s*)+/, ''), d: '', url, pub: 'ASD ACSC (alert email)', src: 'ACSC alert emails', official: true, kind: 'official', date: new Date(date).toISOString(), cat0: 'advisory', mailDomain: domain };
 }
 
@@ -131,9 +135,9 @@ export default {
     // Private record in the Worker's logs (Cloudflare dashboard), never on the page:
     // which domain sent and signed each message, so a mailing provider can be added if needed.
     console.log(JSON.stringify({ mail: true, fromDomain: from ? from[1] : '', signers, dmarc: /\bdmarc=pass\b/i.test(auth), accepted: !!(domain && fromOk) }));
-    // DMARC pass means the From address really is cyber.gov.au's, whoever sent it for them.
+    // DMARC pass means the From address really is the ACSC's, whoever sent it for them.
     const dmarcOk = /\bdmarc=pass\b/i.test(auth);
-    if (!fromOk || !(dmarcOk || domain)) { message.setReject('Not accepted'); return; }
+    if (!fromOk || !(dmarcOk || domain)) return; // dropped quietly, no bounce
     // The owner's private copy of anything from the ACSC, including the subscription
     // confirmation, if a verified address is set as the FORWARD_TO secret.
     if (env.FORWARD_TO) { try { await message.forward(env.FORWARD_TO); } catch (e) { console.log(JSON.stringify({ mail: true, forwardError: String(e && e.message || e).slice(0, 120) })); } }
