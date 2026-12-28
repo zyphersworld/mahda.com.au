@@ -371,7 +371,9 @@ body:not([data-mode="director"]) .scene-tools { display: none; }
 .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 12px; overflow: auto; padding: 4px; }
 .tpl-card { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 8px; border-radius: 12px; border: 1px solid var(--ui-line); background: #161b21; color: var(--ui-text, #e8edf2); cursor: pointer; }
 .tpl-card:hover, .tpl-card:focus-visible { border-color: var(--ui-go); }
-.tpl-preview { display: flex; flex-direction: column; height: 128px; border-radius: 8px; overflow: hidden; background: var(--tp-paper, #fbfaf7); }
+.tpl-preview { display: flex; flex-direction: column; flex: none; height: 128px; border-radius: 8px; overflow: hidden; background: var(--tp-paper, #fbfaf7); }
+/* A finished template's picture fills its preview, so its card is as tall as the others. */
+.tpl-file img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .tpl-hero { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; flex: 1.4; padding: 10px 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--tp-brand) 82%, #0b0d10), color-mix(in srgb, var(--tp-brand) 55%, var(--tp-accent))); color: #fff; }
 .tpl-eyebrow { font: 600 9px/1.2 var(--tp-body); letter-spacing: .12em; text-transform: uppercase; color: var(--tp-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tpl-heading { font: 700 17px/1.05 var(--tp-head); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

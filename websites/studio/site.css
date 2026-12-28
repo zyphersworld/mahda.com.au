@@ -594,3 +594,6 @@
   /* A little air between a stacked picture's block of colour and the words under it. */
   .scene.canvas:not([data-phone="keep"]) .layers > .layer[data-bleed]:first-child { margin-bottom: 14px; }
 }
+
+/* On the narrowest phones a long button label wraps, so it never pushes over a long business name. */
+@container page (max-width: 360px) { .site .site-header .button { white-space: normal; } }

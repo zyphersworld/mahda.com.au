@@ -21,7 +21,7 @@
 //
 // Runs in browsers and in Node 22+. Pure data: no payload can run code.
 
-import { HISTORY_MIME, HISTORY_NAME, canPack, packHistory, unpackHistory, withNote, withoutNote } from './history.js?v=2f1862f';
+import { HISTORY_MIME, HISTORY_NAME, canPack, packHistory, unpackHistory, withNote, withoutNote } from './history.js?v=8cb61ef';
 
 export const MAGIC = 'SING';
 export const VER = 0x0100; // u16: low byte major 0, high byte minor 1

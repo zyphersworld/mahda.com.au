@@ -1,4 +1,4 @@
-import { fragmentSource } from '../glsl.js?v=2f1862f';
+import { fragmentSource } from '../glsl.js?v=8cb61ef';
 
 const fragment = fragmentSource(`
 float beam(vec2 p, float angle, float width, float shift){

@@ -2,7 +2,7 @@
  * Optional WAAPI player for compiled motion items. Seek with progress 0..1
  * so the same clip runs forwards and backwards. No GSAP. No load-time DOM.
  */
-import { compileMotion } from './compile.js?v=2f1862f';
+import { compileMotion } from './compile.js?v=8cb61ef';
 
 export function createMotionPlayer(node, item, options = {}) {
   if (!node || typeof node.animate !== 'function') throw new Error('Motion player needs an animatable node');
