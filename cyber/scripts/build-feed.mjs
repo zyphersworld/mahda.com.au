@@ -36,6 +36,7 @@ const SOURCES = [
   { name: 'News: privacy regulator (OAIC)', url: gnews('(OAIC OR "Information Commissioner") ("data breach" OR notifiable OR privacy) when:14d'), need: 'cyber' },
   { name: 'Cyber Daily',              url: gnews('site:cyberdaily.au when:3d'), need: 'cyber' },
   { name: 'iTnews security',          url: gnews('site:itnews.com.au (breach OR cyber OR hack OR ransomware OR scam) when:3d'), need: 'cyber' },
+  { name: 'CISA joint advisories with ASD', url: 'https://www.cisa.gov/cybersecurity-advisories/all.xml', kind: 'official', cat: 'advisory', need: 'asd' },
   { name: 'The Guardian Australia',   url: 'https://www.theguardian.com/australia-news/rss', need: 'cyber' },
   { name: 'ABC News just in',         url: 'https://www.abc.net.au/news/feed/51120/rss.xml', need: 'cyber' },
   { name: 'DataBreaches.net',         url: 'https://databreaches.net/feed/', need: 'cyber+au' },
@@ -93,7 +94,8 @@ async function main() {
         const res = await fetch(src.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; AustralianCyberWatch/1.0; +https://mahda.com.au/cyber/)', accept: src.json ? 'application/json' : '*/*' }, signal: AbortSignal.timeout(src.official ? 40000 : 25000) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         let items = src.json ? parseJSON(await res.json(), src) : parse(await res.text(), src);
-        if (src.need) items = items.filter(x => CYBER_RX.test(x.t + ' ' + x.d) && (src.need !== 'cyber+au' || AU_RX.test(x.t + ' ' + x.d)));
+        if (src.need === 'asd') items = items.filter(x => /\b(ASD|ACSC|Australian Signals Directorate|Australian Cyber Security Centre|Australia)\b/.test(x.t + ' ' + x.d));
+        else if (src.need) items = items.filter(x => CYBER_RX.test(x.t + ' ' + x.d) && (src.need !== 'cyber+au' || AU_RX.test(x.t + ' ' + x.d)));
         return { st: { name: src.name, ok: true, count: items.length, kind: src.kind || 'news' }, items };
       } catch (e) { last = e; await new Promise(r => setTimeout(r, 1500)); }
     }
