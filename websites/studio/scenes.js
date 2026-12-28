@@ -4,7 +4,7 @@
 // checked by checkStudioDoc. The four built-in scenes always exist in the document; "removing"
 // one hides it and clears what was added to it, so it can come back.
 
-import { SECTIONS } from './model.js?v=8cb61ef';
+import { SECTIONS } from './model.js?v=7d65876';
 
 export const SCENE_ID = /^[a-z][a-z0-9_-]{0,63}$/;
 export const GROUP_ID = /^g-[a-z0-9]{1,24}$/;

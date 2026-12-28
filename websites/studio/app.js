@@ -1,27 +1,27 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=8cb61ef';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=7d65876';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=8cb61ef';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=7d65876';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   blankDocument, useTemplate, addLayer, addAssetLayer, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=8cb61ef';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=8cb61ef';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=8cb61ef';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=8cb61ef';
-import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=8cb61ef';
-import { FONTS } from './lib/fonts.js?v=8cb61ef';
-import { keepFitted } from './fit.js?v=8cb61ef';
-import { playableCues, fitScaled, watchScenes } from './live.js?v=8cb61ef';
-import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=8cb61ef';
-import { loadModules } from './modules.js?v=8cb61ef';
-import { contrast, onColour, mix } from './lib/color.js?v=8cb61ef';
-import { initLayout } from './layout.js?v=8cb61ef';
-import * as ui from './controls.js?v=8cb61ef';
+} from './model.js?v=7d65876';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=7d65876';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=7d65876';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=7d65876';
+import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=7d65876';
+import { FONTS } from './lib/fonts.js?v=7d65876';
+import { keepFitted } from './fit.js?v=7d65876';
+import { playableCues, fitScaled, watchScenes } from './live.js?v=7d65876';
+import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=7d65876';
+import { loadModules } from './modules.js?v=7d65876';
+import { contrast, onColour, mix } from './lib/color.js?v=7d65876';
+import { initLayout } from './layout.js?v=7d65876';
+import * as ui from './controls.js?v=7d65876';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -72,14 +72,18 @@ function say(msg, tone = 'info') {
 // ---------- undo ----------
 // Studio settings (doc.studio: scene names, show/hide, groups) are part of every undo step too.
 function snapshot() { return JSON.stringify({ config: state.doc.config, creative: state.doc.creative, assets: state.doc.assets, studio: state.doc.studio }); }
-function commit(mutator, label) {
+// Options: `then` runs after the change and before the redraw, so selecting what was just made
+// costs no second redraw of the panels. `pageAsIs` is for a change the page already shows (a layer
+// that was dragged, resized or turned on the page): only the panels are drawn again.
+function commit(mutator, label, { then, pageAsIs = false } = {}) {
   const before = snapshot();
   mutator(state.doc);
   if (snapshot() === before) return;
+  then?.();
   state.undo.push(before);
   if (state.undo.length > 200) state.undo.shift();
   state.redo = [];
-  render();
+  if (pageAsIs) renderChrome(); else render();
   autosave();
   if (label) say(label);
 }
@@ -126,6 +130,7 @@ function setTabStops(scope, on) {
 }
 
 function render() {
+  state.renderRev = (state.renderRev || 0) + 1;
   teardown();
   const root = $('#site');
   setTextures(mods.textures);
@@ -616,11 +621,18 @@ async function addPhoto(file) {
 }
 
 // ---------- Director mode ----------
+// Selecting something changes no words, colours or saved versions: only the Director panels
+// (scenes, handles, properties, timeline) need drawing again.
+function refreshSelection() {
+  if (state.mode === 'director' && !state.preview) renderDirector();
+}
 function renderDirector() {
   renderSceneList();
   for (const el of $$('#site .layer')) el.classList.toggle('selected', el.dataset.layer === state.selected.layer);
   drawHandles();
   renderInspector();
+  // The scene's style panel only changes with its scene, its tab or the page itself.
+  if (state.sceneToolsKey !== `${state.selected.scene}|${state.sceneTool}|${state.renderRev}`) renderSceneTools();
   renderTimeline();
 }
 
@@ -692,7 +704,7 @@ function renderSceneList() {
       state.selected = { scene: id, layer: null };
       state.openScene = id;
       state.openFor = id;
-      renderChrome();
+      refreshSelection();
       if (!hidden) $(`#site [data-scene="${CSS.escape(id)}"]`)?.scrollIntoView?.({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
     });
     // A double click opens or closes, like a folder; the first click of it already selected.
@@ -889,7 +901,7 @@ function layerItem(sceneId, l, i, own, inGroup = false) {
   b.textContent = layerLabel(l);
   b.setAttribute('aria-pressed', String(state.selected.layer === l.id));
   b.setAttribute('aria-description', 'Alt and the up or down arrow moves it in front or behind; Delete removes it');
-  b.addEventListener('click', () => { state.selected = { scene: sceneId, layer: l.id }; renderChrome(); });
+  b.addEventListener('click', () => { state.selected = { scene: sceneId, layer: l.id }; refreshSelection(); });
   b.addEventListener('keydown', (e) => {
     if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveNow(sceneId, l.id, e.key === 'ArrowUp' ? 1 : -1); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeNow(sceneId, l.id); }
@@ -1056,10 +1068,8 @@ function addLayerNow(sceneId, kind, extra, label, cue) {
     commit((d) => {
       made = addLayer(d, sceneId, kind, extra);
       if (cue) scene(d, sceneId).cues.push({ target: `layer-${made.id}`, startMs: 400, durationMs: 800, easing: 'cinematic', ...cue });
-    }, `${label} added. Drag it on the page to place it.`);
+    }, `${label} added. Drag it on the page to place it.`, { then: () => { state.selected.layer = made.id; } });
   } catch (e) { return say(e.message, 'warn'); }
-  state.selected.layer = made.id;
-  renderChrome();
 }
 
 // ---------- browsing a library: search, a group to show (View all first), grouped or A to Z ----------
@@ -1087,7 +1097,11 @@ function browse(out, tool, entries, cls = '') {
     o.selected = st.group === v;
     pick.append(o);
   }
-  pick.addEventListener('change', () => { st.group = pick.value; renderInspector(); $('#inspector .browse-group')?.focus(); });
+  // Fills, themes and motion live in the scene's style panel; the rest in the toolbox.
+  const inScene = SCENE_TOOLS.some(([id]) => id === tool);
+  const redraw = inScene ? renderSceneTools : renderInspector;
+  const where = inScene ? '#scene-tools' : '#inspector';
+  pick.addEventListener('change', () => { st.group = pick.value; redraw(); $(`${where} .browse-group`)?.focus(); });
   const sort = document.createElement('div');
   sort.className = 'browse-sort';
   sort.setAttribute('role', 'group');
@@ -1098,7 +1112,7 @@ function browse(out, tool, entries, cls = '') {
     b.textContent = l;
     b.dataset.sort = v;
     b.setAttribute('aria-pressed', String(st.sort === v));
-    b.addEventListener('click', () => { st.sort = v; renderInspector(); $(`#inspector .browse-sort [data-sort="${v}"]`)?.focus(); });
+    b.addEventListener('click', () => { st.sort = v; redraw(); $(`${where} .browse-sort [data-sort="${v}"]`)?.focus(); });
     sort.append(b);
   }
   bar.append(find, pick, sort);
@@ -1161,11 +1175,11 @@ function addComposition(sceneId, category, item) {
       made = mods.assets.compose(category, item.id, s.layers);
       const gid = addGroup(d, sceneId, [], item.name.slice(0, 40));
       for (const l of made) { l.group = gid; s.layers.push(l); }
-    }, `${item.name} added: ${made.length} layers in one group. Undo takes them all away.`);
+    }, `${item.name} added: ${made.length} layers in one group. Undo takes them all away.`, { then: () => {
+      state.selected = { scene: sceneId, layer: made[0]?.id || null };
+      state.openScene = sceneId;
+    } });
   } catch (e) { return say(e.message, 'warn'); }
-  state.selected = { scene: sceneId, layer: made[0]?.id || null };
-  state.openScene = sceneId;
-  renderChrome();
 }
 
 // ---------- living fills: WebGL shaders behind a whole scene, with their own controls ----------
@@ -1421,9 +1435,7 @@ function addPiece(sceneId, a) {
   commit((d) => {
     made = addAssetLayer(d, sceneId, a.id);
     if (a.id.startsWith('object-')) scene(d, sceneId).cues.push({ target: `layer-${made.id}`, preset: 'zoom' in mods.library.presets ? 'zoom' : 'lift', startMs: 300, durationMs: 900, easing: 'cinematic' });
-  }, `${a.label} added. Click it to change its words or move it.`);
-  state.selected.layer = made.id;
-  renderChrome();
+  }, `${a.label} added. Click it to change its words or move it.`, { then: () => { state.selected.layer = made.id; } });
 }
 
 function applySequence(sceneId, name, label, from) {
@@ -1486,7 +1498,6 @@ function renderInspector() {
   layout.append(rail, body);
   root.append(layout);
   if (root.closest('.panel')) root.closest('.panel').scrollTop = scrollTop;
-  renderSceneTools();
 }
 
 // The scene's own style, under the scenes: fills, themes and motion sequences.
@@ -1498,6 +1509,7 @@ function renderSceneTools() {
   const h = document.createElement('h3');
   h.textContent = `Style ${sceneLabel(state.doc, sceneId)}`;
   host.append(h, toolRail(SCENE_TOOLS, 'sceneTool', renderSceneTools, '#scene-tools', 'Scene style tools'), toolPalette(sceneId, state.sceneTool));
+  state.sceneToolsKey = `${sceneId}|${state.sceneTool}|${state.renderRev}`;
 }
 
 // Only objects with words get font settings: not pictures, symbols or 3D objects.
@@ -1848,15 +1860,19 @@ function startHandle(e, handle) {
   };
   gesture(e, handle, {
     move,
-    // One undo step for the whole gesture.
-    keep: () => commit((d) => {
+    // One undo step for the whole gesture. The page already shows it, so only the panels redraw;
+    // the layer then takes the saved (rounded) values.
+    keep: () => { commit((d) => {
       const l = scene(d, sceneId).layers.find((x) => x.id === layer.id);
       l.base = g;
       const next = clampTransform(t);
       if (next) l.transform = next; else delete l.transform;
       const tilt = clampTilt(tl);
       if (tilt) l.tilt = tilt; else delete l.tilt;
-    }, kind === 'tilt' ? `Turned in 3D: ${tl.x || 0}° back, ${tl.y || 0}° sideways` : kind === 'rot' ? `Turned to ${t.rotation || 0}°` : kind.startsWith('sk') ? 'Layer slanted' : 'Layer resized'),
+    }, kind === 'tilt' ? `Turned in 3D: ${tl.x || 0}° back, ${tl.y || 0}° sideways` : kind === 'rot' ? `Turned to ${t.rotation || 0}°` : kind.startsWith('sk') ? 'Layer slanted' : 'Layer resized', { pageAsIs: true });
+      const saved = scene(state.doc, sceneId).layers.find((x) => x.id === layer.id);
+      if (saved) { setBox(el, saved.base); applyTransform(el, saved.transform, saved.tilt); }
+    },
     undo: () => { setBox(el, g0); applyTransform(el, t0, tl0); say('Change cancelled'); },
   });
 }
@@ -1978,9 +1994,7 @@ async function addPictureLayer(file) {
   commit((d) => {
     if (!d.assets.some((x) => x.sha256 === meta.sha256)) d.assets = [...d.assets, meta];
     made = addAssetLayer(d, sceneId, 'media-image', { digest: meta.sha256, alt });
-  }, 'Picture added');
-  state.selected.layer = made.id;
-  renderChrome();
+  }, 'Picture added', { then: () => { state.selected.layer = made.id; } });
 }
 function askAlt() {
   const dlg = $('#alt-dialog');
@@ -2104,7 +2118,7 @@ const clampMs = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 function selectFromTimeline(sceneId, target, layerId) {
   if (layerId) {
     state.selected = { scene: sceneId, layer: layerId };
-    renderChrome();
+    refreshSelection();
     $(`#site .layer[data-layer="${CSS.escape(layerId)}"]`)?.scrollIntoView?.({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
     say(`${layerLabel(scene(state.doc, sceneId).layers.find((l) => l.id === layerId))} selected`);
     return;
@@ -2406,10 +2420,10 @@ function startDrag(e, el) {
     },
     // A click with no move only selects; a real move is one undo step (and commit redraws).
     keep: () => {
-      if (g.x === g0.x && g.y === g0.y) return renderChrome();
-      commit((d) => { scene(d, sceneId).layers.find((l) => l.id === layer.id).base = g; });
+      if (g.x === g0.x && g.y === g0.y) return refreshSelection();
+      commit((d) => { scene(d, sceneId).layers.find((l) => l.id === layer.id).base = g; }, undefined, { pageAsIs: true });
     },
-    undo: () => { setBox(el, g0); renderChrome(); say('Move cancelled'); },
+    undo: () => { setBox(el, g0); refreshSelection(); say('Move cancelled'); },
   });
 }
 function nudge(el, dx, dy) {
@@ -2740,7 +2754,7 @@ async function start() {
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=8cb61ef');
+    const res = await fetch('./demo/business.json?v=7d65876');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
