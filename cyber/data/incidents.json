@@ -1,9 +1,46 @@
 {
-  "generated": "2026-12-28T06:07:51Z",
+  "generated": "2026-12-29T06:08:23Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "appliances-online-bazaarvoice-2026-12-29",
+      "title": "Appliances Online: review-system data accessed in Bazaarvoice third-party breach",
+      "organisation": "Appliances Online",
+      "date_disclosed": "2026-12-29",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "email addresses",
+        "display names",
+        "review details"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        },
+        {
+          "name": "Bazaarvoice: Notice of Security Incident (supplier notice; does not name Appliances Online)",
+          "url": "https://www.bazaarvoice.com/press/cybersecurity-incident-nov-2026",
+          "type": "company"
+        }
+      ],
+      "summary": "Appliances Online told customers (made public 29 December 2026, per the Assured tracker) that an unauthorised third party accessed data in its online review systems run with provider Bazaarvoice, possibly including email addresses, display names and review details but no passwords, payment details or street addresses. It said it closed the access, strengthened its review systems, notified the OAIC (and the NZ Privacy Commissioner where relevant) and pointed customers to IDCARE and Scamwatch. Bazaarvoice says the underlying access occurred between 15 and 22 October 2026.",
+      "severity": "medium",
+      "legacy_key": [
+        "appliances online",
+        "appliancesonline",
+        "bazaarvoice"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "connectwise-australia-portal-2026-12-27",
       "title": "ConnectWise: suspicious activity on Australian database servers, Australian Portal taken offline",
@@ -188,7 +225,7 @@
     },
     {
       "id": "electrolux-australia-2026-12-25",
-      "title": "Electrolux Australia: suspected payment-card skimming code on five Australian online stores",
+      "title": "Electrolux Australia: payment-card skimming on five Australian online stores, about 18,000 customers potentially affected",
       "organisation": "Electrolux Australia",
       "date_disclosed": "2026-12-25",
       "status": "confirmed",
@@ -196,8 +233,14 @@
       "sector": "Retail & consumer",
       "states": [],
       "national": true,
-      "data_exposed": [],
-      "scale": null,
+      "data_exposed": [
+        "names",
+        "email addresses",
+        "contact and postal addresses",
+        "phone numbers",
+        "payment card details"
+      ],
+      "scale": "approximately 18,000 customers (potentially affected)",
       "sources": [
         {
           "name": "OzBreach: Electrolux Australia reported cyber incident (25 Dec 2026)",
@@ -223,9 +266,19 @@
           "name": "Assured Australian Breach and Attack Tracker",
           "url": "https://assured.au/insights/australian-breach-tracker/",
           "type": "tracker"
+        },
+        {
+          "name": "iTWire: Electrolux restores Australian online stores as 18,000 shoppers face potential card breach (27 Dec 2026)",
+          "url": "https://itwire.com/business-it-news/security/electrolux-restores-australian-online-stores-as-18-000-shoppers-face-potential-card-breach",
+          "type": "media"
+        },
+        {
+          "name": "The New Daily (AAP): Cards leaked in Electrolux hack, Bunnings buyers warned (28 Dec 2026)",
+          "url": "https://www.thenewdaily.com.au/finance/consumer/2026/12/28/electrolux-credit-card-leak",
+          "type": "media"
         }
       ],
-      "summary": "On 25 December 2026, OzBreach and the ABC reported hidden JavaScript linked to a suspected payment-card skimming campaign (clarityws[.]org, originally detected by Report URI founder Scott Helme) on five Australian parts and accessories online stores operated by Electrolux Group (Electrolux, Westinghouse, AEG, BeefEater and Unilux), with archived pages showing the script present since early September 2026. Electrolux Group confirmed on 25 December 2026 that it is investigating a potential breach across those five online portals and has disabled access to their payment gateways as a precaution; it has not yet confirmed whether any customer or payment details were exfiltrated.",
+      "summary": "On 25 December 2026, OzBreach and the ABC reported hidden JavaScript linked to a suspected payment-card skimming campaign (clarityws[.]org, originally detected by Report URI founder Scott Helme) on five Australian parts and accessories online stores operated by Electrolux Group (Electrolux, Westinghouse, AEG, BeefEater and Unilux). Electrolux suspended website payments on Christmas Day and restored them after addressing the issue on Boxing Day. In updates on 27–28 December 2026, Electrolux said unauthorised software introduced through access held by a third-party supplier may have exposed names, email and postal addresses, phone numbers and payment card details of approximately 18,000 customers who paid by card between 1 September and 25 December 2026; it said it had found no evidence its central systems or databases were compromised and will contact affected customers.",
       "severity": null,
       "legacy_key": [
         "electrolux",
