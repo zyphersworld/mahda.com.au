@@ -414,6 +414,8 @@
 /* Sections under the hero */
 .site[data-look-section="single"] .scene:not(.hero) .wrap { max-width: 760px; }
 .site[data-look-section="two-column"] .scene:not(.hero) .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 6%; align-items: start; max-width: 1120px; }
+/* A short section keeps room for its picture under the heading. */
+@container page (min-width: 641px) { .site[data-look-section="two-column"] .scene:not(.hero):not(.canvas):has(> .layers > .layer) { min-height: 48cqi; } }
 .site[data-look-section="two-column"] .scene:not(.hero) .wrap > * { grid-column: 2; }
 .site[data-look-section="two-column"] .scene:not(.hero) .wrap > h2 { grid-column: 1; grid-row: 1 / span 6; }
 .site[data-look-section="two-column"] .cards { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
@@ -602,6 +604,8 @@
 .site[data-look-hero="top"] .hero h1[data-long] { font-size: min(calc(var(--t-h1-size, 4rem) * .5), 6cqi); line-height: 1.12; text-wrap: balance; }
 /* Opening times stay on one line in a narrow column. */
 .site .hours td { white-space: nowrap; }
+/* A long headline beside a picture: smaller, and kept to the words' side (unless it has been given its own width in the studio). */
+@container page (min-width: 641px) { .site[data-look-hero="beside"] .hero h1[data-long] { font-size: min(calc(var(--t-h1-size, 4rem) * .5), 4cqi); line-height: 1.12; } .site[data-look-hero="beside"] .hero h1[data-long]:not([data-place-w]) { max-width: 40cqi; } }
 /* On a tablet, a headline over a picture needs a taller section, so the buttons stay clear of the picture. */
 @container page (min-width: 641px) and (max-width: 1100px) { .site[data-look-hero="top"] .hero { min-height: 84cqi; } }
 

@@ -1,27 +1,27 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=b81497f';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=8b8c34d';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=b81497f';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=8b8c34d';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   blankDocument, useTemplate, addLayer, addAssetLayer, assetBase, setPlace, cleanPlace, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=b81497f';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=b81497f';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=b81497f';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, applyPlace, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=b81497f';
-import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=b81497f';
-import { FONTS } from './lib/fonts.js?v=b81497f';
-import { keepFitted } from './fit.js?v=b81497f';
-import { playableCues, fitScaled, watchScenes } from './live.js?v=b81497f';
-import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=b81497f';
-import { loadModules } from './modules.js?v=b81497f';
-import { contrast, onColour, mix } from './lib/color.js?v=b81497f';
-import { initLayout } from './layout.js?v=b81497f';
-import * as ui from './controls.js?v=b81497f';
+} from './model.js?v=8b8c34d';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=8b8c34d';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=8b8c34d';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, applyPlace, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=8b8c34d';
+import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=8b8c34d';
+import { FONTS } from './lib/fonts.js?v=8b8c34d';
+import { keepFitted } from './fit.js?v=8b8c34d';
+import { playableCues, fitScaled, watchScenes } from './live.js?v=8b8c34d';
+import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=8b8c34d';
+import { loadModules } from './modules.js?v=8b8c34d';
+import { contrast, onColour, mix } from './lib/color.js?v=8b8c34d';
+import { initLayout } from './layout.js?v=8b8c34d';
+import * as ui from './controls.js?v=8b8c34d';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1914,6 +1914,66 @@ function partEl(sceneId = state.selected.scene, name = state.selected.part) {
   return sc ? [...sc.querySelectorAll('[data-motion-id]')].find((e) => e.dataset.motionId === name && !e.closest('.layer')) || null : null;
 }
 function partPlace(sceneId, name) { return scene(state.doc, sceneId).parts?.[name]?.place || null; }
+// A press on the page in the Director: a handle, picked words or a layer.
+function pressSite(e, target) {
+  if (state.preview) return;
+  let handle = target.closest('.handle');
+  let layer = target.closest('.layer');
+  // Pressing a layer while words are being edited keeps those words first. That redraws the
+  // page, so the move goes on with the layer's new element.
+  if (editing && state.mode === 'director' && (handle || layer) && !editing.el.contains(target)) {
+    const id = layer?.dataset.layer, kind = handle?.dataset.handle;
+    endEdit(true);
+    layer = id ? $(`#site .layer[data-layer="${CSS.escape(id)}"]`) : null;
+    handle = null;
+    if (layer && kind) { drawHandles(); handle = $(`.handle[data-handle="${CSS.escape(kind)}"]`, layer); }
+  }
+  if (handle && state.mode === 'director' && handle.closest('[data-part-selected]')) { startPartHandle(e, handle); return; }
+  const words = target.closest('[data-part-selected]');
+  if (words && !editing && state.mode === 'director' && !handle) {
+    // A drag moves the picked words; a click without a move goes on to the click handler.
+    startPartDrag(e, words);
+    return;
+  }
+  if (handle && state.mode === 'director') { startHandle(e, handle); return; }
+  if (state.mode === 'director' && layer && !layer.classList.contains('auto')) startDrag(e, layer);
+}
+
+// A handle can sit past the edge of its section, where the section clips it and the stage
+// behind would take the press. So each handle has a catcher above the stage, at the same
+// spot, which is never clipped and passes the press on as if the handle had it.
+function watchHandles() {
+  const layer = document.createElement('div');
+  layer.id = 'handle-catch';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.append(layer);
+  let hs = [];
+  layer.addEventListener('pointerdown', (e) => {
+    const c = e.target.closest('.catch');
+    const h = c && hs[Number(c.dataset.i)];
+    if (h?.isConnected) pressSite(e, h);
+  });
+  const sync = () => {
+    hs = state.preview ? [] : $$('#site .handle');
+    while (layer.children.length < hs.length) { const c = document.createElement('span'); c.className = 'catch'; layer.append(c); }
+    while (layer.children.length > hs.length) layer.lastChild.remove();
+    const stage = $('#stage')?.getBoundingClientRect();
+    hs.forEach((h, i) => {
+      const c = layer.children[i], r = h.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      c.hidden = !(r.width > 0 && stage && cx >= stage.left && cx <= stage.right && cy >= stage.top && cy <= stage.bottom);
+      if (c.hidden) return;
+      c.dataset.i = String(i);
+      c.dataset.handle = h.dataset.handle;
+      c.title = h.title;
+      c.style.left = `${cx}px`;
+      c.style.top = `${cy}px`;
+    });
+    requestAnimationFrame(sync);
+  };
+  requestAnimationFrame(sync);
+}
+
 function drawHandles() {
   for (const h of $$('#site .handle')) h.remove();
   for (const el of $$('#site [data-part-selected]')) delete el.dataset.partSelected;
@@ -3058,7 +3118,7 @@ async function start() {
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=b81497f');
+    const res = await fetch('./demo/business.json?v=8b8c34d');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -3189,29 +3249,8 @@ function wire() {
     if (e.key === 'Escape') { e.preventDefault(); const el = editing.el; endEdit(false); el.focus?.(); }
     else if (e.key === 'Enter' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); endEdit(true); }
   });
-  site.addEventListener('pointerdown', (e) => {
-    if (state.preview) return;
-    let handle = e.target.closest('.handle');
-    let layer = e.target.closest('.layer');
-    // Pressing a layer while words are being edited keeps those words first. That redraws the
-    // page, so the move goes on with the layer's new element.
-    if (editing && state.mode === 'director' && (handle || layer) && !editing.el.contains(e.target)) {
-      const id = layer?.dataset.layer, kind = handle?.dataset.handle;
-      endEdit(true);
-      layer = id ? $(`#site .layer[data-layer="${CSS.escape(id)}"]`) : null;
-      handle = null;
-      if (layer && kind) { drawHandles(); handle = $(`.handle[data-handle="${CSS.escape(kind)}"]`, layer); }
-    }
-    if (handle && state.mode === 'director' && handle.closest('[data-part-selected]')) { startPartHandle(e, handle); return; }
-    const words = e.target.closest('[data-part-selected]');
-    if (words && !editing && state.mode === 'director' && !handle) {
-      // A drag moves the picked words; a click without a move goes on to the click handler.
-      startPartDrag(e, words);
-      return;
-    }
-    if (handle && state.mode === 'director') { startHandle(e, handle); return; }
-    if (state.mode === 'director' && layer && !layer.classList.contains('auto')) startDrag(e, layer);
-  });
+  site.addEventListener('pointerdown', (e) => pressSite(e, e.target));
+  watchHandles();
   site.addEventListener('dragover', (e) => e.preventDefault());
 
   $('#cb-done').addEventListener('click', () => endEdit(true));

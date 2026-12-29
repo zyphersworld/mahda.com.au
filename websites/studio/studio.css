@@ -660,3 +660,16 @@ body[data-mode="director"] .panel-tabs.director-only { display: grid; }
 /* The bar at the words fits on one line. */
 .context-bar { flex-wrap: nowrap; max-width: calc(100vw - 16px); }
 .context-bar .cb-label { white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
+
+/* Handle catchers: drawn above the stage so a handle past its section's edge can still be seen
+   and pressed. The handle in the page keeps its place and is only measured. */
+#site .handle { background: transparent !important; border-color: transparent !important; pointer-events: none; }
+#handle-catch { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+#handle-catch .catch { position: fixed; width: 14px; height: 14px; translate: -50% -50%; box-sizing: border-box; background: #fff; border: 2px solid #b3261e; border-radius: 2px; pointer-events: auto; touch-action: none; cursor: grab; }
+#handle-catch .catch[hidden] { display: none; }
+#handle-catch .catch[data-handle="nw"], #handle-catch .catch[data-handle="se"] { cursor: nwse-resize; }
+#handle-catch .catch[data-handle="ne"], #handle-catch .catch[data-handle="sw"] { cursor: nesw-resize; }
+#handle-catch .catch[data-handle="n"], #handle-catch .catch[data-handle="s"] { cursor: ns-resize; }
+#handle-catch .catch[data-handle="e"], #handle-catch .catch[data-handle="w"] { cursor: ew-resize; }
+#handle-catch .catch[data-handle="rot"] { width: 16px; height: 16px; border-radius: 50%; background: #ffd35a; cursor: grab; }
+#handle-catch .catch[data-handle="tilt"] { width: 16px; height: 16px; border-radius: 50%; background: #b48cff; border-color: #3d1d75; cursor: move; }
