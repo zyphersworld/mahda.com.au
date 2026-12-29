@@ -1,8 +1,8 @@
 // Uses Saoirse's modules (studio-lab/motion, /shaders, /document, /assets) when they are in the
 // repo, and the small stand-ins in ./standins/ until then. See studio-lab/CONTRACT.md.
-import * as motionStandIn from './standins/motion.js?v=8b8c34d';
-import * as shaderStandIn from './standins/shader.js?v=8b8c34d';
-import { TEXTURES } from './textures.js?v=8b8c34d';
+import * as motionStandIn from './standins/motion.js?v=f0e6095';
+import * as shaderStandIn from './standins/shader.js?v=f0e6095';
+import { TEXTURES } from './textures.js?v=f0e6095';
 
 async function tryImport(path) {
   try { return await import(path); } catch { return null; }
@@ -10,11 +10,11 @@ async function tryImport(path) {
 
 export async function loadModules() {
   const [motion, shaders, document, catalog, assetRender] = await Promise.all([
-    tryImport('./lib/motion/director.js?v=8b8c34d'),
-    tryImport('./lib/shaders/material.js?v=8b8c34d'),
-    tryImport('./lib/document/document.js?v=8b8c34d'),
-    tryImport('./lib/assets/catalog.js?v=8b8c34d'),
-    tryImport('./lib/assets/render.js?v=8b8c34d'),
+    tryImport('./lib/motion/director.js?v=f0e6095'),
+    tryImport('./lib/shaders/material.js?v=f0e6095'),
+    tryImport('./lib/document/document.js?v=f0e6095'),
+    tryImport('./lib/assets/catalog.js?v=f0e6095'),
+    tryImport('./lib/assets/render.js?v=f0e6095'),
   ]);
   const m = motion?.createDirector ? motion : motionStandIn;
   return {
@@ -25,11 +25,18 @@ export async function loadModules() {
       try { d = m.createDirector(scope, cues, { reducedMotion, onUpdate, onError: fail }); } catch (e) { fail(e); return null; }
       let duration = 0;
       try { duration = d.durationMs(); } catch (e) { fail(e); /* the scene stays still */ }
-      return { play: () => d.play(), pause: () => d.pause(), seek: (ms) => d.seek(ms), finish: () => d.reset(), duration, destroy: () => d.dispose() };
+      return { play: () => d.play(), pause: () => d.pause(), seek: (ms) => d.seek(ms), finish: () => d.reset(), exit: () => d.exit?.() ?? false, duration, destroy: () => d.dispose() };
     },
     // The motion library: preset and easing names, and the prebuilt scene sequences.
     library: {
       presets: motion?.PRESET_LABELS || { lift: 'Lift', reveal: 'Reveal', settle: 'Settle', fade: 'Fade in' },
+      // Each preset's frames, to tell which ones move the layer.
+      frames: motion?.PRESETS || {},
+      // Scene entrances, and the easings as CSS timing functions for playing them.
+      scenes: motion?.SCENE_MOTION || [],
+      easingCss: motion?.EASINGS || {},
+      // Text animations: whole, by word, by line or by letter, with their own timing.
+      text: (motion?.TEXT_ANIMATIONS || []).map(({ id, name, group, split, durationMs, staggerMs, easing }) => ({ id, name, group, split, durationMs, staggerMs, easing })),
       easings: Object.keys(motion?.EASINGS || { gentle: 1, cinematic: 1, spring: 1, linear: 1 }),
       sequences: motion?.SEQUENCE_LABELS || {},
       sequenceCues: motion?.sequenceCues || null,

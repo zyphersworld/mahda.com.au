@@ -1,27 +1,27 @@
-import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=8b8c34d';
+import { PAINTS, BLENDS, DEFAULT_PAINT, paintHero } from './backdrops.js?v=f0e6095';
 // Greene Sites Studio: the shell. Simple mode edits the real page in place; Director
 // mode shows scenes, layers and the cue timeline. Saves are .sing files (studio-lab/sing).
 
-import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=8b8c34d';
+import { encodeSing, decodeSing, describeAsset, sniffMime, withBase64, SingError } from './lib/sing/sing.js?v=f0e6095';
 import {
   PRESENCE, SECTIONS, LAYER_KINDS, CUE_PRESETS, newDocument, setField, getPath, fieldRule, scene,
   blankDocument, useTemplate, addLayer, addAssetLayer, assetBase, setPlace, cleanPlace, clampBase, presenceCues, sceneCues, presenceLayers, presenceMaterial, budget, motionId,
   checkLayerContent, splitLayerContent, checkStudioExtras, TEXT_FONTS, ALIGNS, WEIGHTS,
   checkTypography, cleanTypography, clampTransform, clampTilt, TILT_LIMIT, FITS, TEXT3D_LIGHTS, checkText3d, TRANSFORM_LIMITS,
   layersFrontToBack, restackLayers, moveLayer, removeLayer, splitStudioOnly, checkStudioOnly,
-} from './model.js?v=8b8c34d';
-import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=8b8c34d';
-import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=8b8c34d';
-import { renderSite, countdownText, clockText, applyTypography, applyTransform, applyPlace, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=8b8c34d';
-import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=8b8c34d';
-import { FONTS } from './lib/fonts.js?v=8b8c34d';
-import { keepFitted } from './fit.js?v=8b8c34d';
-import { playableCues, fitScaled, watchScenes } from './live.js?v=8b8c34d';
-import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=8b8c34d';
-import { loadModules } from './modules.js?v=8b8c34d';
-import { contrast, onColour, mix } from './lib/color.js?v=8b8c34d';
-import { initLayout } from './layout.js?v=8b8c34d';
-import * as ui from './controls.js?v=8b8c34d';
+} from './model.js?v=f0e6095';
+import { isBlank, sceneOrder, drawnScenes, sceneLabel, sceneHidden, isBuiltIn, removedScenes, addCanvasScene, removeScene, restoreScene, setSceneHidden, addGroup, setLayerGroup, ungroup, setGroupHidden, renameGroup, groupsIn, setLayerHidden } from './scenes.js?v=f0e6095';
+import { PALETTES, PALETTE_TOOLS, ICON_GROUPS, ICONS, SHAPES, SHAPE_GROUPS, THEMES, BACKGROUNDS, STUDIO_SEQUENCES, studioSequenceCues, LIBRARY_WARNINGS, TEMPLATES } from './library.js?v=f0e6095';
+import { renderSite, countdownText, clockText, applyTypography, applyTransform, applyPlace, buildShape, canFit, canText3d, setTextures, textureOf } from './render.js?v=f0e6095';
+import { loadFonts, fontsIn, loadFileFonts, fileFonts, fontStack } from './fonts.js?v=f0e6095';
+import { FONTS } from './lib/fonts.js?v=f0e6095';
+import { keepFitted } from './fit.js?v=f0e6095';
+import { playableCues, fitScaled, watchScenes, playEntrance } from './live.js?v=f0e6095';
+import { loadTemplateList, fetchTemplateFile } from './template-list.js?v=f0e6095';
+import { loadModules } from './modules.js?v=f0e6095';
+import { contrast, onColour, mix } from './lib/color.js?v=f0e6095';
+import { initLayout } from './layout.js?v=f0e6095';
+import * as ui from './controls.js?v=f0e6095';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -201,9 +201,11 @@ function render() {
   }
   state.timelines = timelines;
   const playScene = (id) => {
-    const tl = timelines.get(id);
-    if (!tl) return false;
     const el = $(`[data-scene="${id}"]`, root);
+    // The scene's entrance plays first, with or without motion on its words.
+    const entered = !reduced() && playEntrance(el, mods.library.scenes, mods.library.easingCss);
+    const tl = timelines.get(id);
+    if (!tl) return entered;
     setTabStops(el, false);
     state.motionErr.delete(id);
     tl.seek(0);
@@ -502,8 +504,9 @@ function syncAnimateControls() {
   sel.querySelector('option[data-auto]')?.remove();
   const { target, own, auto } = fieldCue();
   sel.disabled = !target;
-  $('#cb-split').disabled = !target;
   const cue = own || auto;
+  // A text animation brings its own split (whole, by word or by letter).
+  $('#cb-split').disabled = !target || Boolean(textAnim(cue?.preset));
   if (auto) {
     const o = document.createElement('option');
     o.value = '__auto';
@@ -628,8 +631,10 @@ function animateField(preset, split = 'none') {
     if (preset) {
       const ends = sceneCues(d, sceneId).filter((c) => c.target !== target).map((c) => c.startMs + 200);
       const cue = { target, preset, startMs: Math.min(3000, Math.max(0, ...ends)), durationMs: 800, easing: 'cinematic' };
-      if (split === 'words') Object.assign(cue, { split: 'words', staggerMs: 80 });
-      if (split === 'graphemes') Object.assign(cue, { split: 'graphemes', staggerMs: 35 });
+      const t = textAnim(preset);
+      if (t) Object.assign(cue, textCue(t));
+      else if (split === 'words') Object.assign(cue, { split: 'words', staggerMs: 80 });
+      else if (split === 'graphemes') Object.assign(cue, { split: 'graphemes', staggerMs: 35 });
       s.cues.push(cue);
     }
   }, preset ? `${presetLabel(preset)}${splitLabel(split)} added to ${labelFor(path)}` : `Animation removed from ${labelFor(path)}`);
@@ -1524,6 +1529,18 @@ function toolPalette(sceneId, tool = state.tool) {
       ...Object.entries(STUDIO_SEQUENCES).map(([id, label]) => [id, label, 'studio']),
     ];
     out.append(paletteSection('Motion sequences', all.map(([id, label, from]) => swatch(label, box('sw-motion', '\u279A'), () => applySequence(sceneId, id, label, from)))));
+    // How the whole scene comes into view, each time a visitor scrolls to it.
+    const cur = scene(state.doc, sceneId).entrance?.preset || '';
+    const setEntrance = (id, label) => {
+      commit((d) => { const sc = scene(d, sceneId); if (id) sc.entrance = { preset: id }; else delete sc.entrance; }, id ? `${label} set as this scene's entrance` : 'Scene entrance removed');
+      if (id) state.playSceneNow?.(sceneId);
+    };
+    if ((mods.library.scenes || []).length) {
+      out.append(paletteSection('Scene entrance', [
+        swatch('None', box('sw-motion', '\u2013'), () => setEntrance('', ''), { 'aria-pressed': String(!cur) }),
+        ...mods.library.scenes.map((m) => swatch(m.name, box('sw-motion', '\u2197'), () => setEntrance(m.id, m.name), { 'aria-pressed': String(cur === m.id) })),
+      ]));
+    }
     out.append(hintText('A sequence sets the motion for this scene\'s words and its first 3D object. Press Play scene to watch it. A selected object\'s own animation is in its own settings.'));
   }
   return out;
@@ -1702,20 +1719,6 @@ function layerSettings(sceneId, layer) {
   return wrap;
 }
 
-// The selected layer's animation: what it does now, already chosen, with its start, length and easing.
-function layerCue(sceneId, layer) {
-  return (scene(state.doc, sceneId).cues || []).find((c) => c.target === `layer-${layer.id}`) || null;
-}
-function setLayerCue(sceneId, layer, change, msg) {
-  const target = `layer-${layer.id}`;
-  commit((d) => {
-    const s = scene(d, sceneId);
-    const was = s.cues.find((c) => c.target === target);
-    s.cues = s.cues.filter((c) => c.target !== target);
-    if (change === null) return;
-    s.cues.push({ target, startMs: 400, durationMs: 800, easing: 'cinematic', ...(was || {}), ...change });
-  }, msg);
-}
 const EASING_GROUPS = [
   ['Feel', ['gentle', 'cinematic', 'spring', 'smooth', 'linear']],
   ['Standard', ['ease-in', 'ease-out', 'ease-in-out']],
@@ -1733,32 +1736,117 @@ function easingOptions(list) {
   return groups;
 }
 
+// A layer can stack up to four effects (a slide and a zoom, say). The first one plays as it
+// always has; each later one adds its move to it.
+const MAX_EFFECTS = 4;
+function layerCues(sceneId, layer) {
+  const target = `layer-${layer.id}`;
+  return (scene(state.doc, sceneId).cues || []).map((c, i) => ({ c, i })).filter(({ c }) => c.target === target);
+}
+// Change, add (k = -1) or remove (change null) one of a layer's effects, by its place among them.
+function setEffect(sceneId, layer, k, change, msg) {
+  const target = `layer-${layer.id}`;
+  commit((d) => {
+    const s = scene(d, sceneId);
+    const mine = s.cues.map((c, i) => [c, i]).filter(([c]) => c.target === target);
+    if (k < 0) { s.cues.push({ target, startMs: 400, durationMs: 800, easing: 'cinematic', ...change }); return; }
+    const at = mine[k]?.[1];
+    if (at === undefined) return;
+    if (change === null) s.cues.splice(at, 1);
+    else {
+      // A field set to undefined is taken off, so the cue keeps only what it uses.
+      const next = { ...s.cues[at], ...change };
+      for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
+      s.cues[at] = next;
+    }
+  }, msg);
+}
+// Whether an effect moves the layer (as a slide, zoom or turn does), so two that move at the
+// same time can be told apart from a move and a fade.
+const moves = (preset) => (mods.library.frames?.[preset] || []).some((f) => 'transform' in f);
+
 function layerAnimation(sceneId, layer) {
-  const cue = layerCue(sceneId, layer);
+  const mine = layerCues(sceneId, layer);
   const name = layerLabel(layer);
   const presets = Object.entries(mods.library.presets);
-  if (cue && !presets.some(([id]) => id === cue.preset)) presets.unshift([cue.preset, presetLabel(cue.preset)]);
-  const box = ui.section('Animation', ui.choose({
-    label: 'Plays', options: [['', 'No animation'], ...presets], value: cue?.preset || '',
-    onChange: (v) => {
-      if (!v) return setLayerCue(sceneId, layer, null, `Animation removed from ${name}`);
-      setLayerCue(sceneId, layer, { preset: v }, `${name}: ${presetLabel(v)}`);
-      state.playSceneNow?.(sceneId);
-    },
-  }));
+  const box = ui.section('Animation');
   box.classList.add('layer-animation');
-  if (cue) {
+  const effect = ({ c: cue }, k) => {
+    const list = presets.some(([id]) => id === cue?.preset) || !cue ? presets : [[cue.preset, presetLabel(cue.preset)], ...presets];
+    const chip = document.createElement('div');
+    chip.className = 'effect';
+    chip.append(ui.choose({
+      label: k === 0 ? 'Plays' : 'Also plays', options: [['', k === 0 ? 'No animation' : 'Remove this effect'], ...list], value: cue?.preset || '',
+      onChange: (v) => {
+        if (!cue) { if (v) setEffect(sceneId, layer, -1, { preset: v }, `${name}: ${presetLabel(v)}`); state.playSceneNow?.(sceneId); return; }
+        if (!v) return setEffect(sceneId, layer, k, null, k === 0 && mine.length === 1 ? `Animation removed from ${name}` : `${name}: effect removed`);
+        setEffect(sceneId, layer, k, { preset: v }, `${name}: ${presetLabel(v)}`);
+        state.playSceneNow?.(sceneId);
+      },
+    }));
+    if (!cue) return chip;
+    // Two effects that both move the layer at the same time: offer to start this one when the
+    // earlier one ends.
+    const end = (x) => x.startMs + x.durationMs;
+    const before = mine.slice(0, k).map((m) => m.c).filter((o) => (o.phase || 'in') === (cue.phase || 'in') && moves(o.preset) && moves(cue.preset) && o.startMs <= cue.startMs && end(o) > cue.startMs);
+    if (before.length) {
+      const last = Math.max(...before.map(end));
+      const row = document.createElement('p');
+      row.className = 'effect-overlap';
+      row.append('Moves at the same time as an earlier effect. ');
+      const chain = document.createElement('button');
+      chain.type = 'button';
+      chain.className = 'btn small';
+      chain.textContent = 'Chain after';
+      chain.title = `Start this one at ${last} ms, when the earlier one ends`;
+      chain.addEventListener('click', () => setEffect(sceneId, layer, k, { startMs: clampMs(snapMs(last), CUE_LIMITS.start) }, `${name}: ${presetLabel(cue.preset)} now starts at ${last} ms`));
+      row.append(chain);
+      chip.append(row);
+    }
     const ms = (label, key, [lo, hi], def) => ui.slider({
       label, value: cue[key], min: lo, max: hi, step: CUE_LIMITS.snap, unit: 'ms', def,
       onCommit: (v) => {
         const n = clampMs(snapMs(Number(v) || 0), [lo, hi]);
-        setLayerCue(sceneId, layer, { [key]: n }, `${name}: ${label.toLowerCase()} ${n} ms`);
+        setEffect(sceneId, layer, k, { [key]: n }, `${name}: ${label.toLowerCase()} ${n} ms`);
       },
     });
-    box.append(ui.more('layer-timing', 'Timing',
+    // When it plays: as the scene comes in, over and over while it shows, or as an exit.
+    const phase = cue.phase || 'in';
+    chip.append(ui.choose({
+      label: 'When', value: phase,
+      options: [['in', 'As the scene comes in'], ['hold', 'Over and over while it shows'], ['exit', 'As an exit, when asked']],
+      onChange: (v) => setEffect(sceneId, layer, k, { phase: v === 'in' ? undefined : v, iterations: v === 'hold' ? 'infinite' : undefined },
+        `${name}: ${presetLabel(cue.preset)} ${v === 'hold' ? 'repeats while the scene shows' : v === 'exit' ? 'is now an exit' : 'plays as the scene comes in'}`),
+    }));
+    if (phase === 'hold') {
+      chip.append(ui.choose({
+        label: 'Repeats', value: String(cue.iterations ?? 'infinite'),
+        options: [['infinite', 'Keeps going'], ['2', 'Twice'], ['3', '3 times'], ['5', '5 times']],
+        onChange: (v) => setEffect(sceneId, layer, k, { iterations: v === 'infinite' ? v : Number(v) }, `${name}: ${presetLabel(cue.preset)} ${v === 'infinite' ? 'keeps going' : `repeats ${v} times`}`),
+      }));
+    }
+    if (phase === 'exit') chip.append(hintText('Exits wait until asked: press Play exit under the timeline to watch.'));
+    chip.append(ui.more(k === 0 ? 'layer-timing' : `layer-timing-${k}`, 'Timing',
       ms('Starts after', 'startMs', CUE_LIMITS.start, 400),
       ms('Lasts', 'durationMs', CUE_LIMITS.length, 800),
-      ui.choose({ label: 'Easing', options: easingOptions(mods.library.easings), value: cue.easing || 'gentle', onChange: (v) => setLayerCue(sceneId, layer, { easing: v }, `${name}: ${easingLabel(v).toLowerCase()} easing`) })));
+      ui.choose({ label: 'Easing', options: easingOptions(mods.library.easings), value: cue.easing || 'gentle', onChange: (v) => setEffect(sceneId, layer, k, { easing: v }, `${name}: ${easingLabel(v).toLowerCase()} easing`) })));
+    return chip;
+  };
+  (mine.length ? mine : [{ c: null }]).forEach((m, k) => box.append(effect(m, k)));
+  if (mine.length && mine.length < MAX_EFFECTS) {
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'btn small effect-add';
+    add.textContent = '+ Add effect';
+    add.title = 'Play another effect on this layer at the same time, such as a zoom with a slide';
+    add.addEventListener('click', () => {
+      const used = new Set(mine.map((m) => m.c.preset));
+      const pick = ['zoom', 'fade', 'slide-right', 'lift'].find((id) => !used.has(id) && mods.library.presets[id]) || presets[0][0];
+      const first = mine[0].c;
+      setEffect(sceneId, layer, -1, { preset: pick, startMs: first.startMs, durationMs: first.durationMs, easing: first.easing || 'cinematic' }, `${name}: ${presetLabel(pick)} added`);
+      state.playSceneNow?.(sceneId);
+    });
+    box.append(add);
   }
   return box;
 }
@@ -2234,7 +2322,14 @@ function startHandle(e, handle) {
 }
 
 // ---------- the libraries: pieces, backdrops, motion ----------
-const presetLabel = (p) => mods.library.presets[p] || CUE_PRESETS[p] || p;
+const textAnim = (p) => mods.library.text?.find((t) => t.id === p) || null;
+const presetLabel = (p) => mods.library.presets[p] || textAnim(p)?.name || CUE_PRESETS[p] || p;
+// A text animation's own split and timing, in the document's terms.
+const TEXT_SPLIT = { whole: 'none', word: 'words', line: 'words', letter: 'graphemes' };
+function textCue(t) {
+  const split = TEXT_SPLIT[t.split] || 'none';
+  return { durationMs: t.durationMs, easing: t.easing, split, staggerMs: split === 'none' ? 0 : t.staggerMs };
+}
 const splitLabel = (sp) => (sp === 'words' ? ', word by word' : sp === 'graphemes' ? ', letter by letter' : '');
 function assetInfo(id) { return mods.assets?.list().find((a) => a.id === id) || null; }
 function layerLabel(l) {
@@ -2259,6 +2354,14 @@ function fillAnimateSelect() {
     if (!items.length) continue;
     const g = document.createElement('optgroup'); g.label = name;
     for (const [id, label] of items) add(id, label, g);
+    sel.append(g);
+  }
+  // The text animations, by their groups: each plays whole, by word or by letter as it was made.
+  const textGroups = new Map();
+  for (const t of mods.library.text || []) { if (!textGroups.has(t.group)) textGroups.set(t.group, []); textGroups.get(t.group).push(t); }
+  for (const [name, items] of textGroups) {
+    const g = document.createElement('optgroup'); g.label = `Text: ${name}`;
+    for (const t of items) add(t.id, t.name, g);
     sel.append(g);
   }
 }
@@ -2494,6 +2597,7 @@ function renderTimeline() {
   const tl = state.timelines?.get(sceneId);
   const dur = Math.max(1000, tl?.duration || 0, ...cues.map((c) => c.startMs + c.durationMs));
   $('#tl-scene').textContent = `Scene: ${sceneId}`;
+  $('#tl-exit').hidden = !own.some((c) => c.phase === 'exit');
   const tracks = $('#tl-tracks');
   tracks.replaceChildren();
   const autoLayers = presenceLayers(level(), state.doc);
@@ -2508,7 +2612,7 @@ function renderTimeline() {
     ...wordCues.map((c) => ({ cue: c })),
     ...front.flatMap((l, i) => {
       const mine = cues.filter((c) => c.target === `layer-${l.id}`);
-      return mine.length ? mine.map((c) => ({ cue: c, layer: l, index: i })) : [{ layer: l, index: i }];
+      return mine.length ? mine.map((c, j) => ({ cue: c, layer: l, index: i, sub: j > 0 })) : [{ layer: l, index: i }];
     }),
     ...cues.filter((c) => c.target.startsWith('layer-') && !front.some((l) => c.target === `layer-${l.id}`)).map((c) => ({ cue: c })),
   ];
@@ -2517,8 +2621,9 @@ function renderTimeline() {
   for (const r of rows) {
     const c = r.cue;
     const row = document.createElement('li');
-    row.className = `track${c?.auto ? ' auto' : ''}${r.layer ? ' layer-row' : ''}${c ? '' : ' still'}`;
-    if (r.layer) row.dataset.layerId = r.layer.id;
+    // A layer's second and later effects sit under its first, as sub-rows.
+    row.className = `track${c?.auto ? ' auto' : ''}${r.layer ? ' layer-row' : ''}${c ? '' : ' still'}${r.sub ? ' sub' : ''}`;
+    if (r.layer && !r.sub) row.dataset.layerId = r.layer.id;
     const grip = document.createElement('span');
     grip.className = 'track-grip';
     grip.setAttribute('aria-hidden', 'true');
@@ -2528,7 +2633,8 @@ function renderTimeline() {
     name.type = 'button';
     name.className = 'track-name';
     const who = c ? nameOf(c.target) : layerLabel(r.layer);
-    name.textContent = c ? `${who} · ${presetLabel(c.preset)}${splitLabel(c.split)}${c.auto ? ' (Flair)' : ''}` : `${who} · no motion yet`;
+    const when = c?.phase === 'hold' ? ' · repeats' : c?.phase === 'exit' ? ' · exit' : '';
+    name.textContent = r.sub ? `\u21b3 ${presetLabel(c.preset)}${splitLabel(c.split)}${when}` : c ? `${who} · ${presetLabel(c.preset)}${splitLabel(c.split)}${when}${c.auto ? ' (Flair)' : ''}` : `${who} · no motion yet`;
     name.title = `Select ${who}`;
     const target = r.layer ? `layer-${r.layer.id}` : c?.target;
     const layerId = r.layer?.id || (target?.startsWith('layer-') && sc.layers.some((l) => `layer-${l.id}` === target) ? target.slice(6) : null);
@@ -2539,7 +2645,7 @@ function renderTimeline() {
     if (c) lane.append(cueBar(c, dur, name.textContent, sceneId));
     const controls = document.createElement('span');
     controls.className = 'track-controls';
-    if (r.layer) {
+    if (r.layer && !r.sub) {
       const up = iconButton('\u2191', `Bring ${who} forward`, () => moveNow(sceneId, r.layer.id, 1));
       const down = iconButton('\u2193', `Send ${who} back`, () => moveNow(sceneId, r.layer.id, -1));
       up.disabled = r.index === 0;
@@ -3118,7 +3224,7 @@ async function start() {
     opened = true;
   }
   if (!opened) {
-    const res = await fetch('./demo/business.json?v=8b8c34d');
+    const res = await fetch('./demo/business.json?v=f0e6095');
     const config = await res.json();
     // The studio loads nothing from other servers, so remote demo photos are left out.
     if (config.hero && /^https?:/i.test(config.hero.image || '')) { delete config.hero.image; delete config.hero.credit; }
@@ -3318,6 +3424,12 @@ function wire() {
   $('#reduced').addEventListener('change', (e) => { state.forceReduced = e.target.checked; render(); });
   $('#tl-scrub').addEventListener('input', (e) => scrubTo(Number(e.target.value)));
   $('#tl-play').addEventListener('click', playScene);
+  // A scene's exit effects play only when asked: here, or later from a broadcast deck.
+  $('#tl-exit').addEventListener('click', () => {
+    const id = state.selected.scene, tl = state.timelines?.get(id);
+    if (reduced()) return say(stillReason(), 'warn');
+    if (!tl?.exit?.()) say('Nothing in this scene is set to exit yet.', 'warn');
+  });
   $('#replay').addEventListener('click', replayAll);
   $('#preview').addEventListener('click', enterPreview);
   $('#preview-exit').addEventListener('click', exitPreview);
