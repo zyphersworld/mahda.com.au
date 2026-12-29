@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T06:08:23Z",
+  "generated": "2026-12-29T20:12:20Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
@@ -42,6 +42,35 @@
       "tag": "CWR"
     },
     {
+      "id": "quickfee-2026-12-29",
+      "title": "QuickFee: Syntax ransomware group claims attack",
+      "organisation": "QuickFee",
+      "date_disclosed": "2026-12-29",
+      "status": "claimed",
+      "type": "ransomware",
+      "sector": "Financial services",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "claimed: 60k+ records"
+      ],
+      "scale": "claimed: 60k+ records (threat-actor claim)",
+      "sources": [
+        {
+          "name": "ransomware.live: QuickFee (Syntax)",
+          "url": "https://www.ransomware.live/id/UXVpY2tGZWVAU3ludGF4",
+          "type": "tracker"
+        }
+      ],
+      "summary": "The Syntax ransomware group listed QuickFee, an Australian-founded payments and financing provider for professional-services firms, on its leak site, first tracked by ransomware.live on 29 December 2026 (UTC), claiming 60k+ records. QuickFee has not confirmed an incident; the claim is unverified.",
+      "severity": null,
+      "legacy_key": [
+        "quickfee",
+        "quickfee.com"
+      ],
+      "tag": "CWR"
+    },
+    {
       "id": "connectwise-australia-portal-2026-12-27",
       "title": "ConnectWise: suspicious activity on Australian database servers, Australian Portal taken offline",
       "organisation": "ConnectWise (ConnectWise Portal for Australia)",
@@ -73,17 +102,22 @@
     },
     {
       "id": "synnex-australia-2026-12-27",
-      "title": "Synnex Australia: partner login used to access customers' Microsoft 365 tenancies (Huntress)",
+      "title": "Synnex Australia: unauthorised account accessed some customers' Microsoft tenancies",
       "organisation": "Synnex Australia",
       "date_disclosed": "2026-12-27",
-      "status": "media",
+      "status": "confirmed",
       "type": "unauthorised access",
       "sector": "Technology",
       "states": [],
       "national": true,
       "data_exposed": [],
-      "scale": "Azure tokens obtained in at least 426 Microsoft 365 tenants protected by Huntress (as stated by Huntress)",
+      "scale": "Not disclosed by Synnex; Huntress counted Azure tokens obtained in at least 426 Microsoft 365 tenants it protects",
       "sources": [
+        {
+          "name": "Synnex Australia: Important security update for all CSP Synnex partners (29 Dec 2026)",
+          "url": "https://synnex.com.au/en/Public/Menu/News/News--Events/synnex-cyber-security",
+          "type": "company"
+        },
         {
           "name": "Huntress Support: 2026 - December - Synnex Vulnerability",
           "url": "https://support.huntress.io/hc/en-us/articles/59012511408787-2026-December-Synnex-Vulnerability",
@@ -95,7 +129,7 @@
           "type": "rss"
         }
       ],
-      "summary": "Security firm Huntress said on 27 December 2026 that it believes IT distributor Synnex Australia is actively compromised: a Synnex technician login was used through delegated partner access (GDAP) to obtain Azure tokens in at least 426 Microsoft 365 tenants it protects, and it blocked the access where it could. Synnex Australia has not confirmed the incident and no data theft has been established.",
+      "summary": "Synnex Australia said that on 28 December 2026 it identified unauthorised access to a sign-in used to administer partners' Microsoft services; the incident occurred on 27 December and an unauthorised account accessed some customer tenants, including Azure Key Vault and Azure Resource Manager. It emailed affected resellers, revoked sessions and removed Microsoft GDAP access to customer tenancies for all partners; it has not said how many are affected or whether data was taken. Security firm Huntress first reported the compromise on 27 December, counting at least 426 Microsoft 365 tenants among those it protects.",
       "severity": null,
       "legacy_key": [
         "synnex",
