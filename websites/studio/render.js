@@ -5,18 +5,18 @@
 // Everything is built with DOM calls and textContent, never innerHTML, so text a client types
 // (or text inside an opened .sing file) can't become markup.
 
-import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=8b8c34d';
-import { FONTS } from './lib/fonts.js?v=8b8c34d';
-import { fontStack } from './fonts.js?v=8b8c34d';
-import { countdownText, clockText } from './clock.js?v=8b8c34d';
+import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=f0e6095';
+import { FONTS } from './lib/fonts.js?v=f0e6095';
+import { fontStack } from './fonts.js?v=f0e6095';
+import { countdownText, clockText } from './clock.js?v=f0e6095';
 export { countdownText, clockText };
 
 // The config being drawn, so a text style can name a font carried in the file.
 let drawing = null;
-import { onColour, contrast, mix } from './lib/color.js?v=8b8c34d';
-import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=8b8c34d';
-import { faceTransform, LOOK } from './library/check.js?v=8b8c34d';
-import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank, sceneKeepsLayout, sceneButton } from './scenes.js?v=8b8c34d';
+import { onColour, contrast, mix } from './lib/color.js?v=f0e6095';
+import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=f0e6095';
+import { faceTransform, LOOK } from './library/check.js?v=f0e6095';
+import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank, sceneKeepsLayout, sceneButton } from './scenes.js?v=f0e6095';
 
 // A text style becomes CSS custom properties plus one data attribute per setting, so a style
 // only changes what it sets (site.css reads them). CSSOM only: no style attributes or markup.
@@ -276,6 +276,12 @@ export function renderSite(root, doc, { assetUrl, level }) {
     const bg = doc.creative.scenes[sceneId].background?.preset;
     const sceneBox = host.closest('[data-scene]');
     if (sceneKeepsLayout(doc, sceneId)) sceneBox.dataset.phone = 'keep';
+    // How the scene comes into view; the page plays it (live.js) unless motion is turned down.
+    const entrance = doc.creative.scenes[sceneId].entrance;
+    if (entrance && /^[a-z][a-z0-9-]{1,47}$/.test(entrance.preset || '')) {
+      sceneBox.dataset.entrance = entrance.preset;
+      if (Number.isInteger(entrance.durationMs)) sceneBox.dataset.entranceMs = String(entrance.durationMs);
+    }
     if (bg && sceneId !== 'hero' && Object.hasOwn(BACKGROUNDS, bg)) {
       sceneBox.dataset.bg = bg;
       if (BACKGROUNDS[bg].dark) sceneBox.dataset.bgDark = '';

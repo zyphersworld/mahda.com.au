@@ -1,11 +1,11 @@
-import { validPaint } from './backdrops.js?v=8b8c34d';
+import { validPaint } from './backdrops.js?v=f0e6095';
 // The studio's document model: making a document from a client config, the allowlist of
 // fields a client may edit, and the Flair dial (called Presence in the saved file). No DOM here, so Node tests can run it.
 
-import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=8b8c34d';
-import { checkLook } from './library/check.js?v=8b8c34d';
-import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=8b8c34d';
-import { FONTS } from './lib/fonts.js?v=8b8c34d';
+import { ICONS, SHAPES, BACKGROUNDS } from './library.js?v=f0e6095';
+import { checkLook } from './library/check.js?v=f0e6095';
+import { checkStudioDoc, checkLayerFlags } from './scenes.js?v=f0e6095';
+import { FONTS } from './lib/fonts.js?v=f0e6095';
 
 export const PRESENCE = [
   { level: 0, name: 'Plain', blurb: 'Still and simple. Nothing moves.' },
@@ -594,9 +594,16 @@ export function setPlace(doc, sceneId, name, place) {
   return clean;
 }
 
+// scene.entrance: how the whole scene comes into view, one of the motion library's scene
+// entrances by its ID, with an optional length. { preset: 'gentle-rise', durationMs?: 300-3000 }
+export function checkEntrance(e) {
+  if (!plain(e) || Object.keys(e).some((k) => !['preset', 'durationMs'].includes(k))) throw new Error('A scene entrance must be a preset and an optional length');
+  if (typeof e.preset !== 'string' || !/^[a-z][a-z0-9-]{1,47}$/.test(e.preset)) throw new Error('A scene entrance needs a preset ID');
+  if (e.durationMs !== undefined && !(Number.isInteger(e.durationMs) && e.durationMs >= 300 && e.durationMs <= 3000)) throw new Error('A scene entrance lasts 300 to 3000 ms');
+}
 export function splitStudioOnly(doc) {
   const copy = structuredClone(doc);
-  const contents = [], backgrounds = [], tilts = [], fits = [], text3d = [], text3dMaps = [], looks = [], flags = [], fills = [], parts = [];
+  const contents = [], backgrounds = [], tilts = [], fits = [], text3d = [], text3dMaps = [], looks = [], flags = [], fills = [], parts = [], entrances = [];
   if (copy.config && copy.config.look !== undefined) { looks.push(copy.config.look); delete copy.config.look; }
   const studio = copy.studio;
   delete copy.studio;
@@ -605,6 +612,7 @@ export function splitStudioOnly(doc) {
     if (s.text3d !== undefined) { text3dMaps.push(s.text3d); delete s.text3d; }
     if (s.fill !== undefined) { fills.push(s.fill); delete s.fill; }
     if (s.parts !== undefined) { parts.push(s.parts); delete s.parts; }
+    if (s.entrance !== undefined) { entrances.push(s.entrance); delete s.entrance; }
     for (const l of s.layers || []) {
       if (l.content && !SHARED_KINDS.has(l.content.kind)) { contents.push(l.content); delete l.content; }
       if (l.tilt !== undefined) { tilts.push(l.tilt); delete l.tilt; }
@@ -613,9 +621,10 @@ export function splitStudioOnly(doc) {
       if (l.hidden !== undefined || l.group !== undefined) { flags.push({ hidden: l.hidden, group: l.group }); delete l.hidden; delete l.group; }
     }
   }
-  return { doc: copy, contents, backgrounds, tilts, fits, text3d, text3dMaps, looks, studio, flags, fills, parts };
+  return { doc: copy, contents, backgrounds, tilts, fits, text3d, text3dMaps, looks, studio, flags, fills, parts, entrances };
 }
-export function checkStudioOnly({ contents, backgrounds, tilts = [], fits = [], text3d = [], text3dMaps = [], looks = [], studio, flags = [], fills = [], parts = [] }) {
+export function checkStudioOnly({ contents, backgrounds, tilts = [], fits = [], text3d = [], text3dMaps = [], looks = [], studio, flags = [], fills = [], parts = [], entrances = [] }) {
+  for (const e of entrances) checkEntrance(e);
   for (const p of parts) checkParts(p);
   for (const f of fills) checkSceneFill(f);
   checkStudioDoc(studio);

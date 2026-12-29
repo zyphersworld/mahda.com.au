@@ -1,5 +1,6 @@
 // South West Websites studio lab. Version 1 is a data-only single-file draft.
 // This module does not render, fetch, execute, publish or persist anything.
+import { TEXT_ANIMATIONS } from '../motion/text-animations.js?v=f0e6095';
 export const FORMAT = 'sww-site';
 export const VERSION = 1;
 export const EXTENSION = '.json'; // Lab payload only. Client project files use Claude's SING container.
@@ -93,16 +94,19 @@ const rangedInteger = (value, min, max, path) => {
   if (!Number.isInteger(value) || value < min || value > max) fail(path, 'integer outside supported range');
   return value;
 };
+// The motion presets, and the text animations by their IDs.
+const CUE_PRESETS = ['lift','reveal','settle','fade','slide-left','slide-right','drop','zoom','focus','flip-x','flip-y','orbit','tilt','roll','dolly','bounce','elastic','swing','pulse','shake','turntable','spotlight','rise', ...TEXT_ANIMATIONS.map((t) => t.id), 'enum'];
 function checkMotion(value) {
   checkEnvelope(value, ['cues'], 'creative.motion');
-  if (!Array.isArray(value.cues) || value.cues.length > 24) fail('creative.motion.cues', 'expected at most 24 cues');
-  const seen = new Set();
+  if (!Array.isArray(value.cues) || value.cues.length > 48) fail('creative.motion.cues', 'expected at most 48 cues');
+  // A target may stack up to four cues (a slide and a zoom, say).
+  const seen = new Map();
   return { cues: value.cues.map((c, i) => {
     const p = 'creative.motion.cues[' + i + ']';
-    checkEnvelope(c, ['target', 'preset', 'startMs', 'durationMs', 'staggerMs', 'split', 'easing'], p);
-    if (typeof c.target !== 'string' || !/^[a-z][a-z0-9_-]{0,63}$/.test(c.target) || seen.has(c.target)) fail(p + '.target', 'expected unique trusted target ID, not selector');
-    seen.add(c.target);
-    const out = { target: c.target, preset: check(c.preset, ['lift','reveal','settle','fade','slide-left','slide-right','drop','zoom','focus','flip-x','flip-y','orbit','tilt','roll','dolly','bounce','elastic','swing','pulse','shake','turntable','spotlight','rise','enum'], p + '.preset'),
+    checkEnvelope(c, ['target', 'preset', 'startMs', 'durationMs', 'staggerMs', 'split', 'easing', 'phase', 'iterations'], p);
+    if (typeof c.target !== 'string' || !/^[a-z][a-z0-9_-]{0,63}$/.test(c.target) || (seen.get(c.target) || 0) >= 4) fail(p + '.target', 'expected a trusted target ID with at most 4 cues, not selector');
+    seen.set(c.target, (seen.get(c.target) || 0) + 1);
+    const out = { target: c.target, preset: check(c.preset, CUE_PRESETS, p + '.preset'),
       startMs: rangedInteger(c.startMs, 0, 10000, p + '.startMs'),
       durationMs: rangedInteger(c.durationMs, 100, 3000, p + '.durationMs') };
     if (own(c, 'split')) out.split = check(c.split, ['none','words','graphemes','enum'], p + '.split');
@@ -112,6 +116,13 @@ function checkMotion(value) {
       if (out.staggerMs > 0 && out.split !== 'words' && out.split !== 'graphemes') fail(p + '.staggerMs', 'positive stagger requires word or grapheme split');
     }
     if (own(c, 'easing')) out.easing = check(c.easing, ['gentle','cinematic','spring','linear','smooth','ease-in','ease-out','ease-in-out','sine-in','sine-out','sine-in-out','quad-in','quad-out','quad-in-out','cubic-in','cubic-out','cubic-in-out','quart-in','quart-out','quart-in-out','quint-in','quint-out','quint-in-out','expo-in','expo-out','expo-in-out','circ-in','circ-out','circ-in-out','back-in','back-out','back-in-out','enum'], p + '.easing');
+    // In (the default), hold (repeats while the scene shows) or exit (plays on request).
+    if (own(c, 'phase')) out.phase = check(c.phase, ['in', 'hold', 'exit', 'enum'], p + '.phase');
+    if (own(c, 'iterations')) {
+      if (c.iterations !== 'infinite' && !(Number.isInteger(c.iterations) && c.iterations >= 1 && c.iterations <= 20)) fail(p + '.iterations', 'expected 1 to 20, or infinite');
+      if (c.iterations !== 1 && out.phase !== 'hold') fail(p + '.iterations', 'only a hold repeats');
+      out.iterations = c.iterations;
+    }
     return out;
   }) };
 }

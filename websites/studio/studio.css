@@ -673,3 +673,9 @@ body[data-mode="director"] .panel-tabs.director-only { display: grid; }
 #handle-catch .catch[data-handle="e"], #handle-catch .catch[data-handle="w"] { cursor: ew-resize; }
 #handle-catch .catch[data-handle="rot"] { width: 16px; height: 16px; border-radius: 50%; background: #ffd35a; cursor: grab; }
 #handle-catch .catch[data-handle="tilt"] { width: 16px; height: 16px; border-radius: 50%; background: #b48cff; border-color: #3d1d75; cursor: move; }
+
+/* A layer's stacked effects: one block each in the Animation section, and sub-rows in the timeline. */
+.layer-animation .effect + .effect { border-top: 1px solid var(--ui-line); margin-top: 8px; padding-top: 8px; }
+.layer-animation .effect-overlap { margin: 4px 0; font-size: 12px; color: var(--ui-dim); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.layer-animation .effect-add { margin-top: 8px; }
+.timeline .track.sub .track-name { padding-left: 18px; opacity: .9; }

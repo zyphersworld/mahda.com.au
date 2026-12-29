@@ -4,16 +4,16 @@
 
 const all = (sel, scope) => [...scope.querySelectorAll(sel)];
 
-// Cues the runtime can play here: one per target, and only where that target is on the page
-// with words in it. An empty optional field (no eyebrow, say) must not stop the whole scene.
+// Cues the runtime can play here: up to four per target, and only where that target is on the
+// page with words in it. An empty optional field (no eyebrow, say) must not stop the whole scene.
 export function playableCues(scope, cues) {
-  const seen = new Set();
+  const seen = new Map();
   return cues.filter((c) => {
-    if (seen.has(c.target)) return false;
+    if ((seen.get(c.target) || 0) >= 4) return false;
     const els = all('[data-motion-id]', scope).filter((e) => e.dataset.motionId === c.target);
     if (els.length !== 1) return false;
     if (!els[0].hasAttribute('data-motion-object') && !els[0].textContent.trim()) return false;
-    seen.add(c.target);
+    seen.set(c.target, (seen.get(c.target) || 0) + 1);
     return true;
   });
 }
@@ -68,4 +68,17 @@ export function watchScenes(root, play, firstTime = () => true) {
   }, { threshold: [0, 0.25] });
   for (const el of all('[data-scene]', root)) io.observe(el);
   return () => io.disconnect();
+}
+
+// A scene's entrance (data-entrance, one of the motion library's scene entrances) plays once
+// each time the scene comes into view. It leaves nothing behind, so the scene ends as drawn.
+// Callers skip it when motion is turned down. Returns whether it played.
+export function playEntrance(el, library, easings = {}) {
+  const item = el?.dataset.entrance && (library || []).find((m) => m.id === el.dataset.entrance);
+  if (!item || typeof el.animate !== 'function') return false;
+  const ms = Number(el.dataset.entranceMs) || item.durationMs;
+  el.getAnimations?.().filter((a) => a.id === 'entrance').forEach((a) => a.cancel());
+  const a = el.animate(item.keyframes, { duration: ms, easing: easings[item.easing] || 'ease-out', fill: 'none' });
+  a.id = 'entrance';
+  return true;
 }
