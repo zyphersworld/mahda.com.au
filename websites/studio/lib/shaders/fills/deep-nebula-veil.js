@@ -1,4 +1,4 @@
-import { fragmentSource } from '../glsl.js?v=f0e6095';
+import { fragmentSource } from '../glsl.js?v=30482f9';
 
 const fragment = fragmentSource(`
 float starLayer(vec2 uv, float density, float size){

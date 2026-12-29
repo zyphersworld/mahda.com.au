@@ -1,6 +1,6 @@
 // South West Websites studio lab. Version 1 is a data-only single-file draft.
 // This module does not render, fetch, execute, publish or persist anything.
-import { TEXT_ANIMATIONS } from '../motion/text-animations.js?v=f0e6095';
+import { TEXT_ANIMATIONS } from '../motion/text-animations.js?v=30482f9';
 export const FORMAT = 'sww-site';
 export const VERSION = 1;
 export const EXTENSION = '.json'; // Lab payload only. Client project files use Claude's SING container.

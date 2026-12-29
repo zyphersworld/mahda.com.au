@@ -1,4 +1,4 @@
-import { fragmentSource } from '../glsl.js?v=f0e6095';
+import { fragmentSource } from '../glsl.js?v=30482f9';
 
 const fragment = fragmentSource(`
 float blobMap(vec3 p){
