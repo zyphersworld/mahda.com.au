@@ -1,7 +1,7 @@
 // Original fictional sites. Demo addresses use reserved example.com domains.
 // No downloads, client records, dates for events, prices or booking backends.
 // Theme tokens come from the same local OFL collection as the theme picker.
-import { THEMES } from './themes.js?v=f0e6095';
+import { THEMES } from './themes.js?v=30482f9';
 
 // Purpose-first picker labels are UI-only; keep the fictional site's own name intact.
 const PICKER_NAMES = {

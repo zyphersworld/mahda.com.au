@@ -5,18 +5,18 @@
 // Everything is built with DOM calls and textContent, never innerHTML, so text a client types
 // (or text inside an opened .sing file) can't become markup.
 
-import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=f0e6095';
-import { FONTS } from './lib/fonts.js?v=f0e6095';
-import { fontStack } from './fonts.js?v=f0e6095';
-import { countdownText, clockText } from './clock.js?v=f0e6095';
+import { presenceLayers, LAYER_KINDS, motionId } from './model.js?v=30482f9';
+import { FONTS } from './lib/fonts.js?v=30482f9';
+import { fontStack } from './fonts.js?v=30482f9';
+import { countdownText, clockText } from './clock.js?v=30482f9';
 export { countdownText, clockText };
 
 // The config being drawn, so a text style can name a font carried in the file.
 let drawing = null;
-import { onColour, contrast, mix } from './lib/color.js?v=f0e6095';
-import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=f0e6095';
-import { faceTransform, LOOK } from './library/check.js?v=f0e6095';
-import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank, sceneKeepsLayout, sceneButton } from './scenes.js?v=f0e6095';
+import { onColour, contrast, mix } from './lib/color.js?v=30482f9';
+import { ICONS, SHAPES, BACKGROUNDS, SHAPE_FACE_DATA } from './library.js?v=30482f9';
+import { faceTransform, LOOK } from './library/check.js?v=30482f9';
+import { drawnScenes, sceneLabel, isBuiltIn, layerShown, isBlank, sceneKeepsLayout, sceneButton } from './scenes.js?v=30482f9';
 
 // A text style becomes CSS custom properties plus one data attribute per setting, so a style
 // only changes what it sets (site.css reads them). CSSOM only: no style attributes or markup.

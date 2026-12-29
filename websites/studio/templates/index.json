@@ -3,42 +3,6 @@
   "version": 1,
   "templates": [
     {
-      "id": "little-oven"
-    },
-    {
-      "id": "true-joint"
-    },
-    {
-      "id": "tin-comet"
-    },
-    {
-      "id": "clay-loop"
-    },
-    {
-      "id": "seed-circle"
-    },
-    {
-      "id": "bay-wire"
-    },
-    {
-      "id": "paper-axis"
-    },
-    {
-      "id": "ink-fair"
-    },
-    {
-      "id": "slip-ware"
-    },
-    {
-      "id": "reef-log"
-    },
-    {
-      "id": "still-bay"
-    },
-    {
-      "id": "night-relay"
-    },
-    {
       "id": "cog-and-kettle",
       "name": "Cog & Kettle",
       "group": "Food and retail",
@@ -49,6 +13,32 @@
       "description": "A café with a warm copper look, a menu with a price under each coffee, and opening hours.",
       "file": "cog-and-kettle.sing",
       "preview": "cog-and-kettle.webp"
+    },
+    {
+      "id": "tern-point-pottery",
+      "name": "Tern Point Pottery",
+      "group": "Creative",
+      "tags": [
+        "pottery",
+        "maker",
+        "shop"
+      ],
+      "description": "A maker’s shop with a stack of speckled pots, a price beside each piece and a wall of glaze tiles to choose from.",
+      "file": "tern-point-pottery.sing",
+      "preview": "tern-point-pottery.webp"
+    },
+    {
+      "id": "gull-bay-cabin",
+      "name": "Gull Bay Cabin",
+      "group": "Local services",
+      "tags": [
+        "cabin",
+        "holiday house",
+        "farm stay"
+      ],
+      "description": "A holiday cabin at dusk with its lights on, a price for each night, and the key on its tag beside the booking details.",
+      "file": "gull-bay-cabin.sing",
+      "preview": "gull-bay-cabin.webp"
     },
     {
       "id": "pickled-gurnard",
@@ -62,6 +52,19 @@
       "description": "A seafood restaurant with a big red fish, a priced menu and a long table for groups.",
       "file": "pickled-gurnard.sing",
       "preview": "pickled-gurnard.webp"
+    },
+    {
+      "id": "cassidy-and-webb",
+      "name": "Cassidy & Webb",
+      "group": "Local services",
+      "tags": [
+        "accountant",
+        "bookkeeper",
+        "professional"
+      ],
+      "description": "An accountants’ page with a shoebox of receipts, a price beside every job and a first chat that’s free.",
+      "file": "cassidy-and-webb.sing",
+      "preview": "cassidy-and-webb.webp"
     },
     {
       "id": "quoll-electrical",
@@ -88,6 +91,45 @@
       "description": "A band page like a gig poster: a microphone in pink light, the summer’s dates and prices, and the new record.",
       "file": "low-tide-ramblers.sing",
       "preview": "low-tide-ramblers.webp"
+    },
+    {
+      "id": "gull-bay-planters",
+      "name": "Gull Bay Planters",
+      "group": "Community",
+      "tags": [
+        "volunteers",
+        "club",
+        "environment"
+      ],
+      "description": "A volunteer group with a crate of labelled seedlings, the next four working bees and what to bring on your first one.",
+      "file": "gull-bay-planters.sing",
+      "preview": "gull-bay-planters.webp"
+    },
+    {
+      "id": "tern-street-bakery",
+      "name": "Tern Street Bakery",
+      "group": "Food and retail",
+      "tags": [
+        "bakery",
+        "bread",
+        "pies"
+      ],
+      "description": "A bakery page with a big scored loaf, the time each thing comes out of the oven, and a tray of finger buns.",
+      "file": "tern-street-bakery.sing",
+      "preview": "tern-street-bakery.webp"
+    },
+    {
+      "id": "wren-and-dovetail",
+      "name": "Wren & Dovetail",
+      "group": "Local services",
+      "tags": [
+        "joiner",
+        "carpenter",
+        "furniture"
+      ],
+      "description": "A joiner’s page with a dovetail joint coming together, a plane taking a shaving, and how a job runs from photo to fitting.",
+      "file": "wren-and-dovetail.sing",
+      "preview": "wren-and-dovetail.webp"
     }
   ]
 }
