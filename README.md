@@ -8,6 +8,7 @@ Source for [Mahda’s workshop](https://mahda.com.au/), a static site for his ga
 | The Pitstop | [Grand Annual Sprintcar Classic guide](https://mahda.com.au/gasc/) | [Race hub](gasc/) and [2024 archive](speedway.html) |
 | SCREAM 2 | [Play in your browser](https://mahda.com.au/s2/) | [Hosted browser build](s2/); the [Godot source](https://github.com/zyphersworld/SCREAM2) is a separate repository |
 | Australian Cyber Watch | [Public dashboard](https://mahda.com.au/cyber/) | [Dashboard files](cyber/) |
+| The Translator | [Live voice translator](https://mahda.com.au/translator/) | [Page files](translator/); its source is kept in a separate private repository |
 
 ## Preview and check locally
 

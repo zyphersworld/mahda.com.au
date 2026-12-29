@@ -66,6 +66,14 @@
       ]
     },
     {
+      "id": "translator",
+      "rune": "⇄",
+      "kicker": "Free live translator",
+      "title": "The Translator",
+      "desc": "Tap and talk. It translates between English and 54 other languages.",
+      "ext": "/translator/"
+    },
+    {
       "id": "websites",
       "rune": "⌘",
       "kicker": "Local websites, looked after",

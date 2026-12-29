@@ -52,6 +52,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <li><a href="/gasc/">The Pitstop</a></li>
       <li><a href="/cyber/">Cyber Watch</a></li>
       <li><a href="/community/">Community</a></li>
+      <li><a href="/translator/">The Translator</a></li>
       <li><a href="/reckoning-desk/">The Reckoning Desk</a></li>
       <li><a href="/waiting-list/">The Waiting List</a></li>
       <li><a href="/support/">Support the work</a></li>
@@ -65,7 +66,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var path=location.pathname;
   document.getElementById('nf-path').textContent=path;
   // Point to the section the missing page would have lived in, if it is one of these.
-  var sections={'cyber':'Cyber Watch','community':'Community','s2':'SCREAM 2','support':'Support','gasc':'The Pitstop','reckoning-desk':'The Reckoning Desk','waiting-list':'The Waiting List','family':'The family tree','living-tree':'The Living Tree','bio':'The memoir'};
+  var sections={'cyber':'Cyber Watch','community':'Community','translator':'The Translator','s2':'SCREAM 2','support':'Support','gasc':'The Pitstop','reckoning-desk':'The Reckoning Desk','waiting-list':'The Waiting List','family':'The family tree','living-tree':'The Living Tree','bio':'The memoir'};
   var first=path.split('/').filter(Boolean)[0];
   if(first&&sections.hasOwnProperty(first)&&path.replace(/\/+$/,'')!=='/'+first){
     var a=document.getElementById('nf-near-link');
