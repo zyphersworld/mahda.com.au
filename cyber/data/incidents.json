@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T20:12:20Z",
+  "generated": "2026-12-30T06:17:31Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
@@ -4977,6 +4977,52 @@
       "tag": "CWR"
     },
     {
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Retail & consumer",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "scale": "About 17,300 customers emailed",
+      "severity": "medium",
+      "tag": "CWR",
+      "id": "sparky-direct-bazaarvoice-2026-12-03",
+      "title": "Sparky Direct: customer order data copied in Bazaarvoice third-party breach",
+      "organisation": "Sparky Direct",
+      "date_disclosed": "2026-12-03",
+      "data_exposed": [
+        "email addresses",
+        "first names",
+        "order numbers and order totals",
+        "approximate location (city and state)",
+        "partial IP addresses"
+      ],
+      "sources": [
+        {
+          "name": "Sparky Direct: Security notice – Bazaarvoice incident (updated 10 Dec 2026)",
+          "url": "https://www.sparkydirect.com.au/security-notice",
+          "type": "company"
+        },
+        {
+          "name": "Bazaarvoice: Notice of Security Incident (supplier notice; does not name Sparky Direct)",
+          "url": "https://www.bazaarvoice.com/press/cybersecurity-incident-nov-2026",
+          "type": "company"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Queensland electrical retailer Sparky Direct said an unauthorised party copied data from a Bazaarvoice reviews system between 15 and 22 October 2026, including customer emails, first names, order numbers and totals, approximate location and partial IP addresses, but no passwords, payment details, addresses or phone numbers. It emailed about 17,300 affected customers and notified the OAIC on 3 December; on 10 December it said the data had been published online by the responsible party.",
+      "legacy_key": [
+        "sparky direct",
+        "sparkydirect",
+        "bazaarvoice"
+      ]
+    },
+    {
       "id": "chung-wah-community-care-2026-12-02",
       "title": "Chung Wah Community Care: unauthorised automated access to ~4,000 personal records",
       "organisation": "Chung Wah Community Care",
@@ -6562,6 +6608,47 @@
       "note": "Australian retailers whose customers were affected by the breach at Yotpo, a third-party reviews and loyalty platform. Listed separately from the main incident list.",
       "incidents": [
         {
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "scale": null,
+          "severity": null,
+          "tag": "CWR",
+          "id": "culture-kings-yotpo-2026-12-30",
+          "title": "Culture Kings: customer details copied in Yotpo third-party breach",
+          "organisation": "Culture Kings",
+          "date_disclosed": "2026-12-30",
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "products ordered"
+          ],
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+              "type": "rss"
+            },
+            {
+              "name": "7NEWS: Culture Kings warns customers personal information exposed in Yotpo cyberattack",
+              "url": "https://7news.com.au/news/cyber-attack/culture-kings-warns-customers-personal-information-exposed-in-yotpo-cyberattack-c-23352761",
+              "type": "media"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            }
+          ],
+          "summary": "Streetwear retailer Culture Kings emailed customers on 30 December 2026 that Yotpo, which manages its product reviews, confirmed on 13 December that an unauthorised third party copied customer information including names, email addresses, phone numbers and products ordered. It said payment details, passwords and addresses were not involved and its own website and systems were not affected; the number of customers was not disclosed.",
+          "legacy_key": [
+            "culture kings"
+          ]
+        },
+        {
           "id": "beginning-boutique-yotpo-2026-12-27",
           "title": "Beginning Boutique: customer details downloaded in Yotpo third-party breach",
           "organisation": "Beginning Boutique",
@@ -6601,6 +6688,88 @@
             "beginning boutique"
           ],
           "tag": "CWR"
+        },
+        {
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "scale": null,
+          "severity": null,
+          "tag": "CWR",
+          "id": "billy-j-yotpo-2026-12-23",
+          "title": "Billy J: customer details involved in Yotpo third-party breach",
+          "organisation": "Billy J (BJ)",
+          "date_disclosed": "2026-12-23",
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers"
+          ],
+          "sources": [
+            {
+              "name": "Nine: Cyberattack live updates (23 Dec 2026) – Another Aussie fashion brand ensnared in Yotpo data breach",
+              "url": "https://www.nine.com.au/australia-news/cyberattack-live-updates-expert-says-hacks-will-get-worse-in-the-new-year-woolworths-tries-to-entice-shoppers-20261223-p61oda.html",
+              "type": "media"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Online fashion boutique Billy J told customers by email (reported by Nine on 23 December 2026) that names, email addresses and phone numbers may be included in the data breach linked to third-party firm Yotpo. It said no passwords, payment details, bank details, postal addresses or government identification were involved.",
+          "legacy_key": [
+            "billy j"
+          ]
+        },
+        {
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "scale": null,
+          "severity": null,
+          "tag": "CWR",
+          "id": "frankie4-yotpo-2026-12-23",
+          "title": "FRANKIE4: customer details exposed in Yotpo third-party breach",
+          "organisation": "FRANKIE4",
+          "date_disclosed": "2026-12-23",
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "order numbers",
+            "products purchased"
+          ],
+          "sources": [
+            {
+              "name": "Nine: Cyberattack live updates (23 Dec 2026) – Footwear retailer caught up in data breach",
+              "url": "https://www.nine.com.au/australia-news/cyberattack-live-updates-expert-says-hacks-will-get-worse-in-the-new-year-woolworths-tries-to-entice-shoppers-20261223-p61oda.html",
+              "type": "media"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Footwear retailer FRANKIE4 told customers by email (reported by Nine on 23 December 2026) that names, email addresses, phone numbers, order numbers and purchased products were exposed in the breach at third-party firm Yotpo. It said no passwords, payment details, addresses or dates of birth were involved and its website, internal and payment systems were not impacted.",
+          "legacy_key": [
+            "frankie4"
+          ]
         },
         {
           "id": "city-chic-yotpo-2026-12-22",
@@ -8108,6 +8277,43 @@
             "bydee"
           ],
           "tag": "CWR"
+        },
+        {
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "scale": null,
+          "severity": null,
+          "tag": "CWR",
+          "id": "crop-shop-boutique-yotpo-2026-12-17",
+          "title": "Crop Shop Boutique: customers affected by Yotpo third-party breach",
+          "organisation": "Crop Shop Boutique (CSB)",
+          "date_disclosed": "2026-12-17",
+          "data_exposed": [],
+          "sources": [
+            {
+              "name": "The Guardian: Australian cyber-attacks live blog (17 Dec 2026)",
+              "url": "https://www.theguardian.com/business/live/2026/dec/17/australian-cyber-attacks-woolworths-online-shopping-ntwnfb?page=with%3Ablock-6b2346f38f082b838b704071",
+              "type": "media"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            },
+            {
+              "name": "Assured Australian Breach and Attack Tracker",
+              "url": "https://assured.au/insights/australian-breach-tracker/",
+              "type": "tracker"
+            }
+          ],
+          "summary": "Activewear retailer Crop Shop Boutique (CSB) revealed on 17 December 2026 that its customers had been affected by the Yotpo incident, The Guardian reported. The report did not say which details were involved for its customers or how many people were affected.",
+          "legacy_key": [
+            "crop shop boutique",
+            "csb"
+          ]
         },
         {
           "id": "endota-spa-yotpo-2026-12-17",
