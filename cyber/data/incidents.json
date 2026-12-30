@@ -1,9 +1,48 @@
 {
-  "generated": "2026-12-30T06:17:31Z",
+  "generated": "2026-12-30T20:15:30Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "origin-cranes-group-2026-12-30",
+      "title": "Origin Cranes Group: NullSet ransomware group claims attack",
+      "organisation": "Origin Cranes Group Pty Ltd",
+      "date_disclosed": "2026-12-30",
+      "status": "claimed",
+      "type": "ransomware",
+      "sector": "Construction & industrial",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "data_exposed": [
+        "claimed: tax returns and BAS lodgements",
+        "claimed: TFN and ABN records",
+        "claimed: payroll and superannuation records",
+        "claimed: contracts, rate cards and site documentation"
+      ],
+      "scale": "claimed: 145 GB archive (threat-actor claim)",
+      "sources": [
+        {
+          "name": "ransomware.live: Origin Cranes Group Pty Ltd (NullSet)",
+          "url": "https://www.ransomware.live/id/T3JpZ2luIENyYW5lcyBHcm91cCBQdHkgTHRkQE51bGxTZXQ",
+          "type": "tracker"
+        },
+        {
+          "name": "Origin Cranes: About (Sunshine Coast crane hire)",
+          "url": "https://origincranes.com.au/about/",
+          "type": "company"
+        }
+      ],
+      "summary": "The emerging NullSet ransomware group listed Sunshine Coast crane hire firm Origin Cranes Group on its leak site, first tracked by ransomware.live on 30 December 2026 (UTC), claiming systems were encrypted on 23 December and publishing a 145 GB archive including tax, TFN/ABN, payroll and superannuation records and site documentation. Origin Cranes has not confirmed an incident; the claim is unverified.",
+      "severity": null,
+      "legacy_key": [
+        "origin cranes",
+        "origincranes.com.au"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "appliances-online-bazaarvoice-2026-12-29",
       "title": "Appliances Online: review-system data accessed in Bazaarvoice third-party breach",
@@ -171,14 +210,21 @@
           "name": "Hacked.com: Blackboard confirms unauthorized access and outlines plans to restore service (27 Dec 2026)",
           "url": "https://hacked.com/news/blackboard-lms-global-outage-security-incident/",
           "type": "media"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker (Bond University and University of Queensland Blackboard entries)",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
         }
       ],
-      "summary": "Learning platform vendor Blackboard took its LMS offline worldwide from 26 December 2026 and on 27 December (US time) confirmed unauthorised access, saying an isolated subset of LMS customers was directly affected and it would contact them if their information was involved. The University of Queensland said Learn.UQ and Essentials have been unavailable since 7:37 pm AEST on 26 December as the vendor took the platform offline as a precaution; UQ has not said whether its data was affected.",
+      "summary": "Learning platform vendor Blackboard took its LMS offline worldwide from 26 December 2026 and on 27 December (US time) confirmed unauthorised access, saying an isolated subset of LMS customers was directly affected and it would contact them if their information was involved. The University of Queensland said Learn.UQ and Essentials have been unavailable since 7:37 pm AEST on 26 December as the vendor took the platform offline as a precaution; UQ has not said whether its data was affected. UQ said Learn.UQ came back online at 6.22 pm on 28 December and it is still monitoring with the vendor. Bond University (Gold Coast, QLD) also said its Blackboard-based iLearn platform was unavailable from 27 December while the provider investigated, with no evidence Bond data had been affected.",
       "severity": null,
       "legacy_key": [
         "blackboard",
         "learn.uq",
-        "blackboard lms"
+        "blackboard lms",
+        "bond university",
+        "ilearn"
       ],
       "tag": "CWR"
     },
@@ -1850,6 +1896,41 @@
       "legacy_key": [
         "dye & durham",
         "dye and durham"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "integratedliving-australia-2026-12-21",
+      "title": "integratedliving: unauthorised access to internal account exposes staff and client information",
+      "organisation": "integratedliving Australia",
+      "date_disclosed": "2026-12-21",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Healthcare",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "staff information",
+        "client information"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "integratedliving: Cyber Security Incident Update",
+          "url": "https://integratedliving.org.au/live-well/cyber-security-incident-update/",
+          "type": "company"
+        }
+      ],
+      "summary": "Home and aged care provider integratedliving said a cyber incident involved unauthorised access to a single internal account and that its investigation confirmed some staff and client information was involved. It is notifying affected people by email, letter or phone and, per IronSights, has notified the OAIC, ACSC and the aged care regulator; it has not said how many people are affected.",
+      "severity": null,
+      "legacy_key": [
+        "integratedliving",
+        "integratedliving.org.au"
       ],
       "tag": "CWR"
     },
@@ -6961,6 +7042,39 @@
           "tag": "CWR"
         },
         {
+          "id": "boori-yotpo-2026-12-21",
+          "title": "Boori: named among Australian retailers in Yotpo third-party breach",
+          "organisation": "Boori",
+          "date_disclosed": "2026-12-21",
+          "status": "media",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers",
+            "addresses",
+            "order numbers",
+            "products ordered"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+              "type": "rss"
+            }
+          ],
+          "summary": "IronSights reports that The Nightly listed children's furniture retailer Boori among Australian retailers whose customers were affected by the Yotpo breach, with names, email addresses, phone numbers, addresses, order numbers and products ordered involved. A Boori statement has not been located; the number of customers has not been disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "boori"
+          ],
+          "tag": "CWR"
+        },
+        {
           "id": "farmers-pick-yotpo-2026-12-21",
           "title": "Farmers Pick: customer contact details downloaded in Yotpo third-party breach",
           "organisation": "Farmers Pick",
@@ -7417,6 +7531,46 @@
           "severity": null,
           "legacy_key": [
             "supplement mart"
+          ],
+          "tag": "CWR"
+        },
+        {
+          "id": "tommee-tippee-australia-yotpo-2026-12-19",
+          "title": "Tommee Tippee Australia: customer details in Yotpo third-party breach",
+          "organisation": "Tommee Tippee Australia",
+          "date_disclosed": "2026-12-19",
+          "status": "confirmed",
+          "type": "third-party data breach",
+          "sector": "Retail & consumer",
+          "states": [],
+          "national": true,
+          "data_exposed": [
+            "names",
+            "email addresses",
+            "phone numbers"
+          ],
+          "scale": null,
+          "sources": [
+            {
+              "name": "IronSights Australian Data Breach Tracker (RSS)",
+              "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+              "type": "rss"
+            },
+            {
+              "name": "Tommee Tippee Australia: Customer Data Security Notice",
+              "url": "https://www.tommeetippee.com/en-au/pages/customer-data-security-notice",
+              "type": "company"
+            },
+            {
+              "name": "Yotpo: Notice of Security Incident",
+              "url": "https://www.yotpo.com/blog/notice-of-security-incident/",
+              "type": "company"
+            }
+          ],
+          "summary": "Baby products brand Tommee Tippee posted a notice on its Australian website saying Yotpo notified it on 12 December 2026 that its customers' details were in the Yotpo database accessed by an unauthorised third party, limited to names, email addresses and phone numbers. It said its own website and systems were not breached; the number of customers was not disclosed.",
+          "severity": null,
+          "legacy_key": [
+            "tommee tippee"
           ],
           "tag": "CWR"
         },
