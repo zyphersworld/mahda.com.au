@@ -1,9 +1,55 @@
 {
-  "generated": "2026-12-31T06:09:20Z",
+  "generated": "2026-12-31T20:11:59Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "commsec-au10tix-2026-12-31",
+      "title": "CommSec: international trading customers' ID documents taken in AU10TIX supplier breach",
+      "organisation": "CommSec (Commonwealth Bank)",
+      "date_disclosed": "2026-12-31",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Financial services",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "identity document images (passports, driver licences)",
+        "selfie photos"
+      ],
+      "scale": "A small number of customers (CommSec); no figure given",
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        },
+        {
+          "name": "ABC News: CommSec customers have passport details stolen in third-party hack (31 Dec 2026)",
+          "url": "https://www.abc.net.au/news/2026-12-31/commsec-clients-passport-details-stolen-cyber-attack/107548210",
+          "type": "media"
+        },
+        {
+          "name": "AFR: CommSec international clients' IDs stolen in hack of third-party vendor AU10TIX (31 Dec 2026)",
+          "url": "https://www.afr.com/companies/financial-services/commsec-international-clients-ids-stolen-in-third-party-vendor-hack-20261231-p61phq",
+          "type": "media"
+        }
+      ],
+      "summary": "CommSec told some international share trading customers that images of their identity documents and selfies were accessed and taken in a November 2026 breach at AU10TIX, an identity verification provider used by its overseas broker; affected customers had applied for international trading accounts during a two-week window in November. CommSec says it was informed on 21 December, its own systems were not compromised, and a small number of customers were affected.",
+      "severity": null,
+      "legacy_key": [
+        "commsec",
+        "au10tix",
+        "commonwealth bank"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "equifax-australia-2026-12-31",
       "title": "Equifax Australia: credit files accessed using a lending customer's credentials",
@@ -46,6 +92,162 @@
         "equifax",
         "equifax australia",
         "pepper money"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "mycar-tyre-auto-2026-12-31",
+      "title": "mycar Tyre & Auto: unauthorised access to website and booking platform",
+      "organisation": "mycar Tyre & Auto",
+      "date_disclosed": "2026-12-31",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "names",
+        "contact details",
+        "partial payment card details"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        },
+        {
+          "name": "news.com.au: Major auto chain mycar customer details compromised after being hit by cyber attack (31 Dec 2026)",
+          "url": "https://www.news.com.au/technology/online/hacking/major-auto-chain-mycar-customer-details-compromised-after-being-hit-by-cyber-attack/news-story/cb3788728dcd7c42fb500910c014cbb3",
+          "type": "media"
+        }
+      ],
+      "summary": "mycar Tyre & Auto said it identified unauthorised access to a limited part of its website and booking platform late on 23 December 2026 and took the website offline; names, contact details and partial payment details of some people who booked or shared information online were involved, but no full card numbers. Customers who only booked in store or by phone are not affected, and affected customers have been contacted; no figure was given.",
+      "severity": null,
+      "legacy_key": [
+        "mycar",
+        "mycar tyre",
+        "mycar tyre & auto"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "peter-alexander-2026-12-31",
+      "title": "Peter Alexander: unauthorised access to systems holding customer personal information",
+      "organisation": "Peter Alexander",
+      "date_disclosed": "2026-12-31",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "first names",
+        "email addresses",
+        "last names (where provided)",
+        "mobile phone numbers (where provided)"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        },
+        {
+          "name": "Peter Alexander: Data security breach – Customer update (31 Dec 2026)",
+          "url": "https://help.peteralexander.com.au/hc/en-au/articles/51551030862733-Data-security-breach-Customer-update",
+          "type": "company"
+        },
+        {
+          "name": "7NEWS: Peter Alexander reveals customer information taken during cyber breach (31 Dec 2026)",
+          "url": "https://7news.com.au/news/cyber-attack/peter-alexander-reveals-customer-information-taken-during-cyber-breach-c-23356510",
+          "type": "media"
+        }
+      ],
+      "summary": "Sleepwear retailer Peter Alexander said it identified unauthorised third-party access to systems containing personal information of customers in Australia and New Zealand; first names and email addresses, plus last names and mobile numbers where provided, were accessed, but not passwords, dates of birth, payment details, addresses or detailed order information. It locked down its systems, engaged cyber security experts and notified regulators in both countries; no figure was given.",
+      "severity": null,
+      "legacy_key": [
+        "peter alexander",
+        "peteralexander.com.au",
+        "premier investments"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "profile-products-2026-12-31",
+      "title": "Profile Products: m3rx group claims attack",
+      "organisation": "Profile Products (Profile Australia)",
+      "date_disclosed": "2026-12-31",
+      "status": "claimed",
+      "type": "ransomware",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "ransomware.live: profileproducts.com.au (m3rx)",
+          "url": "https://www.ransomware.live/id/cHJvZmlsZXByb2R1Y3RzLmNvbS5hdUBtM3J4",
+          "type": "tracker"
+        }
+      ],
+      "summary": "The m3rx group listed profileproducts.com.au (Profile Australia, an online retailer of photo frames, albums and wall art) on its leak site, first tracked by ransomware.live on 31 December 2026 (UTC). The company has not confirmed an incident; the claim is unverified.",
+      "severity": null,
+      "legacy_key": [
+        "profile products",
+        "profileproducts.com.au",
+        "profile australia"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "smiggle-2026-12-31",
+      "title": "Smiggle: customers told of unauthorised access to systems and personal information",
+      "organisation": "Smiggle",
+      "date_disclosed": "2026-12-31",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        },
+        {
+          "name": "The Nightly: Smiggle hack: Beloved Australian stationery brand attacked in data breach (31 Dec 2026)",
+          "url": "https://thenightly.com.au/business/smiggle-hack-beloved-australian-stationary-brand-attacked-in-data-breach-c-23356439",
+          "type": "media"
+        }
+      ],
+      "summary": "Children's stationery retailer Smiggle emailed customers on 31 December 2026 to say an unauthorised third party had accessed its systems and personal information, The Nightly reported. The types of information and number of customers affected were not disclosed.",
+      "severity": null,
+      "legacy_key": [
+        "smiggle",
+        "smiggle.com.au",
+        "premier investments"
       ],
       "tag": "CWR"
     },
