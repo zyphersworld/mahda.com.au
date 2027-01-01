@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T06:14:05Z",
+  "generated": "2027-01-01T20:09:48Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
@@ -23,6 +23,16 @@
         {
           "name": "The Guardian: Chemist Warehouse says customer data stolen in cyber-attack as it shuts down website (1 Jan 2027)",
           "url": "https://www.theguardian.com/technology/2027/jan/01/chemist-warehouse-says-customer-data-stolen-in-cyber-attack-as-it-shuts-down-website",
+          "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "iTWire: Pyjamas, pills and private meetings — Peter Alexander, Chemist Warehouse and Plaud hacks (1 Jan 2027)",
+          "url": "https://itwire.com/business-it-news/security/pyjamas-pills-and-private-meetings-the-peter-alexander-chemist-warehouse-and-plaud-hacks-carry-australias-breach-wave-into-2027",
           "type": "media"
         }
       ],
@@ -67,6 +77,11 @@
         {
           "name": "AFR: CommSec international clients' IDs stolen in hack of third-party vendor AU10TIX (31 Dec 2026)",
           "url": "https://www.afr.com/companies/financial-services/commsec-international-clients-ids-stolen-in-third-party-vendor-hack-20261231-p61phq",
+          "type": "media"
+        },
+        {
+          "name": "iTWire: Pyjamas, pills and private meetings — Peter Alexander, Chemist Warehouse and Plaud hacks (1 Jan 2027)",
+          "url": "https://itwire.com/business-it-news/security/pyjamas-pills-and-private-meetings-the-peter-alexander-chemist-warehouse-and-plaud-hacks-carry-australias-breach-wave-into-2027",
           "type": "media"
         }
       ],
@@ -194,6 +209,11 @@
           "name": "The Guardian: Chemist Warehouse says customer data stolen in cyber-attack as it shuts down website (1 Jan 2027)",
           "url": "https://www.theguardian.com/technology/2027/jan/01/chemist-warehouse-says-customer-data-stolen-in-cyber-attack-as-it-shuts-down-website",
           "type": "media"
+        },
+        {
+          "name": "iTWire: Pyjamas, pills and private meetings — Peter Alexander, Chemist Warehouse and Plaud hacks (1 Jan 2027)",
+          "url": "https://itwire.com/business-it-news/security/pyjamas-pills-and-private-meetings-the-peter-alexander-chemist-warehouse-and-plaud-hacks-carry-australias-breach-wave-into-2027",
+          "type": "media"
         }
       ],
       "summary": "mycar Tyre & Auto said it identified unauthorised access to a limited part of its website and booking platform late on 23 December 2026 and took the website offline; names, contact details and partial payment details of some people who booked or shared information online were involved, but no full card numbers. Customers who only booked in store or by phone are not affected, and affected customers have been contacted; no figure was given.",
@@ -247,6 +267,11 @@
           "name": "The Guardian: Chemist Warehouse says customer data stolen in cyber-attack as it shuts down website (1 Jan 2027)",
           "url": "https://www.theguardian.com/technology/2027/jan/01/chemist-warehouse-says-customer-data-stolen-in-cyber-attack-as-it-shuts-down-website",
           "type": "media"
+        },
+        {
+          "name": "iTWire: Pyjamas, pills and private meetings — Peter Alexander, Chemist Warehouse and Plaud hacks (1 Jan 2027)",
+          "url": "https://itwire.com/business-it-news/security/pyjamas-pills-and-private-meetings-the-peter-alexander-chemist-warehouse-and-plaud-hacks-carry-australias-breach-wave-into-2027",
+          "type": "media"
         }
       ],
       "summary": "Sleepwear retailer Peter Alexander said it identified unauthorised third-party access to systems containing personal information of customers in Australia and New Zealand; first names and email addresses, plus last names and mobile numbers where provided, were accessed, but not passwords, dates of birth, payment details, addresses or detailed order information. It locked down its systems, engaged cyber security experts and notified regulators in both countries; no figure was given.",
@@ -255,6 +280,51 @@
         "peter alexander",
         "peteralexander.com.au",
         "premier investments"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "plaud-2026-12-31",
+      "title": "Plaud: customer recordings, transcripts and AI summaries accessed in cloud storage",
+      "organisation": "Plaud",
+      "date_disclosed": "2026-12-31",
+      "status": "confirmed",
+      "type": "unauthorised access",
+      "sector": "Technology",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "audio recordings",
+        "transcriptions",
+        "AI summaries"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Plaud: Cybersecurity Incident — What You Need to Know (31 Dec 2026)",
+          "url": "https://security.plaud.ai/notice",
+          "type": "company"
+        },
+        {
+          "name": "iTWire: Pyjamas, pills and private meetings — Peter Alexander, Chemist Warehouse and Plaud hacks (1 Jan 2027)",
+          "url": "https://itwire.com/business-it-news/security/pyjamas-pills-and-private-meetings-the-peter-alexander-chemist-warehouse-and-plaud-hacks-carry-australias-breach-wave-into-2027",
+          "type": "media"
+        },
+        {
+          "name": "9to5Mac: Plaud discloses data breach (1 Jan 2027)",
+          "url": "https://9to5mac.com/2027/01/01/plaud-discloses-data-breach-says-recordings-transcriptions-and-ai-summaries-were-accessed/",
+          "type": "media"
+        }
+      ],
+      "summary": "AI voice recorder company Plaud says it discovered unauthorised activity in part of its AWS cloud storage on 15 December 2026 and determined on 31 December that recordings, transcriptions and AI summaries belonging to a subset of customer workspaces were accessed. It has not said how many customers are affected or where; an Australian iTWire journalist reported receiving a notice that files in their workspace were affected. Plaud says it has no evidence of misuse.",
+      "severity": "medium",
+      "legacy_key": [
+        "plaud"
       ],
       "tag": "CWR"
     },
@@ -312,6 +382,11 @@
         {
           "name": "The Nightly: Smiggle hack: Beloved Australian stationery brand attacked in data breach (31 Dec 2026)",
           "url": "https://thenightly.com.au/business/smiggle-hack-beloved-australian-stationary-brand-attacked-in-data-breach-c-23356439",
+          "type": "media"
+        },
+        {
+          "name": "iTWire: Pyjamas, pills and private meetings — Peter Alexander, Chemist Warehouse and Plaud hacks (1 Jan 2027)",
+          "url": "https://itwire.com/business-it-news/security/pyjamas-pills-and-private-meetings-the-peter-alexander-chemist-warehouse-and-plaud-hacks-carry-australias-breach-wave-into-2027",
           "type": "media"
         }
       ],
