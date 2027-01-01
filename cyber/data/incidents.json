@@ -1,9 +1,38 @@
 {
-  "generated": "2026-12-31T20:11:59Z",
+  "generated": "2027-01-01T06:14:05Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
   "incidents": [
+    {
+      "id": "chemist-warehouse-2027-01-01",
+      "title": "Chemist Warehouse: customer data accessed, website taken offline",
+      "organisation": "Chemist Warehouse",
+      "date_disclosed": "2027-01-01",
+      "status": "confirmed",
+      "type": "data breach",
+      "sector": "Retail & consumer",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "personal information",
+        "last four digits and expiry dates of payment cards"
+      ],
+      "scale": "about 4,300 customers in Australia and New Zealand",
+      "sources": [
+        {
+          "name": "The Guardian: Chemist Warehouse says customer data stolen in cyber-attack as it shuts down website (1 Jan 2027)",
+          "url": "https://www.theguardian.com/technology/2027/jan/01/chemist-warehouse-says-customer-data-stolen-in-cyber-attack-as-it-shuts-down-website",
+          "type": "media"
+        }
+      ],
+      "summary": "Chemist Warehouse told Guardian Australia that about 4,300 Australian and New Zealand customers' personal information was illegally accessed in a small subset of online records relating to potentially fraudulent declined online payment attempts, including the last four digits and expiry dates of the cards used. It said no personal health information was accessed, each customer will be contacted, and its website is offline until further notice.",
+      "severity": "medium",
+      "legacy_key": [
+        "chemist warehouse"
+      ],
+      "tag": "CWR"
+    },
     {
       "id": "commsec-au10tix-2026-12-31",
       "title": "CommSec: international trading customers' ID documents taken in AU10TIX supplier breach",
@@ -47,6 +76,40 @@
         "commsec",
         "au10tix",
         "commonwealth bank"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "energy-queensland-recruitment-provider-2026-12-31",
+      "title": "Energy Queensland: recruitment provider investigating cyber incident",
+      "organisation": "Energy Queensland",
+      "date_disclosed": "2026-12-31",
+      "status": "confirmed",
+      "type": "third-party cyber incident",
+      "sector": "Energy & utilities",
+      "states": [
+        "QLD"
+      ],
+      "national": false,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "Energy Queensland: Statement from Energy Queensland (31 Dec 2026)",
+          "url": "https://www.energyq.com.au/about-us/news/cyber-security-statement-from-energy-queensland",
+          "type": "company"
+        },
+        {
+          "name": "Assured: Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Energy Queensland said an unnamed external recruitment service provider notified it that it is investigating a potential cyber security incident on the provider's network. It is awaiting word on whether any employee information was compromised, said its own internal systems were not affected, and disabled integrations with the supplier.",
+      "severity": "low",
+      "legacy_key": [
+        "energy queensland",
+        "recruitment"
       ],
       "tag": "CWR"
     },
@@ -126,6 +189,11 @@
           "name": "news.com.au: Major auto chain mycar customer details compromised after being hit by cyber attack (31 Dec 2026)",
           "url": "https://www.news.com.au/technology/online/hacking/major-auto-chain-mycar-customer-details-compromised-after-being-hit-by-cyber-attack/news-story/cb3788728dcd7c42fb500910c014cbb3",
           "type": "media"
+        },
+        {
+          "name": "The Guardian: Chemist Warehouse says customer data stolen in cyber-attack as it shuts down website (1 Jan 2027)",
+          "url": "https://www.theguardian.com/technology/2027/jan/01/chemist-warehouse-says-customer-data-stolen-in-cyber-attack-as-it-shuts-down-website",
+          "type": "media"
         }
       ],
       "summary": "mycar Tyre & Auto said it identified unauthorised access to a limited part of its website and booking platform late on 23 December 2026 and took the website offline; names, contact details and partial payment details of some people who booked or shared information online were involved, but no full card numbers. Customers who only booked in store or by phone are not affected, and affected customers have been contacted; no figure was given.",
@@ -173,6 +241,11 @@
         {
           "name": "7NEWS: Peter Alexander reveals customer information taken during cyber breach (31 Dec 2026)",
           "url": "https://7news.com.au/news/cyber-attack/peter-alexander-reveals-customer-information-taken-during-cyber-breach-c-23356510",
+          "type": "media"
+        },
+        {
+          "name": "The Guardian: Chemist Warehouse says customer data stolen in cyber-attack as it shuts down website (1 Jan 2027)",
+          "url": "https://www.theguardian.com/technology/2027/jan/01/chemist-warehouse-says-customer-data-stolen-in-cyber-attack-as-it-shuts-down-website",
           "type": "media"
         }
       ],
@@ -5347,9 +5420,24 @@
           "name": "The Nightly",
           "url": "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
           "type": "media"
+        },
+        {
+          "name": "Cabrini: Update on cyber security incident (8 Dec 2026)",
+          "url": "https://www.cabrini.com.au/update-on-cyber-security-incident/",
+          "type": "company"
+        },
+        {
+          "name": "Cabrini: Update on cyber security incident - 9 December",
+          "url": "https://www.cabrini.com.au/update-on-cyber-security-incident-9-december/",
+          "type": "company"
+        },
+        {
+          "name": "ransomware.live: Cabrini Health (Wasp) — leak-site claim, 1 Jan 2027",
+          "url": "https://www.ransomware.live/id/Q2FicmluaSBIZWFsdGhAV2FzcA==",
+          "type": "tracker"
         }
       ],
-      "summary": "An administrative staff account was accessed. Business data and limited patient information may have been taken.",
+      "summary": "An administrative staff account was accessed. Business data and limited patient information may have been taken. On 1 January 2027 ransomware.live tracked a Wasp ransomware leak-site listing for Cabrini Health; the claim is unverified and it is not established whether it relates to the December incident.",
       "severity": "medium",
       "legacy_key": [
         "cabrini"
