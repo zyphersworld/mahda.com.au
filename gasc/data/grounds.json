@@ -1,6 +1,6 @@
 {
  "checked": "2027-01-02",
- "note": "Shapes traced from OpenStreetMap (ODbL). Names and positions of the viewing areas follow the layout in SCREAM 2, matched to the mapped buildings. Not an official club map.",
+ "note": "Shapes traced from OpenStreetMap (ODbL). Names and positions of the viewing areas follow the layout in SCREAM 2, matched to the mapped buildings. Mt Max and the pits placed by Mahda, 2 January 2027. Not an official club map.",
  "centre": [
   -38.387118,
   142.581789
@@ -890,8 +890,8 @@
    "n": "Mt Max",
    "k": "view",
    "at": [
-    -38.387933,
-    142.582246
+    -38.387309,
+    142.583124
    ],
    "d": "The big spectator hill looking over turns 3 and 4."
   },
@@ -990,8 +990,8 @@
    "n": "The pits",
    "k": "pits",
    "at": [
-    -38.387309,
-    142.583124
+    -38.38623,
+    142.58317
    ],
    "d": "Pit passes are sold at the gate on the day. Covered shoes, no glass, no alcohol, and under 16s need the club's own exceptions."
   }
