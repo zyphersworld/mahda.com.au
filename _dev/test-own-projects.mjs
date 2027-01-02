@@ -13,9 +13,9 @@ const list = loadProjects();
 const inGit = (path) => execFileSync('git', ['ls-files', '-z', '--', path], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter(Boolean);
 const workflow = readFileSync(join(ROOT, '.github/workflows/deploy-own-projects.yml'), 'utf8');
 
-test("the five are marked as Mahda's own", () => {
+test("the six are marked as Mahda's own", () => {
   const own = list.projects.filter((p) => p.kind === 'own-project').map((p) => p.folder);
-  for (const f of ['cyber', 'community', 'waiting-list', 'reckoning-desk', 's2']) assert.ok(own.includes(f), f);
+  for (const f of ['cyber', 'community', 'waiting-list', 'reckoning-desk', 's2', 'gasc']) assert.ok(own.includes(f), f);
 });
 
 test('addresses never catch a page that belongs to the main site', () => {
