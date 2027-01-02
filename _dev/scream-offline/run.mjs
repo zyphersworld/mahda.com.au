@@ -195,9 +195,11 @@ if (step === 'offline' || step === 'offline-after-update') {
 if (step === 'update') {
   const { ctx, page } = await open();
   const visit = async () => { const from = lines(); await page.goto(GAME, { waitUntil: 'domcontentloaded' }); return { v: await version(page), log: () => sent(from).filter((r) => r.path.startsWith('/s2/play/')) }; };
+  await serverMode({ rate: 500000 });   // about what a phone hotspot gives
   let r = await visit();
-  await wait(1500);
-  ok('with no new version, opening it downloads next to nothing', r.v === 'first' && r.log().every((x) => x.status === 304 || x.bytes < 120000), JSON.stringify(r.log()));
+  await wait(10000);
+  const used = r.log().reduce((a, x) => a + x.bytes, 0);
+  ok('with no new version, opening it downloads next to nothing', r.v === 'first' && used < 150000, `${Math.round(used / 1000)} KB: ${JSON.stringify(r.log())}`);
   await serverMode({ version: '2' });
   r = await visit();
   ok('a new version is there the first time it opens', r.v === '2', r.v);

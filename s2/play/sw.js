@@ -108,6 +108,8 @@ async function openGame(event) {
 }
 
 self.addEventListener('install', (event) => event.waitUntil((async () => {
+  // Without this, browsers start downloading the page from the site while this file wakes up, in case it's needed.
+  try { await event.addRoutes?.({ condition: { requestMode: 'navigate' }, source: 'fetch-event' }); } catch { /* older browsers */ }
   const cache = await caches.open(CACHE);
   if (!await cache.match(GAME)) {
     const r = await fetch(GAME, { cache: 'force-cache' });   // the copy the browser has just downloaded, when it has one
