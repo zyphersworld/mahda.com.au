@@ -1,0 +1,5 @@
+{
+ "about": "Live grids for race nights. source stays null until the club lets The Pitstop use its timing feed. See gasc/README.md.",
+ "source": null,
+ "every": 30
+}

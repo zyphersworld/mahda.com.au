@@ -1,0 +1,122 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//mahda.com.au//The Pitstop//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Premier Speedway 2026/27
+BEGIN:VEVENT
+UID:pitstop-2027-01-10@mahda.com.au
+DTSTAMP:20270102T010000Z
+DTSTART:20270110T040000Z
+DTEND:20270110T100000Z
+SUMMARY:Wingless Summer Slam
+LOCATION:Sungold Stadium\, 10275 Princes Hwy\, Allansford VIC 3277
+DESCRIPTION:Gates 3pm\, racing 4pm. Wingless Sprints\, Speedcars\, Super 
+ Sedans\, Street Stocks. Finish time is a guess. Fan-made calendar: check
+  the club before you travel.
+URL:https://www.premierspeedway.com.au/schedules/event/647283
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-2027-01-17@mahda.com.au
+DTSTAMP:20270102T010000Z
+DTSTART:20270117T043000Z
+DTEND:20270117T113000Z
+SUMMARY:Warrnambool International Sprintcar Cup
+LOCATION:Sungold Stadium\, 10275 Princes Hwy\, Allansford VIC 3277
+DESCRIPTION:Gates 3.30pm\, racing 5.30pm. Sprintcars\, Junior F500s. Fini
+ sh time is a guess. Fan-made calendar: check the club before you travel.
+URL:https://www.premierspeedway.com.au/schedules/event/648951
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-2027-01-22@mahda.com.au
+DTSTAMP:20270102T010000Z
+DTSTART:20270122T030000Z
+DTEND:20270122T113000Z
+SUMMARY:54th Grand Annual Sprintcar Classic (night 1 of 3)
+LOCATION:Sungold Stadium\, 10275 Princes Hwy\, Allansford VIC 3277
+DESCRIPTION:Gates 2pm\, racing 5.30pm. Sprintcars\, Super Rods. Finish ti
+ me is a guess. Fan-made calendar: check the club before you travel.
+URL:https://www.premierspeedway.com.au/schedules/event/649350
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-2027-01-23@mahda.com.au
+DTSTAMP:20270102T010000Z
+DTSTART:20270123T030000Z
+DTEND:20270123T113000Z
+SUMMARY:54th Grand Annual Sprintcar Classic (night 2 of 3)
+LOCATION:Sungold Stadium\, 10275 Princes Hwy\, Allansford VIC 3277
+DESCRIPTION:Gates 2pm\, racing 5.30pm. Sprintcars\, Super Rods. Finish ti
+ me is a guess. Fan-made calendar: check the club before you travel.
+URL:https://www.premierspeedway.com.au/schedules/event/649350
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-2027-01-24@mahda.com.au
+DTSTAMP:20270102T010000Z
+DTSTART:20270124T030000Z
+DTEND:20270124T113000Z
+SUMMARY:54th Grand Annual Sprintcar Classic (night 3 of 3)
+LOCATION:Sungold Stadium\, 10275 Princes Hwy\, Allansford VIC 3277
+DESCRIPTION:Gates 2pm\, racing 5.30pm. Sprintcars\, Super Rods. Finish ti
+ me is a guess. Fan-made calendar: check the club before you travel.
+URL:https://www.premierspeedway.com.au/schedules/event/649350
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-2027-02-07@mahda.com.au
+DTSTAMP:20270102T010000Z
+DTSTART:20270207T020000Z
+DTEND:20270207T080000Z
+SUMMARY:Wild West Wingless 1000
+LOCATION:Sungold Stadium\, 10275 Princes Hwy\, Allansford VIC 3277
+DESCRIPTION:Gates 1pm\, racing 2pm. Wingless Sprints\, Sports Sedans\, St
+ reet Stocks. Finish time is a guess. Fan-made calendar: check the club b
+ efore you travel.
+URL:https://www.premierspeedway.com.au/schedules/event/649359
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-2027-02-19@mahda.com.au
+DTSTAMP:20270102T010000Z
+DTSTART:20270219T053000Z
+DTEND:20270219T113000Z
+SUMMARY:Shipwreck Shootout
+LOCATION:Sungold Stadium\, 10275 Princes Hwy\, Allansford VIC 3277
+DESCRIPTION:Gates 4.30pm\, racing 5.30pm. 360 and LS Sprintcars\, Super S
+ edans\, Junior Sedans. Finish time is a guess. Fan-made calendar: check 
+ the club before you travel.
+URL:https://www.premierspeedway.com.au/schedules/event/649362
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-2027-02-20@mahda.com.au
+DTSTAMP:20270102T010000Z
+DTSTART:20270220T043000Z
+DTEND:20270220T110000Z
+SUMMARY:Battle of the “Bool”
+LOCATION:Sungold Stadium\, 10275 Princes Hwy\, Allansford VIC 3277
+DESCRIPTION:Gates 3.30pm\, racing 5pm. Super Sedans\, 360 and LS Sprintca
+ rs. Finish time is a guess. Fan-made calendar: check the club before you
+  travel.
+URL:https://www.premierspeedway.com.au/schedules/event/649365
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-2027-03-12@mahda.com.au
+DTSTAMP:20270102T010000Z
+DTSTART:20270312T053000Z
+DTEND:20270312T114500Z
+SUMMARY:Retro Night: Victorian Sprintcar Title
+LOCATION:Sungold Stadium\, 10275 Princes Hwy\, Allansford VIC 3277
+DESCRIPTION:Gates 4.30pm\, racing 5.45pm. Sprintcars\, 360 and LS Sprintc
+ ars\, Junior F500s\, Vintage Sprintcars. Finish time is a guess. Fan-mad
+ e calendar: check the club before you travel.
+URL:https://www.premierspeedway.com.au/schedules/event/649368
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-2027-03-28@mahda.com.au
+DTSTAMP:20270102T010000Z
+DTSTART:20270328T040000Z
+DTEND:20270328T110000Z
+SUMMARY:Easter Sprintcar Trail
+LOCATION:Sungold Stadium\, 10275 Princes Hwy\, Allansford VIC 3277
+DESCRIPTION:Gates 3pm\, racing 5pm. Sprintcars\, Super Rod Cup. Finish ti
+ me is a guess. Fan-made calendar: check the club before you travel.
+URL:https://www.premierspeedway.com.au/schedules/event/649371
+END:VEVENT
+END:VCALENDAR

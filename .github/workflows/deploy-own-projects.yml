@@ -1,6 +1,6 @@
 name: Copy Mahda's own projects to South West Sites
 
-# Cyber Watch, the Community Map, The Waiting List, The Reckoning Desk and SCREAM 2 each get
+# Cyber Watch, the Community Map, The Waiting List, The Reckoning Desk, SCREAM 2 and The Pitstop each get
 # their own Worker (list: .github/south-west-sites/projects.json). They are Mahda's own tools,
 # not customers. This only uploads files to those Workers. Which site answers a mahda.com.au
 # address is set in Cloudflare, by Mahda.
@@ -16,6 +16,7 @@ on:
       - 'waiting-list/**'
       - 'reckoning-desk/**'
       - 's2/**'
+      - 'gasc/**'
       - '404.html'
       - 'mahda.css'
       - 'favicon.svg'

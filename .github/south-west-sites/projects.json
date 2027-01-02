@@ -45,6 +45,13 @@
       "kind": "own-project",
       "folder": "s2",
       "borrows": []
+    },
+    {
+      "client": "pitstop",
+      "name": "The Pitstop",
+      "kind": "own-project",
+      "folder": "gasc",
+      "borrows": []
     }
   ]
 }

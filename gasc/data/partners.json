@@ -1,0 +1,116 @@
+{
+ "checked": "2027-01-02",
+ "source": "Partners: the club's own sponsors page. Pins: OpenStreetMap. No pin means we could not confirm a Warrnambool address.",
+ "partners": [
+  {
+   "id": "sungold",
+   "n": "Sungold Milk",
+   "d": "Dairy, and the name on the stadium"
+  },
+  {
+   "id": "flying-horse",
+   "n": "Flying Horse Bar & Brewery",
+   "d": "Naming partner of the Classic, out on the highway",
+   "at": [
+    -38.38544,
+    142.5335
+   ]
+  },
+  {
+   "id": "midfield",
+   "n": "The Midfield Group",
+   "d": "Warrnambool meat processor",
+   "at": [
+    -38.37403,
+    142.46037
+   ]
+  },
+  {
+   "id": "nissan",
+   "n": "Nissan Warrnambool",
+   "d": "Car dealer, Raglan Parade",
+   "at": [
+    -38.38492,
+    142.52779
+   ]
+  },
+  {
+   "id": "standard",
+   "n": "The Standard",
+   "d": "Warrnambool’s newspaper, Kepler Street",
+   "at": [
+    -38.38211,
+    142.48205
+   ]
+  },
+  {
+   "id": "fresha",
+   "n": "Fresha",
+   "d": "Walsh Road, Warrnambool",
+   "at": [
+    -38.36784,
+    142.45736
+   ]
+  },
+  {
+   "id": "arb",
+   "n": "ARB Warrnambool",
+   "d": "Four-wheel drive gear, and the name on the Sprintcar Cup"
+  },
+  {
+   "id": "3yb",
+   "n": "3YB FM",
+   "d": "Local radio, 94.5"
+  },
+  {
+   "id": "coast",
+   "n": "Coast FM",
+   "d": "Local radio, 95.3"
+  },
+  {
+   "id": "mwe",
+   "n": "MWE Murfett & Whiting Electrical",
+   "d": "Electricians, Terang"
+  },
+  {
+   "id": "cub",
+   "n": "Carlton & United Breweries",
+   "d": "Carlton Draught"
+  },
+  {
+   "id": "hoosier",
+   "n": "Hoosier Tire Australia",
+   "d": "Race tyres"
+  },
+  {
+   "id": "kre",
+   "n": "KRE Race Engines",
+   "d": "Race engines"
+  },
+  {
+   "id": "pwr",
+   "n": "PWR",
+   "d": "Cooling for race cars"
+  }
+ ],
+ "spots": [
+  {
+   "id": "raffertys",
+   "n": "Rafferty’s Tavern",
+   "d": "Classic Breakfast, Friday 22 January, 9am. Tickets online.",
+   "at": [
+    -38.36457,
+    142.4588
+   ]
+  },
+  {
+   "id": "racecourse",
+   "n": "Warrnambool Racing Club",
+   "d": "The Standard Fan Appreciation Day, Saturday 23 January, 10am. Free entry. The pin is the middle of the racecourse.",
+   "at": [
+    -38.3785,
+    142.50764
+   ]
+  }
+ ]
+}

@@ -7,7 +7,7 @@ import { writeFile } from 'node:fs/promises';
 
 // --- the search. Edit the query here to widen or narrow coverage. ---
 // Covers both the event name and the venue so quiet weeks still surface news.
-const QUERY = '("Grand Annual Sprintcar Classic" OR "Premier Speedway" OR GASC) (sprintcar OR Warrnambool OR Classic OR speedway) when:45d';
+const QUERY = '("Grand Annual Sprintcar Classic" OR "Premier Speedway" OR "Sungold Stadium") (Warrnambool OR Allansford OR sprintcar OR sprintcars OR speedway) when:60d';
 const RSS_URL = 'https://news.google.com/rss/search?' + new URLSearchParams({
   q: QUERY, hl: 'en-AU', gl: 'AU', ceid: 'AU:en'
 }).toString();
