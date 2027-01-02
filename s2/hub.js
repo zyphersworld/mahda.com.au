@@ -2,8 +2,8 @@
 if (new URLSearchParams(location.search).has('room')) location.replace('play/' + location.search + location.hash);
 
 // SCREAM 2 hub. Motion and backdrops come from the South West Sites studio modules in vendor/studio.
-import { createDirector } from './vendor/studio/director.mjs?v=97b799a';
-import { mountMaterial } from './vendor/studio/material.mjs?v=97b799a';
+import { createDirector } from './vendor/studio/director.mjs?v=1a3cc9a';
+import { mountMaterial } from './vendor/studio/material.mjs?v=1a3cc9a';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const saveData = !!(navigator.connection && navigator.connection.saveData);
@@ -127,3 +127,45 @@ document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('clic
   loadScores(b.dataset.period);
 }));
 loadScores('all');
+
+// Install for offline play. The manifest belongs to the game, so the installed icon opens the game itself.
+// The game's service worker (play/sw.js) keeps the game on the device; it is only started from here once
+// someone installs, so looking at this page never downloads the game.
+const installBtn = document.getElementById('install');
+const installNote = document.getElementById('installNote');
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(navigator.userAgent);
+document.getElementById(isApple ? 'howIphone' : isAndroid ? 'howAndroid' : 'howComputer').classList.add('mine');
+const gameHome = new URL('play/', location.href).href;
+const isSaved = async () => { try { return !!(await caches.match(gameHome)); } catch (e) { return false; } };
+const note = (text) => { installNote.textContent = text; };
+if (isApple) note('On iPhone and iPad you add it yourself. It takes three taps, shown below.');
+if (await isSaved()) note('SCREAM 2 is saved on this device. Solo racing works with no internet.');
+let prompt = null;
+addEventListener('beforeinstallprompt', async (e) => {
+  e.preventDefault();
+  prompt = e;
+  installBtn.hidden = false;
+  if (!(await isSaved())) note('Works with a keyboard, touch, gamepad or wheel, same as here.');
+});
+async function saveGame() {
+  if (!('serviceWorker' in navigator)) return;
+  if (await isSaved()) { note('Installed and saved. Solo racing works with no internet.'); return; }
+  note('Downloading the game, about 4 MB. Keep this page open\u2026');
+  try {
+    await navigator.serviceWorker.register('play/sw.js', { scope: 'play/' });
+    for (let i = 0; i < 600 && !(await isSaved()); i++) await new Promise((r) => setTimeout(r, 500));
+    note(await isSaved() ? 'Installed and saved. Solo racing works with no internet.' : 'The download is slow. Open SCREAM from its icon while you still have internet and it will finish.');
+  } catch (e) {
+    note('The download stopped. Open SCREAM from its icon while you have internet and it will finish.');
+  }
+}
+installBtn.addEventListener('click', async () => {
+  if (!prompt) return;
+  const p = prompt;
+  prompt = null;
+  p.prompt();
+  const choice = await p.userChoice.catch(() => null);
+  if (choice && choice.outcome === 'accepted') { installBtn.hidden = true; saveGame(); }
+});
+addEventListener('appinstalled', () => { installBtn.hidden = true; saveGame(); });
