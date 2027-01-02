@@ -102,6 +102,7 @@ if (step === 'save') {
   console.log(`     downloaded ${(got.reduce((a, r) => a + r.bytes, 0) / 1e6).toFixed(2)} MB; saved: ${await page.evaluate(async () => (await (await caches.open('scream-2')).keys()).map((r) => new URL(r.url).pathname.replace('/s2/play/', '') || '(page)').join(', '))}`);
   console.log(`     other sites asked: ${[...outside].join(', ') || 'none'}`);
   ok('the only other sites asked are page counters', [...outside].every((h) => /google-analytics|googletagmanager|analytics\.google|doubleclick/.test(h)), [...outside].join(' '));
+  if (engine === 'chromium') ok('Chrome offers to install it, and the Install button shows', await until(page, () => !!PWA.prompt && document.getElementById('installBtn').offsetWidth > 0, 30));
   await page.evaluate(() => { menuShow(true); menuTab('opts'); });
   await wait(1500);
   await page.evaluate(() => { const e = document.getElementById('pwaStat'); for (let p = e; p; p = p.parentElement) if (p.hidden) p.hidden = false; const b = document.querySelector('.subnav [data-s="other"], .subnav [data-v="other"]'); if (b) b.click(); e.scrollIntoView(); });
@@ -147,6 +148,12 @@ if (step === 'save') {
     const { installabilityErrors: no } = await cdp.send('Page.getInstallabilityErrors');
     ok(`Chrome says ${path} can be installed`, no.length === 0 && /manifest\.webmanifest$/.test(m.url) && m.errors.length === 0, JSON.stringify([m.url, m.errors, no]));
     await p.close();
+  }
+  // a real install, the same one the button asks Chrome for
+  if (engine === 'chromium') {
+    const all = await ctx.browser()?.newBrowserCDPSession().catch(() => null) || await ctx.newCDPSession(hub);
+    const done = await all.send('PWA.install', { manifestId: GAME, installUrlOrBundleUrl: GAME }).then(() => 'installed', (e) => String(e).slice(0, 200));
+    console.log(`     real install: ${done}`);
   }
   await ctx.close();
 }

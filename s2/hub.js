@@ -2,8 +2,8 @@
 if (new URLSearchParams(location.search).has('room')) location.replace('play/' + location.search + location.hash);
 
 // SCREAM 2 hub. Motion and backdrops come from the South West Sites studio modules in vendor/studio.
-import { createDirector } from './vendor/studio/director.mjs?v=fe55ded';
-import { mountMaterial } from './vendor/studio/material.mjs?v=fe55ded';
+import { createDirector } from './vendor/studio/director.mjs?v=1a3cc9a';
+import { mountMaterial } from './vendor/studio/material.mjs?v=1a3cc9a';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const saveData = !!(navigator.connection && navigator.connection.saveData);
@@ -142,11 +142,11 @@ const note = (text) => { installNote.textContent = text; };
 if (isApple) note('On iPhone and iPad you add it yourself. It takes three taps, shown below.');
 if (await isSaved()) note('SCREAM 2 is saved on this device. Solo racing works with no internet.');
 let prompt = null;
-addEventListener('beforeinstallprompt', (e) => {
+addEventListener('beforeinstallprompt', async (e) => {
   e.preventDefault();
   prompt = e;
   installBtn.hidden = false;
-  note('Works with a keyboard, touch, gamepad or wheel, same as here.');
+  if (!(await isSaved())) note('Works with a keyboard, touch, gamepad or wheel, same as here.');
 });
 async function saveGame() {
   if (!('serviceWorker' in navigator)) return;

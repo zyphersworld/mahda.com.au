@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="SCREAM 2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<script>/* this page is saved inside a plain outer page, which pushes these out of <head>, the only place browsers look for install details */
+for (const e of document.querySelectorAll('body > link[rel="manifest"], body > link[rel="icon"], body > link[rel="apple-touch-icon"], body > meta[name="theme-color"], body > meta[name*="web-app"]')) document.head.append(e);</script>
 <link rel="stylesheet" href="fonts/fonts.css" onerror="this.onerror=null;this.href='https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@1,600;1,700;1,800&family=Fredoka:wght@500;600;700&display=swap'">
 <style>
 :root{
