@@ -1,0 +1,91 @@
+/* ============================================================
+   The "Mahda" heading on the home page, one look per livery.
+   Only index.html loads this file. The six display faces are cut
+   down to the letters in the name (about 1 KB each) and sit at the
+   foot of this file, so a livery change never waits for a font.
+
+     vellum   → blackletter in iron-gall ink, rubricated initial
+     brass    → engraved maker's plate, polished brass on verdigris
+     iron     → forged steel, still hot along the lower edge
+     emerald  → insular uncial in gold leaf, edged in green
+     sanctum  → swash capitals, gold into violet, with a halo
+     sigil    → bent neon tube
+
+   --name-w is how many em wide the word is once it is spaced out.
+   It keeps the heading inside the narrowest phones; measure it again
+   if a face or its spacing changes.
+   ============================================================ */
+h1.title.name{
+  --name-space:.24em; --name-w:5; --name-cap:96px; --name-drop:0em;
+  display:flex;align-items:center;justify-content:center;
+  height:clamp(84px,24vw,136px);margin:8px 0 6px;
+  font-size:min(var(--name-cap),calc((100vw - 56px) / var(--name-w)));
+  font-weight:400;line-height:1;letter-spacing:var(--name-space);white-space:nowrap;
+  text-transform:none;text-shadow:none;
+}
+/* The last letter's spacing is taken back, so the word sits dead centre. The padding gives swashes
+   and glows room inside the painted box. .m-w is the word once studio-motion.js has wrapped it. */
+h1.title.name .ink{
+  display:inline-block;padding:.24em .3em;margin:-.24em calc(-.3em - var(--name-space)) -.24em -.3em;
+  position:relative;top:var(--name-drop);
+}
+.m-on h1.title.name.m-split .m-w{animation-name:name-ink}
+@keyframes name-ink{from{opacity:0;transform:translateY(.3em) scale(.94);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+/* Painted faces: the metal is a background cut to the letters, the edges and glow are drop shadows
+   on the heading around it. Without background-clip the word keeps its plain colour. */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  html:not([data-theme="vellum"]):not([data-theme="sigil"]) h1.title.name .ink:not(:has(.m-w)),
+  html:not([data-theme="vellum"]):not([data-theme="sigil"]) h1.title.name .ink .m-w{
+    background-image:var(--name-face);-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+}
+
+html[data-theme="vellum"] h1.title.name{
+  font-family:"Mahda vellum",var(--script);text-transform:none;--name-space:.24em;--name-w:4.05;--name-cap:116px;--name-drop:-.07em;
+  color:var(--ink);text-shadow:0 1px 0 rgba(255,250,235,.8),.03em .04em 0 #b98a3c;
+  filter:drop-shadow(0 2px 3px rgba(60,40,10,.35));
+}
+html[data-theme="vellum"] h1.title.name .ink::first-letter,
+html[data-theme="vellum"] h1.title.name .m-w::first-letter{color:var(--rubric)}
+
+html[data-theme="brass"] h1.title.name{
+  font-family:"Mahda brass",var(--display);text-transform:uppercase;--name-space:.22em;--name-w:5.4;--name-cap:104px;color:#f0c260;
+  --name-face:linear-gradient(180deg,#fff6d2 20%,#f2c667 36%,#b87a24 50%,#ffe9a6 55%,#e0a83c 68%,#9c6418 82%);
+  filter:drop-shadow(0 1px 0 #6b430f) drop-shadow(0 2px 0 #2b7f69) drop-shadow(0 1px 0 #10392f) drop-shadow(0 6px 9px rgba(0,0,0,.65));
+}
+:root h1.title.name{
+  font-family:"Mahda iron",var(--display);text-transform:uppercase;--name-space:.24em;--name-w:5;--name-cap:112px;color:#e7ebee;
+  --name-face:linear-gradient(180deg,#ffffff 18%,#c3ccd3 36%,#8a969f 50%,#eef2f5 54%,#b9c2c9 62%,#ff9a5c 74%,#f2602a 84%);
+  filter:drop-shadow(0 1px 0 #7c2c10) drop-shadow(0 2px 0 #2c1108) drop-shadow(0 5px 7px rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(255,104,44,.42));
+}
+html[data-theme="emerald"] h1.title.name{
+  font-family:"Mahda emerald",var(--display);text-transform:none;--name-space:.2em;--name-w:5;--name-cap:104px;color:#f0cf72;
+  --name-face:linear-gradient(168deg,#fffbe0 22%,#f3d27a 40%,#c8962f 52%,#ffeeb0 58%,#e7c15a 72%,#b98524 86%);
+  filter:drop-shadow(0 1px 0 #1f9d5c) drop-shadow(0 2px 0 #0b5a33) drop-shadow(0 6px 9px rgba(0,0,0,.65));
+}
+html[data-theme="emerald"] h1.title.name .ink{-webkit-text-stroke:.022em #f0cf72}
+html[data-theme="sanctum"] h1.title.name{
+  font-family:"Mahda sanctum",var(--display);text-transform:none;--name-space:.22em;--name-w:5.3;--name-cap:104px;color:#efe0b0;
+  --name-face:linear-gradient(180deg,#fffbe8 18%,#f3d98c 38%,#e3bd62 50%,#d9b6ff 64%,#a884f0 82%);
+  filter:drop-shadow(0 1px 0 #4a2f8c) drop-shadow(0 3px 4px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(176,123,230,.6));
+}
+html[data-theme="sigil"] h1.title.name{
+  font-family:"Mahda sigil",var(--display);text-transform:uppercase;--name-space:.2em;--name-w:5.4;--name-cap:108px;color:#ffd3f0;
+  text-shadow:0 0 .03em #fff,0 0 .09em #ff2fb3,0 0 .22em #ff2fb3,0 0 .5em rgba(255,47,179,.65),.04em .05em 0 rgba(0,0,0,.5);
+  filter:none;
+}
+@media(forced-colors:active){
+  h1.title.name{filter:none!important}
+  h1.title.name .ink,h1.title.name .m-w{background:none!important;-webkit-text-fill-color:currentColor!important}
+}
+
+/* ---- the letters ----
+   Renamed, subsetted copies of fonts under the SIL Open Font License 1.1. Credits and the licence
+   are in heading-fonts-LICENCE.txt. */
+@font-face{font-family:"Mahda vellum";src:url(data:font/woff2;base64,d09GMgABAAAAAAP4AA4AAAAABqwAAAOkAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbEBwaBmAATBEICoRQhAsBNgIkAxQLDAAEIAWDOgcgG2YFCJ4D7s4itEwYRqcM7pA6k9zOh8dL30+KHEpirqRbZyKYgOP35+SmthvZlOz8PoC4lbgRJLv7f0ZJghQI3TRNFoTWZaGZSB38X53Ga8EEsFSOSjxYKkij450ABSigEa+cOUzyBahU0Le3KvRg/rpNMupJJA+JISL7OhEIQAoAAApByCEIQExKGQBgUrXleI/8phpEmBXQ9T0PQB5bktBSwVCKNGUqB4AA00mAI6YP/nsKYCbKH+VBZvIUTflgAp1r8kOoKcCX6zkGhTIAQmD+QDTwf8elF1/QTUAQuFABgBzEoDCx0QMywAMAkErZLbshi7ZEVWLSmPYoRUidTWS3+I/BdiGVM2KTZqDv+TyE456pnrBpaX1xksbzaEJSZTvhU44s77XhbbOQmsuLx2nuSdLj0Jdjk7jc0ny7GWeXlHKBnfIph1MzZERWyAJ9jY1HvVLpTj6l8Gk2yz54/sXfegnlMtKfwSYt6UvmGtnB5y4FIZ8r48ML2RsepN7U8KIUge4vSOtbuyh+lYPp1A3pdy/lhgVr5q6s9h4Tv+/g5ZLrA4yiro10kIY5qfpZDchLJ2n+XRWpDqev2qEf+75OS6oZBXGjRLKswXyRwxTPmnsnU8rk9xY22jPyzLRCSRr+/tLxH+7MMX5p6BUxun3bNb+ZiB8rUkJdpdOfTB53Kn58ll6yftGy69kRKL8jp3svDYjAo+LNo5N/nr38W9RVH39mpo+saaB8OuUkJxfg3OuXEvk1YXNe4foh/hegvZLE4d1TmHGlu2ySurI3LPZpqXa9VZQ5jJ5Fu5DZ76tNdoslgxc6V3loji5aoSEbX4Ncrj+oFeczrS7WJ8LfrlAqlxUm3l4dt02/lSEjs4/N0GaGtJgfmuH84FvwhX5IjU3YDgYArW+tP03+PwKKFxCxSy7lqgR+ZSQMAODcSJPjAPA8x9jsz/u/p0Q7mGB4MSgAQOB7g0eZPwtqQFy/SL57/b9fDpo1D1YVj2J1Ic0LkG+l8PQWyMaUBLRS+ZFGBJATnkgmdKPulhQmxiCCTOHSsGgMA6jDNYChvoE+wOkCNSIEx2wjsJl0Bs8yMNvekHQkjYVEACsyCdafICJS/yRhUWWEZzBpPM3JeF0xNq5vhBckozMB7wRBon0sFA2LJWGwdJLwHgCFNkQjskEqAQtHkuj0hUlCdLAGxi55fOsAnClIklYPRdCOX5LrWBTBQNePHyEMAgIs7q8XmEQzMgHBzwAAAAA=) format("woff2")}
+@font-face{font-family:"Mahda brass";src:url(data:font/woff2;base64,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) format("woff2")}
+@font-face{font-family:"Mahda iron";src:url(data:font/woff2;base64,d09GMgABAAAAAAUsAA0AAAAACLgAAATcAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGxAcGgZgAEwRCAqHdIZOATYCJAMUCwwABCAFhEoHIBsjB8gehXEbneQrQmWlO8HSEW7ZbDjNmaq2DvTFlYF5DipxSQoNPkIeRB4+b29/ExtL3TSMKYwT6S5NEkv2h86l24Cm47Wd4MQnso9Mauqy9yJIq/If+CfZgPnNwLOgc1+l2HwXEAAcI2YAACAf5MYL7WGZyUAIbhPKJGoFaoBdWD0ANOZH0Qvq/gYYaiIXOem6unuARvev6/9/BuC4kQCNoRt7r1YUAQAGZJwTAZKOii4AHB0MxozF808KQL2Ucko5yf3c4fMhCMiyAIAjwbiORic3ANBposr9GBT/9KALUBHyz7sn2XfOTk5K9oygsnF+78XXivMkc9HeQSgdk5uenp/nPnxtOXNCJkv4HJPw+npO7gOGhjs9n4EBVDaP129K9hyQyQwNW1wzOzszPL2jUEokrnGpDxH1ohcuFLx9584SOhdHRwG2iAwNOzKojKS8VUTJOpOrA2VQOjS0xDX7OofGxEjtnvJ2z8/vS/eMTEwgNL2N17+WhFKi2TZJT2rOnGxMzPTKb5DTOP/2S/G1NpBzhohjRLHe0dfrJLguX5uSsGjPycqKoR0PUP6eCQCVDS8f6zeQkzpzxMCy3MvTvw54+esvA1By8DWUEr26tpJcAycR/o0za0ty09vT+/K9h4e3mgug/KzyhOncw9BwdUWMNvB09gbV4DeGl+W7Ghg2jcvMnq5eWq90C8GqmNw9XOTsXj4WkZW/la9Gqm5FsnLIo1pgLWEgjV3oc3cehyvdADtaXR/xXzxiuET+4dNeCov8rsdNVFS8X8ZS0ue5SIqkm6YYRlOKTUnxqbNr7Zrq0XGViXISf1vIplz2zBL8/xyz9vi/bf7qWlSOzZfXYavLQLbCNMc1OOaajWaSz/EvZ6RZAarfd87X/gIlBBug+ouzVjUmZxMtGXlfeuLKy2+UBHgMZ8W+FhEMUeUXnTfHP/ztdyz8K8r6ybsxLGLy5+O8StaET7RMedKjr62pBJTMqKkc9Tq+EtLgCR3Z4PRSFlTRfYjrtaEVlTbHweNQwU3/5jJ/0fEtbubCyyHh0u/l2OUq/lowb4r172ROThTx4dnC83hhftGh6ik6m1QIwoOm++MQGRMZbmpb3J7ZrCVCkM2cyVyOFauuzxFEmeamVI3U9u20OtJnpN8sGh069BnTeggd63gx/EDrRqa7GEp4V8NW2p3bR0me0ylDNcjexDRyv52Jk27Oik4e52it/mwvgfHae8p1/YfKMEZacTsqOzor/NfHVCpeRJrPrUWWSFPST8p+UHUt2blCbdDmP6UaFdGjs/Q/+jkIkJLmfgxhMfyNrhO+BAB4fKfzQwCAL4KFxSnb8zNqa8I6ANDDAAAg8M8LYzICspgCoKCSOn6kHm9Tfshr2eMYWGoz5UcAp7YKtNMRCO4RyCNAjR4ATVCTCGf5XyyGOdjBwmB0mVUKpRVJVgRWTqpTpabpFGvQVSTWGirY6YwiPdCKFslxQ044XRJHrCeJMOi8mk9TaHBkaRE9yzacU+nMSXaml4pMNo5hAMdjxMR8q/To0uHTuSOmVJOzBKxtDIabWV8xdT6PGelysv2ZhErZiUfRMOUZc3NUVuUpkplFpuO7TBoY9Kf2OYvgZIYkUwu56ZADiUb20ZxIU3nS3DizQb+ZrhCVb8cBC/goW9QBAA==) format("woff2")}
+@font-face{font-family:"Mahda emerald";src:url(data:font/woff2;base64,d09GMgABAAAAAARkAA0AAAAABtgAAAQTAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGxAcGgZgAEwRCAqGBIV8ATYCJAMUCwwABCAFgloHIBvhBUgehXGbExpFSqE4deYrtlg8/Ldfu2/+zIqlxaTiUa1pqGRK9FCJZA6JUMgkSiIk4p4//3nZTyGm2WpmKisFrX33vbEe/+f/bLpvm+3NPu6i0eZ0XNXOi6huHWiJpOl5gh4UBTZPLEDJNhu6IvqEnyEOLxNZe+6kQEfPAGhrx7GA7tHIYEBCjle5BCoFhJQ3QkkgFvqF1S/vBEhKOcycNCpbj6+1dYAaY77Nj5ET0CWpE4N5syluLgZBAlU5hA+QQwS2yI6WVOcSypNvHdAz669tWzbWZiGGQtSgAB3Q4EwC8QESOaAUzIlbSWYBNqWEtGvByfIvCZB6VTJSdNsFlHZDPnkBJcorSmQCpF6WcmQ1SAKlZUhXQdBLcPqYgSFflnNSqPfSqjW1PRWkXmGWpDm2cUxkUHw1UuLHFTzTuR3r28evz6epJqA63YHBT2vu3yeDKONSm/r2yEHvLqHmTQeEb3VtU79+fPdTU0EFBwMtEGnIxxtxR7o3P7EIvtB8DUKG59dSm6EV3vBv1Dn/bdpr5CoWi9d1cJNUsS/09hiUeo3PUbi3H/BLcbLUwKmnCGoom6EW6Zr12FFXBYYG2U63lqqkM+Nil1okQcnV3MTEyzxDqRvxyT9Xrvf1zlWpZK3VTDY8jumsTClzSlZys1NXF3K29kuzH1F8zitSfwtuLLM0U/OQNHSQiucppmo0/a0M9+BimMjtJqwjqfVTl1+fXY8KGk35NSwcANngBQN/bgw3CGyFApbxS0ahEE4/aXuDFWllXXvZOMQ0fdMpo1pjCdVHKrRyvWNy7fokiDoZdBxVZRxZvXSI4xkGXBE1cwNuCcM4Q+t0kSH3VJkZh5gIOaBy0x6hreUqEwcb53wsR4VirmNMil2HhLeCF50VlxZ/+TB1+6MEVqAfEL5Ttz1qYvj6FfTVUVFtXSEbNpN60hwjHwIHNt1lBWNddlHDIEPtdJ4h91SxGfOYIDkQcsCHFXvsZDQLv0ASyzf9JSGrYSDrgpm3pMqg95DVtsH50cco0VNXLGsL8Ynj201+BCyb0u8/Oxgo+HKmQdo7HuR4ZJuXB9/jBY2u1Er/JN3zCT9UtpEA8OfChfx3GTl1LIg/AG0JBJvqdT4BtDYGQOQXlQTobPMu7cCsrLEoGUAchOIREHsFBDEz8anKMnyRSYFoAZoN00HyjmQQCE0hQsUJ58eHr0gwQR4wYBLEiBMHcxcHpgF2o4LBDIiYh0ME8xMhECpGhAC4XYsGdTB1MiPTyyCoMj0qFqkzpc2KPoxVRdFJatDoI0V4CBEEQwgshp9IvmAWvETwEi6aF0+ULiYjI8FMFgfxAkNYC+axghk4HRYMChN1GGEM5csTCuYlKBNHBSoVpY+oJb8UDh+osyUCAAA=) format("woff2")}
+@font-face{font-family:"Mahda sanctum";src:url(data:font/woff2;base64,d09GMgABAAAAAASUAA4AAAAAB6QAAARDAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAAZBEICoc0hjoBNgIkAyALEgAEIAWCAAcgGyUGCB6lqXUykKyX7PnwePp/btIhN+3IDHRH8NkqPsyFYHbXopgjaG0PYI/0Qt//AwAC//5UzbNgHob/hSkic3RODwY/tUDLajonUH1s7xVDjFWno2zQR6QQyhp2SKpeIgUCQAqEKAMCAi04GqCwYoPIkzIKoA0JAIgigs4RT97Y3xlNX2M7bE7tQBdsdgCrWeYEOxcaALOYKQGQjt+QKviHJwBQ6yQIMwu7OAux4rTky+mlAOTJAMszj5mroYABDmBDIywIogQ5FT1669jjyKXIVKtByxexiEG86borLthrtx0yuh4hoghdVxtAj+YBEgqQBaMGRKLPvKqKj++nYUyj/QXWQDt4VLFYpSoqogVrZ27ax/OghF9yxbJcddvkcPD6xY4man5J4a3CUqXy1jG3S4n7lriM8UWbbWRSwi+5YamhyLjqa6JW8/wS5WxFHT+LLFHPUdGCbuajiRQzCxQFa+niNKIOOGG5g2hsvk4pkYEudl1rBhmZpY5R80uCcDbyoLBRAclMt3U8DympUi9JVRaWNvOVysJX/BIeD+niIlVRUcFBhTktK8HMQ7pwQzqbdDHtzkE6+Mgsk0bj1bZ866k6vuhP5WwFladnXafURFYg4aX16W+TUElT2Lk6W/Qrkk3X6v+mUcKRDM+dyyMWrvVos4hTuVRk6NV1yTj6IeVMH3/z5IZ1Xsvz8UiF84h5tndqR1HrefvMHV0eDW5y/CrIbJICLvjuGj0avbl3J66NU5mFnItoodVv3Vhj2L6/feqrq68vpr25aOmXCVTudovW7ZUZBAxnKef+k4r1Phl+OR38LpnPappts97IK9jfm0uwkNFmKnO0XoZp6bdhPq3n5JHVTovotH7Cr6Mk3src4ZOvDKS0iaLvJTktWtobnjPvtL3rZa4nxe5MfGJSnpY2fTthXm1zbqGw1ev14f+1zBO0uF92+GVL9Nr0dLl3qZ7lzHT5Uf+SKHlSZrJEgh85bTpOOZMy0wzniofY6avpwO5ALnL1H78/O5L/AAX39cW06F3tPM7XrMZcyo3X+JVk3nI4JJxFAve/7D/Jx1/qN5LrgUc7tZL4v2vEewruJbdTYwZAfIsr+5r5R9xCZDOYq+KXQtjVbIu4jIfkMKsvqonM34wC1hzjquJ5a5hrIAAI5qyMartYrRv5uzbPfgUAT9clHQSAL6ts7KePTi/R9GRfAdAGAwAgwB+Q1KAU+/9Q+y+6rzb+Aea6+FZd4tYmxa/6WFz+lzmXBusMrDeJNqpo9iEI61i4Y0EkHIDjQCYQWDj+iAx08BAJuvUY1adVsxYDBIcg8OfLjz9BlloDanWp1aiDIFmtTrUErlp1adItVpcGx371w4Y06tOogbdLW003nhyGhw1oIcjTqJ92hxwFSW6XhpN1DadRxUWCu2MC6CKz0qLBsV/tPvUGDOqUp1GzQR1qLcMiiInn5g8=) format("woff2")}
+@font-face{font-family:"Mahda sigil";src:url(data:font/woff2;base64,d09GMgABAAAAAAPMAA4AAAAABpwAAAN5AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbEBwaBmAATBEICoY8hU4BNgIkAxQLDAAEIAWBPgcgGy0FCB4FblsDz+XSIfzWRUNTCOOB537vffWjt8ZR4lqjeE2zqKKBpQ1s4jvjYdEoAP9RXlWBOks4s5ZeBxj5DwxwcE39Gz2tkpto4hP56CVVYJUVyAAHNh1QpVVQCw9HI9w6XQo+rc7kZi0BCoBQIBDnELl1KMVgT2ykBNvIrCkDFlodJXvYBCQk3eRZPMluwjddUQaAfWDm1mJ9DXjxFpr1+HuawU847NUlz3RDtgXOAFG2HiGQvyMNADkZodAgPyKhVbE+YPvtsaPgJ4aqomsTkEMr8E1wB0AM79Rl5eM4TseoJpfN5fO5QsHCGIPIfXW583g+NiNefK5pQM18I2qKVRiwRU08OkVNvaqZTvHha3BzFWXJPjewzutI7ERy+I7DYlLihJPcQ0QsoiWS+Krodq9m6eFHt7puPkQN0gEDafft6xGpRqmYhZubVx++jFNGEhCiSrEtJsvpZkzCNmjP50gEtG0jKopr5husYkl0FksXWbSPmi4UGiJhldh0PlcTvuNg/rhqDGkIt2qPm+qC/8bjYUbfG+AWzxtCDfoU2dVGyVqUVKih33r9LFW54DCd6Jf6OQq23aFxG2EzP+cUH+qY0+8CsRcleHO8+uWSpatf1C8WliS27evrb9ubuIQjmm1nr8scas+6sbwly5bs/uh0XntqvO7n9FTdL3lg7WHhyODrJcPKy5cNq7xZMnCE7JUCap6fK759gWsVxrrZc+2tRNHdX+o3nSpSsilS3HRaO7A72t7Bag6kTuYcibx3svXhyjqbY/ckumDlvUEE9ATZAJAE0IqTisGBwc7+AQe8f0fKE780MZD4cVYKEZMpQv/T2UfsjMjPg8gbYQCS7MTjVqMgTWJDpMGWVONgFUI6ymXJ3I18zH7kD8lDKcF6kT9U6F71BOr/+tJIm56TUUZ+NBRnNbiKaQPsTkbqH23R39oS9TjTXCS9Wc9HF50u6faN5TPg9aBiC+BnQUP3/76/p4tzOQ8AmYE8SbZfUPF3F/r/YBsIoHmJD9JXoJ1WhNS0A0XSvgRD4kezpxrOusOWFTpTU5zFDrCMgUYV/zlUcgvDylVoVKVQvgI1tBjJZkyLDSvWrGnJ0khLnVxVypQroyVTjkylqlnQ4q1ECa37nNUjnyshl7iDzzmRDZWpYAAtYuQLIRQl14DaqkxVCMhRdVtdAAAA) format("woff2")}
