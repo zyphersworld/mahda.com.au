@@ -1,4 +1,5 @@
-// Serves this repo the way the live site does (ETag, 304, gzip, "check every time"), and writes what it sent to a log.
+// Serves this repo the way the live site does (gzip, "check every time", ETag and 304 on everything but web pages, a
+// version stamp on the game page), and writes what it sent to a log.
 // Extra addresses for the tests: POST /__test {"version":"2","slow":8000,"cut":true} changes how the game page is sent.
 import { createServer } from 'node:http';
 import { createServer as createTls } from 'node:https';
@@ -34,9 +35,11 @@ function handle(req, res) {
     packed.set(key, { etag: `"${createHash('md5').update(body).digest('hex')}"`, gz: gzipSync(body, { level: 6 }) });
   }
   const { etag, gz } = packed.get(key);
-  const head = { 'cache-control': 'public, max-age=0, must-revalidate', etag: `W/${etag}`, 'content-type': types[extname(file)] || 'application/octet-stream', vary: 'accept-encoding' };
-  if ([etag, `W/${etag}`].includes(req.headers['if-none-match'])) { res.writeHead(304, head).end(); note(304, 0); return; }
+  const html = extname(file) === '.html';
+  const head = { 'cache-control': 'public, max-age=0, must-revalidate', ...(html ? {} : { etag: `W/${etag}` }), ...(game ? { 'x-page-version': etag.slice(1, 17) } : {}), 'content-type': types[extname(file)] || 'application/octet-stream', vary: 'accept-encoding' };
+  if (!html && [etag, `W/${etag}`].includes(req.headers['if-none-match'])) { res.writeHead(304, head).end(); note(304, 0); return; }
   res.writeHead(200, { ...head, 'content-encoding': 'gzip', 'content-length': gz.length });
+  if (req.method === 'HEAD') { res.end(); note(200, 0); return; }
   note(200, gz.length);
   if (game && mode.cut) { res.write(gz.subarray(0, gz.length >> 1), () => setTimeout(() => res.destroy(), 200)); return; }
   if (game && mode.slow) { res.write(gz.subarray(0, 1000)); setTimeout(() => res.end(gz.subarray(1000)), mode.slow); return; }

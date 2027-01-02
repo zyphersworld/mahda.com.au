@@ -44,7 +44,8 @@
       "name": "SCREAM 2",
       "kind": "own-project",
       "folder": "s2",
-      "borrows": []
+      "borrows": [],
+      "versioned": ["s2/play/"]
     },
     {
       "client": "pitstop",

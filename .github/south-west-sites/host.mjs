@@ -67,7 +67,9 @@ export function stage(p, list, out, root = ROOT) {
     preview_urls: false,
     // No "routes" on purpose: this never changes which site answers a live address.
   };
-  const headers = `# Keeps the test address out of search results. The real address is not affected.\nhttps://${workerName(p)}.:account.workers.dev/*\n  X-Robots-Tag: noindex, nofollow\n`;
+  // "versioned" pages say which version they are, so a copy saved for offline play can ask without downloading the page.
+  const versions = (p.versioned || []).map((page) => `\n/${page}\n  X-Page-Version: ${createHash('sha256').update(readFileSync(join(root, page, 'index.html'))).digest('hex').slice(0, 16)}\n`).join('');
+  const headers = `# Keeps the test address out of search results. The real address is not affected.\nhttps://${workerName(p)}.:account.workers.dev/*\n  X-Robots-Tag: noindex, nofollow\n${versions}`;
 
   const digest = createHash('sha256').update(JSON.stringify(config)).update(headers);
   const files = filesFor(p, list, root);
