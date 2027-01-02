@@ -50,7 +50,7 @@
     if (!head) return;
     const words = splitTitle(head.querySelector('h1.title'));
     const after = 260 + words * 90;
-    const order = [['.eyebrow', 0], ['.crest', 120], ['.subtitle', after], ['.pronounce', after + 140]];
+    const order = [['.eyebrow', 0], ['.subtitle', after], ['.pronounce', after + 140]];
     for (const [sel, ms] of order) {
       const el = head.querySelector(sel);
       if (el) { el.classList.add('m-follow'); setI(el, '--d', ms + 'ms'); }

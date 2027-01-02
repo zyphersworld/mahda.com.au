@@ -407,10 +407,6 @@ header.masthead::before{
           mask-image:linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
 }
 .eyebrow .sep{color:var(--gold);opacity:.85;text-shadow:none}
-.crest{
-  font-family:var(--script);font-size:34px;line-height:1;color:var(--gold);
-  margin:6px 0 2px;text-shadow:var(--title-shadow);
-}
 h1.title{
   font-family:var(--display);font-weight:800;letter-spacing:.06em;line-height:1.02;
   font-size:clamp(30px,7vw,58px);margin:6px 0 8px;text-transform:uppercase;color:var(--ink);
@@ -632,10 +628,7 @@ m-widget.live > .mw-canvas{opacity:1}
 m-widget > .fb{transition:opacity .4s ease}
 m-widget.live > .fb{opacity:0}
 
-/* masthead crest: knotwork */
-m-widget.crest{display:block;width:120px;height:86px;margin:0 auto -4px;
-  transform:translate3d(0,calc(var(--sy,0) * .12px),0)}
-m-widget.crest > .fb{display:flex;align-items:center;justify-content:center;height:100%}
+/* the masthead picture and title drift a little as the page scrolls */
 header.masthead::before{transform:translate3d(0,calc(var(--sy,0) * .22px),0) scale(1.06)}
 h1.title{transform:translate3d(0,calc(var(--sy,0) * .05px),0)}
 
@@ -737,7 +730,7 @@ footer .elsewhere a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;scroll-behavior:auto;transition:none!important}
   .theme-fade{display:none!important}
-  .plaque.tilt,m-widget.crest,header.masthead::before,h1.title{transform:none!important}
+  .plaque.tilt,header.masthead::before,h1.title{transform:none!important}
   .plaque .glare{display:none}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }

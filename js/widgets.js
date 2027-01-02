@@ -12,8 +12,7 @@
 
    A second, fixed renderer draws the ember field behind the page.
 
-   Kinds:  crest  (knotwork in the masthead)
-           rune   (medallion carrying a plaque's glyph — attr glyph="…")
+   Kinds:  rune   (medallion carrying a plaque's glyph — attr glyph="…")
            orion  (crystal constellation for Krystal Orion)
            vinyl  (record with a label image — attr label="url", spins faster
                    while the element has the `playing` attribute)
@@ -179,23 +178,6 @@ async function boot(){
 
   /* ---------- scene builders ---------- */
   const KINDS={
-
-    crest(el){
-      const scene=new T.Scene(), cam=new T.PerspectiveCamera(32,1,.1,50);cam.position.z=6.2;
-      const mat=new T.MeshMatcapMaterial({matcap:matcap(THEME.gold)});
-      const knot=new T.Mesh(new T.TorusKnotGeometry(1,.3,180,22,2,3),mat);
-      const ringMat=new T.MeshMatcapMaterial({matcap:matcap(THEME.goldDim,.7)});
-      const ring=new T.Mesh(new T.TorusGeometry(1.75,.045,10,120),ringMat);
-      scene.add(knot,ring);
-      return{scene,cam,
-        loop:true,
-        update(t){
-          knot.rotation.set(.5+Math.sin(t*.3)*.15+pointer.sy*.25, t*.45+pointer.sx*.4, 0);
-          ring.rotation.set(1.2+pointer.sy*.2,0,t*.2);
-        },
-        retheme(){mat.matcap=matcap(THEME.gold);ringMat.matcap=matcap(THEME.goldDim,.7);},
-      };
-    },
 
     rune(el){
       const scene=new T.Scene(), cam=new T.PerspectiveCamera(30,1,.1,50);cam.position.z=4.4;
