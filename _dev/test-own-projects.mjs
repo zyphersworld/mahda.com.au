@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -41,6 +42,10 @@ for (const p of list.projects) {
       for (const f of files) assert.ok(readFileSync(join(ROOT, f)).equals(readFileSync(join(dir, 'site', f))), f);
       const cfg = JSON.parse(readFileSync(join(dir, 'wrangler.json'), 'utf8'));
       assert.equal(cfg.routes ?? cfg.route, undefined);
+      for (const page of p.versioned || []) {
+        const want = createHash('sha256').update(readFileSync(join(ROOT, page, 'index.html'))).digest('hex').slice(0, 16);
+        assert.ok(readFileSync(join(dir, 'site/_headers'), 'utf8').includes(`\n/${page}\n  X-Page-Version: ${want}\n`), 'saved copies can tell when the page changes');
+      }
       assert.equal(cfg.main, undefined, 'files only: requests stay free and unlimited');
       assert.equal(JSON.parse(readFileSync(join(dir, 'site/south-west-sites.json'), 'utf8')).digest, digest);
       assert.ok(workflow.includes(`'${p.folder}/**'`), 'a change to the folder starts an upload');

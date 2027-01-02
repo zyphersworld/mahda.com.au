@@ -96,7 +96,7 @@ if (step === 'save') {
   ok('it says it is ready for offline', await page.evaluate(() => /Ready for offline/.test(document.body.innerText)));
   await shot(page, 'menu');
   const got = sent(from).filter((r) => r.path.startsWith('/s2/play/'));
-  const big = got.filter((r) => r.path === '/s2/play/' && r.status === 200);
+  const big = got.filter((r) => r.path === '/s2/play/' && r.bytes > 0);
   ok('the game page is downloaded once, not twice', big.length === 1, `${big.length} times`);
   ok('nothing is missing', !got.some((r) => r.status === 404), got.filter((r) => r.status === 404).map((r) => r.path).join(' '));
   console.log(`     downloaded ${(got.reduce((a, r) => a + r.bytes, 0) / 1e6).toFixed(2)} MB; saved: ${await page.evaluate(async () => (await (await caches.open('scream-2')).keys()).map((r) => new URL(r.url).pathname.replace('/s2/play/', '') || '(page)').join(', '))}`);
@@ -195,13 +195,15 @@ if (step === 'offline' || step === 'offline-after-update') {
 if (step === 'update') {
   const { ctx, page } = await open();
   const visit = async () => { const from = lines(); await page.goto(GAME, { waitUntil: 'domcontentloaded' }); return { v: await version(page), log: () => sent(from).filter((r) => r.path.startsWith('/s2/play/')) }; };
+  await serverMode({ rate: 500000 });   // about what a phone hotspot gives
   let r = await visit();
-  await wait(1500);
-  ok('with no new version, opening it downloads next to nothing', r.v === 'first' && r.log().every((x) => x.status === 304 || x.bytes < 120000), JSON.stringify(r.log()));
+  await wait(10000);
+  const used = r.log().reduce((a, x) => a + x.bytes, 0);
+  ok('with no new version, opening it downloads next to nothing', r.v === 'first' && used < 150000, `${Math.round(used / 1000)} KB: ${JSON.stringify(r.log())}`);
   await serverMode({ version: '2' });
   r = await visit();
   ok('a new version is there the first time it opens', r.v === '2', r.v);
-  ok('only the changed page is downloaded', r.log().filter((x) => x.status === 200 && !/icon|manifest|sw\.js/.test(x.path)).length === 1, JSON.stringify(r.log()));
+  ok('only the changed page is downloaded', r.log().filter((x) => x.bytes > 0 && !/icon|manifest|sw\.js/.test(x.path)).length === 1, JSON.stringify(r.log()));
   await serverMode({ version: '3', cut: true });
   r = await visit();
   ok('a download that breaks off leaves the saved game working', r.v === '2' && await pastIntro(page), r.v);
