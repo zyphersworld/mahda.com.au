@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2027-01-02",
   "pages": [
     {
       "id": "memoir",
@@ -22,6 +22,14 @@
       "title": "SCREAM 2",
       "desc": "My open-source sprintcar speedway game. Play it, hear it and follow it on its own site.",
       "ext": "/s2/"
+    },
+    {
+      "id": "pitstop",
+      "rune": "⚑",
+      "kicker": "Fan-made speedway guide",
+      "title": "The Pitstop",
+      "desc": "Race dates, past Classic podiums and a map of Premier Speedway.",
+      "ext": "/gasc/"
     },
     {
       "id": "reckoning",
