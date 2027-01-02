@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T20:09:48Z",
+  "generated": "2027-01-02T06:08:11Z",
   "tag": "CWR",
   "schema_version": 2,
   "note": "Curated list of cyber incidents affecting Australia. Confirmed incidents are acknowledged by the organisation or a regulator; claimed incidents are leak-site or threat-actor claims not yet confirmed. Australian retailers affected by the Yotpo third-party breach are listed separately in \"separate_groups\" so they do not inflate the main incident list. Each entry links to its sources; the live feed below updates automatically.",
@@ -40,6 +40,91 @@
       "severity": "medium",
       "legacy_key": [
         "chemist warehouse"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "summ-2027-01-01",
+      "title": "Summ (formerly Crypto Tax Calculator): customer records accessed via third-party platform",
+      "organisation": "Summ (formerly Crypto Tax Calculator)",
+      "date_disclosed": "2027-01-01",
+      "status": "confirmed",
+      "type": "third-party data breach",
+      "sector": "Technology",
+      "states": [],
+      "national": true,
+      "data_exposed": [
+        "email addresses",
+        "payment card brand",
+        "payment card expiry date"
+      ],
+      "scale": null,
+      "sources": [
+        {
+          "name": "SMBtech: Crypto tax platform Summ discloses security incident involving third-party provider",
+          "url": "https://smbtech.au/news/crypto-tax-platform-summ-discloses-security-incident-involving-third-party-provider/",
+          "type": "media"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "Sydney-built crypto tax platform Summ told customers that contact records held on an unnamed third-party platform it used were accessed, including email addresses, card brands and card expiry dates. It said passwords, full card numbers and card security codes were not included, and did not say how many people were affected.",
+      "severity": "low",
+      "legacy_key": [
+        "summ",
+        "crypto tax calculator"
+      ],
+      "tag": "CWR"
+    },
+    {
+      "id": "wa-lgirs-fuelwatch-2027-01-01",
+      "title": "WA LGIRS: FuelWatch website shut down after cyber activity",
+      "organisation": "WA Department of Local Government, Industry Regulation and Safety (FuelWatch)",
+      "date_disclosed": "2027-01-01",
+      "status": "confirmed",
+      "type": "cyber incident",
+      "sector": "Government",
+      "states": [
+        "WA"
+      ],
+      "national": false,
+      "data_exposed": [],
+      "scale": null,
+      "sources": [
+        {
+          "name": "WA Government media release: FuelWatch website temporarily closed, other LGIRS functions disabled (1 Jan 2027)",
+          "url": "https://www.wa.gov.au/government/announcements/fuelwatch-website-temporarily-closed-other-lgirs-functions-disabled",
+          "type": "government"
+        },
+        {
+          "name": "Mirage News (republished LGIRS statement)",
+          "url": "https://www.miragenews.com/fuelwatch-website-other-lgirs-functions-1801333/",
+          "type": "media"
+        },
+        {
+          "name": "ABC News: Perth local news briefing (1 Jan 2027)",
+          "url": "https://www.abc.net.au/news/2027-01-01/perth-local-news-briefing/107549474",
+          "type": "media"
+        },
+        {
+          "name": "IronSights Australian Data Breach Tracker (RSS)",
+          "url": "https://ironsights.com.au/australian-data-breach-tracker/feed.xml",
+          "type": "rss"
+        },
+        {
+          "name": "Assured Australian Breach and Attack Tracker",
+          "url": "https://assured.au/insights/australian-breach-tracker/",
+          "type": "tracker"
+        }
+      ],
+      "summary": "The WA Department of Local Government, Industry Regulation and Safety detected cyber activity related to its FuelWatch website and shut it down over the New Year long weekend as a precaution, along with some forms, licence renewals and online payments across several LGIRS websites. A review is under way to confirm its websites and data are secure; no data has been reported taken.",
+      "severity": "low",
+      "legacy_key": [
+        "fuelwatch",
+        "lgirs"
       ],
       "tag": "CWR"
     },
