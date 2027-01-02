@@ -110,7 +110,7 @@ if (step === 'save') {
   ok('Options say it is saved', await page.evaluate(() => /^Saved on this device/.test(document.getElementById('pwaStat').textContent)));
   await shot(page, 'options');
   // the Install button as an iPhone shows it, on an upright phone and on this screen
-  await page.evaluate(() => { menuShow(false); PWA.ios = true; PWA.app = false; pwaUI(); });
+  await page.evaluate(() => { menuShow(false); PWA.prompt = null; PWA.ios = true; PWA.app = false; pwaUI(); });
   await wait(800);
   await shot(page, 'install-button');
   await page.setViewportSize({ width: 390, height: 844 });
