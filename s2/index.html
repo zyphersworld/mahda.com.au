@@ -12,12 +12,15 @@
 <meta property="og:url" content="https://mahda.com.au/s2/">
 <meta name="theme-color" content="#070912">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="play/manifest.webmanifest">
+<link rel="apple-touch-icon" href="play/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="SCREAM 2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@1,700&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/studio/material.css?v=97b799a">
-<link rel="stylesheet" href="hub.css?v=97b799a">
-<script type="module" src="hub.js?v=97b799a"></script>
+<link rel="stylesheet" href="vendor/studio/material.css?v=fe55ded">
+<link rel="stylesheet" href="hub.css?v=fe55ded">
+<script type="module" src="hub.js?v=fe55ded"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,6 +32,7 @@
   <nav id="navlinks" aria-label="Sections">
     <a href="#modes">Modes</a>
     <a href="#controls">How to play</a>
+    <a href="#offline">Play offline</a>
     <a href="#scores">High scores</a>
     <a href="#story">Story</a>
     <a class="hot" href="/support/#scream">Chip in</a>
@@ -47,7 +51,7 @@
     </div>
     <div class="ctas">
       <a class="btn start" href="play/">&#9654; Press start</a>
-      <a class="btn ghost" href="#controls">How to play</a>
+      <a class="btn ghost" href="#offline">Play offline</a>
     </div>
     <p class="ticker" id="ticker" aria-live="polite" hidden></p>
   </section>
@@ -99,6 +103,23 @@
       <ol class="board" id="board"><li class="note">Loading the Quicktimes board&hellip;</li></ol>
       <p class="small">Live from the game's Quicktimes board. <a href="play/">Set a lap</a> to get your number up there.</p>
     </div>
+  </section>
+
+  <section class="sec offline" id="offline" aria-labelledby="offlineH">
+    <div class="sec-head" data-scene>
+      <p class="kick" data-motion-id="kick">Play offline</p>
+      <h2 id="offlineH" data-motion-id="head">Race with no internet</h2>
+    </div>
+    <p class="lede">Install SCREAM 2 on your phone or computer and it opens from its own icon, signal or not. It's a download of about 4 MB, once. Race together and Quicktimes still need the internet.</p>
+    <div class="get">
+      <button class="btn" type="button" id="install" hidden>Install the game</button>
+      <p class="get-note" id="installNote" role="status">Your browser doesn't offer to install from this page. <a href="play/">Open the game</a> once with internet and it saves itself on this device, then bookmark it.</p>
+    </div>
+    <ul class="how">
+      <li id="howIphone"><h3>iPhone and iPad</h3><p>In Safari, tap Share, then Add to Home Screen. Open SCREAM from the new icon once while you still have internet, and wait for the words Ready for offline.</p></li>
+      <li id="howAndroid"><h3>Android</h3><p>In Chrome, tap Install the game above, or open the menu and choose Add to Home screen.</p></li>
+      <li id="howComputer"><h3>Computer</h3><p>In Chrome or Edge, press Install the game above, or use the install icon in the address bar.</p></li>
+    </ul>
   </section>
 
   <section class="sec story" id="story" aria-labelledby="storyH">

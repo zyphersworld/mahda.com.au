@@ -1,0 +1,50 @@
+name: SCREAM 2 plays offline
+
+# Runs when a pull request changes SCREAM 2. A real browser opens the game, lets it save itself, then runs a
+# whole race in a shell with no network at all. It also checks that a new version reaches a saved copy.
+# Read-only: no secrets, nothing is published.
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 's2/**'
+      - '_dev/scream-offline/**'
+      - '.github/workflows/scream-offline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scream-offline-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  race:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Chrome on a computer, engine: chromium, phone: 0 }
+          - { name: Chrome at phone size, engine: chromium, phone: 1 }
+          - { name: Safari's engine, engine: webkit, phone: 0 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Get the browser
+        run: |
+          npm i playwright@1 --no-save --no-package-lock >/dev/null
+          npx playwright install --with-deps ${{ matrix.engine }} >/dev/null
+      - name: Save, race with no network, update, open again with no network
+        env:
+          ENGINE: ${{ matrix.engine }}
+          PHONE: ${{ matrix.phone }}
+        run: sh _dev/scream-offline/run.sh "$RUNNER_TEMP/scream"

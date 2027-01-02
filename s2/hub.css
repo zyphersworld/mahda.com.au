@@ -106,6 +106,18 @@ kbd.s{min-width:28px;height:26px;font-size:9px;border-bottom-width:3px;padding:0
 .board .note{display:block;font:15px/1.5 var(--body);color:var(--mute);border:0}
 .small{font-size:14px;color:var(--mute)}
 
+.offline{background:#0a0d1c;border-top:3px solid var(--steel)}
+.offline .lede{max-width:760px}
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px}
+.get .btn{cursor:pointer}
+.get .btn[hidden]{display:none}
+.get-note{max-width:560px;color:var(--chalk)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px}
+.how li{display:flex;flex-direction:column;gap:10px;padding:22px 24px;background:var(--panel);border:2px solid var(--steel)}
+.how li.mine{border-color:var(--sodium)}
+.how h3{font:800 28px/1 var(--display);text-transform:uppercase;color:var(--sodium)}
+.how p{color:var(--wire)}
+
 .story{background:var(--navy);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:56px;align-items:start}
 .story-text{display:flex;flex-direction:column;gap:24px}
 blockquote{display:flex;flex-direction:column;gap:14px;font-size:19px;color:var(--wire);border-left:4px solid var(--hot);padding-left:22px}
