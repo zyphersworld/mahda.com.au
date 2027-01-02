@@ -9,6 +9,12 @@ const get = async (url, ms = 9000) => { const r = await fetch(url, { signal: Abo
 const pretend = Date.parse((new URLSearchParams(location.search).get('at') || '').replace(' ', '+')), shift = Number.isFinite(pretend) ? pretend - Date.now() : 0;
 const now = () => Date.now() + shift;
 
+/* A link straight to a section has to land there even though parts above it fill in later. Once the
+   visitor touches anything, the page is theirs and this stops. */
+let moved = false;
+for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { moved = true; }, { once: true, passive: true });
+const settle = () => { const t = !moved && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
+
 /* ---------- the season list is the one source for dates: everything else reads it ---------- */
 const meets = $$('.meet').map((el) => ({ el, gates: Date.parse(el.dataset.gates), race: Date.parse(el.dataset.race), end: Date.parse(el.dataset.end), long: el.dataset.long, short: el.dataset.short, when: el.dataset.when, title: $('h3', el).textContent, times: $$('.meet-time span', el).map((x) => x.textContent).join(', ').replace('Racing', 'racing'), classic: el.classList.contains('meet-classic'), tickets: $('.key-lit', el).href }));
 const days = raceDays(meets);
@@ -73,7 +79,7 @@ get('data/classic-results.json').then(({ results }) => {
   wall.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { year = +b.dataset.y; podium(); light(); } });
   const pick = (n) => { sel.value = n; const d = by.get(n); if (d) { year = +(Object.entries(d.ys).filter(([, k]) => !d.w || k === 1).at(-1)[0]); podium(); } light(); };
   sel.addEventListener('change', () => pick(sel.value)); $('#quick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.d); });
-  pick('Garry Rush');
+  pick('Garry Rush'); settle();
 }).catch(() => { $('.results').hidden = true; $('#controlLead').textContent = 'Every Classic podium since 1973.'; $('.all').open = true; });
 
 /* ---------- race nights: links first, live grids once a feed is connected ---------- */
@@ -103,19 +109,19 @@ get('https://scream-mp.mahda.workers.dev/lb?board=premier-1o6gq%3Apractice&perio
   const ids = new Set(), top = j.top.filter((e) => Number.isFinite(Number(e.t)) && (!e.id || (ids.has(e.id) ? false : ids.add(e.id)))).slice(0, 10);
   if (!top.length) { $('#times').innerHTML = '<li class="note">No laps on the board yet. <a href="/s2/play/">Set the first one.</a></li>'; return; }
   $('#times').innerHTML = top.map((e, i) => `<li><span class="rk">${i + 1}</span><span class="no" style="background:${hex(e.col)};color:${ink(e.col)}">${esc(String(e.num || '?').slice(0, 4))}</span><span class="nm">${esc(nice(e.name))}</span><span class="t">${lap(Number(e.t))}</span></li>`).join('');
-  quick = { time: lap(Number(top[0].t)), num: String(top[0].num || '').slice(0, 4), name: nice(top[0].name).slice(0, 12) }; board();
+  quick = { time: lap(Number(top[0].t)), num: String(top[0].num || '').slice(0, 4), name: nice(top[0].name).slice(0, 12) }; board(); settle();
 }).catch(() => { $('#times').innerHTML = '<li class="note">The Quicktimes board didn’t answer. You’ll find the times in the game, under Race.</li>'; });
 
 /* ---------- headlines ---------- */
 get('headlines.json').then((j) => {
   const day = (d) => (Date.parse(d) ? new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Melbourne' }).format(new Date(d)) : '');
-  const items = (j.items || []).filter((x) => /^https:\/\//.test(x.url)), row = (x) => `<li><a href="${esc(x.url)}"><span>${esc(x.src)}<br>${day(x.date)}</span><b>${esc(x.t)}</b>${x.d ? `<p>${esc(x.d)}</p>` : ''}</a></li>`;
+  const items = (j.items || []).filter((x) => /^https:\/\//.test(x.url)).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)), row = (x) => `<li><a href="${esc(x.url)}"><span>${esc(x.src)}<br>${day(x.date)}</span><b>${esc(x.t)}</b>${x.d ? `<p>${esc(x.d)}</p>` : ''}</a></li>`;
   const wire = $('#wire'); wire.innerHTML = items.slice(0, 6).map(row).join('') || '<li class="note">No stories right now.</li>';
   if (items.length > 6) { const b = document.createElement('button'); b.className = 'key wire-more'; b.textContent = `Show ${items.length - 6} more`; b.onclick = () => { wire.insertAdjacentHTML('beforeend', items.slice(6).map(row).join('')); b.remove(); }; wire.after(b); }
   $('#newsDate').textContent = `Stories about Premier Speedway and the Classic from around the web. Last checked ${day(j.builtAt)}.`;
 }).catch(() => { $('#wire').innerHTML = '<li class="note">The headlines didn’t load. Try again in a minute.</li>'; });
 
-season(); board(); raceNight();
+season(); board(); raceNight(); settle(); document.fonts.ready.then(settle);
 setInterval(() => { season(); board(); if (!feed?.source) raceNight(); }, 20000);
 
 /* ---------- the map loads when you get near it, or when something asks for a pin ---------- */
